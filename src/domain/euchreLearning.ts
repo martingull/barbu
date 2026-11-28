@@ -1,11 +1,11 @@
-import { euchreCardRank, euchreEffectiveSuit, euchreSide, legalEuchreCards, scoreEuchreHand,
+import { euchreCardRank, euchreEffectiveSuit, euchreSide, euchrePartner, euchreTrickWinner, isLeftBower, legalEuchreCards, scoreEuchreHand,
   type EuchreContract, type EuchrePlay } from "./euchreRules";
 import { advanceEuchreOpponents, chooseEuchreAction, euchreCallChoices, euchreCardCost, euchreDiscardOrder } from "./euchrePolicy";
 import { createEuchreSession, euchrePosition, transitionEuchreSession, type EuchreAction, type EuchrePosition, type EuchreSession } from "./euchreSession";
 import type { Card, Suit } from "./types";
 
 export type EuchreQuestion = {
-  kind: "bower" | "follow" | "call" | "discard" | "partner" | "score";
+  kind: "winner" | "pickup" | "alone" | "bower" | "follow" | "call" | "discard" | "partner" | "score";
   hand: Card[]; trump: Suit; upcard?: Card; round?: 1 | 2; dealer?: 0 | 1 | 2 | 3;
   trick?: EuchrePlay[]; contract?: EuchreContract; makerTricks?: number;
 };
@@ -17,6 +17,16 @@ export function euchreQuestionPosition(question: EuchreQuestion): EuchrePosition
     calls: [], currentTrick: question.trick ?? [], completedTricks: [], cardsRemaining: [5, 5, question.hand.length, 5] };
 }
 export function euchreRecommendedChoice(question: EuchreQuestion): string {
+  if (question.kind === "winner") {
+    const winner = euchreTrickWinner(question.trick ?? [], question.trump);
+    if (winner === undefined) throw Error("A winner question needs a trick.");
+    return String(winner);
+  }
+  if (question.kind === "pickup") return String(question.dealer ?? 1);
+  if (question.kind === "alone") {
+    const choice = chooseEuchreAction(euchreQuestionPosition({ ...question, kind: "call" }));
+    return choice.type === "call" && choice.alone ? "alone" : "partner";
+  }
   if (question.kind === "bower") {
     const trumps = question.hand.filter(card => euchreEffectiveSuit(card, question.trump) === question.trump);
     if (!trumps.length) throw Error("A bower question needs at least one trump.");
@@ -35,10 +45,12 @@ export function euchreRecommendedChoice(question: EuchreQuestion): string {
 export function evaluateEuchreAnswer(question: EuchreQuestion, selected: string): EuchreAnswer {
   const recommended = euchreRecommendedChoice(question);
   const legal = question.kind === "call" ? selected === "pass" || euchreCallChoices(euchreQuestionPosition(question)).some(choice => choice.trump === selected)
+    : question.kind === "winner" || question.kind === "pickup" ? ["0", "1", "2", "3"].includes(selected)
+    : question.kind === "alone" ? ["partner", "alone"].includes(selected)
     : question.kind === "follow" || question.kind === "partner" ? legalEuchreCards(question.hand, question.trick ?? [], question.trump).some(card => card.id === selected)
     : question.kind === "score" ? /^[01]:[124]$/.test(selected) : question.hand.some(card => card.id === selected);
-  const reason = question.kind === "call" || question.kind === "discard" ? "bid_selection"
-    : question.kind === "score" ? "contract_target" : question.kind === "bower" ? "trick_winner" : legal ? "followed_suit" : "off_suit";
+  const reason = question.kind === "call" || question.kind === "discard" || question.kind === "alone" || question.kind === "pickup" ? "bid_selection"
+    : question.kind === "score" ? "contract_target" : question.kind === "bower" || question.kind === "winner" ? "trick_winner" : legal ? "followed_suit" : "off_suit";
   let good = legal && selected === recommended;
   if (question.kind === "follow") good = legal;
   if (question.kind === "partner" && legal) {
@@ -54,8 +66,7 @@ export function evaluateEuchreAnswer(question: EuchreQuestion, selected: string)
 export type EuchreGuidedEvent = Exclude<EuchreAction, { type: "next-hand" }>;
 export type EuchreGuidedSession = { session: EuchreSession };
 export function createEuchreGuidedSession(seed: number): EuchreGuidedSession {
-  // The first teaching deal starts with South's call; subsequent replay keeps it.
-  return { session: advanceEuchreOpponents(createEuchreSession(seed, 1)) };
+  return { session: advanceEuchreOpponents(createEuchreSession(seed)) };
 }
 export function transitionEuchreGuidedSession(state: EuchreGuidedSession, action: EuchreGuidedEvent): EuchreGuidedSession {
   if (["complete", "passed_out"].includes(state.session.hand.phase)) return state;
@@ -64,22 +75,52 @@ export function transitionEuchreGuidedSession(state: EuchreGuidedSession, action
 }
 export const replayEuchreGuidedSession = (state: EuchreGuidedSession) => createEuchreGuidedSession(state.session.initialSeed);
 
-export function euchreGuidance(position: EuchrePosition) {
-  const suitNames = { C: "clubs", D: "diamonds", H: "hearts", S: "spades" };
-  if (position.phase === "calling") {
-    const choice = chooseEuchreAction(position);
-    const best = euchreCallChoices(position)[0];
-    return { rule: position.round === 1 ? "Accept the upcard suit or pass. The dealer picks up and discards."
-      : "The rejected suit cannot be called. You may pass or choose another suit.",
-      tip: choice.type === "pass" ? "Your hand has limited trump control. Passing is the conservative plan; it is not a forced rule."
-      : `Count the bowers, trump length and outside aces. ${suitNames[best.trump]} has the strongest visible control; calling commits your side to three tricks.` };
-  }
-  if (position.phase === "discard") return { rule: "As dealer, discard one card face down to return to five cards.",
-    tip: "Keep bowers, trumps and outside aces. Discarding a singleton can leave a suit void so you can trump it later." };
-  const trump = position.contract!.trump;
-  const lead = position.currentTrick[0];
-  return { rule: lead ? `Follow the effective led suit (${suitNames[euchreEffectiveSuit(lead.card, trump)]}). The left bower belongs to trump.`
-    : "Lead any card. The highest trump wins; without trump, the highest card of the led suit wins.",
-    tip: euchreSide(position.contract!.maker) === 0 ? "Your side made trump: aim for three tricks, then consider whether a sweep is still possible. Save a secure partner's winner."
-    : "You are defending: taking three tricks euchres the makers and earns your side two points. Do not spend a winner to beat a secure partner." };
+export function euchreCallLearning(position: EuchrePosition, trump: Suit, alone: boolean) {
+  if (position.phase !== "calling" || position.turn !== position.viewer) return null;
+  if (!euchreCallChoices(position).some(choice => choice.trump === trump)) return null;
+  const picksUp = position.round === 1 && position.dealer === position.viewer;
+  const six = [...position.hand, position.upcard];
+  const cards = picksUp ? six.filter(card => card.id !== euchreDiscardOrder(six, trump)[0].id) : position.hand;
+  const estimate = chooseEuchreAction(position);
+  return { trump, alone, picksUp, trumps: cards.filter(card => euchreEffectiveSuit(card, trump) === trump).length,
+    rightBower: cards.some(card => card.rank === "J" && card.suit === trump), leftBower: cards.some(card => isLeftBower(card, trump)),
+    outsideAces: cards.filter(card => card.rank === "A" && euchreEffectiveSuit(card, trump) !== trump).length,
+    recommended: estimate.type === "call" ? estimate.trump : null,
+    recommendedAlone: estimate.type === "call" && Boolean(estimate.alone) };
+}
+
+export function euchreDiscardLearning(position: EuchrePosition, id: string) {
+  if (position.phase !== "discard" || position.turn !== position.viewer || !position.contract) return null;
+  const card = position.hand.find(card => card.id === id);
+  if (!card) return null;
+  const trump = position.contract.trump, suit = euchreEffectiveSuit(card, trump), kept = position.hand.filter(card => card.id !== id);
+  return { card, suit, trump: suit === trump, bower: card.rank === "J" && suit === trump,
+    outsideAce: card.rank === "A" && suit !== trump, voided: !kept.some(card => euchreEffectiveSuit(card, trump) === suit),
+    keptTrumps: kept.filter(card => euchreEffectiveSuit(card, trump) === trump).length };
+}
+
+export function euchreLearningSelection(position: EuchrePosition, id: string) {
+  if (position.phase !== "playing" || position.turn !== position.viewer || position.inactiveSeat === position.viewer || !position.contract) return null;
+  const trump = position.contract.trump;
+  const card = legalEuchreCards(position.hand, position.currentTrick, trump).find(card => card.id === id);
+  if (!card) return null;
+  const cards = [...position.currentTrick, { seat: position.viewer, card }];
+  const winner = euchreTrickWinner(cards, trump)!;
+  return { card, winner, previousWinner: euchreTrickWinner(position.currentTrick, trump),
+    leadSuit: euchreEffectiveSuit(cards[0].card, trump), effectiveSuit: euchreEffectiveSuit(card, trump),
+    leftBower: isLeftBower(card, trump), playerLed: !position.currentTrick.length,
+    partnerWinning: winner === euchrePartner(position.viewer), last: cards.length === (position.inactiveSeat === null ? 4 : 3) };
+}
+
+export function euchreLearningRecommendation(position: EuchrePosition) {
+  if (!position.contract) return position.round === 2 ? "second" : "order";
+  const trump = position.contract.trump;
+  if (position.contract.alone) return "alone";
+  if (position.completedTricks.some(trick => trick.cards.some(play => isLeftBower(play.card, trump)))) return "follow";
+  if (position.completedTricks.some(trick => {
+    const index = trick.cards.findIndex(play => play.seat === position.viewer);
+    return index > 0 && euchreTrickWinner(trick.cards.slice(0, index), trump) === euchrePartner(position.viewer);
+  })) return "partner";
+  if (position.completedTricks.some(trick => trick.cards.some(play => play.card.rank === "J" && play.card.suit === trump))) return "bowers";
+  return position.round === 2 ? "second" : position.contract.maker === position.viewer ? "order" : "score";
 }

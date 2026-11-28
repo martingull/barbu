@@ -39,7 +39,7 @@ the standard trick winner. Its calling and inactive-seat state belong in a
 separate session. Existing game saves and native commands are unchanged.
 
 The registered definition in `games/euchre.ts` supplies Learn/Play metadata,
-six topics, the guided-hand entry and the rules reference. `features/euchre`
+nine topics, the guided-hand entry and the rules reference. `features/euchre`
 composes `GameLearning`, `learningSession`, `PlayTabPanel`, `TablePlaySurface`,
 shared card/feedback/review components and the saved-session controller.
 `App.svelte` only launches the feature and supplies shared services.
@@ -106,15 +106,19 @@ after completing the topic, not after opening or abandoning it.
 
 | Topic | Decision to teach |
 | --- | --- |
+| Play your first trick | Learn partners, the 24-card pack, five-card hands, clockwise tricks, trump and who leads next. |
 | Meet the bowers | Identify the two highest trumps; do not mistake the left bower for its printed suit. |
 | Follow the real suit | Choose legal cards when a bower is held or led. |
 | Order it up | Use the visible hand, upcard and dealer position to weigh a first-round call. |
 | Choose another trump | Reject the turned-down suit and compare second-round options or pass. |
+| From call to first trick | West orders up; South picks up, makes an actual dealer discard, and plays the resulting opening trick. |
 | Play with partner | Follow, duck or trump using only visible information and the three-trick target. |
-| Go alone and score | Compare partner play with a loner and explain the resulting partnership score. |
+| Partner or alone? | Choose a conservative format from visible control, distinguishing a sweep attempt from making three. |
+| Score a hand | Explain made calls, sweeps, lone hands and euchres on the way to 10 match points. |
 
-That is 18 base decisions plus 18 reinforcement positions, and an optional guided
-five-trick hand with calling and any dealer discard. Distinguish forced legality
+That is 27 base decisions plus 27 reinforcement positions, and an optional guided
+five-trick hand. Its seed-derived dealer varies across all four seats; replay
+preserves the same deal and role. Distinguish forced legality
 from tactical advice: more than one call or discard can be reasonable. Shared
 outcomes remain `good`, `risky`, `penalty` and `illegal`, with structured reasons.
 
@@ -123,6 +127,16 @@ public-information tactic before each decision; review its consequence afterward
 Finish with Replay and Play Euchre, without overwriting the independent match.
 Game rules cover object, players, cards, deal, calling, play, scoring, variants
 and tactics. Display suits as symbols where useful; name the actual suit accessibly.
+
+The first topic opens with a brief concept and example before its card decisions;
+it assumes no previous Hearts or Whist course. Other topics remain decision-first.
+The six original progress ids are retained, with three new ids added rather than
+resetting earlier completions. `domain/euchreTurnLesson.ts` uses normal session
+transitions for the linked dealer turn. A learner's chosen discard changes the
+following hand and public opening trick; a bounded reinforcement example never
+replaces that original position. Winner questions show the four-card trick only,
+not a duplicate hand. Partner/Alone questions treat both formats as legal and
+explain the conservative recommendation rather than promising unseen winners.
 
 ## Shared Architecture
 
@@ -154,7 +168,7 @@ Inactive partners are clearly marked during loners. No new two-column layout.
 - [x] Domain tests: unique 24-card deal, both calling rounds, private dealer discard, two-pass redeal, bowers and effective-suit legality, loner seat skipping, all scoring cases and match completion.
 - [x] Policy tests: no concealed-card access; deterministic seeds and legal decisions.
 - [x] Save tests: restore in calling, discard, trick/review and result phases; reject malformed history; preserve the actual deal on replay.
-- [x] Learning tests: 18 distinct base decisions and 18 reinforcement positions; consistent rules, progress, decision review and guided-to-independent handoff.
+- [x] Learning tests: 27 distinct base decisions and 27 reinforcement positions; consistent rules, linked choices, preserved progress, decision review and guided-to-independent handoff.
 - [x] Browser phone checks: readable bowers, stable board, legal-card indication and no action overlap on small and modern screens.
 - [x] Automated Premium access/expiry/recovery checks use the existing entitlement and preserve the saved match; free games remain unaffected.
 - [ ] Native phone journey and reviewed opponent behavior before any store claim.

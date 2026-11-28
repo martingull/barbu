@@ -1,6 +1,8 @@
 import { euchreDeck, euchreEffectiveSuit, euchreTrickWinner, legalEuchreCards, scoreEuchreHand } from "../../domain/euchreRules";
 import { evaluateEuchreAnswer, euchreQuestionPosition, euchreRecommendedChoice, type EuchreQuestion } from "../../domain/euchreLearning";
 import { euchreCallChoices } from "../../domain/euchrePolicy";
+import { createEuchreTurnLesson, discardEuchreTurnLesson } from "../../domain/euchreTurnLesson";
+import type { EuchreSession } from "../../domain/euchreSession";
 import { formatCardLabel, suitSymbol } from "../../presentation/cardDisplay";
 import { euchreSeatNames, euchreSuitNames } from "../../presentation/euchreDisplay";
 import { teachingStages, type Teaching, type FeedbackBreakdown } from "../learningPresentation";
@@ -10,11 +12,44 @@ export const euchreCards = (ids: string) => ids ? ids.split(" ").map(id => {
   if (!card) throw Error(`Unknown Euchre card: ${id}`);
   return card;
 }) : [];
-export type EuchreExerciseStep = EuchreQuestion & { id: string; title: string; teaching?: Teaching; followUp?: EuchreExerciseStep };
+export type EuchreExerciseStep = EuchreQuestion & { id: string; title: string; teaching?: Teaching; followUp?: EuchreExerciseStep;
+  linked?: { stage: "discard" | "play"; session: EuchreSession } };
 const step = (id: string, title: string, kind: EuchreQuestion["kind"], trump: EuchreQuestion["trump"], hand: string,
   extra: Partial<EuchreQuestion> = {}): EuchreExerciseStep => ({ id, title, kind, trump, hand: euchreCards(hand), ...extra });
 const trick = (ids: string) => euchreCards(ids).map((card, index) => ({ seat: ([3, 0, 1] as const)[index], card }));
+const completeTrick = (ids: string) => euchreCards(ids).map((card, index) => ({ seat: ([3, 0, 1, 2] as const)[index], card }));
+
+function openingPlay(ordered: EuchreSession, cardId: string): EuchreExerciseStep {
+  const session = discardEuchreTurnLesson(ordered, cardId), hand = session.hand;
+  return { ...step("h3", "First trick", "follow", hand.contract!.trump, "", {
+    dealer: 2, contract: hand.contract!, trick: hand.currentTrick
+  }), hand: hand.hands[2], linked: { stage: "play", session } };
+}
+function linkedHand(seed: number): EuchreExerciseStep[] {
+  const { calling, ordered } = createEuchreTurnLesson(seed), trump = ordered.hand.contract!.trump;
+  const pickup = { ...step("h1", "Dealer pickup", "pickup", trump, "", {
+    dealer: 2, upcard: calling.hand.upcard, round: 1
+  }), hand: calling.hand.hands[2] };
+  const discard: EuchreExerciseStep = { ...step("h2", "Discard to five", "discard", trump, "", {
+    dealer: 2, contract: ordered.hand.contract!
+  }), hand: ordered.hand.hands[2], linked: { stage: "discard", session: ordered } };
+  return [pickup, discard, openingPlay(ordered, euchreRecommendedChoice(discard))];
+}
+
+export function continueEuchreLinkedSteps(steps: EuchreExerciseStep[], index: number, selected: string) {
+  const linked = steps[index].linked;
+  if (linked?.stage !== "discard") return steps;
+  const next = openingPlay(linked.session, selected);
+  return steps.map((step, at) => at > index && step.linked?.stage === "play"
+    ? { ...next, teaching: step.teaching, followUp: step.followUp } : step);
+}
+
 export const euchreExercises: Record<string, EuchreExerciseStep[]> = {
+  "first-trick": [
+    step("t1", "One trick", "winner", "H", "", { trick: completeTrick("9C KC AC QC") }),
+    step("t2", "Read the lead", "winner", "H", "", { trick: completeTrick("KS 9S AD QS") }),
+    step("t3", "Trump wins", "winner", "H", "", { trick: completeTrick("AC KC 9H QC") })
+  ],
   bowers: [
     step("b1", "The trump jack comes first", "bower", "H", "JH JD AH 9C KS"),
     step("b2", "The other black jack", "bower", "S", "JC AS KS QD 10H"),
@@ -35,10 +70,16 @@ export const euchreExercises: Record<string, EuchreExerciseStep[]> = {
     step("s2", "The rejected suit stays out", "call", "S", "JS JC AS 9H 10D", { upcard: euchreCards("QH")[0], round: 2, dealer: 1 }),
     step("s3", "You may still pass", "call", "D", "9C 10D QH KS 9H", { upcard: euchreCards("AC")[0], round: 2, dealer: 1 })
   ],
+  hand: linkedHand(14),
   partner: [
     step("p1", "Let North keep the winner", "partner", "H", "9C AC 9H JD KS", { trick: trick("QC KC 10C") }),
     step("p2", "Win the trick cheaply", "partner", "S", "QS AS 9H JC KD", { trick: trick("KC 10C 10S") }),
     step("p3", "Keep a secure bower", "partner", "D", "9D AD AC KS 10S", { trick: trick("KD JD QD") })
+  ],
+  alone: [
+    step("a1", "Try a sweep", "alone", "H", "JH JD AH KH QH", { round: 2, upcard: euchreCards("9C")[0] }),
+    step("a2", "Keep North", "alone", "H", "JH AH 9H AC 9S", { round: 2, upcard: euchreCards("9C")[0] }),
+    step("a3", "Keep cover", "alone", "S", "JS JC AS KS 9H", { round: 2, upcard: euchreCards("9C")[0] })
   ],
   score: [
     step("c1", "Make your call", "score", "H", "", { contract: { maker: 2, trump: "H", alone: false }, makerTricks: 3 }),
@@ -47,6 +88,11 @@ export const euchreExercises: Record<string, EuchreExerciseStep[]> = {
   ]
 };
 const followUps: Record<string, EuchreExerciseStep[]> = {
+  "first-trick": [
+    step("t1r", "Highest led card", "winner", "S", "", { trick: completeTrick("9D AD KD QD") }),
+    step("t2r", "Read the first suit", "winner", "S", "", { trick: completeTrick("KH 9H AC QH") }),
+    step("t3r", "Trump wins", "winner", "D", "", { trick: completeTrick("AS KS 9D QS") })
+  ],
   bowers: [
     step("b1r", "The other red trump", "bower", "D", "JD JH AD 9S KC"),
     step("b2r", "The other black bower", "bower", "C", "JS AC KC QH 10D"),
@@ -67,10 +113,16 @@ const followUps: Record<string, EuchreExerciseStep[]> = {
     step("s2r", "Compare three available suits", "call", "D", "JD JH AD 9S 10C", { upcard: euchreCards("QS")[0], round: 2, dealer: 1 }),
     step("s3r", "Passing twice is allowed", "call", "S", "9D 10C QS KH 9S", { upcard: euchreCards("AD")[0], round: 2, dealer: 1 })
   ],
+  hand: linkedHand(29).map((step, index) => ({ ...step, id: `h${index + 1}r`, linked: undefined })),
   partner: [
     step("p1r", "Save another secure winner", "partner", "C", "9D AD 9C JS KH", { trick: trick("QD KD 10D") }),
     step("p2r", "The left bower can win", "partner", "H", "10H QH KD 9C JD", { trick: trick("KS 10S AH") }),
     step("p3r", "North's right bower holds", "partner", "S", "9S AS AD KH 10H", { trick: trick("KS JS QS") })
+  ],
+  alone: [
+    step("a1r", "Red-suit sweep", "alone", "D", "JD JH AD KD QD", { round: 2, upcard: euchreCards("9S")[0] }),
+    step("a2r", "Cover a gap", "alone", "C", "JC AC 9C AD 9H", { round: 2, upcard: euchreCards("9S")[0] }),
+    step("a3r", "An outside gap", "alone", "D", "JD JH AD KD 9C", { round: 2, upcard: euchreCards("9S")[0] })
   ],
   score: [
     step("c1r", "Sweep as a partnership", "score", "C", "", { contract: { maker: 1, trump: "C", alone: false }, makerTricks: 5 }),
@@ -79,6 +131,9 @@ const followUps: Record<string, EuchreExerciseStep[]> = {
   ]
 };
 export function euchreExerciseChoices(question: EuchreQuestion) {
+  if (question.kind === "winner" || question.kind === "pickup") return ([0, 1, 2, 3] as const)
+    .map(seat => ({ id: String(seat), label: euchreSeatNames[seat] }));
+  if (question.kind === "alone") return [{ id: "partner", label: "With partner" }, { id: "alone", label: "Go alone" }];
   if (question.kind === "call") return [{ id: "pass", label: "Pass" },
     ...(question.round === 1 ? [question.upcard!.suit] : ["C", "D", "H", "S"] as const).map(suit => ({ id: suit, label: `Call ${suitSymbol(suit)}` }))];
   if (question.kind === "score") {
@@ -89,7 +144,10 @@ export function euchreExerciseChoices(question: EuchreQuestion) {
   return question.hand.map(card => ({ id: card.id, label: formatCardLabel(card) }));
 }
 export function euchreExercisePrompt(question: EuchreQuestion): string {
-  return question.kind === "bower" ? `Trump is ${suitSymbol(question.trump)}. Which is the highest trump shown?`
+  return question.kind === "winner" ? `Trump is ${suitSymbol(question.trump)}. West led the first card, then North, East and South played. Who wins this trick and leads next?`
+    : question.kind === "pickup" ? `You are South and dealer. West orders up ${formatCardLabel(question.upcard!)}. Who must pick up this card and discard?`
+    : question.kind === "alone" ? `You have decided to call ${suitSymbol(question.trump)}. Which is the more conservative plan for this hand: keep North or try alone?`
+    : question.kind === "bower" ? `Trump is ${suitSymbol(question.trump)}. Which is the highest trump shown?`
     : question.kind === "follow" ? `Trump is ${suitSymbol(question.trump)}. Which card may you legally play after this lead?`
     : question.kind === "call" ? question.round === 1 ? `${euchreSeatNames[question.dealer ?? 1]} is dealer. Accept the upcard suit or pass? Choose the stronger plan from this hand.`
       : `${suitSymbol(question.upcard!.suit)} was turned down. Which call, or pass, is the stronger plan?`
@@ -99,13 +157,29 @@ export function euchreExercisePrompt(question: EuchreQuestion): string {
 }
 export function euchreExerciseFeedback(question: EuchreQuestion, selected: string): string {
   const answer = evaluateEuchreAnswer(question, selected), recommendation = euchreExerciseChoices(question).find(choice => choice.id === answer.recommended)!.label;
+  if (question.kind === "winner") {
+    const winner = question.trick!.find(play => String(play.seat) === answer.recommended)!;
+    const led = euchreEffectiveSuit(question.trick![0].card, question.trump);
+    const cut = euchreEffectiveSuit(winner.card, question.trump) === question.trump && led !== question.trump;
+    return `${recommendation} wins with ${formatCardLabel(winner.card)}: ${cut ? "trump beats every non-trump" : `the highest card in the led suit, ${euchreSuitNames[led].toLowerCase()}`}. All four cards make one trick for that partnership. ${recommendation} leads next. Cards have no individual point values.`;
+  }
+  if (question.kind === "pickup") return `${recommendation} is dealer, so South picks up ${formatCardLabel(question.upcard!)} and privately discards one card to return to five. West's side chose trump and must win three tricks. West leads first because West sits left of South.`;
+  if (question.kind === "alone") return `${recommendation} is the conservative recommendation, not a guarantee. ${answer.recommended === "alone"
+    ? "Both bowers and strong remaining cards support a five-trick attempt. North sits out if you go alone."
+    : "A weak outside card or limited control makes a sweep less secure. North may cover a weakness if you keep partner."} Five alone earns 4 points; three or four earns only 1. Fewer than three gives defenders 2. Either format is legal.`;
   if (question.kind === "score") {
     const result = scoreEuchreHand(question.contract!, question.makerTricks!);
-    return `${result.makerTricks} maker tricks: ${result.kind === "euchred" ? "fewer than three, so defenders score 2" : result.kind === "lone-march" ? "all five alone scores 4" : result.kind === "march" ? "all five with partner scores 2" : "three or four scores 1"}. ${recommendation}.`;
+    return `${result.makerTricks} maker tricks: ${result.kind === "euchred" ? "fewer than three, so defenders score 2" : result.kind === "lone-march" ? "all five alone scores 4" : result.kind === "march" ? "all five with partner scores 2" : "three or four scores 1"}. ${recommendation}. Add these points to that partnership's match total. First to 10 wins after the hand.`;
   }
   if (question.kind === "bower") return `${recommendation} is the highest trump shown. The trump jack ranks first; the other jack of the same colour ranks second and belongs to trump. Both beat the ace.`;
   if (question.kind === "follow") {
     const led = euchreEffectiveSuit(question.trick![0].card, question.trump);
+    const linked = (question as EuchreExerciseStep).linked;
+    if (linked?.stage === "play" && !answer.illegal) {
+      const card = question.hand.find(card => card.id === selected)!;
+      const winner = euchreTrickWinner([...question.trick!, { seat: 2, card }], question.trump)!;
+      return `You kept this card after your own dealer discard. ${formatCardLabel(card)} is legal: ${euchreSuitNames[led].toLowerCase()} were led. ${euchreSeatNames[winner]} wins the opening trick and leads next. That is one partnership trick; the hand has four more before its score is settled.`;
+    }
     return `${answer.illegal ? "That does not follow the effective suit." : "That is a legal card."} ${euchreSuitNames[led]} were led. Legal choices: ${legalEuchreCards(question.hand, question.trick!, question.trump).map(formatCardLabel).join(", ")}. The left bower counts as trump even when its printed suit differs.`;
   }
   if (question.kind === "call") {
@@ -124,18 +198,24 @@ export function euchreExerciseBreakdown(question: EuchreQuestion): FeedbackBreak
   const contract = question.contract;
   return { label: "Euchre position", rows: [
     { label: "Trump", value: question.kind === "call" ? "Not chosen" : euchreSuitNames[question.trump] },
+    ...(question.kind === "winner" ? [{ label: "Lead", value: "West" }] : []),
+    ...(question.kind === "pickup" || (question as EuchreExerciseStep).linked ? [{ label: "Dealer", value: "South (you)" }, { label: "First lead", value: "West" }] : []),
+    ...(question.kind === "alone" ? [{ label: "Partner", value: "North sits out only if Alone" }] : []),
     ...(question.kind === "call" ? [{ label: "Round", value: String(question.round) }, { label: "Dealer", value: euchreSeatNames[question.dealer ?? 1] }] : []),
     ...(question.kind === "score" && contract ? [
       { label: "Makers", value: contract.maker % 2 === 0 ? "You and North" : "East and West" },
       { label: "Format", value: contract.alone ? "Lone hand" : "Partnership" },
       { label: "Maker tricks", value: `${question.makerTricks} of 5` }
-    ] : [{ label: "Maker target", value: "At least 3 of 5 tricks" }])
+    ] : question.kind === "winner" ? [] : [{ label: "Maker target", value: "At least 3 of 5 tricks" }])
   ] };
 }
 export function euchreLearningSteps(action: string): EuchreExerciseStep[] {
   const pool = euchreExercises[action];
   if (!pool) throw Error("Unknown Euchre topic.");
   const supportedGuidance: Record<EuchreQuestion["kind"], string> = {
+    winner: "Read the first suit. The highest card in that suit wins unless a trump was played; then the highest trump wins. Its player leads next.",
+    pickup: "The dealer picks up an ordered card even when an opponent called. South is dealer here and returns to five cards before West leads.",
+    alone: "Alone removes North's help. Look for a five-trick plan, not just enough control to make three. Either format is legal.",
     bower: "Find trump's own jack first, then the other jack of the same colour. Both outrank the ace.",
     follow: "Treat the left bower as trump. Check which cards really belong to the led suit before choosing.",
     call: "Compare bowers, trump length and outside aces against the three-trick target. Passing is legal; the rejected suit is unavailable in round two.",

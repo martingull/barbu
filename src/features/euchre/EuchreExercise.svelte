@@ -10,7 +10,7 @@
   import { evaluateEuchreAnswer } from "../../domain/euchreLearning";
   import { createLearningSession, checkLearningAnswer, advanceLearningSession } from "../../domain/learningSession";
   import { euchreLearningSteps, euchreExerciseChoices, euchreExercisePrompt, euchreExerciseFeedback,
-    euchreExerciseGroups, euchreExerciseBreakdown, type EuchreExerciseStep } from "../../lessons/euchre/exercises";
+    euchreExerciseGroups, euchreExerciseBreakdown, continueEuchreLinkedSteps, type EuchreExerciseStep } from "../../lessons/euchre/exercises";
   import type { CustomExerciseContext } from "../featureServices";
   import type { DrillResult } from "../../lessons/drillDecision";
   import type { DecisionReview } from "../../lessons/decisionReview";
@@ -20,18 +20,22 @@
   let session = $state(untrack(() => createLearningSession<EuchreExerciseStep, DrillResult, DecisionReview>(euchreLearningSteps(context.action))));
   let step = $derived(session.steps[session.index]);
   let checked = $derived(session.phase !== "answer");
-  let selectsCard = $derived(!["call", "score"].includes(step.kind));
+  let selectsCard = $derived(["bower", "follow", "discard", "partner"].includes(step.kind));
   let answer = $derived(checked ? evaluateEuchreAnswer(step, selected) : null);
-  let tableCards = $derived((step.trick ?? []).map(play => ({ seat: trickTakingSeats[play.seat], card: play.card })));
+  let playedCard = $derived(checked && step.linked?.stage === "play" && answer && !answer.illegal
+    ? step.hand.find(card => card.id === selected) : undefined);
+  let tableCards = $derived([...(step.trick ?? []).map(play => ({ seat: trickTakingSeats[play.seat], card: play.card })),
+    ...(playedCard ? [{ seat: "You" as const, card: playedCard }] : [])]);
   function check() {
     if (!selected || checked) return;
     const result = evaluateEuchreAnswer(step, selected);
     const label = euchreExerciseChoices(step).find(choice => choice.id === selected)?.label;
     if (!label) return;
-    session = checkLearningAnswer(session, { contract: "Euchre", cardLabel: label, outcome: result.good ? "good" : result.illegal ? "illegal" : "risky",
+    const checkedSession = checkLearningAnswer(session, { contract: "Euchre", cardLabel: label, outcome: result.good ? "good" : result.illegal ? "illegal" : "risky",
       clean: result.good, reason: result.reason }, { title: step.title, prompt: euchreExercisePrompt(step),
       explanation: euchreExerciseFeedback(step, selected), context: step.teaching?.guidance, breakdown: euchreExerciseBreakdown(step),
       selectedCardIds: selectsCard ? [selected] : [], groups: euchreExerciseGroups(step) });
+    session = { ...checkedSession, steps: continueEuchreLinkedSteps(checkedSession.steps, checkedSession.index, selected) };
   }
   function next() {
     if (session.phase !== "feedback") return;
@@ -87,6 +91,8 @@
   .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .choices button { min-width: 0; min-height: 44px; padding: 8px 4px; font-size: 0.8rem; }
   .choices button[aria-pressed="true"] { background: #f5f1cf; color: #173728; }
+  .choices:has(> button:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .choices:has(> button:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   :global(.app-shell.fixed-play-screen .table-play-surface.euchre-exercise.flow-play.compact-play) {
     --flow-card-width: min(56px, calc((100vw - 66px) / 6));
     --flow-hand-height: calc(var(--flow-card-width) * 1.452);

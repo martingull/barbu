@@ -11,7 +11,7 @@ export function euchreRole(hand: EuchreHand, seat: EuchreSeat): string {
     : euchreSide(hand.contract.maker) === euchreSide(seat) ? "Makers" : "Defenders";
 }
 
-export function euchreTrickFeedback(hand: EuchreHand): string {
+export function euchreTrickFeedback(hand: Pick<EuchreHand, "contract" | "completedTricks">): string {
   const trick = hand.completedTricks.at(-1);
   if (!trick || !hand.contract) return "";
   const trump = hand.contract.trump;
@@ -21,7 +21,7 @@ export function euchreTrickFeedback(hand: EuchreHand): string {
   const makerTricks = hand.completedTricks.filter(trick => euchreSide(trick.winner) === euchreSide(hand.contract!.maker)).length;
   return `${euchreSeatNames[trick.winner]} wins with ${formatCardLabel(winner.card)}${isLeftBower(winner.card, trump) ? " (left bower)" : ""}: ${cut ? "trump beats the led suit" : `highest ${euchreSuitNames[led].toLowerCase()} in this trick`}. Makers have ${makerTricks} of their 3 required tricks.`;
 }
-export function euchreRecap(hand: EuchreHand) {
+export function euchreRecap(hand: Pick<EuchreHand, "contract" | "completedTricks">) {
   const firstTrump = hand.completedTricks.findIndex(trick => trick.cards.some(play => euchreEffectiveSuit(play.card, hand.contract!.trump) === hand.contract!.trump));
   const indexes = new Set([0, firstTrump, hand.completedTricks.length - 1]);
   return hand.completedTricks.flatMap((trick, index) => indexes.has(index) ? [{ number: index + 1,

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { createEuchreGuidedSession, transitionEuchreGuidedSession, replayEuchreGuidedSession,
-  evaluateEuchreAnswer, euchreGuidance, euchreRecommendedChoice } from "../../src/domain/euchreLearning";
+  evaluateEuchreAnswer, euchreRecommendedChoice } from "../../src/domain/euchreLearning";
+import { euchreGuidance } from "../../src/features/euchre/euchreGuidance";
 import { createEuchreSession, euchrePosition, transitionEuchreSession } from "../../src/domain/euchreSession";
 import { advanceEuchreOpponents, chooseEuchreAction, euchreUnseenCards } from "../../src/domain/euchrePolicy";
 import { createLearningSession, checkLearningAnswer, advanceLearningSession } from "../../src/domain/learningSession";
@@ -13,10 +14,12 @@ import { createEuchreSaveStore, saveEuchreSession } from "../../src/persistence/
 import { continueGames } from "../../src/features/catalog/catalogPresentation";
 import { euchreRecap, euchreTrickFeedback } from "../../src/features/euchre/euchrePresentation";
 
-test("six Euchre topics contain 18 staged decisions and 18 distinct bounded companions", () => {
-  const expected: Record<string, string[]> = { bowers: ["JH", "JC", "JD"], follow: ["JD", "10D", "9S"],
+test("nine Euchre topics contain 27 staged decisions and 27 distinct bounded companions", () => {
+  const expected: Record<string, string[]> = { "first-trick": ["1", "3", "1"], bowers: ["JH", "JC", "JD"], follow: ["JD", "10D", "9S"],
     order: ["H", "pass", "9D"], second: ["H", "S", "pass"], partner: ["9C", "QS", "9D"], score: ["0:1", "0:4", "0:2"] };
-  expect(euchreDef.learnSteps).toHaveLength(6);
+  expected.hand = euchreLearningSteps("hand").map(euchreRecommendedChoice);
+  expected.alone = ["alone", "partner", "partner"];
+  expect(euchreDef.learnSteps).toHaveLength(9);
   expect(euchreCourses.map(course => course.pathStepId)).toEqual(euchreDef.learnSteps.map(step => step.id));
   const ids = new Set<string>();
   for (const [action, answers] of Object.entries(expected)) {
@@ -27,7 +30,7 @@ test("six Euchre topics contain 18 staged decisions and 18 distinct bounded comp
     expect(steps.map(step => euchreRecommendedChoice(step))).toEqual(answers);
     for (const base of steps) for (const step of [base, base.followUp!]) {
       expect(ids.has(step.id)).toBe(false); ids.add(step.id);
-      expect(step.hand.length).toBe(step.kind === "score" ? 0 : step.kind === "discard" ? 6 : 5);
+      expect(step.hand.length).toBe(step.kind === "score" || step.kind === "winner" ? 0 : step.kind === "discard" ? 6 : 5);
       const cards = [...step.hand, ...(step.upcard ? [step.upcard] : []), ...(step.trick ?? []).map(play => play.card)];
       expect(new Set(cards.map(card => card.id)).size).toBe(cards.length);
       expect(euchreExerciseChoices(step).some(choice => evaluateEuchreAnswer(step, choice.id).good)).toBe(true);
@@ -37,7 +40,7 @@ test("six Euchre topics contain 18 staged decisions and 18 distinct bounded comp
         ...(step.upcard ? [step.upcard] : []), ...(step.trick ?? []).map(play => play.card), ...step.hand]);
     }
   }
-  expect(ids.size).toBe(36);
+  expect(ids.size).toBe(54);
 });
 
 test("Euchre advice distinguishes a legal risky call from a forbidden second-round suit", () => {
@@ -95,7 +98,7 @@ test("Euchre coaching and policy are invariant under concealed-card rearrangemen
   session = advanceEuchreOpponents(transitionEuchreSession(session, { type: "call", trump: session.hand.upcard.suit }));
   const position = euchrePosition(session.hand, 2);
   expect(euchreUnseenCards(position).every(card => !position.hand.some(held => held.id === card.id))).toBe(true);
-  expect(euchreGuidance(position).tip).toContain("three");
+  expect(euchreGuidance(position).tip).toContain("3 more tricks");
 });
 
 test("Euchre preserves a secure partner winner and values an outside ace before a low trump lead", () => {

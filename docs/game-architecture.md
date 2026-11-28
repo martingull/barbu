@@ -14,6 +14,13 @@ source details available to us, intentional departures, and simplifications in
 Write original teaching material. Learn (including exercises) and Play must agree on the
 chosen rules, scoring, and table conventions.
 
+Each game's learning path must stand on its own. Shared engines and lesson shells
+are implementation reuse, not learner prerequisites: introduce that game's object,
+roles, cards, turn structure, legal decisions and scoring without requiring a
+previous Hearts, Whist or other course. Keep first explanations brief and follow
+them with card decisions. A complete rules reference does not replace missing
+foundations in the interactive path.
+
 ## Implementation Pattern
 
 ### Source Map
@@ -118,8 +125,19 @@ cards, legal additions to shared melds, closed ranks and held-card penalty
 exposure. Reviews retain those decision-time facts before opponents advance;
 they must not infer a bad choice from the eventual score or concealed cards.
 Coaching copy lives in `features/canasta/canastaGuidance.ts`, not the engine.
-Its eight existing lesson topics and save/progress keys are unchanged. The
-remaining guided games await this pass.
+Its eight existing lesson topics and save/progress keys are unchanged.
+Euchre uses the same navigation and recommendation slot. Its selected-card facts
+reuse effective-suit/bower legality and trick resolution, including the three
+active seats in a lone hand. Calling describes the selected suit and Partner/Alone
+format; dealer advice counts retained trumps and effective-suit voids without
+claiming unknown winners. Trick reviews distinguish personal wins from partnership
+tricks and recommend a registered topic. Its coaching copy lives in
+`features/euchre`, outside the domain. Belote and Cribbage await this pass.
+Euchre's nine-topic path includes a first-trick introduction, a linked dealer turn
+and explicit Partner/Alone choices. The linked lesson reuses normal session
+transitions and carries the actual selected discard into the next question,
+including across a bounded reinforcement. Its guided deals vary the dealer seat;
+existing progress and independent match keys are retained.
 Coached card decisions can opt into `TablePlaySurface.stableFeedback` paired with
 `ExerciseFeedback.reserveSpace`. This reserves a viewport-responsive feedback
 height plus the hand/action area across turns and reviews. Longer text scrolls
@@ -618,7 +636,7 @@ entitlement. Its 24-card deal, calling rounds, private dealer discard and lone-h
 seat skipping live in `domain/euchreSession.ts`, not the 13-card hand factory.
 Only effective-suit/rank hooks extend the shared trick primitives; other games
 retain their defaults. Opponents and coaching receive `euchrePosition` public
-observations. Six topics provide 18 base decisions and 18 bounded companions;
+observations. Nine topics provide 27 base decisions and 27 bounded companions;
 `euchreLearning.ts` grades them through the normal rules and adapts the same engine
 to one unsaved guided hand. Features reuse `GameLearning`, `learningSession`,
 the saved-session controller and shared table/card/review surfaces. The version-1

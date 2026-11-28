@@ -10,17 +10,19 @@
   import Users from "@lucide/svelte/icons/users";
   import UserRound from "@lucide/svelte/icons/user-round";
   import { euchreComplete, euchrePosition, type EuchreAction, type EuchreSession } from "../../domain/euchreSession";
-  import { euchreGuidance } from "../../domain/euchreLearning";
+  import { euchreGuidance, euchreGuidedReview, euchreGuidedRecap } from "./euchreGuidance";
+  import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import { euchreSuits, euchreRules, legalEuchreCards, type EuchreSeat } from "../../domain/euchreRules";
   import { trickTakingSeats } from "../../domain/trickTakingScore";
   import { compassSeatLabels, suitSymbol } from "../../presentation/cardDisplay";
-  import { compareEuchreCards, euchreRole, euchreSeatNames, euchreSuitNames, euchreTurnPrompt, euchreTrickFeedback, euchreRecap } from "./euchrePresentation";
+  import { compareEuchreCards, euchreRole, euchreSeatNames, euchreSuitNames, euchreTurnPrompt, euchreTrickFeedback } from "./euchrePresentation";
   import type { Suit } from "../../domain/types";
 
-  let { session, selectedCardId, error, guided = false, onSelect, onAction, onBack, onNext, onReplay, onNew }: {
+  let { session, selectedCardId, error, guided = false, onSelect, onAction, onBack, onNext, onReplay, onNew, recommendation }: {
     guided?: boolean;
     session: EuchreSession; selectedCardId: string; error: string; onSelect: (id: string) => void;
     onAction: (action: EuchreAction) => void; onBack: () => void; onNext: () => void; onReplay: () => void; onNew: () => void;
+    recommendation?: GuidedHandRecommendation;
   } = $props();
   let selectedTrump = $state<Suit | null>(null);
   let alone = $state(false);
@@ -42,7 +44,9 @@
     ? `${euchreSeatNames[hand.contract.maker]} called ${suitSymbol(hand.contract.trump)}${hand.contract.alone ? " alone" : ""}. Makers need 3 tricks.`
     : `Round ${hand.round}. ${euchreSeatNames[hand.dealer]} deals. South is you; North is your partner.`);
   let result = $derived(hand.result);
-  let guidance = $derived(guided && !finished && !review ? euchreGuidance(euchrePosition(hand, 2)) : null);
+  let position = $derived(euchrePosition(hand, 2));
+  let guidance = $derived(guided && !finished && !review ? euchreGuidance(position, selectedCardId, trumpChoice, alone) : null);
+  let guidedReview = $derived(guided && review ? euchreGuidedReview(position) : null);
   $effect(() => { hand.seed; hand.round; selectedTrump = null; alone = false; });
 </script>
 
@@ -87,8 +91,8 @@
       {/if}
       {#if guided}
         <p class="explanation">Your saved match is unchanged.</p>
-        <GuidedTrickRecap moments={euchreRecap(hand)} seatLabels={compassSeatLabels} />
-        <GuidedHandActions {onReplay} {onBack} onIndependentPlay={onNext} />
+        <GuidedTrickRecap moments={euchreGuidedRecap(position)} seatLabels={compassSeatLabels} />
+        <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNext} />
       {:else}<div class="action-row">
         {#if !gameOver}<button class="secondary-action" onclick={onReplay} type="button">Replay hand</button>{/if}
         <button class="primary-action" onclick={gameOver ? onNew : onNext} type="button">{gameOver ? "New game" : "Next hand"}</button>
@@ -97,7 +101,8 @@
       {#if guided}
         <ExerciseFeedback coach="barbu" reserveSpace eyebrow={review ? "Trick review" : "Your turn"} title={review ? "Read the trick" : "Choose your move"}
           result={review ? euchreTrickFeedback(hand) : `Rule: ${guidance?.rule}`}
-          explanation={review ? "The winner leads next. Makers need at least three tricks; defenders try to stop them." : `Tactic: ${guidance?.tip}`} />
+          explanation={review ? `${guidedReview?.choice} ${guidedReview?.goal}` : `Tactic: ${guidance?.tip}`}
+          outcome={guidedReview?.next} />
       {:else}<p class="result euchre-prompt" aria-live="polite">{review ? euchreTrickFeedback(hand) : euchreTurnPrompt(hand)}</p>{/if}
       <div class="calling-controls">
         {#if calling}
@@ -200,5 +205,20 @@
   :global(.app-shell.fixed-play-screen .euchre-play-surface.flow-play .play-board-region .table-card) {
     height: calc(var(--table-card-face-width) * 1.4);
     min-height: 0;
+  }
+  @media (max-height: 650px) {
+    :global(.app-shell.fixed-play-screen .table-play-surface.euchre-play-surface.flow-play.compact-play.stable-feedback) {
+      --flow-feedback-height: 72px;
+    }
+    :global(.euchre-play-surface.flow-play > .play-board-region) { min-height: 140px; flex-basis: 140px; }
+    .upcard, .upcard-face { width: 52px; }
+    .calling-table { padding: 8px; }
+    :global(.app-shell.fixed-play-screen .euchre-play-surface.flow-play .play-board-region .card-table.compass-table) {
+      --table-card-face-width: 22px;
+    }
+    :global(.app-shell.fixed-play-screen .euchre-play-surface.flow-play .play-board-region .cardholder) {
+      height: calc(var(--table-card-face-width) * 1.4 + 30px);
+      grid-template-rows: calc(var(--table-card-face-width) * 1.4) 20px;
+    }
   }
 </style>

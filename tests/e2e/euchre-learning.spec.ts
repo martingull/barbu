@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { euchreTopics } from "../../src/games/euchre";
-import { euchreLearningSteps, euchreExerciseChoices } from "../../src/lessons/euchre/exercises";
+import { euchreLearningSteps, euchreExerciseChoices, continueEuchreLinkedSteps } from "../../src/lessons/euchre/exercises";
 import { euchreRecommendedChoice } from "../../src/domain/euchreLearning";
 import { euchreSaveKey, restoreEuchreSession } from "../../src/persistence/euchreSave";
 import { euchreComplete, euchrePosition } from "../../src/domain/euchreSession";
@@ -11,7 +11,7 @@ import { suitSymbol } from "../../src/presentation/cardDisplay";
 const learn = "/?preview=euchre&tab=learn&seed=1";
 async function choose(page: Page, step: ReturnType<typeof euchreLearningSteps>[number], answer = euchreRecommendedChoice(step)) {
   const choices = euchreExerciseChoices(step), label = choices.find(choice => choice.id === answer)!.label;
-  if (step.kind === "call" || step.kind === "score") await page.getByLabel("Euchre answer choices", { exact: true }).getByRole("button", { name: label, exact: true }).click();
+  if (!["bower", "follow", "discard", "partner"].includes(step.kind)) await page.getByLabel("Euchre answer choices", { exact: true }).getByRole("button", { name: label, exact: true }).click();
   else {
     const card = step.hand.find(card => card.id === answer)!;
     await page.getByLabel("Your Euchre exercise hand", { exact: true }).getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();
@@ -29,7 +29,7 @@ async function expectFits(page: Page) {
   }
 }
 
-test("Euchre completes all six topics, records review and hands off to Play", async ({ page }) => {
+test("Euchre completes all nine topics, records review and hands off to Play", async ({ page }) => {
   test.setTimeout(60000);
   await page.setViewportSize({ width: 320, height: 568 });
   const errors: string[] = [];
@@ -37,11 +37,18 @@ test("Euchre completes all six topics, records review and hands off to Play", as
   await page.goto(learn);
   for (const topic of euchreTopics) {
     await page.locator(`[data-skill="${topic.id}"] .lesson-topic`).click();
-    for (const [index, step] of euchreLearningSteps(topic.action).entries()) {
+    if (topic.action === "first-trick") {
+      await page.getByRole("button", { name: "See example", exact: true }).click();
+      await page.getByRole("button", { name: "Try cards", exact: true }).click();
+    }
+    let steps = euchreLearningSteps(topic.action);
+    for (let index = 0; index < steps.length; index++) {
+      const step = steps[index];
       await expect(page.getByLabel("Euchre exercise", { exact: true })).toBeVisible();
       await expectFits(page);
       const board = await page.locator(".play-board-region").count() ? await page.locator(".play-board-region").boundingBox() : null;
       await choose(page, step);
+      steps = continueEuchreLinkedSteps(steps, index, euchreRecommendedChoice(step));
       await expect(page.locator(".coach-feedback")).toContainText("Good");
       if (board) expect(Math.abs((await page.locator(".play-board-region").boundingBox())!.height - board.height)).toBeLessThanOrEqual(1);
       await expectFits(page);
@@ -55,7 +62,7 @@ test("Euchre completes all six topics, records review and hands off to Play", as
     await page.goto(learn);
   }
   await expect(page.getByText("Learning path complete", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("6 / 6 complete");
+  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("9 / 9 complete");
   await page.getByRole("tab", { name: "Play", exact: true }).click();
   await page.getByRole("button", { name: "Play Euchre", exact: true }).click();
   await expect(page.getByLabel("Your Euchre hand", { exact: true }).locator(".hand-card")).toHaveCount(5);
@@ -90,7 +97,7 @@ test("Euchre calling lessons contain the upcard and keep guidance beside the pos
 
 test("a wrong Euchre decision adds a different companion and leaves progress incomplete until finished", async ({ page }) => {
   await page.goto(learn);
-  await page.getByRole("button", { name: "Start lesson", exact: true }).click();
+  await page.locator('[data-skill="euchre-bowers"] .lesson-topic').click();
   const first = euchreLearningSteps("bowers")[0];
   await choose(page, first, "AH");
   await expect(page.locator(".coach-feedback")).toContainText("Risky");
@@ -100,7 +107,7 @@ test("a wrong Euchre decision adds a different companion and leaves progress inc
   await choose(page, first.followUp!);
   await page.getByRole("button", { name: "Next decision", exact: true }).click();
   await page.locator("header").getByRole("button", { name: "Table", exact: true }).click();
-  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("0 / 6 complete");
+  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("0 / 9 complete");
 });
 
 test("Euchre rules and lesson explanation use the common reference and course surfaces", async ({ page }) => {
@@ -125,7 +132,14 @@ test("guided Euchre explains every decision, keeps the board stable and does not
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
   await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
   await expect(page.getByLabel("Turn guidance", { exact: true })).toContainText("Rule:");
-  await page.getByRole("button", { name: "Order up", exact: true }).click();
+  if (await page.getByRole("button", { name: "Order up", exact: true }).isVisible()) {
+    await page.getByRole("button", { name: "Order up", exact: true }).click();
+  }
+  if (await page.getByRole("button", { name: "Discard", exact: true }).isVisible()) {
+    await expect(page.getByLabel("Your Euchre hand", { exact: true }).locator("button.legal")).toHaveCount(6);
+    await page.getByLabel("Your Euchre hand", { exact: true }).locator("button.legal").first().click();
+    await page.getByRole("button", { name: "Discard", exact: true }).click();
+  }
   const board = await page.locator(".play-board-region").boundingBox();
   for (let trick = 0; trick < 5; trick++) {
     await expect(page.getByLabel("Turn guidance", { exact: true })).toContainText("Tactic:");
