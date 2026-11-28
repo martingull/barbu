@@ -4,8 +4,9 @@
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
   import FeedbackBreakdown from "../../components/FeedbackBreakdown.svelte";
-  import { dominoLearningPosition } from "../../domain/barbuLearning";
-  import { dominoGuidance } from "./barbuGuidance";
+  import { dominoLearningPosition, dominoLearningRecap, type DominoLearningMove } from "../../domain/barbuLearning";
+  import { dominoGuidance, dominoGuidedMove } from "./barbuGuidance";
+  import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import { formatCardLabel } from "../../presentation/cardDisplay";
   import BarbuSessionResult from "./BarbuSessionResult.svelte";
   import { barbuSessionComplete, barbuSeatTotals, dominoSeatScores, type BarbuSession } from "../../domain/barbuSession";
@@ -17,6 +18,8 @@
   export let dominoHand: DominoHandState;
   export let session: BarbuSession | undefined = undefined;
   export let guided = false;
+  export let guidedMoves: DominoLearningMove[] = [];
+  export let recommendation: GuidedHandRecommendation | undefined = undefined;
   export let dominoSelectedCardId = "";
   export let dominoError = "";
   export let dominoLastMoveReason = "";
@@ -44,7 +47,7 @@
   $: dominoResultTitle = dominoResultHeading(dominoHand);
   $: dominoResultSummary = dominoResultText(dominoHand);
   $: dominoNextOutScore = dominoOrderScores[dominoHand.outOrder.length] ?? -5;
-  $: guidance = guided ? dominoGuidance(dominoLearningPosition(dominoHand)) : null;
+  $: guidance = guided ? dominoGuidance(dominoLearningPosition(dominoHand), dominoSelectedCardId) : null;
   $: dominoMoveReason = dominoSelectedCard ? dominoMoveExplanation(dominoHand, dominoSelectedCard)
     : dominoLastMoveReason || dominoMoveExplanation(dominoHand, undefined);
   function dominoCardClasses(card: Card) {
@@ -156,6 +159,8 @@
                 </div>
               </div>
               {#if guided}
+                <FeedbackBreakdown breakdown={{ label: "Your Domino placements", rows: dominoLearningRecap(guidedMoves)
+                  .map(({ number, move }) => ({ label: `Turn ${number}`, value: dominoGuidedMove(move) })) }} />
                 <FeedbackBreakdown breakdown={{ label: "Domino finishing order", rows: [
                   ...dominoHand.outOrder.map((seat, index) => ({ label: `${index + 1}. ${scoreSeatRunLabel(seat as Seat)}`,
                     value: `${formatSignedScore(dominoScoreMap[seat as Seat])} points` })),
@@ -171,7 +176,7 @@
               title="Place a card"
               result={guidance ? `Rule: ${guidance.rule}` : dominoHand.prompt}
               error={dominoError}
-              explanation={guidance ? `Tactic: ${guidance.tip} ${dominoMoveReason}` : dominoMoveReason}
+              explanation={guidance ? `Tactic: ${guidance.tip}${!dominoSelectedCardId && guidedMoves.length ? ` Last turn: ${dominoGuidedMove(guidedMoves.at(-1)!)}` : ""}` : dominoMoveReason}
             />
 
             <CardChoiceHand
@@ -189,7 +194,7 @@
           {/if}
 
           {#if guided && dominoHand.status === "complete"}
-            <GuidedHandActions {onReplay} {onBack} onIndependentPlay={onNextHand} />
+            <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNextHand} />
           {:else}<div class="action-row">
             {#if dominoHand.status === "complete"}
               <button class="secondary-action" onclick={onBack} type="button">Table</button>
@@ -212,7 +217,7 @@
               </button>
               <button
                 class="primary-action"
-                disabled={!dominoDefaultPlayableCard}
+                disabled={!dominoDefaultPlayableCard || (guided && !!dominoSelectedCardId && !dominoLegalCardIds.has(dominoSelectedCardId))}
                 onclick={onPlace}
                 type="button"
               >

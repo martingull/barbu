@@ -57,11 +57,16 @@
 {:else if route === "hand" && practice}
   <BarbuPracticeHand initialContract={practice.contract} initialSeed={practice.seed} nextSeed={services.nextSeed}
     guided={practice.guided} onBack={practice.guided ? () => leaveGuided("learn") : table}
-    onIndependentPlay={() => leaveGuided("play")} />
+    onIndependentPlay={() => leaveGuided("play")}
+    onLesson={action => {
+      const step = barbuDef.learnSteps.find(step => step.lessonId === action);
+      if (step) learn({ kind: "step", id: step.id });
+    }} />
 {:else if $feature.view === "hand"}
   <BarbuPlay {feature} onBack={table} onStandaloneHand={standalone} />
 {:else}
   <GameLearning {...services} definition={barbuDef} gameName="Barbu" tab={$feature.tab} {entry} {lessonEntries}
+    onEntryConsumed={() => { entry = undefined; }}
     onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
     resources={[
       { id: "review-results", title: "Review results", summary: "Return to your previous contract decisions.", onClick: () => { route = "review"; } },

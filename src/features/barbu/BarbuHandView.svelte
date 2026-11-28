@@ -9,6 +9,7 @@
   import { barbuGuidance, barbuGuidedReview } from "./barbuGuidance";
   import BarbuSessionResult from "./BarbuSessionResult.svelte";
   import type { FullHandState } from "../../domain/types";
+  import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import { barbuSessionComplete, barbuSeatTotals, type BarbuSession } from "../../domain/barbuSession";
   import { fullHandContracts } from "../../domain/contractRegistry";
   import { contractScoreMeta } from "../../domain/contractScoring";
@@ -17,10 +18,11 @@
     fullHandResultText, fullHandBestTrickLabel, fullHandWorstTrickLabel, formatHandValue } from "./barbuPresentation";
 
   let { hand, session, reviewCount = 0, selectedCardId = "", error = "", dealing = false, guided = false,
-    onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, onReplayWeakest, onNewGame }: {
+    onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, onReplayWeakest, onNewGame, recommendation }: {
     hand: FullHandState; session?: BarbuSession; reviewCount?: number; selectedCardId?: string; error?: string; dealing?: boolean; guided?: boolean;
     onBack: () => void; onSelect: (cardId: string) => void; onPlay: () => void; onNextTrick: () => void;
     onNextHand: () => void; onReplay: () => void; onReplayWeakest?: () => void; onNewGame?: () => void;
+    recommendation?: GuidedHandRecommendation;
   } = $props();
   let complete = $derived(hand.status === "complete");
   let runComplete = $derived(session ? barbuSessionComplete(session) : false);
@@ -31,7 +33,7 @@
     : complete ? hand.completedTricks.at(-1)?.cards ?? [] : []));
   let legal = $derived(new Set(hand.legalCardIds));
   let position = $derived(barbuLearningPosition(hand));
-  let guidance = $derived(guided ? barbuGuidance(position) : null);
+  let guidance = $derived(guided ? barbuGuidance(position, selectedCardId) : null);
   let guidedReview = $derived(guided && review ? barbuGuidedReview(position, reviewCount) : null);
   let statusLabel = $derived(runComplete ? "Game complete" : session
     ? `Contract ${fullHandContracts.indexOf(hand.contract) + 1} of ${fullHandContracts.length}`
@@ -103,7 +105,7 @@
         isPressed={card => selectedCardId === card.id} onSelect={card => onSelect(card.id)} />
     {/if}
     {#if error && (complete || review)}<p class="error" role="alert">{error}</p>{/if}
-    {#if guided && complete}<GuidedHandActions {onReplay} {onBack} onIndependentPlay={onNextHand} />{:else}
+    {#if guided && complete}<GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNextHand} />{:else}
     <div class="action-row">
       <button class="secondary-action" onclick={onBack} type="button">Table</button>
       {#if complete}

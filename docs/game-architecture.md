@@ -103,7 +103,15 @@ cards and recommends a registered, system-aware lesson without changing a save o
 awarding progress. When North declares and South is dummy, coaching explicitly
 describes the existing practice-table exception: North plays automatically while
 the learner selects South dummy's cards; at a club, declarer directs dummy.
-Barbu and the remaining guided games have not yet received this pass.
+Barbu's six trick-taking contracts also reuse the selected-trick helper, with
+contract scoring determining whether taking a trick is a penalty or a reward.
+No Last Two advice distinguishes the score-free early tricks from tricks 12 and
+13. Domino uses its own public-layout helper to explain which held cards a legal
+placement immediately unblocks; it never predicts opponents' concealed cards.
+Its unsaved teaching log records actual placements before opponents advance and
+supplies a short recap. Both kinds of guided hand recommend the matching existing
+lesson via registry metadata, without awarding credit or changing the saved
+seven-contract training session. The remaining guided games await this pass.
 Coached card decisions can opt into `TablePlaySurface.stableFeedback` paired with
 `ExerciseFeedback.reserveSpace`. This reserves a viewport-responsive feedback
 height plus the hand/action area across turns and reviews. Longer text scrolls

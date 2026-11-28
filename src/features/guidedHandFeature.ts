@@ -17,7 +17,7 @@ export function createGuidedLearningNavigation(nextSeed: () => number, onTable: 
 
 export function guidedLessonRecommendation(steps: readonly LearnPathStep[], suggestion: { action: string; summary: string },
   onLesson?: (action: string) => void): GuidedHandRecommendation | undefined {
-  const step = steps.find(step => (step.exerciseAction ?? step.action) === suggestion.action);
+  const step = steps.find(step => (step.exerciseAction ?? step.action) === suggestion.action || step.lessonId === suggestion.action);
   return step && onLesson ? { label: `Practise ${step.title}`, summary: suggestion.summary,
     onOpen: () => onLesson(suggestion.action) } : undefined;
 }

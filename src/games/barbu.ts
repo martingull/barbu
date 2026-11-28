@@ -21,8 +21,9 @@ export const barbuDef: GameDefinition<BarbuLearnPathAction | BarbuPracticeAction
       pathEyebrow: "Training path",
       pathTitle: "Learn the Barbu table",
       progressAriaLabel: "Barbu course progress",
-      nextSummary: "Return to the next short card decision.",
-      completeSummary: "Look over the first Barbu table before another pass."
+      nextSummary: "Learn each contract's goal in short card decisions, then try it in a guided hand.",
+      completeSummary: "Try a guided contract or play the seven-contract training session without guidance.",
+      guidedHandGoal: "Choose one contract. See what your selected card does, review the result, then revisit its lesson or play without guidance."
     },
     tabIntros: {
       learn: {
