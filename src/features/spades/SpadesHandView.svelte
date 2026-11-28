@@ -5,6 +5,7 @@
   import GameResult from "../../components/GameResult.svelte";
   import SpadesBids from "./SpadesBids.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
+  import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import SpadesGuidedRecap from "./SpadesGuidedRecap.svelte";
   import { spadesLearningPosition } from "../../domain/spadesLearning";
   import { spadesGuidance, spadesGuidedReview } from "./spadesGuidance";
@@ -13,12 +14,13 @@
   import { spadesTrickFeedback } from "./spadesFeedback";
   import { partnershipTrickCounts } from "../../domain/trickTakingScore";
   import { spadesBidLabel, spadesResultCopy } from "./spadesPresentation";
-  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, onBid, onToggleBids, onStartPlay }: {
+  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, onBid, onToggleBids, onStartPlay, recommendation }: {
     guided?: boolean;
     session: SpadesSession; selectedCardId: string; error: string; dealing: boolean;
     onBack: () => void; onSelect: (id: string) => void; onPlay: () => void;
     onNextTrick: () => void; onNextHand: () => void; onReplay: () => void;
     onBid: (bid: number) => void; onToggleBids: () => void; onStartPlay: () => void;
+    recommendation?: GuidedHandRecommendation;
   } = $props();
   let hand = $derived(session.fullHand);
   let complete = $derived(hand.status === "complete");
@@ -36,7 +38,7 @@
   let settlement = $derived(spadesSessionSettlement(session));
   let matchComplete = $derived(spadesSessionComplete(session));
   let result = $derived(spadesResultCopy(settlement.result, settlement.scores, matchComplete));
-  let guidance = $derived(guided ? spadesGuidance(spadesLearningPosition(session)) : null);
+  let guidance = $derived(guided ? spadesGuidance(spadesLearningPosition(session), selectedCardId) : null);
   let guidedReview = $derived(guided && review ? spadesGuidedReview(hand.completedTricks.slice(0, session.fullHandReviewTrickCount), session.bids) : null);
 </script>
 
@@ -106,7 +108,7 @@
     {/if}
     {#if error && (complete || review || (opening && session.openingPanel === "bid"))}<p class="outcome warning">{error}</p>{/if}
     {#if guided && complete}
-      <GuidedHandActions {onReplay} {onBack} onIndependentPlay={onNextHand} />
+      <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNextHand} />
     {:else}<div class="action-row">
       <button class="secondary-action" onclick={onBack} type="button">Table</button>
       {#if complete}

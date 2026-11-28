@@ -1,0 +1,117 @@
+import { expect, test } from "@playwright/test";
+import { planLearningReview, recordLearningReview, type ReviewSkill } from "../../src/domain/learningReview";
+import { needsLearningReview, recordLearningAttempt, type LearningEvidence } from "../../src/domain/learningEvidence";
+import { normalizeLearningEvidence } from "../../src/persistence/learningEvidence";
+import { heartsDef } from "../../src/games/hearts";
+import { ginDefinitionFor } from "../../src/games/ginRummy";
+import { heartsReviewAdapter, heartsPassReviewStep } from "../../src/lessons/hearts/review";
+import { heartsPassingSteps, heartsPracticeSteps } from "../../src/lessons/hearts/exercises";
+import { ginReviewAdapter, ginReviewStep } from "../../src/lessons/gin-rummy/review";
+import { ginLearningSteps, ginExerciseChoices, ginExerciseAnswer, advanceGinLearningSession } from "../../src/lessons/gin-rummy/exercises";
+import { defaultGinSettings, type GinSettings } from "../../src/domain/ginRummyRules";
+import { createLearningSession, checkLearningAnswer } from "../../src/domain/learningSession";
+import { evaluateHeartsPass } from "../../src/domain/heartsPractice";
+import { drillDecision } from "../../src/lessons/drillDecision";
+
+const skills: ReviewSkill[] = [
+  { id: "first", action: "a", title: "First skill", positions: 3 },
+  { id: "second", action: "b", title: "Second skill", positions: 3 },
+  { id: "other", action: "c", title: "Other skill", positions: 3 }
+];
+const weak = { attempts: 2, correct: 1, total: 3 };
+
+test("review selects only evidenced, completed weak skills and mixes at most five positions", () => {
+  expect(planLearningReview(skills, {}, { first: true })).toEqual([]);
+  expect(planLearningReview(skills, { first: weak }, {})).toEqual([]);
+  expect(planLearningReview(skills, { first: { ...weak, correct: 3 } }, { first: true })).toEqual([]);
+  const evidence = { first: weak, second: { ...weak, correct: 0 }, other: weak };
+  const plan = planLearningReview(skills, evidence, { first: true, second: true });
+  expect(plan).toHaveLength(5);
+  expect(plan.map(decision => decision.skillId)).toEqual(["second", "first", "second", "first", "second"]);
+  expect(new Set(plan.map(decision => `${decision.skillId}:${decision.position}`)).size).toBe(5);
+  expect(planLearningReview(skills, { first: weak }, { first: true })).toHaveLength(3);
+  expect(planLearningReview([{ ...skills[0], positions: 1 }], { first: weak }, { first: true })).toEqual([]);
+  expect(planLearningReview([skills[0], skills[0]], { first: weak }, { first: true })).toHaveLength(3);
+});
+
+test("a completed review preserves lesson scores and other games, and a new lesson reopens review", () => {
+  const evidence = Object.freeze({ first: Object.freeze({ ...weak }), other: Object.freeze({ ...weak }) });
+  const plan = planLearningReview(skills, evidence, { first: true });
+  const results = plan.map(decision => ({ ...decision, clean: true }));
+  const reviewed = recordLearningReview(evidence, results);
+  expect(reviewed.first).toEqual({ ...weak, review: { attempts: 1, correct: 3, total: 3, nextPosition: 3 } });
+  expect(reviewed.other).toBe(evidence.other);
+  expect(needsLearningReview(reviewed.first)).toBe(false);
+  expect(planLearningReview(skills, reviewed, { first: true })).toEqual([]);
+  expect(recordLearningReview(reviewed, results)).toEqual(reviewed);
+  expect(recordLearningReview({}, results)).toEqual({});
+  expect(recordLearningReview(evidence, results.slice(0, 2))).toBe(evidence);
+  const nextLesson = recordLearningAttempt(reviewed, "first", [{ clean: false }]);
+  expect(nextLesson.first.attempts).toBe(3);
+  expect(nextLesson.first.review).toBeUndefined();
+  expect(needsLearningReview(nextLesson.first)).toBe(true);
+  expect(recordLearningReview(nextLesson, results)).toEqual(nextLesson);
+});
+
+test("missed review goals remain available and positions rotate on the next complete attempt", () => {
+  const five = [{ ...skills[0], positions: 5 }, skills[1]];
+  const evidence = { first: weak, second: weak };
+  const plan = planLearningReview(five, evidence, { first: true, second: true });
+  const reviewed = recordLearningReview(evidence, plan.map(decision => ({ ...decision, clean: decision.skillId === "second" })));
+  expect(needsLearningReview(reviewed.first)).toBe(true);
+  const next = planLearningReview(five, reviewed, { first: true, second: true });
+  expect(next).toHaveLength(5);
+  expect(next.map(decision => decision.skillId)).toEqual(Array(5).fill("first"));
+  expect(next.map(decision => decision.position)).toEqual([3, 4, 0, 1, 2]);
+});
+
+test("legacy evidence round trips and invalid optional review data cannot erase a weak lesson", () => {
+  const review = { attempts: 1, correct: 2, total: 3, nextPosition: 3 };
+  const saved = { version: 1, skills: { first: { ...weak, review }, other: weak } };
+  expect(normalizeLearningEvidence(saved)).toEqual(saved);
+  for (const bad of [null, {}, { ...review, total: 0 }, { ...review, total: 6 }, { ...review, correct: 4 },
+    { ...review, attempts: -1 }, { ...review, nextPosition: 1 }, { ...review, nextPosition: Infinity }]) {
+    const restored = normalizeLearningEvidence({ version: 1, skills: { first: { ...weak, review: bad } } });
+    expect(restored?.skills.first).toEqual(weak);
+    expect(needsLearningReview(restored?.skills.first)).toBe(true);
+  }
+});
+
+test("Hearts review uses independently answered companions and the existing graders", () => {
+  for (const topic of heartsDef.learnSteps) for (let position = 0; position < heartsReviewAdapter.positions[topic.action]; position++) {
+    const decision = { skillId: topic.id, title: topic.title, action: topic.action, position, lessonAttempt: 1, reviewAttempt: 0 };
+    for (const seed of [0, 7, 19]) {
+      const exercise = heartsReviewAdapter.load(decision, seed);
+      if ("trick" in exercise) {
+        expect(exercise.followUp).toBeUndefined();
+        expect(exercise.teaching).toEqual({ stage: "independent" });
+        expect(exercise.trick.hand.some(card => drillDecision(exercise, card).result.clean)).toBe(true);
+        if (topic.action === "avoid") expect(exercise.scenarioId).not.toBe(heartsPracticeSteps(seed, "avoid-hearts")[position].scenarioId);
+      } else {
+        const passing = heartsPassReviewStep(exercise.seed, exercise.position);
+        expect(passing.followUp).toBeUndefined();
+        expect(passing.teaching).toEqual({ stage: "independent" });
+        expect(passing.playerHand).not.toEqual(heartsPassingSteps(seed)[position].playerHand);
+        expect(evaluateHeartsPass(passing, passing.recommendedPass.map(card => card.id)).outcomeKind).toBe("good");
+      }
+    }
+  }
+});
+
+test("Gin review covers all seven topics and both profiles, including independent turn stages", () => {
+  for (const settings of [defaultGinSettings, { profile: "american" } as GinSettings]) {
+    const definition = ginDefinitionFor(settings);
+    for (const topic of definition.learnSteps) for (let position = 0; position < ginReviewAdapter.positions[topic.action]; position++) {
+      const step = ginReviewStep(topic.action, position, settings);
+      expect(step.settings).toEqual(settings);
+      expect(step.hand).not.toEqual(ginLearningSteps(topic.action, settings)[position].hand);
+      expect(step.followUp).toBeUndefined();
+      expect(step.teaching).toEqual({ stage: "independent" });
+      const correct = ginExerciseChoices(topic.action, step).find(choice => ginExerciseAnswer(topic.action, step, choice.id).good);
+      expect(correct).toBeDefined();
+      expect(ginExerciseAnswer(topic.action, step, correct!.id).illegal).not.toBe(true);
+      const session = checkLearningAnswer(createLearningSession<typeof step, { clean: boolean }, object>([step]), { clean: true }, {});
+      expect(advanceGinLearningSession(session, correct!.id).phase).toBe("complete");
+    }
+  }
+});

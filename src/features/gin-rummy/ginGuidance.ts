@@ -1,8 +1,8 @@
 import { bestMeldLayout } from "../../domain/rummyMelds";
 import { ginDiscardChoices, type GinObservation } from "../../domain/ginRummyPolicy";
 import { defaultGinSettings, ginRulesFor, type GinSettings } from "../../domain/ginRummyRules";
-import type { GinGuidedMoment } from "../../domain/ginRummyLearning";
-import { formatCardText } from "../../presentation/cardDisplay";
+import { ginLearningDiscard, ginLearningRecommendation, type GinGuidedMoment, type GinGuidedSession } from "../../domain/ginRummyLearning";
+import { formatCardLabel, formatCardList, formatCardText } from "../../presentation/cardDisplay";
 import { formatRummyMeld } from "../../presentation/rummyDisplay";
 
 export function ginGuidance(position: GinObservation, selected: string, settings: GinSettings = defaultGinSettings) {
@@ -11,12 +11,11 @@ export function ginGuidance(position: GinObservation, selected: string, settings
   const melds = layout.melds.length ? layout.melds.map(formatRummyMeld).join("; ") : "None yet";
   const facts = `Deadwood: ${layout.points} with ${position.hand.length} cards. Melds: ${melds}.`;
   if (position.phase === "discard") {
-    const choices = ginDiscardChoices(position.hand, position.blockedDiscard, position.opponentKnown);
-    const preview = choices.find(choice => choice.card.id === selected);
+    const preview = ginLearningDiscard(position, selected);
     const rule = `Discard one card. ${position.blockedDiscard ? "You cannot discard the upcard you just took. " : ""}Knock at ${ginRules.knockLimit} deadwood or less; gin needs zero.`;
-    const tip = preview ? `Discarding ${formatCardText(preview.card.label)} leaves ${preview.layout.points} deadwood. ${preview.layout.points === 0
+    const tip = preview ? `Discarding ${formatCardText(preview.card.label)} leaves ${preview.points} deadwood. ${ginDiscardExplanation(preview)} ${preview.points === 0
       ? `You can go gin for ${ginRules.ginBonus} extra points; Barbu cannot lay off cards.`
-      : preview.layout.points <= ginRules.knockLimit ? "You may knock, but Barbu can lay off and might undercut."
+      : preview.points <= ginRules.knockLimit ? "You may knock, but Barbu can lay off and might undercut."
       : "Keep playing; this is too much deadwood to knock."}`
       : selected === position.blockedDiscard && selected ? "Keep the upcard you just took and choose another card."
       : "Compare your discards: protect sets and runs, and reduce unmelded points.";
@@ -27,9 +26,20 @@ export function ginGuidance(position: GinObservation, selected: string, settings
     : "Draw one card from stock or take the face-up upcard, then discard.";
   const best = position.upcard && !position.forcedStock
     ? ginDiscardChoices([...position.hand, position.upcard], position.upcard.id)[0] : undefined;
-  const tip = best ? `${formatCardText(position.upcard!.label)} can leave ${best.layout.points} deadwood after another card is discarded, compared with ${layout.points} now. The stock card is unknown.`
+  const tip = best ? `${formatCardText(position.upcard!.label)} can leave ${best.layout.points} deadwood after another card is discarded, compared with ${layout.points} now. ${best.layout.melds.some(meld => meld.cards.some(card => card.id === position.upcard!.id))
+    ? "The upcard fits a completed meld in that arrangement. " : "That arrangement does not put the upcard in a completed meld. "}The stock card is unknown.`
     : "The stock card is unknown. After drawing, look for sets and runs before choosing a discard.";
   return { rule, tip, facts };
+}
+
+function ginDiscardExplanation(discard: NonNullable<ReturnType<typeof ginLearningDiscard>>) {
+  const reasons: string[] = [];
+  if (discard.meld) reasons.push(`${formatCardLabel(discard.card)} belongs to the ${formatRummyMeld(discard.meld)} ${discard.meld.kind}; discarding it changes that combination.`);
+  else if (discard.connections.length) reasons.push(`It connects with ${formatCardList(discard.connections)}; discarding it gives up those possible combinations.`);
+  else reasons.push("It has no matching rank or nearby same-suit card in your current hand.");
+  if (discard.opponentConnections.length) reasons.push(`Barbu has publicly taken ${formatCardList(discard.opponentConnections)}; this related discard might help Barbu.`);
+  if (discard.alternative) reasons.push(`${formatCardLabel(discard.alternative.card)} can leave ${discard.alternative.points} deadwood instead. Lower deadwood is one consideration, not a guarantee of the best long-term play.`);
+  return reasons.join(" ");
 }
 
 export function ginGuidedReview(moment: GinGuidedMoment) {
@@ -42,5 +52,18 @@ export function ginGuidedReview(moment: GinGuidedMoment) {
     explanation: `Deadwood: ${moment.before} with 10 cards, now ${moment.after} with 11. This is not your final count: discard next.${moment.action.source === "discard" ? " You must keep the upcard this turn." : ""}`
   };
   return { title: `You discarded ${card}${moment.action.knock ? moment.after === 0 ? " and went gin" : " and knocked" : ""}.`,
-    explanation: `Deadwood: ${moment.before} with 11 cards, ${moment.after} with 10 after your discard.${!moment.action.knock ? " The hand continues unless Barbu knocks or the stock runs out." : ""}` };
+    explanation: `Deadwood: ${moment.before} with 11 cards, ${moment.after} with 10 after your discard.${moment.discard ? ` ${ginDiscardExplanation(moment.discard)}` : ""}${!moment.action.knock ? " The hand continues unless Barbu knocks or the stock runs out." : ""}` };
+}
+
+export function ginGuidedRecommendation(state: GinGuidedSession) {
+  const action = ginLearningRecommendation(state);
+  const summaries = {
+    settlement: "Your knock was undercut. Explore layoffs and ties; a legal knock is not a guaranteed win.",
+    gin: "You went gin. Practise finding a final discard that leaves all ten cards in melds.",
+    knock: "You knocked in this hand. Revisit the difference between being allowed to knock and deciding whether to keep playing.",
+    melds: "You discarded a card from a current meld arrangement. Explore competing sets and runs; changing a meld can sometimes help.",
+    turn: "A different legal discard could have left fewer deadwood points on one turn. Compare the draw, discard and final count together.",
+    draw: "Compare a visible upcard with the unknown stock, then check what your hand would look like after discarding."
+  };
+  return { action, summary: summaries[action] };
 }

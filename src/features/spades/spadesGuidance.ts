@@ -1,7 +1,8 @@
 import { suggestedSpadesBidForCards } from "../../domain/spadesBidding";
 import { spadesHaveBeenBroken } from "../../domain/trickTakingHand";
 import { spadesBooksForSide, spadesTrickCounts, spadesPlayerSideSeats } from "../../domain/spadesScoring";
-import { spadesLearningTrick, type SpadesLearningPosition } from "../../domain/spadesLearning";
+import { spadesLearningTrick, spadesLearningRecommendation, type SpadesLearningPosition } from "../../domain/spadesLearning";
+import { trickLearningSelection } from "../../domain/trickTakingLearning";
 import { trickWinner } from "../../domain/trickTakingRules";
 import type { CompletedHandTrick } from "../../domain/types";
 import { formatCardLabel } from "../../presentation/cardDisplay";
@@ -10,12 +11,12 @@ import { spadesTrickFeedback } from "./spadesFeedback";
 import type { SpadesBidState } from "../../domain/spadesBidding";
 
 const suits = { C: "clubs", D: "diamonds", H: "hearts", S: "spades" };
-export function spadesGuidance(position: SpadesLearningPosition) {
+export function spadesGuidance(position: SpadesLearningPosition, selectedId = "") {
   const { playerHand, currentTrick, completedTricks, bids } = position;
   if (!position.playStarted) {
     const estimate = suggestedSpadesBidForCards(playerHand);
     return { rule: "Bid expected tricks. You and Barbu combine bids; nil (0) means no tricks for you. Bids need not total 13.",
-      tip: `Estimate: ${estimate === 0 ? "nil" : estimate}, from aces, protected kings, high and long spades. Not a guarantee. ${bids.You === 0 && estimate > 0 ? "Your likely winners make nil risky. " : ""}Nil scores +100 if kept, -100 if broken.` };
+      tip: `Estimate: ${estimate === 0 ? "nil" : estimate}, from aces, protected kings, high and long spades. Not a guarantee. Your bid: ${bids.You === 0 ? "nil" : bids.You}. ${bids.You === 0 && estimate > 0 ? "Your likely winners make nil risky. " : bids.You > estimate ? "You have bid above that estimate; you will need extra tricks beyond the likely winners. " : bids.You > 0 && bids.You < estimate ? "You have bid below that estimate; extra tricks may become bags. " : ""}Nil scores +100 if kept, -100 if broken.` };
   }
   const lead = currentTrick[0]?.card;
   const rule = lead ? playerHand.some(card => card.suit === lead.suit)
@@ -30,12 +31,29 @@ export function spadesGuidance(position: SpadesLearningPosition) {
   const target = books.bid;
   const needed = `${target - books.won} ${target - books.won === 1 ? "bid trick" : "bid tricks"}`;
   const winner = trickWinner(currentTrick, "S");
-  const tip = bids.You === 0 && ownTricks === 0 ? "Your nil is intact. Follow suit, but look for a card that will not win. Later players may change the winner."
+  let tip = bids.You === 0 && ownTricks === 0 ? "Your nil is intact. Follow suit, but look for a card that will not win. Later players may change the winner."
     : bids.Tutor === 0 && partnerTricks === 0 ? "Barbu's nil is intact. Cover partner's winning card when you legally can; protecting nil can be worth an extra bag."
     : books.won >= target ? `Your side has covered its bid of ${target}. Further tricks add bags; avoid unnecessary winners. Ten accumulated bags cost 100 points.`
     : bids.You === 0 && ownTricks > 0 ? `Barbu still needs ${needed}. Your winners cannot fulfil that bid; keep partner's winning card ahead when possible.`
     : winner?.seat === "Tutor" ? "Barbu is currently winning. Saving your high card may leave your side another winner later; cards still to come can change this trick."
     : `Your side still needs ${needed}. Consider a low winning card, keeping stronger cards for later. Winning is a tactic, not a requirement.`;
+  const selection = trickLearningSelection(position, selectedId, "S");
+  if (selection) {
+    const { card, winner: next, last, playerLed, trumped } = selection;
+    const label = formatCardLabel(card);
+    const result = playerLed ? `${label} starts a ${suits[card.suit]} trick; the later cards decide who wins.`
+      : `${label} leaves ${scoreSeatLabel(next.seat)} ${last ? "winning" : "ahead so far"} with ${formatCardLabel(next.card)}${trumped ? " (trump)" : " in the led suit"}.${last ? "" : " Later players may change the winner."}`;
+    const ownWin = !playerLed && next.seat === "You";
+    const partnerWin = !playerLed && next.seat === "Tutor";
+    const goal = bids.You === 0 && ownTricks === 0
+      ? ownWin ? "Taking this trick would break your nil, even if your side needs books." : "Your aim is still to avoid taking a trick yourself."
+      : bids.Tutor === 0 && partnerTricks === 0 && partnerWin ? "Barbu's nil would be at risk; cover partner's card if a legal winning card is available."
+      : ownWin && bids.You === 0 ? "Your nil has already failed: this winner would add a bag, not a book toward Barbu's bid."
+      : books.won >= target ? "Your side has covered its bid; further tricks add bags unless they protect nil."
+      : partnerWin && bids.Tutor === 0 ? "Barbu's failed-nil tricks add bags, not books toward your bid."
+      : `Your side still needs ${needed}; ${ownWin || partnerWin ? "a positive bidder's winner would help" : "preserve cards that can help fulfil the bid"}.`;
+    tip = `${goal} ${result}`;
+  }
   return { rule, tip: `${bids.You === 0 && ownTricks > 0 ? "Your nil has failed (-100); your tricks are bags, not books toward Barbu's bid. " : bids.Tutor === 0 && partnerTricks > 0 ? "Barbu's nil has failed; those tricks are bags, not books toward your bid. " : ""}${tip}` };
 }
 export function spadesGuidedReview(tricks: CompletedHandTrick[], bids: SpadesBidState) {
@@ -46,6 +64,18 @@ export function spadesGuidedReview(tricks: CompletedHandTrick[], bids: SpadesBid
   const name = scoreSeatLabel(winner.seat);
   return { winning: `${name} ${winner.seat === "You" ? "win" : "wins"} with ${formatCardLabel(winner.card)}, ${trumped ? "the highest spade (trump)" : `the highest card in ${suits[lead.card.suit]}`}.`,
     scoring: spadesTrickFeedback(tricks, bids),
-    choice: `${player.seat === lead.seat ? "You led" : player.card.suit === lead.card.suit ? "You followed suit with" : "You played off-suit with"} ${formatCardLabel(player.card)}.`,
+    choice: `${player.seat === lead.seat ? "You led" : player.card.suit === lead.card.suit ? "You followed suit with" : "You played off-suit with"} ${formatCardLabel(player.card)}. ${winner.seat === "You"
+      ? bids.You === 0 ? "Your nil winner counts as a bag, not a book toward partner's bid." : "Your card won a book; whether it was needed depends on your side's bid."
+      : winner.seat === "Tutor" ? bids.Tutor === 0 ? "Barbu won on nil; that trick adds a bag rather than covering your bid." : "Barbu won for your side, so you did not need to win personally."
+      : "The opponents won; a losing trick is not automatically a poor decision when nil or bags matter."}`,
     next: tricks.length === 13 ? "All 13 tricks are played. The hand is scored below." : `${name} ${winner.seat === "You" ? "lead" : "leads"} next.` };
+}
+
+export function spadesGuidedRecommendation(tricks: CompletedHandTrick[], bids: SpadesBidState) {
+  const action = spadesLearningRecommendation(tricks, bids);
+  const summary = action === "nil" ? "Your side played a nil bid. Practise separating personal nil safety from the partnership's positive bid."
+    : action === "bid" ? "Your side fell short of its bid. Revisit estimating winners; missing a bid does not prove the original estimate was unreasonable."
+    : action === "bags" ? "Your side collected extra books. Explore when avoiding a winner helps and when protecting nil is worth a bag."
+    : "Your side covered its bid. Practise connecting bid points, bags and any nil bonus to the hand score.";
+  return { action, summary };
 }

@@ -6,6 +6,7 @@
   import GameResult from "../../components/GameResult.svelte";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
+  import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import GinGuidedRecap from "./GinGuidedRecap.svelte";
   import { ginGuidance, ginGuidedReview } from "./ginGuidance";
   import { ginObservation } from "../../domain/ginRummyPolicy";
@@ -17,10 +18,11 @@
   import { formatCardList, formatCardText } from "../../presentation/cardDisplay";
   import { formatRummyMeld } from "../../presentation/rummyDisplay";
 
-  let { session, selectedCardId, error, guided, onContinue, onSelect, onAction, onBack, onNext, onReplay, onNew }: {
+  let { session, selectedCardId, error, guided, onContinue, onSelect, onAction, onBack, onNext, onReplay, onNew, recommendation }: {
     guided?: GinGuidedSession; onContinue?: () => void;
     session: GinSession; selectedCardId: string; error: string; onSelect: (id: string) => void;
     onAction: (action: GinAction) => void; onBack: () => void; onNext: () => void; onReplay: () => void; onNew: () => void;
+    recommendation?: GuidedHandRecommendation;
   } = $props();
   let hand = $derived(session.hand);
   let ginRules = $derived(ginRulesFor(session.settings));
@@ -117,7 +119,7 @@
         </section>
       {/each}
       {#if guided}
-        <GuidedHandActions {onReplay} {onBack} onIndependentPlay={onNext} />
+        <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNext} />
       {:else}<div class="action-row">
         <button class="secondary-action" onclick={onReplay} type="button">Replay hand</button>
         <button class="primary-action" onclick={gameOver ? onNew : onNext} type="button">{gameOver ? "New game" : "Next hand"}</button>

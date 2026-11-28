@@ -11,8 +11,10 @@
   import type { DrillResult } from "../../lessons/drillDecision";
   import type { DecisionReview } from "../../lessons/decisionReview";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
+  import { heartsPassReviewStep } from "../../lessons/hearts/review";
   let { context }: { context: CustomExerciseContext } = $props();
-  let session = $state(untrack(() => createLearningSession<HeartsPassStep, DrillResult, DecisionReview>(heartsPassingSteps(context.seed))));
+  let session = $state(untrack(() => createLearningSession<HeartsPassStep, DrillResult, DecisionReview>(context.review
+    ? [heartsPassReviewStep(context.seed, context.review.position)] : heartsPassingSteps(context.seed))));
   let heartsPassPracticeStepIndex = $derived(session.index);
   let steps = $derived(session.steps);
   let heartsPassPractice = $derived(steps[heartsPassPracticeStepIndex]);
@@ -61,10 +63,11 @@
   mode="play"
   ariaLabel="Hearts pass practice"
   flowLayout
+  stableFeedback={!!context.review}
   title="Pass three"
-  eyebrow="Hearts practice"
+  eyebrow={context.review ? "Practise what you missed" : "Hearts practice"}
   statusLabel="Exercise"
-  statusValue={`${heartsPassPracticeStepIndex + 1} of ${steps.length}`}
+  statusValue={`${(context.review?.index ?? heartsPassPracticeStepIndex) + 1} of ${context.review?.total ?? steps.length}`}
   tableAriaLabel="Hearts pass practice table"
   tableCards={[]}
   showTable={false}
@@ -92,7 +95,7 @@
   {/snippet}
 
   {#snippet panel()}
-    <ExerciseFeedback coach={context.coach} eyebrow="Before the hand" title={heartsPassPractice.title}
+    <ExerciseFeedback coach={context.coach} eyebrow="Before the hand" title={heartsPassPractice.title} reserveSpace={!!context.review}
       teaching={!heartsPassPracticeChecked ? heartsPassPractice.teaching : undefined}
       breakdown={heartsPassPracticeChecked ? heartsPassBreakdown(heartsPassPractice, heartsPassPracticeSelectedCardIds) : undefined}
       result={heartsPassPracticeChecked ? "" : heartsPassPractice.prompt}
@@ -123,7 +126,8 @@
       <button class="secondary-action" onclick={context.onBack} type="button">Table</button>
       {#if heartsPassPracticeChecked}
         <button class="primary-action" onclick={nextHeartsPassPracticeStep} type="button">
-          {heartsPassPractice.followUp && !heartsPassPracticeGood ? "Try another example" : heartsPassPracticeIsLastStep ? "Finish topic" : "Next pass"}
+          {context.review ? context.review.index === context.review.total - 1 ? "Finish review" : "Next decision"
+            : heartsPassPractice.followUp && !heartsPassPracticeGood ? "Try another example" : heartsPassPracticeIsLastStep ? "Finish topic" : "Next pass"}
         </button>
       {:else}
         <button

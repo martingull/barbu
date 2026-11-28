@@ -1,6 +1,34 @@
-import type { Card, CompletedHandTrick, TableCard } from "./types";
+import type { Card, CompletedHandTrick, FullHandState, Suit, TableCard } from "./types";
 import { heartsPoints, legalHeartsCards } from "./heartsRules";
-import { trickWinner } from "./trickTakingRules";
+import { cardRank, trickWinner } from "./trickTakingRules";
+import { trickLearningSelection } from "./trickTakingLearning";
+
+export type HeartsLearningPosition = Pick<FullHandState,
+  "playerHand" | "legalCardIds" | "currentTrick" | "completedTricks" | "trickNumber">;
+
+export function heartsLearningPass(hand: readonly Card[], selectedIds: readonly string[]) {
+  const selected = hand.filter(card => selectedIds.includes(card.id));
+  const kept = hand.filter(card => !selectedIds.includes(card.id));
+  return {
+    selected,
+    emptiedSuits: (["C", "D", "S"] as Suit[]).filter(suit =>
+      hand.some(card => card.suit === suit) && !kept.some(card => card.suit === suit)),
+    highSpades: kept.filter(card => card.suit === "S" && cardRank(card) >= 12),
+    lowerSpades: kept.filter(card => card.suit === "S" && cardRank(card) < 12),
+    lowExits: kept.filter(card => card.suit !== "H" && cardRank(card) <= 7)
+  };
+}
+
+export function heartsLearningSelection(position: HeartsLearningPosition, selectedId: string) {
+  const selection = trickLearningSelection(position, selectedId);
+  if (!selection) return null;
+  const cards = [...position.currentTrick, { seat: "You" as const, card: selection.card }];
+  return {
+    ...selection,
+    points: cards.reduce((sum, play) => sum + heartsPoints(play.card), 0),
+    contributedPoints: heartsPoints(selection.card)
+  };
+}
 
 // Short teaching positions use the same legality and scoring as a full hand.
 export function heartsLearningDecision(table: TableCard[], hand: Card[], card: Card, identify = false) {
@@ -41,4 +69,15 @@ export function heartsLearningRecap(tricks: readonly CompletedHandTrick[]) {
   return [...new Set([queen, hearts, discard])]
     .filter((moment): moment is typeof moments[number] => moment !== undefined)
     .sort((a, b) => a.number - b.number);
+}
+
+// Recommend a relevant lesson from public events, not a verdict on tactical skill.
+export function heartsLearningRecommendation(tricks: readonly CompletedHandTrick[]) {
+  const facts = tricks.map(heartsLearningTrick).filter(fact => fact !== null);
+  const scoring = facts.filter(fact => fact.points > 0);
+  if (scoring.reduce((sum, fact) => sum + fact.points, 0) === 26 && new Set(scoring.map(fact => fact.winner.seat)).size === 1) return "moon";
+  if (facts.some(fact => fact.queen && fact.winner.seat === "You")) return "queen";
+  if (facts.some(fact => fact.hearts > 0 && fact.winner.seat === "You")) return "avoid";
+  if (facts.some(fact => !fact.followedSuit)) return "object";
+  return "score";
 }

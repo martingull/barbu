@@ -37,6 +37,7 @@
   import type { GuidedCardOutcome } from "./domain/types";
   import { createLearningEvidenceStore } from "./persistence/learningEvidence";
   import { recordLearningAttempt } from "./domain/learningEvidence";
+  import { recordLearningReview, type ReviewResult } from "./domain/learningReview";
   import type { DrillResult } from "./lessons/drillDecision";
   import { formatCardText } from "./presentation/cardDisplay";
 
@@ -158,6 +159,11 @@
   function persistLearningEvidence() {
     try { evidenceStore.write({ version: 1, skills: learningEvidence }); }
     catch { /* Evidence remains available in this session when storage is blocked. */ }
+  }
+
+  function completeLearningReview(results: ReviewResult[]) {
+    learningEvidence = recordLearningReview(learningEvidence, results);
+    persistLearningEvidence();
   }
 
 
@@ -505,7 +511,7 @@
     <HeartsGame feature={heartsFeature} initialEntry={heartsEntry} onEntryConsumed={() => { heartsEntry = undefined; }} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
       onExploreBarbu={() => { openBarbuTable(); barbuFeature.openTable("learn"); }}
       onBack={openCatalog} onReference={() => openReference("hearts")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps}
+      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
       onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
       onSurfaceChange={fixed => { heartsFixedSurface = fixed; }} />
   {:else if appView === "whistFeature"}
@@ -517,7 +523,7 @@
   {:else if appView === "ginFeature"}
     <GinRummyGame feature={ginFeature} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
       onBack={openCatalog} onReference={() => openReference("gin-rummy")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps}
+      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
       onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
       onSurfaceChange={fixed => { ginFixedSurface = fixed; }} />
   {:else if appView === "beloteFeature"}

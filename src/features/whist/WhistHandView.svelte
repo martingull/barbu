@@ -4,6 +4,7 @@
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GameResult from "../../components/GameResult.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
+  import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import WhistGuidedRecap from "./WhistGuidedRecap.svelte";
   import { whistLearningPosition } from "../../domain/whistLearning";
   import { whistGuidance, whistGuidedReview } from "./whistGuidance";
@@ -13,10 +14,11 @@
   import { partnershipTrickCounts } from "../../domain/trickTakingScore";
 
   let { session, selectedCardId, error = "", dealing = false, guided = false,
-    onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay }: {
+    onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, recommendation }: {
     session: WhistSession; selectedCardId: string; error?: string; dealing?: boolean; guided?: boolean;
     onBack: () => void; onSelect: (cardId: string) => void; onPlay: () => void;
     onNextTrick: () => void; onNextHand: () => void; onReplay: () => void;
+    recommendation?: GuidedHandRecommendation;
   } = $props();
   let hand = $derived(session.fullHand);
   let complete = $derived(hand.status === "complete");
@@ -34,7 +36,7 @@
   let turnedVisible = $derived(hand.whistTurnedTrump && hand.completedTricks.length === 0
     && !hand.currentTrick.some(play => play.seat === ["Tutor", "Right", "You", "Left"][hand.whistDealer ?? -1]));
   let position = $derived(whistLearningPosition(hand));
-  let guidance = $derived(guided ? whistGuidance(position) : null);
+  let guidance = $derived(guided ? whistGuidance(position, selectedCardId) : null);
   let guidedReview = $derived(guided && review ? whistGuidedReview(hand.completedTricks.slice(0, session.fullHandReviewTrickCount), position.trump) : null);
 </script>
 
@@ -99,7 +101,7 @@
         isPressed={card => selectedCardId === card.id} onSelect={card => onSelect(card.id)} />
     {/if}
     {#if guided && complete}
-      <GuidedHandActions {onReplay} {onBack} onIndependentPlay={onNextHand} />
+      <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNextHand} />
     {:else}<div class="action-row">
       <button class="secondary-action" onclick={onBack} type="button">Table</button>
       {#if complete}

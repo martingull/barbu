@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { untrack } from "svelte";
+  import { createGuidedLearningNavigation } from "../guidedHandFeature";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
   import HeartsPassing from "./HeartsPassing.svelte";
@@ -10,6 +12,7 @@
   import { heartsLessonTakeaway } from "../../lessons/hearts/takeaways";
   import type { HeartsPracticeFocus } from "../../domain/heartsPractice";
   import { heartsPracticeSteps } from "../../lessons/hearts/exercises";
+  import { heartsReviewAdapter } from "../../lessons/hearts/review";
   import { savedHeartsRunSummary } from "../../persistence/heartsSave";
   import type { FeatureServices, LearningEntry } from "../featureServices";
   import type { HeartsFeature } from "./heartsFeature";
@@ -18,11 +21,14 @@
     feature: HeartsFeature; initialEntry?: LearningEntry; onEntryConsumed?: () => void; onExploreBarbu?: () => void;
   } = $props();
   let learningFixed = $state(false);
-  let guidedSeed = $state<number | null>(null);
-  $effect(() => { services.onSurfaceChange(guidedSeed !== null || $feature.view === "hand" || learningFixed); });
-  function startGuidedHand() { guidedSeed = services.nextSeed(); }
-  function endGuidedHand() { guidedSeed = null; learningFixed = false; feature.openTable("learn"); }
-  function playWithoutGuidance() { guidedSeed = null; learningFixed = false; feature.openTable("play"); }
+  const guided = untrack(() => createGuidedLearningNavigation(() => services.nextSeed(), tab => {
+    learningFixed = false; feature.openTable(tab);
+  }));
+  $effect(() => { services.onSurfaceChange($guided.seed !== null || $feature.view === "hand" || learningFixed); });
+  function consumeEntry() {
+    if ($guided.entry) guided.consumeEntry();
+    else onEntryConsumed?.();
+  }
   const focuses: Record<Exclude<HeartsPracticeAction, "pass">, HeartsPracticeFocus> = {
     first: "first-trick", avoid: "avoid-hearts", queen: "queen-danger", break: "break-hearts", moon: "stop-moon", score: "score-hand"
   };
@@ -39,8 +45,8 @@
   }
 </script>
 
-{#if guidedSeed !== null}
-  <HeartsGuidedHand seed={guidedSeed} onBack={endGuidedHand} onIndependentPlay={playWithoutGuidance} />
+{#if $guided.seed !== null}
+  <HeartsGuidedHand seed={$guided.seed} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
 {:else if $feature.view === "hand" && $feature.session}
   {#if $feature.session.phase === "passing"}
     <HeartsPassing session={$feature.session} error={$feature.error} onBack={() => feature.openTable()}
@@ -52,8 +58,9 @@
   {/if}
 {:else}
   <GameLearning {...services} definition={heartsDef} gameName="Hearts" tab={$feature.tab}
-    onGuidedPlay={startGuidedHand}
-    entry={initialEntry} {onEntryConsumed}
+    reviewAdapter={heartsReviewAdapter}
+    onGuidedPlay={guided.start}
+    entry={$guided.entry ?? initialEntry} onEntryConsumed={consumeEntry}
     onIntroductionComplete={() => services.onCompleteStep(heartsIntroduction.id)}
     introductionRecommendation={onExploreBarbu ? { ...heartsIntroduction.recommendation, onOpen: onExploreBarbu } : undefined}
     onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}

@@ -37,3 +37,14 @@ export function whistLearningRecap(tricks: CompletedHandTrick[], trump: Suit) {
     .sort((a, b) => a - b).map(index => ({ number: index + 1, trick: tricks[index],
       kind: index === firstPoint ? "first-point" : index === firstTrump ? "trump" : "last" }));
 }
+
+export function whistLearningRecommendation(tricks: CompletedHandTrick[], trump: Suit) {
+  const overtookPartner = tricks.some(trick => {
+    const index = trick.cards.findIndex(play => play.seat === "You");
+    return index > 0 && trickWinner(trick.cards.slice(0, index), trump)?.seat === "Tutor"
+      && trickWinner(trick.cards.slice(0, index + 1), trump)?.seat === "You";
+  });
+  if (overtookPartner) return "follow";
+  if (tricks.some(trick => whistLearningTrick(trick, trump)?.trumped)) return "trump";
+  return "odd";
+}

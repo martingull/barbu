@@ -14,6 +14,13 @@ export function normalizeLearningEvidence(value: unknown): SavedEvidence | null 
       !Number.isSafeInteger(skill.total) || skill.total < 1 || !Number.isSafeInteger(skill.correct) ||
       skill.correct < 0 || skill.correct > skill.total || ["__proto__", "constructor", "prototype"].includes(id)) continue;
     skills[id] = { attempts: skill.attempts, correct: skill.correct, total: skill.total };
+    const review = skill.review;
+    if (review && Number.isSafeInteger(review.attempts) && review.attempts > 0 &&
+      Number.isSafeInteger(review.total) && review.total > 0 && review.total <= 5 &&
+      Number.isSafeInteger(review.correct) && review.correct >= 0 && review.correct <= review.total &&
+      Number.isSafeInteger(review.nextPosition) && review.nextPosition >= review.total) {
+      skills[id].review = { attempts: review.attempts, correct: review.correct, total: review.total, nextPosition: review.nextPosition };
+    }
   }
   return { version: 1, skills };
 }

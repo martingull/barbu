@@ -75,6 +75,25 @@ concealed hands; winner questions do not duplicate their answer cards as a hand.
 Guided Hearts reuses `ExerciseFeedback` for rule/advice and trick review;
 its public-card review facts belong in `domain/heartsLearning.ts`. Do not add
 game-name branches to shared UI or infer tactical mistakes from penalty totals.
+Hearts guided selection uses only the player's cards and the public trick to
+explain a proposed play; unfinished tricks explicitly retain uncertainty. Passing
+describes the retained cards and possible suit gaps before unknown incoming cards,
+not a forced answer. The hand recap offers one related lesson through the shared
+`GuidedHandActions` recommendation slot. Following that link opens the normal
+Learn exercise; the guided hand itself awards no lesson credit, records no review
+evidence, and never changes the saved match.
+Gin Rummy, Whist and Spades use that same recommendation slot and
+`createGuidedLearningNavigation` to open a registered Learn exercise without
+awarding credit for the guided hand. Hearts also uses this navigation helper;
+its first-use entry remains separate. `guidedLessonRecommendation` resolves
+labels from each game's existing step metadata, not a second curriculum list.
+`domain/trickTakingLearning.ts` provides legal selected-card/public-winner facts
+for Hearts, Whist and Spades. Each game retains its own objective and explanation:
+Hearts avoids penalties; Whist counts partnership tricks; Spades separates books,
+nil and bags. Gin snapshots a discard's own-hand meld connections, public opponent
+pickups and lower-deadwood alternatives at decision time. These are unsaved teaching
+facts, not hindsight grades or expert-play claims. Bridge and the remaining guided
+games have not yet received this selected-move/recommendation pass.
 Coached card decisions can opt into `TablePlaySurface.stableFeedback` paired with
 `ExerciseFeedback.reserveSpace`. This reserves a viewport-responsive feedback
 height plus the hand/action area across turns and reviews. Longer text scrolls
@@ -379,6 +398,38 @@ The finished path recommends revisiting a topic whose latest attempt missed its
 goal. This is not a spaced-repetition or mastery model. Resetting a game's lessons
 clears only its completion flags and evidence, never its saved match or other games.
 
+Hearts and Gin Rummy additionally offer **Practise what you missed** through the
+shared `LearningReview` feature. `domain/learningReview.ts` selects three to five
+independent decisions from completed topics with an evidenced missed goal. It
+prioritises weaker latest results, mixes topics round-robin and rotates each
+topic's available companion positions. Boolean-only legacy completions, clean
+attempts and other games' topics do not produce a recommendation. Learn keeps
+Continue lesson available on unfinished paths; review is optional, not a new tab
+or a replacement for the numbered path or guided hand.
+
+Each participating game supplies a `LearningReviewAdapter` under `lessons/<game>/`
+with action capacities and a loader. Hearts reuses generated companion tricks,
+five foundation companions and its three passing companions; Gin reuses its
+three authored companions per topic and the chosen scoring profile. These are
+bounded pools, not unlimited new puzzles. Every review position is independent:
+no worked answer is shown in advance and wrong answers do not insert additional
+decisions. Gin's draw/discard/count positions each carry their own valid engine
+state rather than linking an alternative choice to an unrelated later answer.
+The existing card, choice, grading, feedback and result components render them.
+
+Only a fully completed review writes optional per-skill `review` evidence under
+the existing `barbu.learningEvidence.v1` key: completed review attempts, latest
+correct/total and the next position cursor. It does not change the lesson's
+attempt count or score, course completion, exercise history, or any saved match.
+A clean review clears that topic's recommendation, not its original score; a
+new lesson attempt replaces its old review evidence. Lesson/review attempt
+snapshots reject stale or duplicate results. Early exits write nothing and
+resetting lessons removes review evidence through the existing reset handler.
+Storage failures retain progress for the current session without claiming durable
+storage. The feature is topic-level review, not proof of mastery, spaced
+repetition, per-card mistake tracking, or automatic assessment of normal Play.
+Other games retain their current topic-revisit entry until they supply an adapter.
+
 Hearts' introduction and first topic share five decision-first foundations:
 follow suit, identify the winner, assign a heart point, avoid a heart, then avoid
 the queen. `lessons/hearts/introduction.ts` authors these reduced positions;
@@ -432,7 +483,9 @@ the controller has no storage or course-completion dependency. All enter through
 finish with `GuidedHandActions` (Replay, Play without guidance, Back to Learn).
 New guided games should supply game-specific coaching and review facts, not clone
 the lifecycle or add a second rules engine. Do not expose a guided entry for a new
-game until its adapter is implemented. Adaptive cross-topic review is still future work.
+game until its adapter is implemented. The short topic-review adapter is separate
+from this guided-hand lifecycle; normal and guided full hands do not yet create
+personalised review recommendations.
 
 `HeartsGuidedHand` offers an optional unsaved 13-trick hand after the introduction
 and from Learn. It composes the existing passing/hand views and normal

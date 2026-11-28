@@ -139,7 +139,7 @@ test("games share lesson choices and offer guided hands only when supported", as
   }
 });
 
-test("completed path offers a revisit and resetting lessons clears only this game's evidence", async ({ page }) => {
+test("completed path offers personalised review and resetting lessons clears only this game's evidence", async ({ page }) => {
   await page.addInitScript(({ progressKey, evidenceKey, ids }) => {
     localStorage.setItem(progressKey, JSON.stringify(Object.fromEntries([...ids, "whist-follow-suit"].map(id => [id, true]))));
     localStorage.setItem(evidenceKey, JSON.stringify({ version: 1, skills: {
@@ -148,7 +148,7 @@ test("completed path offers a revisit and resetting lessons clears only this gam
   }, { progressKey, evidenceKey, ids: heartsDef.learnSteps.map(step => step.id) });
   await openLearn(page);
   await expect(page.locator('[data-skill="hearts-object"]')).toContainText("Revisit");
-  await page.getByRole("button", { name: "Revisit lesson", exact: true }).click();
+  await page.getByRole("button", { name: "Practise what you missed", exact: true }).click();
   await expect(page.getByLabel("Drill decision")).toBeVisible();
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   await page.getByRole("button", { name: "Reset lessons", exact: true }).click();

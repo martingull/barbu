@@ -10,9 +10,11 @@
   import type { DrillResult } from "../../lessons/drillDecision";
   import type { DecisionReview } from "../../lessons/decisionReview";
   import { defaultGinSettings, type GinSettings } from "../../domain/ginRummyRules";
+  import { ginReviewStep } from "../../lessons/gin-rummy/review";
   let { context, settings = defaultGinSettings }: { context: CustomExerciseContext; settings?: GinSettings } = $props();
   let selected = $state("");
-  let session = $state(untrack(() => createLearningSession<GinExerciseStep, DrillResult, DecisionReview>(ginLearningSteps(context.action, settings))));
+  let session = $state(untrack(() => createLearningSession<GinExerciseStep, DrillResult, DecisionReview>(context.review
+    ? [ginReviewStep(context.action, context.review.position, settings)] : ginLearningSteps(context.action, settings))));
   let index = $derived(session.index), steps = $derived(session.steps), checked = $derived(session.phase !== "answer");
   let step = $derived(steps[index]);
   let feedback = $derived(checked ? ginExerciseAnswer(context.action, step, selected) : null);
@@ -43,7 +45,8 @@
 
 <TablePlaySurface flowLayout showTable={Boolean(step.settlement)} useCustomTable={Boolean(step.settlement)} stableFeedback
   surfaceClassName={`learning-play-surface${step.settlement ? " exposed-hand-learning" : ""}`} title={step.title} ariaLabel="Gin Rummy exercise"
-  statusLabel="Decision" statusValue={`${index + 1} of ${steps.length}`} onBack={context.onBack} tableAriaLabel="Gin Rummy example" tableCards={[]} panelAriaLabel="Gin Rummy exercise choices">
+  eyebrow={context.review ? "Practise what you missed" : undefined}
+  statusLabel="Decision" statusValue={`${(context.review?.index ?? index) + 1} of ${context.review?.total ?? steps.length}`} onBack={context.onBack} tableAriaLabel="Gin Rummy example" tableCards={[]} panelAriaLabel="Gin Rummy exercise choices">
   {#snippet summary()}
     {#if summaryCard}<div class="exercise-upcard"><span>{summaryLabel}</span><div><CardFace card={summaryCard} /></div></div>{/if}
   {/snippet}
@@ -77,7 +80,8 @@
     {/if}
     <div class="action-row">
       <button class="secondary-action" onclick={context.onBack} type="button">Table</button>
-      {#if checked}<button class="primary-action" onclick={next} type="button">{step.followUp && !feedback?.good ? "Try another example" : index === steps.length - 1 ? "Finish topic" : "Next decision"}</button>
+      {#if checked}<button class="primary-action" onclick={next} type="button">{context.review ? context.review.index === context.review.total - 1 ? "Finish review" : "Next decision"
+        : step.followUp && !feedback?.good ? "Try another example" : index === steps.length - 1 ? "Finish topic" : "Next decision"}</button>
       {:else}<button class="primary-action" disabled={!validSelection} onclick={check} type="button">Check answer</button>{/if}
     </div>
   {/snippet}

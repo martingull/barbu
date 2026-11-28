@@ -1,7 +1,8 @@
 <script lang="ts">
   import TablePlaySurface from "../../components/TablePlaySurface.svelte";
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
-  import LearningCoach from "../../components/LearningCoach.svelte";
+  import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
+  import { heartsPassGuidance } from "./heartsGuidance";
   import { formatCardList } from "../../presentation/cardDisplay";
   import { heartsPassDirectionLabel, heartsPassTargetLabel, heartsPassReceiveLabel } from "./heartsPresentation";
   import type { HeartsSession } from "../../domain/heartsSession";
@@ -14,12 +15,14 @@
   let heartsPassSelectedCardIds = $derived(session.selectedPassCardIds);
   let heartsPassCanSubmit = $derived(heartsPassSelectedCardIds.length === 3);
   let heartsPassSelectedCards = $derived(heartsPassingHand.playerHand.filter(card => heartsPassSelectedCardIds.includes(card.id)));
+  let guidance = $derived(guided ? heartsPassGuidance(heartsPassingHand.playerHand, heartsPassSelectedCardIds) : null);
 </script>
 
 <TablePlaySurface
   mode="play"
   ariaLabel="Hearts passing phase"
   flowLayout
+  stableFeedback={guided}
   title="Pass cards"
   eyebrow="Hearts"
   statusLabel={heartsPassDirectionLabel(heartsPassDirection)}
@@ -51,6 +54,10 @@
   {/snippet}
 
   {#snippet panel()}
+    {#if guidance}
+      <ExerciseFeedback coach="queen" reserveSpace eyebrow="Before the first trick" title="Pass three cards"
+        result={guidance.selection} explanation={guidance.explanation} outcome={guidance.reminder} error={heartsPassError} />
+    {:else}
     <div class="lesson-heading">
       <p class="eyebrow">Before the first trick</p>
       <h2>Pass three cards</h2>
@@ -60,7 +67,6 @@
       Choose exactly three cards to pass to {heartsPassTargetLabel(heartsPassDirection)}. You will receive three cards
       from {heartsPassReceiveLabel(heartsPassDirection)}.
     </p>
-    {#if guided}<LearningCoach character="queen" compact message="Before the tricks, exchange three cards. High cards can force you to win points later. Keep some low cards as safer choices. This practice hand will not change your saved match." />{/if}
     {#if heartsPassSelectedCards.length}
       <p class="explanation">
         Passing: {formatCardList(heartsPassSelectedCards)}
@@ -68,6 +74,7 @@
     {/if}
     {#if heartsPassError}
       <p class="outcome warning">{heartsPassError}</p>
+    {/if}
     {/if}
 
     <CardChoiceHand

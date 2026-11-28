@@ -1,12 +1,12 @@
-import type { CompletedHandTrick, FullHandState } from "../../domain/types";
-import { formatCardLabel } from "../../presentation/cardDisplay";
+import type { Card, CompletedHandTrick, FullHandState } from "../../domain/types";
+import { formatCardLabel, formatCardList } from "../../presentation/cardDisplay";
 import { scoreSeatLabel } from "../../presentation/scorePresentation";
-import { heartsHaveBeenBroken } from "../../domain/heartsRules";
-import { heartsLearningTrick } from "../../domain/heartsLearning";
+import { heartsHaveBeenBroken, heartsPoints } from "../../domain/heartsRules";
+import { heartsLearningPass, heartsLearningSelection, heartsLearningTrick, heartsLearningRecommendation, type HeartsLearningPosition } from "../../domain/heartsLearning";
 
 const suits = { C: "clubs", D: "diamonds", H: "hearts", S: "spades" };
 
-export function heartsGuidance(hand: FullHandState) {
+function heartsTurnGuidance(hand: HeartsLearningPosition) {
   const lead = hand.currentTrick[0]?.card;
   if (hand.trickNumber === 1) return {
     rule: !lead ? "You hold 2♣, so you must lead it."
@@ -29,6 +29,56 @@ export function heartsGuidance(hand: FullHandState) {
   };
 }
 
+export function heartsGuidance(hand: FullHandState, selectedId = "") {
+  const guidance = heartsTurnGuidance(hand);
+  const selected = heartsLearningSelection(hand, selectedId);
+  if (!selected) return guidance;
+  const { card, winner, points, contributedPoints, last, playerLed, followedSuit } = selected;
+  const name = scoreSeatLabel(winner.seat), label = formatCardLabel(card);
+  const pending = last ? "" : " Later players can change the winner and add points.";
+  const pointsLabel = `${points} point${points === 1 ? "" : "s"}`;
+  let tip: string;
+  if (playerLed) {
+    tip = `${label} sets ${suits[card.suit]} as the suit to follow. ${contributedPoints
+      ? "It puts 1 heart point into the trick." : "It adds no points, but later discards may."} The lead alone cannot guarantee who wins.`;
+  } else if (!followedSuit) {
+    tip = `${label} cannot win this ${suits[selected.lead.card.suit]} trick. ${contributedPoints
+      ? `Its ${contributedPoints} point${contributedPoints === 1 ? "" : "s"} ${last ? contributedPoints === 1 ? "goes" : "go" : "would go"} to ${name}`
+      : `It sheds a card without adding points`}.${pending}`;
+  } else if (winner.seat === "You") {
+    tip = `${label} ${last ? "wins" : "would be winning"} this trick${points ? ` with ${pointsLabel}` : last ? " with no points" : " with no points yet"}.${last
+      ? " You will lead next." : pending}${points ? " Taking points can be unavoidable." : ""}`;
+  } else {
+    tip = `${label} stays below ${formatCardLabel(winner.card)}. ${name} ${last ? "takes" : "would take"} the ${pointsLabel} currently in this trick.${pending}`;
+  }
+  return { ...guidance, tip };
+}
+
+export function heartsPassGuidance(hand: readonly Card[], selectedIds: readonly string[]) {
+  const facts = heartsLearningPass(hand, selectedIds);
+  const selection = facts.selected.length ? `Passing: ${formatCardList(facts.selected)}.` : "Choose three cards; compare what you keep as well as what you pass.";
+  const details: string[] = [];
+  if (facts.highSpades.length) details.push(`Keeping ${formatCardList(facts.highSpades)} ${facts.lowerSpades.length
+    ? `with ${facts.lowerSpades.length} lower spade${facts.lowerSpades.length === 1 ? "" : "s"} gives you cards to play below a winning spade.`
+    : "without lower spades can force a high play when spades are led."}`);
+  details.push(facts.lowExits.length ? `You keep ${facts.lowExits.length} low non-heart card${facts.lowExits.length === 1 ? "" : "s"} that may help you lose tricks.`
+    : "You keep no low non-heart cards (2–7); losing the lead may be harder.");
+  if (facts.emptiedSuits.length) details.push(`This removes your ${facts.emptiedSuits.map(suit => suits[suit]).join(" and ")}; received cards may fill the gap again.`);
+  return { selection, explanation: details.join(" "), reminder: "Incoming cards can change this plan. There is no single forced pass." };
+}
+
+export function heartsGuidedRecommendation(tricks: readonly CompletedHandTrick[]) {
+  const action = heartsLearningRecommendation(tricks);
+  const summaries = {
+    queen: "You collected Q♠ in this hand. Try a short queen-danger exercise to explore who must take it; collecting it does not by itself mean you played badly.",
+    moon: "One player collected all 26 points. Explore when taking a penalty trick can prevent a shoot-the-moon result.",
+    avoid: "You collected heart points in this hand. Try comparing a winning card with a lower legal card, when one is available.",
+    object: "You played off-suit in this hand. Practise recognising when a discard cannot win and where its points go.",
+    score: "Practise adding the hearts and Q♠ in a trick, then connect that total to the winning player."
+  };
+  return { action, summary: summaries[action] };
+}
+
 export function heartsGuidedReview(trick: CompletedHandTrick, final = false) {
   const facts = heartsLearningTrick(trick);
   if (!facts) return null;
@@ -38,9 +88,15 @@ export function heartsGuidedReview(trick: CompletedHandTrick, final = false) {
   const source = [hearts ? `${hearts} heart${hearts === 1 ? "" : "s"}` : "", queen ? "Q♠ (13)" : ""].filter(Boolean).join(" + ");
   const scoring = points ? `${source} = ${points} point${points === 1 ? "" : "s"} for ${name}.`
     : "No hearts or Q♠: nobody takes points.";
-  const choice = playerLed ? `You led ${formatCardLabel(player.card)}, setting the suit.`
-    : followedSuit ? `Your ${formatCardLabel(player.card)} followed suit${winner.seat === "You" ? " and won" : " without winning"}.`
-      : `Your ${formatCardLabel(player.card)} was off-suit, so it could not win.`;
+  const choice = playerLed ? `You led ${formatCardLabel(player.card)}, setting the suit. ${winner.seat === "You"
+    ? points ? "Winning the trick brought its points to you." : "Winning a point-free trick gives you the next lead without a penalty."
+    : `The lead passed to ${name}.`}`
+    : followedSuit ? `Your ${formatCardLabel(player.card)} followed suit${winner.seat === "You" ? " and won" : " without winning"}. ${winner.seat === "You"
+      ? points ? "Winning the led suit also meant collecting the penalty cards. This does not tell us whether a lower losing card was available." : "You took the lead without taking penalty points."
+      : `It finished below ${formatCardLabel(winner.card)}, leaving ${points ? "the points and " : ""}the next lead with ${name}.`}`
+      : `Your ${formatCardLabel(player.card)} was off-suit, so it could not win. ${heartsPoints(player.card)
+        ? `Its ${heartsPoints(player.card)} point${heartsPoints(player.card) === 1 ? "" : "s"} went to ${name}, not you.`
+        : "You shed a card without adding any penalty points."}`;
   return { winning, scoring, choice, next: final ? "That was the last trick. The hand is scored below."
     : `${name} ${winner.seat === "You" ? "lead" : "leads"} next.` };
 }

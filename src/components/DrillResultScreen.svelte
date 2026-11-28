@@ -11,11 +11,12 @@
   import type { DecisionReview as DecisionReviewData } from "../lessons/decisionReview";
   import type { CardDisplayComparator } from "../presentation/cardOrdering";
 
-  let { title, results, message, complete, total, kind, review, decisionReviews = [], onBack, actions, playAction, coach, guidedHand, completedPath, compareCards }: {
+  let { title, results, message, complete, total, kind, review, decisionReviews = [], onBack, actions, playAction, coach, guidedHand, completedPath, compareCards, summary }: {
     title: string; results: DrillResult[]; message: string; complete: boolean; total: number;
-    kind: "Topic" | "Exercise";
+    kind: "Topic" | "Exercise" | "Review";
     review?: CourseContent["review"]; onBack: () => void; actions: Snippet;
     playAction?: Snippet;
+    summary?: Snippet;
     coach?: LearningCharacterId;
     guidedHand?: { gameName: string; goal?: string; onStart: () => void };
     completedPath?: string;
@@ -34,6 +35,7 @@
       <p class="result">{results.filter(result => result.clean).length} of {results.length} decisions matched the lesson's goal.</p>
     {/if}
     {#if coach}<LearningCoach character={coach} {message} compact />{:else}<p class="result">{formatCardText(message)}</p>{/if}
+    {@render summary?.()}
     <div class="learning-actions" role="group" aria-label="Lesson actions">{@render actions()}</div>
     {#if guidedHand}<GuidedHandEntry {...guidedHand} />{/if}
     {#if results.length || review}

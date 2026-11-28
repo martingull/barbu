@@ -5,17 +5,19 @@
   import GameResult from "../../components/GameResult.svelte";
   import HeartsGuidedRecap from "./HeartsGuidedRecap.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
+  import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import { heartsGuidance, heartsGuidedReview } from "./heartsGuidance";
   import { heartsSessionSettlement, heartsMoonShooter, heartsScoredSeatPenalties, heartsMatchTarget, type HeartsSession } from "../../domain/heartsSession";
   import { seatPenaltiesForTricks } from "../../domain/trickTakingScore";
   import { heartsDef } from "../../games/hearts";
   import { scoreSeats, scoreSeatLabel, scoreSeatRunLabel, formatOrdinal, seatTricksWonForTricks } from "../../presentation/scorePresentation";
   import { heartsScorecardStandings, heartsResultCopy, heartsPlayerHandResult, heartsHandResultLabel, heartsTrickFeedback, heartsMoonResultText } from "./heartsPresentation";
-  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay }: {
+  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, recommendation }: {
     guided?: boolean;
     session: HeartsSession; selectedCardId: string; error: string; dealing: boolean;
     onBack: () => void; onSelect: (id: string) => void; onPlay: () => void;
     onNextTrick: () => void; onNextHand: () => void; onReplay: () => void;
+    recommendation?: GuidedHandRecommendation;
   } = $props();
   const heartsScorecardMeta = heartsDef.table.scorecard;
   let hand = $derived(session.fullHand);
@@ -23,7 +25,7 @@
   let review = $derived(!complete && session.fullHandReviewTrickCount > 0
     ? hand.completedTricks[session.fullHandReviewTrickCount - 1] : undefined);
   let tableCards = $derived(review?.cards ?? hand.currentTrick);
-  let guidance = $derived(guided ? heartsGuidance(hand) : null);
+  let guidance = $derived(guided ? heartsGuidance(hand, selectedCardId) : null);
   let guidedReview = $derived(guided && review ? heartsGuidedReview(review) : null);
   let legal = $derived(new Set(hand.legalCardIds));
   let settlement = $derived(heartsSessionSettlement(session));
@@ -160,7 +162,7 @@
     {/if}
     {#if error && (review || complete)}<p class="outcome warning">{error}</p>{/if}
     {#if guided && complete}
-      <GuidedHandActions {onReplay} {onBack} onIndependentPlay={onNextHand} />
+      <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNextHand} />
     {:else}
     <div class="action-row">
       <button class="secondary-action" onclick={onBack} type="button">Table</button>

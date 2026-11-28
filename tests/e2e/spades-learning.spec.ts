@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { formatCardText } from "../../src/presentation/cardDisplay";
 import { createSpadesSession } from "../../src/domain/spadesSession";
 import { saveSpadesSession } from "../../src/persistence/spadesSave";
 import { spadesChoiceSteps } from "../../src/lessons/spades/choices";
@@ -63,7 +64,12 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       await expect(guidance).toContainText("Rule:");
       await expect(guidance).toContainText("Tactic:");
       await fits();
-      await hand.locator(".legal").first().click();
+      const selected = hand.locator(".legal").first();
+      const label = (await selected.getAttribute("aria-label"))!;
+      await selected.click();
+      await expect(guidance.locator(".explanation")).toContainText(formatCardText(label.replace(" ", "")));
+      await fits();
+      if (trick === 3) await page.screenshot({ path: info.outputPath("spades-selected-guidance.png") });
       await page.getByRole("button", { name: "Play card", exact: true }).click();
       if (trick < 12) {
         await expect(page.getByLabel("Trick winner explained")).toContainText("highest");
@@ -82,6 +88,8 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     await expect(recap.locator("details[open] img")).toHaveCount(4);
     await expect(page.locator(".table-play-panel .action-row button")).toHaveText(["Replay", "Play without guidance"]);
     await expect(page.getByRole("button", { name: "Next hand", exact: true })).toHaveCount(0);
+    const suggested = page.getByRole("region", { name: "Suggested next lesson", exact: true });
+    await expect(suggested).toContainText("From this hand");
     await page.screenshot({ path: info.outputPath("spades-guided-result.png"), fullPage: true });
     if (size.width === 320) {
       await page.getByRole("button", { name: "Replay", exact: true }).click();
@@ -92,7 +100,12 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       await page.getByRole("button", { name: "Play without guidance", exact: true }).click();
       await expect(page.getByRole("button", { name: "Continue Spades", exact: true })).toBeVisible();
       await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    } else await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+    } else {
+      await suggested.getByRole("button").click();
+      await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
+      expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
+      await page.getByRole("button", { name: "Table", exact: true }).first().click();
+    }
     await expect(page.getByLabel("Spades course progress")).toContainText("0 / 9 complete");
     expect(await page.evaluate(key => localStorage.getItem(key), saveKey)).toBe(saved);
     expect(errors).toEqual([]);

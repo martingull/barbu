@@ -19,10 +19,13 @@
   import { createLearningSession, checkLearningAnswer, advanceLearningSession, type LearningSession } from "../domain/learningSession";
   import { drillDecisionReview, type DecisionReview } from "../lessons/decisionReview";
   import type { CardDisplayComparator } from "../presentation/cardOrdering";
+  import { planLearningReview, type ReviewDecision } from "../domain/learningReview";
+  import type { LearningReviewAdapter } from "../lessons/learningReview";
+  import LearningReview from "./LearningReview.svelte";
 
   let { definition, gameName, tab, onTab, play, customExercise, loadExercise, exerciseTitle, drillTitle, drillEyebrow, seatLabels = {}, resultMessage,
     entry, onEntryConsumed, onIntroductionComplete, onGuidedPlay, introductionRecommendation, resources, lessonEntries = [], customExample: renderExample, drillTableFor, drillTopic, compareCards, courses = defaultCourses, settings,
-    completedSteps, learningEvidence = {}, nextSeed, onBack, onReference, onCompleteStep, onResetSteps, onExerciseComplete, onSurfaceChange }: FeatureServices & {
+    completedSteps, learningEvidence = {}, nextSeed, onBack, onReference, onCompleteStep, onResetSteps, onExerciseComplete, onReviewComplete, onSurfaceChange, reviewAdapter }: FeatureServices & {
     definition: GameDefinition; gameName: string; tab: TableTabId; onTab: (tab: TableTabId) => void;
     play?: Snippet; customExercise?: Snippet<[CustomExerciseContext]>;
     loadExercise: (action: string, nextSeed: () => number, fromCourse: boolean) => DrillStep[] | { seed: number };
@@ -42,8 +45,16 @@
     compareCards?: CardDisplayComparator;
     courses?: CourseContent[];
     settings?: Snippet;
+    reviewAdapter?: LearningReviewAdapter;
   } = $props();
-  let view = $state<"table" | "course" | "drill" | "custom" | "result">("table");
+  let view = $state<"table" | "course" | "drill" | "custom" | "result" | "review">("table");
+  let reviewPlan = $state<ReviewDecision[]>([]);
+  let reviewSeed = $state(0);
+  let reviewFixed = $state(true);
+  let suggestedReview = $derived(reviewAdapter && onReviewComplete ? planLearningReview(definition.learnSteps.map(step => ({
+    id: step.id, title: step.title, action: step.exerciseAction ?? step.action,
+    positions: reviewAdapter.positions[step.exerciseAction ?? step.action] ?? 0
+  })), learningEvidence, completedSteps) : []);
   let course = $state<CourseContent | null>(null);
   let stage = $state<CourseStage>("concept");
   let action = $state("");
@@ -70,7 +81,7 @@
   let availableTabs = $derived(tableTabsFor(definition.table));
   let activeTab = $derived(availableTabs.some(available => available.id === tab) ? tab : definition.table.defaultTab);
   let hasPlay = $derived(availableTabs.some(available => available.id === "play"));
-  $effect(() => { onSurfaceChange(view === "course" || view === "drill" || view === "custom" || (view === "result" && !!introduction)); });
+  $effect(() => { onSurfaceChange(view === "course" || view === "drill" || view === "custom" || (view === "review" && reviewFixed) || (view === "result" && !!introduction)); });
   let openedEntry: LearningEntry | undefined;
   $effect(() => {
     if (!entry || openedEntry === entry) return;
@@ -87,7 +98,11 @@
     });
   });
 
-  function table() { view = "table"; course = null; activeStep = null; introduction = ""; error = ""; }
+  function table() { view = "table"; course = null; activeStep = null; introduction = ""; error = ""; reviewPlan = []; }
+  function startReview() {
+    if (!suggestedReview.length || !reviewAdapter || !onReviewComplete) return;
+    reviewPlan = [...suggestedReview]; reviewSeed = nextSeed(); reviewFixed = true; error = ""; view = "review";
+  }
   function openPlay() { table(); if (hasPlay) onTab("play"); }
   function startStep(step: LearnPathStep, explanation = false) {
     introduction = "";
@@ -188,7 +203,14 @@
   }
 </script>
 
-{#if view === "course" && course}
+{#if view === "review" && reviewAdapter && onReviewComplete}
+  {#key reviewPlan}
+    <LearningReview plan={reviewPlan} adapter={reviewAdapter} seed={reviewSeed} coach={learningGuide(definition.table.id)}
+      {customExercise} onComplete={onReviewComplete} onBack={table} onPlay={hasPlay ? openPlay : undefined}
+      onContinue={nextStep ? () => practiceStep(nextStep!) : undefined}
+      onRetry={startReview} canRetry={suggestedReview.length > 0} onSurfaceChange={fixed => { reviewFixed = fixed; }} />
+  {/key}
+{:else if view === "course" && course}
   <CourseLesson {course} {stage} {compareCards} onBack={table} onContinue={continueCourse}>
     {#snippet customExample()}{#if renderExample}{@render renderExample(course!)}{/if}{/snippet}
   </CourseLesson>
@@ -247,6 +269,7 @@
     {#if settings}{@render settings()}{/if}
     {#if activeTab === "learn"}
       <LearnPanel table={definition.table} steps={definition.learnSteps} {completedSteps} {learningEvidence} {completedCount} {nextStep} {guidedHand}
+        review={suggestedReview.length ? { count: suggestedReview.length, titles: [...new Set(suggestedReview.map(decision => decision.title))], onStart: startReview } : undefined}
         actions={resources ?? [{ id: "reference", title: definition.table.learn.referenceTitle, summary: definition.table.learn.referenceSummary, onClick: onReference }]}
         {lessonEntries}
         onStepSelect={step => startStep(step)} onStepRead={step => startStep(step, true)} onStepPractice={shortcutStep} onReset={() => onResetSteps(definition.learnSteps.map(step => step.id))}

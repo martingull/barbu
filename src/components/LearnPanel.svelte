@@ -3,7 +3,7 @@
   import LearningCoach from "./LearningCoach.svelte";
   import GuidedHandEntry from "./GuidedHandEntry.svelte";
   import { learningGuide } from "../presentation/learningCharacters";
-  import type { LearningEvidence } from "../domain/learningEvidence";
+  import { needsLearningReview, type LearningEvidence } from "../domain/learningEvidence";
   import { formatCardText } from "../presentation/cardDisplay";
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
 
@@ -24,19 +24,20 @@
     groups: PracticeGroup[];
     exerciseActions: Record<string, () => void>;
     lessonEntries?: Array<{ id: string; contract: string; title: string }>;
+    review?: { count: number; titles: string[]; onStart: () => void };
   };
 
   let { table, steps, completedSteps, learningEvidence = {}, completedCount, nextStep, actions = [], onStepSelect, onStepPractice, onStepRead, onReset, guidedHand,
-    groups, exerciseActions, lessonEntries = [] }: Props = $props();
+    groups, exerciseActions, lessonEntries = [], review }: Props = $props();
   let firstStep = $derived(steps.find(step => step.action !== "planned"));
   let orderedActions = $derived([...actions].sort((a, b) => Number(b.id === "reference") - Number(a.id === "reference")));
   let exercises = $derived(groups.flatMap(group => group.entries ?? []));
   let extraExercises = $derived(exercises.filter(entry => !steps.some(step => (step.exerciseAction ?? step.action) === entry.action)));
   let currentStep = $derived(nextStep ?? firstStep);
   let progress = $derived(steps.length ? Math.min(100, completedCount / steps.length * 100) : 0);
-  let revisit = $derived(steps.find(step => completedSteps[step.id] && learningEvidence[step.id]?.correct < learningEvidence[step.id]?.total));
+  let revisit = $derived(steps.find(step => completedSteps[step.id] && needsLearningReview(learningEvidence[step.id])));
   let finished = $derived(steps.length > 0 && completedCount === steps.length);
-  let welcome = $derived(finished ? revisit ? `You have finished the path. Let's revisit ${revisit.title} before your next game.`
+  let welcome = $derived(finished ? review ? `You have finished the path. Try ${review.count} decisions from topics that needed more practice.` : revisit ? `You have finished the path. Let's revisit ${revisit.title} before your next game.`
     : "You have finished the path. Take a seat for a full game, or revisit a lesson."
     : currentStep?.summary ?? table.tabs.learn.intro.summary);
 </script>
@@ -56,7 +57,8 @@
     {#if !finished}<h2>{currentStep?.title ?? table.learn.pathTitle}</h2>{/if}
     <LearningCoach character={learningGuide(table.id)} message={welcome} compact />
     {#if steps.length && completedCount === steps.length}
-      {#if revisit}<button class="drill-action" onclick={() => onStepPractice(revisit!)} type="button">Revisit lesson</button>{/if}
+      {#if review}<button class="drill-action" onclick={review.onStart} type="button">Practise what you missed</button>
+      {:else if revisit}<button class="drill-action" onclick={() => onStepPractice(revisit!)} type="button">Revisit lesson</button>{/if}
       <button class="reset-lessons" onclick={onReset} type="button">Reset lessons</button>
     {:else if currentStep}
       <button class="drill-action" onclick={() => currentStep && onStepSelect(currentStep)} type="button">
@@ -64,6 +66,13 @@
       </button>
     {/if}
   </section>
+
+  {#if review}
+    <div class="review-entry" aria-label="Personalised review">
+      {#if !finished}<button class="secondary-action" onclick={review.onStart} type="button">Practise what you missed</button>{/if}
+      <p>{review.count} decisions · {review.titles.join(" · ")}</p>
+    </div>
+  {/if}
 
   {#if guidedHand}<GuidedHandEntry {...guidedHand} />{/if}
 
@@ -86,7 +95,8 @@
             <span class="lesson-number">{index + 1}</span>
             <span><strong>{step.title}</strong><small>{formatCardText(step.summary)}</small></span>
             <span class="lesson-status">{completedSteps[step.id] ? "Complete" : step.action === "planned" ? "Planned" : step.id === nextStep?.id ? "Next" : "Explore"}
-              {#if completedSteps[step.id] && evidence}<span class="skill-evidence"> · {evidence.correct}/{evidence.total} on last attempt · {evidence.correct === evidence.total ? "Goal met" : "Revisit"}</span>{/if}
+              {#if completedSteps[step.id] && evidence}<span class="skill-evidence"> · {evidence.correct}/{evidence.total} on last attempt · {needsLearningReview(evidence) ? "Revisit" : evidence.correct === evidence.total ? "Goal met" : "Reviewed"}
+                {#if evidence.review} · Review {evidence.review.correct}/{evidence.review.total}{/if}</span>{/if}
             </span>
           </button>
           {#if step.action !== "planned"}
@@ -167,4 +177,7 @@
   .complete .lesson-status { color: #9edab8; }
   .learn-resources { border-top: 1px solid #ffffff26; }
   .reset-lessons { justify-self: start; padding: 8px 0; min-height: 44px; border: 0; background: transparent; color: #c1d1bf; text-decoration: underline; }
+  .review-entry { display: grid; gap: 8px; min-width: 0; padding-bottom: 16px; }
+  .review-entry button { min-height: 44px; white-space: normal; }
+  .review-entry p { margin: 0; font-size: 0.8rem; color: #cedbd3; line-height: 1.4; overflow-wrap: anywhere; }
 </style>

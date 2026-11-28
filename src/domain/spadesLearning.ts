@@ -38,3 +38,11 @@ export function spadesLearningRecap(tricks: CompletedHandTrick[], bids: SpadesBi
   }
   return moments.filter(moment => selected.has(moment) && moment.facts);
 }
+
+export function spadesLearningRecommendation(tricks: CompletedHandTrick[], bids: SpadesBidState) {
+  if (bids.You === 0 || bids.Tutor === 0) return "nil";
+  const books = spadesBooksForSide(spadesTrickCounts(tricks), bids, ["You", "Tutor"]);
+  if (books.won < books.bid) return "bid";
+  if (books.extra > 0) return "bags";
+  return "score";
+}

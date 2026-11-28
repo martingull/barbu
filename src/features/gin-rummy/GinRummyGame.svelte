@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { createGuidedLearningNavigation } from "../guidedHandFeature";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
   import GinHandView from "./GinHandView.svelte";
@@ -8,6 +9,7 @@
   import GinSettings from "./GinSettings.svelte";
   import { ginDefinitionFor } from "../../games/ginRummy";
   import { ginCoursesFor } from "../../lessons/gin-rummy/courses";
+  import { ginReviewAdapter } from "../../lessons/gin-rummy/review";
   import { defaultGinSettings } from "../../domain/ginRummyRules";
   import { ginSettingsSummary } from "../../presentation/ginRummyDisplay";
   import type { FeatureServices } from "../featureServices";
@@ -17,13 +19,14 @@
   let definition = $derived(ginDefinitionFor($settingsChoice));
   let courses = $derived(ginCoursesFor($settingsChoice));
   let learningFixed = $state(false);
-  let guidedSeed = $state<number | null>(null);
-  $effect(() => { services.onSurfaceChange(guidedSeed !== null || $feature.view === "hand" && $feature.session?.hand.phase !== "complete" || learningFixed); });
-  function endGuidedHand(tab: "learn" | "play") { guidedSeed = null; learningFixed = false; feature.openTable(tab); }
+  const guided = untrack(() => createGuidedLearningNavigation(() => services.nextSeed(), tab => {
+    learningFixed = false; feature.openTable(tab);
+  }));
+  $effect(() => { services.onSurfaceChange($guided.seed !== null || $feature.view === "hand" && $feature.session?.hand.phase !== "complete" || learningFixed); });
 </script>
 
-{#if guidedSeed !== null}
-  <GinGuidedHand seed={guidedSeed} settings={$settingsChoice} onBack={() => endGuidedHand("learn")} onIndependentPlay={() => endGuidedHand("play")} />
+{#if $guided.seed !== null}
+  <GinGuidedHand seed={$guided.seed} settings={$settingsChoice} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
 {:else if $feature.view === "hand" && $feature.session}
   <GinHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error}
     onSelect={feature.select} onAction={feature.act} onBack={() => feature.openTable()} onNext={() => void feature.start(true)}
@@ -31,7 +34,8 @@
 {:else}
   {#key $settingsChoice.profile}
   <GameLearning {...services} {definition} {courses} gameName="Gin Rummy" tab={$feature.tab}
-    onGuidedPlay={() => { guidedSeed = services.nextSeed(); }}
+    reviewAdapter={ginReviewAdapter}
+    onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
     loadExercise={() => ({ seed: 0 })} exerciseTitle={() => "Gin Rummy"} drillTitle={step => step.trick.title}
     resultMessage={clean => clean ? "Take this skill into a full hand, or continue learning." : "Check the decisions you missed, then try this topic again."}>

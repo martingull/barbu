@@ -1,4 +1,26 @@
 import { writable } from "svelte/store";
+import type { LearningEntry } from "./featureServices";
+import type { LearnPathStep } from "../games/tableFactory";
+import type { GuidedHandRecommendation } from "../presentation/guidedLearning";
+
+export function createGuidedLearningNavigation(nextSeed: () => number, onTable: (tab: "learn" | "play") => void) {
+  const store = writable<{ seed: number | null; entry?: LearningEntry }>({ seed: null });
+  function route(tab: "learn" | "play", entry?: LearningEntry) {
+    store.set({ seed: null, entry });
+    onTable(tab);
+  }
+  return { subscribe: store.subscribe,
+    start: () => store.set({ seed: nextSeed() }), back: () => route("learn"), play: () => route("play"),
+    lesson: (action: string) => route("learn", { kind: "exercise", action }),
+    consumeEntry: () => store.update(state => ({ ...state, entry: undefined })) };
+}
+
+export function guidedLessonRecommendation(steps: readonly LearnPathStep[], suggestion: { action: string; summary: string },
+  onLesson?: (action: string) => void): GuidedHandRecommendation | undefined {
+  const step = steps.find(step => (step.exerciseAction ?? step.action) === suggestion.action);
+  return step && onLesson ? { label: `Practise ${step.title}`, summary: suggestion.summary,
+    onOpen: () => onLesson(suggestion.action) } : undefined;
+}
 
 // Guided hands deliberately have no persistence or course-completion callbacks.
 export function createGuidedHandFeature<Session, Event>(seed: number, adapter: {

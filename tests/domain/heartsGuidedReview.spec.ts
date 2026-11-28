@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { heartsLearningRecap, heartsLearningTrick } from "../../src/domain/heartsLearning";
-import { heartsGuidedReview } from "../../src/features/hearts/heartsGuidance";
+import { heartsLearningPass, heartsLearningRecap, heartsLearningTrick, heartsLearningSelection, heartsLearningRecommendation } from "../../src/domain/heartsLearning";
+import { heartsGuidance, heartsGuidedReview, heartsPassGuidance, heartsGuidedRecommendation } from "../../src/features/hearts/heartsGuidance";
+import { heartsHandEngine } from "../../src/domain/handEngine";
 import { heartsLessonTakeaway } from "../../src/lessons/hearts/takeaways";
 import { trickWinner } from "../../src/domain/trickTakingRules";
 import { heartsPoints } from "../../src/domain/heartsRules";
@@ -77,4 +78,74 @@ test("recap merges overlapping moments and never invents a void discard", () => 
   expect(followed.every(moment => moment.facts.followedSuit)).toBe(true);
   expect(heartsLearningRecap([])).toEqual([]);
   expect(heartsLearningRecap([trick(["2C", "KC", "AC", "4C"])])).toEqual([]);
+});
+
+test("passing explains retained spades, low exits and provisional suit gaps without grading the pass", () => {
+  const hand = trick(["QS", "AS", "2S", "3C"]).cards.map(play => play.card);
+  const before = JSON.stringify(hand);
+  const exposed = heartsLearningPass(hand, ["2S"]);
+  expect(exposed.highSpades.map(card => card.id)).toEqual(["QS", "AS"]);
+  expect(exposed.lowerSpades).toEqual([]);
+  expect(heartsPassGuidance(hand, ["2S"]).explanation).toContain("without lower spades");
+  const cleared = heartsPassGuidance(hand, ["QS", "AS", "2S"]);
+  expect(cleared.explanation).toContain("received cards may fill the gap again");
+  expect(cleared.explanation).toContain("1 low non-heart card");
+  expect(cleared.reminder).toContain("no single forced pass");
+  expect(heartsPassGuidance(hand, ["unknown", "unknown"]).selection).toContain("Choose three");
+  expect(JSON.stringify(hand)).toBe(before);
+});
+
+test("selected cards explain provisional winners, actual last-seat winners and contributed points", () => {
+  const hand = heartsHandEngine.start({ seed: 42 });
+  const cards = trick(["9C", "QS", "AH", "KC"]).cards;
+  const position = { ...hand, trickNumber: 5, currentTrick: cards.slice(0, 2),
+    playerHand: [cards[2].card, cards[3].card], legalCardIds: ["KC"] };
+  expect(heartsLearningSelection(position, "AH")).toBeNull();
+  expect(heartsLearningSelection(position, "unknown")).toBeNull();
+  expect(heartsLearningSelection(position, "KC")).toMatchObject({ points: 13, last: false, winner: { seat: "You" } });
+  const preview = heartsGuidance(position, "KC");
+  expect(preview.tip).toContain("would be winning");
+  expect(preview.tip).toContain("13 points");
+  expect(preview.tip).toContain("Later players can change");
+  const last = { ...position, currentTrick: [cards[0], cards[1], { seat: "Right" as const, card: cards[3].card }],
+    playerHand: [cards[2].card], legalCardIds: ["AH"] };
+  expect(heartsLearningSelection(last, "AH")).toMatchObject({ contributedPoints: 1, points: 14, last: true });
+  const discard = heartsGuidance(last, "AH");
+  expect(discard.tip).toContain("cannot win");
+  expect(discard.tip).toContain("Its 1 point goes to Right");
+  expect(discard.tip).not.toContain("Later players");
+  expect(heartsGuidance({ ...last, hands: [[], [], [], []] }, "AH")).toEqual(discard);
+});
+
+test("leading and ducking advice does not promise a safe result from unfinished tricks", () => {
+  const hand = heartsHandEngine.start({ seed: 42 });
+  const cards = trick(["AC", "QS", "3C", "4C"]).cards;
+  const position = { ...hand, trickNumber: 6, playerHand: [cards[2].card], legalCardIds: ["3C"] };
+  expect(heartsGuidance({ ...position, currentTrick: [] }, "3C").tip).toContain("cannot guarantee who wins");
+  const duck = heartsGuidance({ ...position, currentTrick: cards.slice(0, 2) }, "3C");
+  expect(duck.tip).toContain("stays below A♣");
+  expect(duck.tip).toContain("would take the 13 points");
+  expect(duck.tip).toContain("Later players");
+});
+
+test("post-trick explanations connect the choice to points without inventing an alternative", () => {
+  const offSuit = heartsGuidedReview(trick(["9C", "QS", "AH", "KC"]))!;
+  expect(offSuit.choice).toContain("Its 1 point went to Left, not you");
+  const duck = heartsGuidedReview(trick(["AS", "QS", "3S", "4S"]))!;
+  expect(duck.choice).toContain("leaving the points and the next lead with Barbu");
+  const lead = heartsGuidedReview(trick(["AC", "2C", "4C", "3C"], ["You", "Left", "Tutor", "Right"]))!;
+  expect(lead.choice).toContain("without a penalty");
+});
+
+test("recommendations refer to public hand events, not a mastery or mistake verdict", () => {
+  const queen = trick(["3S", "4S", "AS", "QS"]);
+  expect(heartsLearningRecommendation([queen])).toBe("queen");
+  expect(heartsGuidedRecommendation([queen]).summary).toContain("does not by itself mean you played badly");
+  expect(heartsLearningRecommendation([trick(["3H", "4H", "AH", "KH"])])).toBe("avoid");
+  expect(heartsLearningRecommendation([trick(["2C", "KC", "3D", "AC"])])).toBe("object");
+  expect(heartsLearningRecommendation([trick(["2C", "KC", "AC", "4C"])])).toBe("score");
+  const moon = [queen, trick(["2H", "3H", "AH", "4H"]), trick(["5H", "6H", "KH", "7H"]),
+    trick(["8H", "9H", "QH", "10H"]), trick(["2C", "3C", "AC", "JH"])];
+  expect(heartsLearningRecommendation(moon)).toBe("moon");
+  expect(heartsLearningRecommendation([])).toBe("score");
 });

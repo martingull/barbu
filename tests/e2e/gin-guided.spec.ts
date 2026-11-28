@@ -57,6 +57,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
         const card = state.session.hand.hands[0].find(card => card.id === action.cardId)!;
         await hand.getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();
         await expect(guidance).toContainText("Discarding");
+        await expect(guidance.locator(".explanation")).toContainText(/combination|matching rank/);
         await fits();
         if (count < 5) await page.screenshot({ path: info.outputPath("gin-guided-discard.png") });
         await actions.getByRole("button", { name: action.knock ? /^(Knock|Go gin)$/ : "Discard", exact: true }).click();
@@ -77,6 +78,8 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     await expect(page.getByRole("region", { name: "Your hand in review", exact: true })).toContainText("Deadwood:");
     await expect(page.locator(".table-play-panel .action-row button")).toHaveText(["Replay", "Play without guidance"]);
     await expect(page.getByRole("button", { name: "Next hand", exact: true })).toHaveCount(0);
+    const suggested = page.getByRole("region", { name: "Suggested next lesson", exact: true });
+    await expect(suggested).toContainText("From this hand");
     await page.screenshot({ path: info.outputPath("gin-guided-complete.png"), fullPage: true });
     if (size.width === 360) {
       await page.getByRole("button", { name: "Play without guidance", exact: true }).click();
@@ -84,7 +87,10 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       await expect(page.getByRole("button", { name: "Continue Gin Rummy", exact: true })).toBeVisible();
       await page.getByRole("tab", { name: "Learn", exact: true }).click();
     } else if (size.width === 820) {
-      await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+      await suggested.getByRole("button").click();
+      await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
+      expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
+      await page.getByRole("button", { name: "Table", exact: true }).first().click();
     } else {
       await page.getByRole("button", { name: "Replay", exact: true }).click();
       expect(await hand.getByRole("button").evaluateAll(cards => cards.map(card => card.getAttribute("aria-label")))).toEqual(opening);
