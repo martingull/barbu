@@ -1,4 +1,4 @@
-# Barbu Marketing Videos
+# Barbu Marketing Materials
 
 Status: the three Gin Rummy learning-series Shorts, three evergreen quiz Shorts, Grieg-backed Hearts dilemma and
 piano-backed store trailer are public on YouTube. The original Christmas adverts
@@ -22,6 +22,52 @@ change to that positioning or a fixed geographical audience.
 For Play search visibility, see the [discovery baseline and listing experiment](store-discovery.md).
 It records the public search checks, unpublished copy proposal and Console
 metrics still needed; it does not publish changes or interrupt a release review.
+
+## Club Starter Sheets
+
+Draft one-page Whist and Gin Rummy sheets give an organiser a small pilot to
+assess before recommending Barbu: one worked card example, a Google Play QR
+code, exact lesson names, a short guided-hand task and optional aggregate feedback.
+They explicitly describe Android/English availability and local-rule limitations.
+They do not collect learner names or imply organiser endorsement.
+
+```sh
+task outreach:install
+task outreach:starter-kits
+```
+
+The renderer also needs the root development dependencies and Playwright Chromium
+(`npm ci` and `npx playwright install chromium`). Open
+`release/marketing/starter-kits/index.html` for the preview and A4/US Letter PDFs.
+It checks single-page output, text/section bounds and independently decodes each
+QR at its rendered size. It does not access Gmail/Sheets, send invitations or
+publish anything. Install/QR/PDF tooling lives in the isolated outreach package,
+not the mobile game's dependency graph.
+
+Content lives in [starter-kits.json](starter-kits.json); the shared template and
+stylesheet live under `outreach/src/starterKits.ts` and `outreach/templates/`.
+Generated PDFs, images, self-contained HTML and the check receipt are ignored
+under `release/marketing/`; a clone regenerates them with the command above.
+
+The public download page is `website/public/club-starter-kits.html`, linked from
+the home page's For clubs section and the Gin Rummy guide. `task website:prepare`
+regenerates the checked sheets and stages four PDFs plus lightweight previews in
+ignored `website/public/assets/starter-kits/`. The website serve/test/deploy tasks
+run this preparation; the existing AWS hosting and backed-up deployment stay in
+place. No personalised outreach data or unsubscribe tokens enter public assets.
+Share the page, or its `#whist` / `#gin-rummy` section, rather than a local file.
+Publication is separate from outreach approval; do not send an invitation just
+because a kit is available. Existing contacts need an individually approved
+reply, not re-importing as new contacts or bypassing duplicate safeguards.
+
+Published November 27, 2026:
+[club starter kits](https://siliciumveritas.com/club-starter-kits.html).
+The live page, previews and four PDFs were checked over HTTPS against the local
+files after the CloudFront invalidation completed. Website tests cover five
+viewport/browser profiles, including script-free downloads. The sheets remain
+labelled drafts for organiser review; publication is not an accepted club pilot.
+The deployment backup and receipt are in ignored
+`release/website/20261127T143729Z/`.
 
 ## Google Play Store Trailer
 

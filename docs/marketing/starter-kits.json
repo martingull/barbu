@@ -1,0 +1,53 @@
+{
+  "downloadUrl": "https://play.google.com/store/apps/details?id=com.martin.barbu",
+  "contactEmail": "martin@insilicoveritas.org",
+  "sheets": [
+    {
+      "id": "whist",
+      "game": "Whist",
+      "headline": "Start with Whist.",
+      "introduction": "One short lesson before your next card session.",
+      "lessons": ["Follow suit"],
+      "exampleTitle": "Have a club? Play a club.",
+      "exampleCaption": "Clubs were led. If you hold a club, you must play one, even if another card looks stronger.",
+      "groups": [
+        { "label": "Clubs were led", "tone": "neutral", "cards": [{ "id": "KC", "artwork": "king_of_clubs.png", "label": "King of clubs" }] },
+        { "label": "Play this", "tone": "good", "cards": [{ "id": "3C", "artwork": "3_of_clubs.png", "label": "Three of clubs" }] },
+        { "label": "Not legal now", "tone": "caution", "cards": [{ "id": "AH", "artwork": "ace_of_hearts.png", "label": "Ace of hearts" }] }
+      ],
+      "exampleNote": "A small worked example, not a complete hand.",
+      "practice": [
+        "Finish Follow suit. Make each card choice and read the explanation.",
+        "Return to Learn, choose Start guided hand and try the first three tricks. No need to finish a full game."
+      ],
+      "compatibility": "Partnership Whist card play, not whist-drive movements or event scoring. Check it matches your group's rules before recommending it."
+    },
+    {
+      "id": "gin-rummy",
+      "game": "Gin Rummy",
+      "headline": "Start with Gin Rummy.",
+      "introduction": "Build a few combinations before you join the table.",
+      "lessons": ["Sets and runs", "Count deadwood"],
+      "exampleTitle": "Two ways to make a combination.",
+      "exampleCaption": "A set uses the same rank. A run uses consecutive cards of one suit. Cards outside your combinations are deadwood.",
+      "groups": [
+        { "label": "A set: same rank", "tone": "good", "cards": [
+          { "id": "7C", "artwork": "7_of_clubs.png", "label": "Seven of clubs" },
+          { "id": "7D", "artwork": "7_of_diamonds.png", "label": "Seven of diamonds" },
+          { "id": "7H", "artwork": "7_of_hearts.png", "label": "Seven of hearts" }
+        ] },
+        { "label": "A run: one suit, in order", "tone": "neutral", "cards": [
+          { "id": "4S", "artwork": "4_of_spades.png", "label": "Four of spades" },
+          { "id": "5S", "artwork": "5_of_spades.png", "label": "Five of spades" },
+          { "id": "6S", "artwork": "6_of_spades.png", "label": "Six of spades" }
+        ] }
+      ],
+      "exampleNote": "Two small examples, not a complete ten-card hand.",
+      "practice": [
+        "Finish Sets and runs, then try Count deadwood. Read the explanation after each choice.",
+        "Return to Learn, choose Start guided hand and try a few turns. No need to finish a full game."
+      ],
+      "compatibility": "Ten-card Gin Rummy. Scoring and match formats vary; check your group's rules. This is not Hollywood bookkeeping or partnership match play."
+    }
+  ]
+}

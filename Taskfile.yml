@@ -17,6 +17,11 @@ tasks:
       - npm --prefix outreach run check
       - npm --prefix outreach test
 
+  outreach:starter-kits:
+    desc: Render printable club starter sheets and check PDFs, QR codes and layouts; sends no email
+    cmds:
+      - node outreach/scripts/render-starter-kits.mjs
+
   outreach:unsubscribe:deploy:
     desc: Preview the unsubscribe service; pass --apply explicitly to create/update only its AWS stacks
     cmds:
@@ -30,16 +35,25 @@ tasks:
   website:serve:
     desc: Preview the Silicium Veritas Barbu landing page
     cmds:
+      - task: website:prepare
       - python3 -m http.server 4178 --bind 127.0.0.1 --directory website/public
+
+  website:prepare:
+    desc: Generate and verify the printable club kits, then stage their public downloads
+    cmds:
+      - task: outreach:starter-kits
+      - node outreach/scripts/stage-starter-kits.mjs
 
   website:test:
     desc: Check the product website layout, navigation and video on phone and desktop
     cmds:
+      - task: website:prepare
       - npx playwright test --config website/playwright.config.ts
 
   website:deploy:
     desc: Back up and publish the Barbu landing page to existing AWS hosting
     cmds:
+      - task: website:prepare
       - python3 website/deploy.py --apply
 
   website:preview:

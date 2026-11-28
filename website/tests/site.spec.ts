@@ -100,7 +100,7 @@ test('Gin guide is linked, readable and explains the real lesson hand', async ({
 test('search metadata and sitemap identify distinct crawlable pages', async ({ page, request }) => {
   const canonicals = new Set<string>();
   const titles = new Set<string>();
-  for (const path of ['/', '/gin-rummy.html']) {
+  for (const path of ['/', '/gin-rummy.html', '/club-starter-kits.html']) {
     const response = await page.goto(path);
     expect(response!.status()).toBe(200);
     const canonical = await page.locator('link[rel=canonical]').getAttribute('href');
@@ -112,8 +112,8 @@ test('search metadata and sitemap identify distinct crawlable pages', async ({ p
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     expect(await page.locator('meta[name=robots]').count()).toBe(0);
   }
-  expect(canonicals.size).toBe(2);
-  expect(titles.size).toBe(2);
+  expect(canonicals.size).toBe(3);
+  expect(titles.size).toBe(3);
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.ok()).toBe(true);
   const locations = await page.evaluate(xml => Array.from(new DOMParser().parseFromString(xml, 'application/xml').getElementsByTagName('loc'), loc => loc.textContent), await sitemap.text());

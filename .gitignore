@@ -29,6 +29,7 @@
 /release/google-play/
 /release/app-store/
 /release/marketing/
+/website/public/assets/starter-kits/
 
 .idea/
 .DS_Store
