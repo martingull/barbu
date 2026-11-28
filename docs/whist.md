@@ -49,6 +49,15 @@ remain necessary before making claims about opponent strength.
   Opening leads and suit returns identify a plan rather than showing fabricated
   responses to a different lead. The old standalone opening-lead controller is
   removed; both Learn entry points now use the same feedback and attempt evidence.
+- Personalised review: `src/lessons/whist/review.ts` connects all seven topics to
+  **Practise what you missed**. The shared planner mixes three to five independent
+  questions from completed topics with recorded missed goals. Existing companion
+  positions retain their trump context, scoring breakdowns and normal graders;
+  worked answers and additional follow-ups are disabled during review. These
+  are bounded authored pools, not unlimited new questions. Only a completed
+  review updates review evidence: lesson scores, completion, exercise history,
+  saved single games/rubbers and other games stay unchanged. An early exit writes
+  nothing, and a clean review removes that topic's recommendation.
 - Guided hand: `WhistGuidedHand` uses the shared unsaved controller and normal
   session transitions. Public-only coaching explains trump, legality and partnership
   play automatically. A recap shows actual tricks and points above six, including

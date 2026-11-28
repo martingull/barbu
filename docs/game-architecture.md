@@ -459,7 +459,7 @@ The finished path recommends revisiting a topic whose latest attempt missed its
 goal. This is not a spaced-repetition or mastery model. Resetting a game's lessons
 clears only its completion flags and evidence, never its saved match or other games.
 
-Hearts, Gin Rummy and Spades additionally offer **Practise what you missed** through the
+Hearts, Gin Rummy, Spades and Whist additionally offer **Practise what you missed** through the
 shared `LearningReview` feature. `domain/learningReview.ts` selects three to five
 independent decisions from completed topics with an evidenced missed goal. It
 prioritises weaker latest results, mixes topics round-robin and rotates each
@@ -475,7 +475,10 @@ three authored companions per topic and the chosen scoring profile. Spades uses
 its nine existing topic pools: card decisions use `DrillScreen`, while bidding,
 book identification and scoring use single-position `SpadesChoiceExercise`
 instances through `CustomExerciseContext.review`. All use the existing graders;
-no Spades branches or curriculum lists are added to the shared shell. These are
+no Spades branches or curriculum lists are added to the shared shell. Whist's
+seven topics load independent companions into `DrillScreen`, retaining trump,
+winner-identification and selection-only lead semantics. No new question renderer
+or scoring engine is added. These are
 bounded pools, not unlimited new puzzles. Every review position is independent:
 no worked answer is shown in advance and wrong answers do not insert additional
 decisions. Gin's draw/discard/count positions each carry their own valid engine

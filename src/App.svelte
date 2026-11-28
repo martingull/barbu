@@ -517,7 +517,7 @@
   {:else if appView === "whistFeature"}
     <WhistGame feature={whistFeature} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
       onBack={openCatalog} onReference={() => openReference("whist")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps}
+      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
       onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
       onSurfaceChange={fixed => { whistFixedSurface = fixed; }} />
   {:else if appView === "ginFeature"}

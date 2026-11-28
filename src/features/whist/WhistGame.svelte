@@ -7,6 +7,7 @@
   import WhistGuidedHand from "./WhistGuidedHand.svelte";
   import { whistDef, type WhistLearnPathAction } from "../../games/whist";
   import { whistLearningSteps, whistTakeaway } from "../../lessons/whist/learning";
+  import { whistReviewAdapter } from "../../lessons/whist/review";
   import { savedWhistRunSummary } from "../../persistence/whistSave";
   import type { FeatureServices } from "../featureServices";
   import type { WhistFeature } from "./whistFeature";
@@ -31,6 +32,7 @@
     onNextTrick={feature.nextTrick} onNextHand={() => void feature.start(true)} onReplay={feature.replay} />
 {:else}
   <GameLearning {...services} definition={whistDef} gameName="Whist" tab={$feature.tab}
+    reviewAdapter={whistReviewAdapter}
     onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
     onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     loadExercise={action => whistLearningSteps(action as WhistLearnPathAction)}

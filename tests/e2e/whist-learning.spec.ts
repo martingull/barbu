@@ -56,6 +56,9 @@ for (const width of [320, 360]) {
     await page.getByRole("button", { name: "Next lesson", exact: true }).click();
     await expect(page.getByLabel("Drill decision", { exact: true })).toContainText("You still have clubs");
     await expect(page.getByLabel("Your drill hand", { exact: true }).getByRole("button")).toHaveCount(3);
+    await page.getByRole("button", { name: "Table", exact: true }).first().click();
+    await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toBeVisible();
+    await expect(page.getByLabel("Personalised review", { exact: true })).toContainText("3 decisions");
     expect(errors).toEqual([]);
   });
 }
