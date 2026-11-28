@@ -1,15 +1,18 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { createGuidedHandFeature } from "../guidedHandFeature";
+  import { createGuidedHandFeature, guidedLessonRecommendation } from "../guidedHandFeature";
   import { createBridgeSession, transitionBridgeSession } from "../../domain/bridgeSession";
   import { bridgeAuctionStatus } from "../../domain/bridgeAuction";
   import { bridgeDealerIndex } from "./bridgePresentation";
   import BridgeAuction from "./BridgeAuction.svelte";
   import BridgeHandView from "./BridgeHandView.svelte";
   import { defaultBridgeSystem, type BridgeBiddingSystemId } from "../../domain/bridgeSystems";
-  let { seed, system = defaultBridgeSystem, onBack, onIndependentPlay, onSurfaceChange }: {
+  import { bridgeDefinitionFor } from "../../games/bridge";
+  import { bridgeGuidedRecommendation } from "./bridgeGuidance";
+  let { seed, system = defaultBridgeSystem, onBack, onIndependentPlay, onSurfaceChange, onLesson }: {
     system?: BridgeBiddingSystemId;
     seed: number; onBack: () => void; onIndependentPlay: () => void; onSurfaceChange: (fixed: boolean) => void;
+    onLesson: (action: string) => void;
   } = $props();
   const feature = untrack(() => {
     const openingSeed = seed;
@@ -17,6 +20,9 @@
     return createGuidedHandFeature(openingSeed, { create: seed => createBridgeSession(seed, 1, selectedSystem),
       transition: transitionBridgeSession, replay: () => createBridgeSession(openingSeed, 1, selectedSystem) });
   });
+  let recommendation = $derived(guidedLessonRecommendation(bridgeDefinitionFor(system).learnSteps,
+    bridgeGuidedRecommendation($feature.session.fullHand.completedTricks,
+      $feature.session.view === "fullHand" ? $feature.session.fullHand.bridgeContract : undefined), onLesson));
   $effect(() => { onSurfaceChange($feature.session.view === "fullHand"); });
   function confirm() {
     const status = bridgeAuctionStatus($feature.session.auctionCalls, bridgeDealerIndex($feature.session.fullHand));
@@ -27,10 +33,10 @@
 {#if $feature.session.view === "bridgeAuction"}
   <BridgeAuction session={$feature.session} error={$feature.error} dealing={false} guided {onBack}
     onSelectCall={call => feature.dispatch({ type: "select-call", call })} onConfirm={confirm}
-    onReplay={feature.replay} {onIndependentPlay} />
+    onReplay={feature.replay} {onIndependentPlay} {recommendation} />
 {:else}
   <BridgeHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error}
-    dealing={false} guided {onBack} onSelect={feature.select}
+    dealing={false} guided {onBack} {recommendation} onSelect={feature.select}
     onPlay={() => feature.dispatch({ type: "play-card", cardId: $feature.selectedCardId })}
     onNextTrick={() => feature.dispatch({ type: "next-trick" })} onNextHand={onIndependentPlay} onReplay={feature.replay} />
 {/if}

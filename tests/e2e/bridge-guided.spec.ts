@@ -4,6 +4,7 @@ import { bridgeAuctionStatus, bridgeFinalizeContract } from "../../src/domain/br
 import { saveBridgeSession, bridgeSaveKey } from "../../src/persistence/bridgeSave";
 import { bridgeChoiceSteps, bridgeLearningSteps } from "../../src/lessons/bridge/learning";
 import { legacyBridgePreference } from "../fixtures/legacyBridgePreference";
+import { formatCardText } from "../../src/presentation/cardDisplay";
 
 test.beforeEach(async ({ page }) => legacyBridgePreference(page));
 
@@ -79,7 +80,12 @@ for (const { width, height, role } of [
       } else {
         await expect(guidance).toContainText("Tactic:");
         await fits();
-        await page.locator(".bridge-thumb-hand .legal").first().click();
+        const selected = page.locator(".bridge-thumb-hand .legal").first();
+        const label = (await selected.getAttribute("aria-label"))!;
+        await selected.click();
+        await expect(guidance.locator(".explanation")).toContainText(formatCardText(label.replace(" ", "")));
+        await fits();
+        if (decisions < 3) await page.screenshot({ path: info.outputPath("bridge-selected-guidance.png") });
         await page.getByRole("button", { name: "Play card", exact: true }).click();
       }
     }
@@ -91,6 +97,7 @@ for (const { width, height, role } of [
     await expect(recap.locator("details[open] img")).toHaveCount(4);
     await expect(recap.locator("details[open]")).toContainText("North");
     await expect(page.getByRole("button", { name: "Next board", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Suggested next lesson", exact: true })).toBeVisible();
     await page.screenshot({ path: info.outputPath("bridge-guided-result.png"), fullPage: true });
     await page.getByRole("button", { name: "Replay", exact: true }).click();
     expect(await page.getByLabel("Your Bridge auction hand").getByRole("button").evaluateAll(cards => cards.map(card => card.getAttribute("aria-label")))).toEqual(opening);
@@ -106,7 +113,7 @@ test("passed-out guided auction has working replay and independent play exits", 
   await learn(page);
   await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
   await auction(page);
-  await expect(page.getByText("All four players passed.", { exact: false })).toBeVisible();
+  await expect(page.getByLabel("Bridge result summary")).toContainText("All four players passed.");
   await expect(page.getByRole("button", { name: "Make call", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Replay", exact: true }).click();
   await auction(page);

@@ -3,6 +3,8 @@
   import GameResult from "../../components/GameResult.svelte";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
+  import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
+  import { bridgeAuctionGuidance, bridgeControlSummary } from "./bridgeGuidance";
   import { bridgeSystemAgreement } from "../../domain/bridgeSystems";
   import { bridgeHighCardPoints } from "../../domain/bridgeBidding";
   import { explainBridgeCall } from "./bridgeBidExplanation";
@@ -10,10 +12,11 @@
     bridgeBidOptions, bridgeCallLongLabel, type BridgeCallOption } from "../../domain/bridgeAuction";
   import type { BridgeSession } from "../../domain/bridgeSession";
   import { bridgeSeatLabel, bridgeDealerSeat, bridgeDealerIndex, bridgeVulnerabilityForHand } from "./bridgePresentation";
-  let { session, error, dealing, guided = false, onReplay, onIndependentPlay, onBack, onSelectCall, onConfirm }: {
+  let { session, error, dealing, guided = false, onReplay, onIndependentPlay, onBack, onSelectCall, onConfirm, recommendation }: {
     session: BridgeSession; error: string; dealing: boolean; onBack: () => void;
     onSelectCall: (call: BridgeCallOption) => void; onConfirm: () => void;
     guided?: boolean; onReplay?: () => void; onIndependentPlay?: () => void;
+    recommendation?: GuidedHandRecommendation;
   } = $props();
   let fullHand = $derived(session.fullHand);
   let bridgeAuctionCalls = $derived(session.auctionCalls);
@@ -25,6 +28,9 @@
   let bridgeSuggestedCall = $derived(bridgeSuggestedCallForHand(fullHand, bridgeAuctionCalls, "You", session.biddingSystem));
   let bridgeVisibleContract = $derived(bridgeFinalizeContract(bridgeAuctionCalls, fullHand));
   let bridgeAuctionSelectedCallExplanation = $derived(explainBridgeCall(bridgeAuctionSelectedCall, bridgeAuctionCalls, bridgeAuctionCurrentStatus.currentSeat, session.biddingSystem));
+  let guidance = $derived(guided && !bridgeAuctionCurrentStatus.complete ? bridgeAuctionGuidance({
+    playerHand: fullHand.playerHand, calls: bridgeAuctionCalls, dealer: bridgeDealerSeat(fullHand), system: session.biddingSystem
+  }, bridgeAuctionSelectedCall) : null);
 </script>
 
 <header class="topbar table-play-topbar" aria-label="Bridge auction">
@@ -56,9 +62,11 @@
       <ExerciseFeedback coach="barbu" eyebrow="Guided board" title="From auction to play"
         result={bridgeAuctionReadyToPlay && bridgeVisibleContract
           ? `${bridgeSeatLabel(bridgeVisibleContract.declarer)} declares; ${bridgeSeatLabel(bridgeVisibleContract.dummy)} is dummy. Six + ${bridgeVisibleContract.level} = ${bridgeVisibleContract.target} tricks needed.`
-          : "Rule: Bid higher than the last bid, pass, or choose a legal double or redouble. Your call describes your own hand; partner's cards are still hidden."}
+          : guidance?.result}
         explanation={bridgeAuctionReadyToPlay ? "Dummy appears after the opening lead. Declarer directs dummy; defenders keep their own hands hidden."
-          : "Tactic: Count high-card points and suit lengths. Compare the suggested call with the selected partnership agreements, then make your choice. Passing is often correct."} />
+          : guidance?.explanation}
+        outcome={bridgeAuctionReadyToPlay && bridgeVisibleContract ? bridgeControlSummary(bridgeVisibleContract)
+          : guidance ? `${guidance.rule}${guidance.lastCall ? ` ${guidance.lastCall}` : ""}` : undefined} />
     {/if}
 
     {#if !guided || !bridgeAuctionCurrentStatus.passedOut}
@@ -178,7 +186,7 @@
       <p class="outcome warning">{error}</p>
     {/if}
 
-    {#if bridgeAuctionSelectedCallExplanation && !bridgeAuctionReadyToPlay && bridgeAuctionCurrentStatus.currentSeat === "You"}
+    {#if !guided && bridgeAuctionSelectedCallExplanation && !bridgeAuctionReadyToPlay && bridgeAuctionCurrentStatus.currentSeat === "You"}
       <p class="bridge-call-explanation">
         Meaning: {bridgeAuctionSelectedCallExplanation}
       </p>
@@ -204,7 +212,7 @@
       </button>
     </div>
     {:else if onReplay && onIndependentPlay}
-      <GuidedHandActions {onReplay} {onBack} {onIndependentPlay} />
+      <GuidedHandActions {onReplay} {onBack} {onIndependentPlay} {recommendation} />
     {/if}
   </section>
 </section>

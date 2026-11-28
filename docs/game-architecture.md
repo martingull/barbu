@@ -92,8 +92,18 @@ for Hearts, Whist and Spades. Each game retains its own objective and explanatio
 Hearts avoids penalties; Whist counts partnership tricks; Spades separates books,
 nil and bags. Gin snapshots a discard's own-hand meld connections, public opponent
 pickups and lower-deadwood alternatives at decision time. These are unsaved teaching
-facts, not hindsight grades or expert-play claims. Bridge and the remaining guided
-games have not yet received this selected-move/recommendation pass.
+facts, not hindsight grades or expert-play claims.
+Bridge now uses that same navigation and selected-trick helper, passing the actual
+active seat and that hand's legal cards so North dummy is never evaluated as South.
+Its auction guidance compares South's own HCP/shape with the selected agreement;
+opening notrump ranges must not be applied to responses or rebids. Existing call
+meanings supply conventional semantics (for example Stayman and transfers), not a
+new interpretation engine. Card-play review names the controlled hand's actual
+cards and recommends a registered, system-aware lesson without changing a save or
+awarding progress. When North declares and South is dummy, coaching explicitly
+describes the existing practice-table exception: North plays automatically while
+the learner selects South dummy's cards; at a club, declarer directs dummy.
+Barbu and the remaining guided games have not yet received this pass.
 Coached card decisions can opt into `TablePlaySurface.stableFeedback` paired with
 `ExerciseFeedback.reserveSpace`. This reserves a viewport-responsive feedback
 height plus the hand/action area across turns and reviews. Longer text scrolls

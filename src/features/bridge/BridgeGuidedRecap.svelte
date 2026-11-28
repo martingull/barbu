@@ -9,7 +9,7 @@
   let moments = $derived(bridgeLearningRecap(hand.completedTricks, hand.bridgeContract!).map(moment => {
     const review = bridgeGuidedReview(hand.completedTricks.slice(0, moment.number), hand.bridgeContract!)!;
     return { number: moment.number, title: moment.kind === "contract" ? "Contract decided" : moment.kind === "opening" ? "Opening trick" : "Last trick",
-      summary: review.scoring, explanation: `${review.winning} ${review.next}`, cards: moment.trick.cards };
+      summary: `${review.scoring} ${review.choice}`, explanation: `${review.winning} ${review.next}`, cards: moment.trick.cards };
   }));
 </script>
 

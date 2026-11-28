@@ -27,8 +27,9 @@ export const bridgeDef: GameDefinition<BridgeLearnPathAction | BridgePracticeAct
       pathEyebrow: "Training path",
       pathTitle: "Learn the Bridge table",
       progressAriaLabel: "Bridge course progress",
-      nextSummary: "Open a compact Bridge decision, then repeat the same habit in practice.",
-      completeSummary: "You have tried opening bids, responding to partner, declarer play, the dummy, and defense.",
+      nextSummary: "Read the contract and seats, build your bidding agreements, then practise declarer play and defense.",
+      completeSummary: "Bring your contract, bidding and card-play decisions into a guided board.",
+      guidedHandGoal: "Follow one board from auction to scoring. Use your selected bidding agreements, identify your role and choose from the correct hand.",
     },
     tabIntros: {
       learn: {
@@ -70,7 +71,7 @@ export const bridgeDef: GameDefinition<BridgeLearnPathAction | BridgePracticeAct
     },
     {
       id: "bridge-dummy", step: "Seats", title: "The Dummy",
-      summary: "Keep declarer and dummy separate, and play from the hand whose turn it is.", action: "dummy"
+      summary: "Declarer directs dummy: follow suit from the hand whose turn it is, not the other hand.", action: "dummy"
     },
     {
       id: "bridge-bidding",

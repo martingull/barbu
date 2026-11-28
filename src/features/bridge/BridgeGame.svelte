@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { createGuidedLearningNavigation } from "../guidedHandFeature";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
   import BridgeAuction from "./BridgeAuction.svelte";
@@ -20,18 +21,17 @@
   let definition = $derived(bridgeDefinitionFor($systemChoice));
   let courses = $derived(bridgeCoursesFor($systemChoice));
   let learningFixed = $state(false);
-  let guidedSeed = $state<number | null>(null);
   let guidedFixed = $state(false);
-  $effect(() => { services.onSurfaceChange(guidedSeed !== null ? guidedFixed : $feature.view === "hand" ? $feature.session?.view === "fullHand" : learningFixed); });
-  function leaveGuided(tab: "learn" | "play") {
-    guidedSeed = null; guidedFixed = false; learningFixed = false; feature.openTable(tab);
-  }
+  const guided = untrack(() => createGuidedLearningNavigation(() => services.nextSeed(), tab => {
+    guidedFixed = false; learningFixed = false; feature.openTable(tab);
+  }));
+  $effect(() => { services.onSurfaceChange($guided.seed !== null ? guidedFixed : $feature.view === "hand" ? $feature.session?.view === "fullHand" : learningFixed); });
   const names: Record<string, string> = { contracts: "contracts", dummy: "dummy", bidding: "bidding", responding: "respond to 1NT", support: "support partner's major", rebidding: "rebid in notrump", stayman: "Stayman", transfers: "Jacoby transfers", declarer: "declarer play", defense: "defense" };
 </script>
 
-{#if guidedSeed !== null}
-  <BridgeGuidedHand seed={guidedSeed} system={$systemChoice} onBack={() => leaveGuided("learn")}
-    onIndependentPlay={() => leaveGuided("play")} onSurfaceChange={fixed => { guidedFixed = fixed; }} />
+{#if $guided.seed !== null}
+  <BridgeGuidedHand seed={$guided.seed} system={$systemChoice} onBack={guided.back} onLesson={guided.lesson}
+    onIndependentPlay={guided.play} onSurfaceChange={fixed => { guidedFixed = fixed; }} />
 {:else if $feature.view === "hand" && $feature.session}
   {#if $feature.session.view === "bridgeAuction"}
     <BridgeAuction session={$feature.session} error={$feature.error} dealing={$feature.dealing}
@@ -48,7 +48,8 @@
     loadExercise={action => ["bidding", "responding", "support", "contracts", "rebidding", "stayman", "transfers"].includes(action) ? { seed: 0 }
       : bridgeLearningSteps(action === "dummy" ? "dummy" : action === "defense" ? "defense" : "declarer")}
     exerciseTitle={action => `Bridge practice: ${names[action]}`} drillTitle={() => "Bridge lesson"} drillEyebrow="Bridge" seatLabels={compassSeatLabels}
-    onGuidedPlay={() => { guidedSeed = services.nextSeed(); }} resultMessage={(_, action) => bridgeTakeaway(action, $systemChoice)}>
+    onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
+    resultMessage={(_, action) => bridgeTakeaway(action, $systemChoice)}>
     {#snippet settings()}
       <BridgeSystemSettings system={$systemChoice} savedSystem={$feature.saved?.biddingSystem} onSelect={feature.selectSystem} />
     {/snippet}

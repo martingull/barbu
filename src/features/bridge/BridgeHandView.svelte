@@ -5,6 +5,7 @@
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GameResult from "../../components/GameResult.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
+  import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import BridgeGuidedRecap from "./BridgeGuidedRecap.svelte";
   import { bridgeLearningPosition } from "../../domain/bridgeLearning";
   import { bridgeGuidance, bridgeGuidedReview } from "./bridgeGuidance";
@@ -13,10 +14,11 @@
   import { bridgeSideForSeat } from "../../domain/bridgeAuction";
   import { formatSignedScore } from "../../presentation/scorePresentation";
   import { bridgeActiveHand, bridgeSeatLabel, bridgeResultCopy, bridgeReviewFeedback } from "./bridgePresentation";
-  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay }: {
+  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, recommendation }: {
     session: BridgeSession; selectedCardId: string; error: string; dealing: boolean; guided?: boolean;
     onBack: () => void; onSelect: (id: string) => void; onPlay: () => void;
     onNextTrick: () => void; onNextHand: () => void; onReplay: () => void;
+    recommendation?: GuidedHandRecommendation;
   } = $props();
   let hand = $derived(session.fullHand);
   let contract = $derived(hand.bridgeContract!);
@@ -36,7 +38,7 @@
   let prompt = $derived(ledSuit ? `Led: ${suitNames[ledSuit]}. Follow suit if you can.`
     : hand.completedTricks.length === 0 ? "Make the opening lead." : "Lead any card.");
   let activeLabel = $derived(`${bridgeSeatLabel(active.isDummyTurn ? active.dummySeat : "You")} · ${active.isDummyTurn || active.dummySeat === "You" ? "Dummy" : active.declares ? "Declarer" : "Defender"}`);
-  let guidance = $derived(guided ? bridgeGuidance(bridgeLearningPosition(hand)) : null);
+  let guidance = $derived(guided ? bridgeGuidance(bridgeLearningPosition(hand), selectedCardId) : null);
   let guidedReview = $derived(guided && review ? bridgeGuidedReview(hand.completedTricks.slice(0, session.fullHandReviewTrickCount), contract) : null);
 </script>
 
@@ -94,7 +96,7 @@
       {#if guided}
         <ExerciseFeedback coach="barbu" reserveSpace eyebrow="Trick complete" title="Why this trick ended this way"
           result={guidedReview?.winning} resultAriaLabel="Trick winner explained"
-          explanation={guidedReview?.scoring} outcome={guidedReview?.next} />
+          explanation={guidedReview ? `${guidedReview.scoring} ${guidedReview.choice}` : ""} outcome={guidedReview?.next} />
       {:else}
       <div class="lesson-heading"><p class="eyebrow">Trick complete</p><h2>Read the table</h2></div>
       <p class="outcome">{bridgeReviewFeedback(review, contract)}</p>
@@ -114,7 +116,7 @@
     {/if}
     {#if error && (complete || review)}<p class="outcome warning">{error}</p>{/if}
     {#if guided && complete}
-      <GuidedHandActions {onReplay} {onBack} onIndependentPlay={onNextHand} />
+      <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNextHand} />
     {:else}<div class="action-row">
       <button class="secondary-action" onclick={onBack} type="button">Table</button>
       {#if complete}
