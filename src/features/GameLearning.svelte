@@ -206,7 +206,7 @@
 {#if view === "review" && reviewAdapter && onReviewComplete}
   {#key reviewPlan}
     <LearningReview plan={reviewPlan} adapter={reviewAdapter} seed={reviewSeed} coach={learningGuide(definition.table.id)}
-      {customExercise} onComplete={onReviewComplete} onBack={table} onPlay={hasPlay ? openPlay : undefined}
+      {customExercise} {seatLabels} {drillTableFor} {compareCards} onComplete={onReviewComplete} onBack={table} onPlay={hasPlay ? openPlay : undefined}
       onContinue={nextStep ? () => practiceStep(nextStep!) : undefined}
       onRetry={startReview} canRetry={suggestedReview.length > 0} onSurfaceChange={fixed => { reviewFixed = fixed; }} />
   {/key}

@@ -21,7 +21,7 @@
       <div class="review-group" role="group" aria-label={group.label}>
         <h4>{group.label}</h4>
         <div class="review-cards" style={`--review-columns: ${columns}; --review-width: ${columns * 60}px`}>
-          {#each group.captions ? group.cards : sortCardsForDisplay(group.cards, compareCards) as card}
+          {#each group.captions || group.preserveOrder ? group.cards : sortCardsForDisplay(group.cards, compareCards) as card}
             <figure class:chosen={review.selectedCardIds?.includes(card.id)}>
               <div class="review-card"><CardFace {card} /></div>
               {#if group.captions?.[card.id]}<figcaption>{group.captions[card.id]}</figcaption>{/if}

@@ -11,7 +11,7 @@ export type DecisionReview = {
   context?: string;
   breakdown?: FeedbackBreakdown;
   selectedCardIds?: string[];
-  groups: { label: string; cards: Card[]; captions?: Record<string, string> }[];
+  groups: { label: string; cards: Card[]; captions?: Record<string, string>; preserveOrder?: boolean }[];
 };
 
 export function drillDecisionReview(step: DrillStep, card: Card, seatLabels: Partial<Record<Seat, string>> = {}): DecisionReview {

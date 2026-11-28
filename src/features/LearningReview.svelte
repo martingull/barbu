@@ -4,15 +4,20 @@
   import DrillResultScreen from "../components/DrillResultScreen.svelte";
   import { createLearningSession, checkLearningAnswer, advanceLearningSession } from "../domain/learningSession";
   import type { ReviewDecision, ReviewResult } from "../domain/learningReview";
-  import { drillDecision, type DrillResult } from "../lessons/drillDecision";
+  import { drillDecision, type DrillStep, type DrillResult } from "../lessons/drillDecision";
   import { drillDecisionReview, type DecisionReview } from "../lessons/decisionReview";
   import type { LearningReviewAdapter } from "../lessons/learningReview";
   import type { LearningCharacterId } from "../presentation/learningCharacters";
   import type { CustomExerciseContext } from "./featureServices";
+  import type { Seat, TableCard } from "../domain/types";
+  import type { CardDisplayComparator } from "../presentation/cardOrdering";
   type Entry = ReviewDecision & { followUp?: never };
-  let { plan, adapter, seed, coach, customExercise, onComplete, onBack, onPlay, onContinue, onRetry, canRetry, onSurfaceChange }: {
+  let { plan, adapter, seed, coach, seatLabels = {}, customExercise, drillTableFor, compareCards, onComplete, onBack, onPlay, onContinue, onRetry, canRetry, onSurfaceChange }: {
     plan: ReviewDecision[]; adapter: LearningReviewAdapter; seed: number; coach: LearningCharacterId;
+    seatLabels?: Partial<Record<Seat, string>>;
     customExercise?: Snippet<[CustomExerciseContext]>;
+    drillTableFor?: (step: DrillStep) => Snippet<[TableCard[]]> | undefined;
+    compareCards?: CardDisplayComparator;
     onComplete: (results: ReviewResult[]) => void; onBack: () => void; onPlay?: () => void;
     onContinue?: () => void; onRetry: () => void; canRetry: boolean; onSurfaceChange: (fixed: boolean) => void;
   } = $props();
@@ -38,7 +43,7 @@
     if (!drill || session.phase !== "answer") return;
     const card = drill.trick.hand.find(card => card.id === selected);
     if (!card) return;
-    session = checkLearningAnswer(session, drillDecision(drill, card).result, drillDecisionReview(drill, card));
+    session = checkLearningAnswer(session, drillDecision(drill, card).result, drillDecisionReview(drill, card, seatLabels));
   }
   function next() {
     if (session.phase !== "feedback") return;
@@ -60,7 +65,7 @@
 
 {#if session.phase === "complete"}
   <DrillResultScreen title="Practise what you missed" kind="Review" complete total={plan.length}
-    results={session.results} decisionReviews={session.reviews} {coach} onBack={onBack}
+    results={session.results} decisionReviews={session.reviews} {coach} {compareCards} onBack={onBack}
     message={session.results.every(result => result.clean)
       ? "You met the goal in these review positions. Take this practice into a game, or continue learning."
       : "Some decisions still need practice. Look through the explanations, then try another short review."}>
@@ -80,7 +85,8 @@
   <p class="outcome warning" role="alert">{loaded.error ?? error}</p>
   <button class="secondary-action" onclick={onBack} type="button">Back to Learn</button>
 {:else if drill}
-  <DrillScreen step={drill} title={entry.title} eyebrow="Practise what you missed" topic={entry.title} {coach}
+  <DrillScreen step={drill} title={entry.title} eyebrow="Practise what you missed" topic={entry.title} {coach} {seatLabels}
+    customTable={drillTableFor?.(drill)}
     selectedCardId={selected} checkedCardId={session.phase === "feedback" ? selected : ""}
     results={session.results} index={session.index} total={plan.length} allowEarlyFinish={false} finishLabel="Finish review"
     onSelect={card => { if (session.phase === "answer") selected = card.id; }} onCheck={check} onNext={next} onFinish={() => {}} {onBack} />
