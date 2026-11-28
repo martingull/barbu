@@ -2,6 +2,24 @@
 
 ## Current Status
 
+**November 27 French-listing submission:** the existing `1.0.11 / 1000015`
+bundle is now in review on both production and closed testing (`alpha`). After
+Martin explicitly approved another review restart, the French locale was
+validated and committed at **15:00 Oslo time** with
+`CANCEL_IN_REVIEW_AND_SUBMIT`. Console confirms **Changes in review** containing
+both releases, **French (France) - fr-FR**, and the two English listing changes.
+No new bundle was uploaded. Fresh readback verified exact French text and
+unchanged English text, existing image identities/order, app details, bundles
+and release tracks. The English trailer/default graphics are reused.
+
+Managed publishing remains **off**, so approval can publish automatically.
+This is submission, not confirmed publication. The last confirmed published
+version remains `1.0.10 / 1000014`; exact-candidate native acceptance gaps below
+are not resolved merely by adding the translation. Evidence is ignored under
+`release/google-play/french-listing-upload-2026-11-27T13-59-52-813Z/`.
+
+### Earlier Submission Evidence
+
 **November 26 production-submission audit:** Martin uploaded **1.0.11 / 1000015**
 directly to production. The Publisher API confirms the release name and notes,
 and the uploaded AAB's SHA-256 matches the verified local candidate exactly.

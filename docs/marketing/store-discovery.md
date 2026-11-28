@@ -173,9 +173,40 @@ not a promise that Barbu will rank for a particular query.
 
 Martin requested a French listing and French-game expansion on November 23.
 The [French text draft](../store-assets/google-play/listing-fr-FR.draft.json)
-is prepared, not published. English-only content is disclosed in the short
-description and first paragraph. Premium availability remains country-dependent;
-this does not enable checkout in France, Algeria or any additional market.
+was refreshed and submitted November 27 for the 1.0.11 catalog. Public
+publication has not been verified.
+Its title is **Barbu : apprenez à jouer**, with **Barbu, belote, bridge : apprenez
+en jouant. Contenu en anglais.** as the short description. Keep Barbu prominent
+for visitors who may be looking for that game, while introducing the wider
+club-game learning collection. Brand/game search intent is a hypothesis, not
+a measured search-term finding or proof of demand for another French game.
+
+The description leads with Barbu's actual fixed-order seven-contract training
+format, adds free Belote, retains the other six free tables, and distinguishes
+Canasta/Euchre/Cribbage Premium. It does not claim canonical full Barbu settlement,
+Coinche, French lessons, multiplayer or universal club rules. English-only
+content is disclosed in the short description and first paragraph. Premium
+availability remains country-dependent; localisation does not enable checkout
+in France, Algeria or any additional market.
+
+The earlier November 27 read-only audit found only the English listing saved,
+with 1.0.10 published and 1.0.11 in review. Martin subsequently added closed
+testing to that review and explicitly approved another restart to include French.
+At **15:00 Oslo time**, the French locale was validated and committed with
+`CANCEL_IN_REVIEW_AND_SUBMIT`. Fresh API readback matched the approved copy and
+verified unchanged English text, existing artwork/order, app details, tracks and
+bundles. No application build, pricing, distribution or in-game language change
+was made.
+
+Publishing overview confirms French alongside production 1.0.11, closed testing
+1.0.11 and the existing English title/short-description changes under **Changes
+in review**. The existing English trailer and default graphic assets are reused.
+Managed publishing is off. This establishes submission, not approval or public
+availability; confirm publication before measuring the localisation's effect.
+Receipts are ignored under
+`release/google-play/french-listing-upload-2026-11-27T13-59-52-813Z/`. Keep raw
+market and listing audits in ignored `release/` evidence, not public contact
+data or assumed acquisition attribution.
 
 France and Algeria's positive installed-audience changes justify a small
 language test, not a claim that those users speak French or prefer a particular
@@ -184,8 +215,9 @@ and install clicks. Do not treat `fr-FR` as a France-only audience or assume all
 Algerian players use French. Google supports store translations separately from
 in-game translations; see its [localisation guidance](https://support.google.com/googleplay/android-developer/answer/9844778?hl=en).
 
-Publish only after the active review has finished and the French copy and asset
-preview have been approved. Record the publication date and compare matched
+The French copy was owner-approved for this combined submission. Do not silently
+restart a review for later copy or asset experiments. Record the verified
+publication date and compare matched
 French-language cohorts before committing to translating the curriculum.
 Proposed French games are tracked in the [game roadmap](../game-roadmap.md),
 not advertised in the listing before implementation and verification.

@@ -2,31 +2,66 @@
 
 ## Listing Copy and Feature Graphic
 
-The discovery and optional Canasta update share one unpublished text draft,
+The English discovery and optional Canasta update share one unpublished text draft,
 [`listing-premium-en-GB.draft.json`](listing-premium-en-GB.draft.json).
 It is text-only and must not replace the saved copy or trailer during the current
 production review. See the [discovery baseline and rollout plan](../../marketing/store-discovery.md).
 The [Premium launch plan](../../premium-launch.md#listing-and-screenshots)
 defines the new screenshot sequence and required native-release provenance.
-The existing screenshots and `manifest.json` below remain unchanged.
+The existing screenshots and `manifest.json` below remain unchanged. The English
+full-description draft predates the 1.0.11 catalog and needs its own catalog
+refresh before publication; this French edit does not update or upload it.
 
-### French Listing Draft
+### French Listing
 
-[`listing-fr-FR.draft.json`](listing-fr-FR.draft.json) is a separate, unpublished
-French-language text draft prepared November 23, 2026. Its short description
-and opening paragraph explicitly disclose that menus, lessons and guided hands
-are currently in English. It advertises only implemented games, not the proposed
-Belote, Coinche or Tarot additions. This is store localisation, not an in-game
-translation or a France-only distribution setting.
+[`listing-fr-FR.draft.json`](listing-fr-FR.draft.json) is the owner-approved French
+text prepared November 23, refreshed and submitted November 27, 2026 for the
+1.0.11 catalog. It remains named as a draft until public publication is verified.
+It leads with **Barbu : apprenez à jouer** and the short
+description **Barbu, belote, bridge : apprenez en jouant. Contenu en anglais.**
+The short description and opening paragraph explicitly disclose English content.
 
-Have a fluent French reader check terminology before publication. Follow the
+Barbu and free Belote lead the eight free tables; Canasta, Euchre and Cribbage
+are clearly separate, optional Premium games. The actual Barbu format is a
+fixed-order seven-contract training path, not a full contract-selection session.
+Belote is the selected Classic profile, not Coinche. Card Counting remains a
+learning activity. Proposed Coinche, Tarot and other future games are not offered.
+This is store localisation, not an in-game translation or a France-only release.
+
+The earlier November 27 read-only audit found only `en-GB` saved. At **15:00 Oslo
+time** the approved French text was validated and saved through the Publisher
+API. Martin explicitly approved cancelling the fresh review and resubmitting
+the existing production/closed-test/English listing changes with French included.
+The commit used `CANCEL_IN_REVIEW_AND_SUBMIT`; this was not an automatic retry or
+permission for future review cancellations.
+
+Fresh API readback confirms exact French text, the existing version-2 trailer,
+and unchanged English text, image identities/order, app details, tracks and
+uploaded bundles. No bundle or artwork was uploaded. French uses the existing
+English trailer and default-language graphic assets, not translated gameplay.
+Publishing overview confirms **Changes in review** for both 1.0.11 (`1000015`)
+tracks, the French language addition and the two English listing changes.
+Managed publishing remains off; neither approval nor public French visibility is
+claimed. The last confirmed published version remains 1.0.10 (`1000014`).
+
+Backups, validation, commit and readback receipts are ignored under
+`release/google-play/french-listing-upload-2026-11-27T13-59-52-813Z/`.
+
+`task domain:test` checks the title/description limits, catalog access labels,
+Barbu/Belote profile boundaries and language/subscription disclosures. The JSON
+contains only locale and text fields. An eventual upload must still preserve
+and verify the existing video and images rather than blindly replace a listing.
+
+A fluent French proofreading pass remains recommended; automated tests do not
+establish translation quality. For future changes, follow the
 same review safeguards as the English refresh: back up and reconcile any existing
 `fr-FR` listing, update only the approved text fields, and preserve the saved
 English copy, trailer, artwork, tracks, countries and subscription settings.
 Do not assume text localisation also translates English screenshots or the
 trailer. Native gameplay images must remain truthful; review the French listing
 preview and asset fallbacks before submitting. No upload or review cancellation
-is authorised by preparing this draft.
+is authorised merely by preparing copy; the November 27 approval was explicit
+and limited to the recorded submission.
 
 The `en-GB` title and descriptions are maintained in
 [`listing-en-GB.json`](listing-en-GB.json). Marketing positioning centres on
