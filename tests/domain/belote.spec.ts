@@ -3,7 +3,9 @@ import { get } from "svelte/store";
 import { beloteDeck, beloteCardPoints, beloteCardRank, beloteTrickWinner, legalBeloteCards, nextBeloteSeat, scoreBeloteHand, type BeloteSeat } from "../../src/domain/beloteRules";
 import { createBeloteSession, transitionBeloteSession, replayBeloteHand, belotePosition, beloteComplete, type BeloteSession } from "../../src/domain/beloteSession";
 import { advanceBeloteOpponents, chooseBeloteAction } from "../../src/domain/belotePolicy";
-import { createBeloteGuidedSession, transitionBeloteGuidedSession, replayBeloteGuidedSession, beloteGuidance, beloteRecommendedAnswer, evaluateBeloteAnswer } from "../../src/domain/beloteLearning";
+import { createBeloteGuidedSession, transitionBeloteGuidedSession, replayBeloteGuidedSession, beloteLearningSelection, beloteRecommendedAnswer, evaluateBeloteAnswer } from "../../src/domain/beloteLearning";
+import { beloteGuidance, beloteGuidedReview, beloteGuidedRecap, beloteGuidedRecommendation } from "../../src/features/belote/beloteGuidance";
+import { guidedLessonRecommendation } from "../../src/features/guidedHandFeature";
 import { beloteCards, beloteLearningSteps, beloteAnswerChoices } from "../../src/lessons/belote/exercises";
 import { beloteCourses } from "../../src/lessons/belote/courses";
 import { beloteDef, beloteTopics } from "../../src/games/belote";
@@ -139,7 +141,9 @@ test("opponents and coaching cannot read the seed, concealed cards or unannounce
   expect(state.hand.hands[2]).toHaveLength(5);
 });
 
-test("seven shared free topics contain 21 decisions and 21 distinct bounded follow-ups", () => {
+test("eight shared free topics contain 24 decisions and 24 distinct bounded follow-ups", () => {
+  expect(beloteTopics).toHaveLength(8);
+  expect(beloteDef.learnSteps[0]).toMatchObject({ id: "belote-first-trick", decisionFirst: false });
   expect(gameAccess("belote")).toBe("Free");
   expect(getCatalogCategories().flatMap(c => c.entries).find(c => c.id === "belote")?.access).toBe("Free");
   expect(beloteCourses.map(c => c.pathStepId)).toEqual(beloteDef.learnSteps.map(s => s.id));
@@ -154,7 +158,7 @@ test("seven shared free topics contain 21 decisions and 21 distinct bounded foll
         const q = step.question, answer = beloteRecommendedAnswer(q);
         expect(beloteAnswerChoices(q).some(c => c.id === answer)).toBe(true);
         expect(evaluateBeloteAnswer(q, answer)).toMatchObject({ good: true, illegal: false });
-        const all = [...q.hand, ...(q.kind === "take" ? [q.upcard] : q.kind === "play" ? q.trick.map(p => p.card) : [])];
+        const all = [...q.hand, ...(q.kind === "take" ? [q.upcard] : q.kind === "play" || q.kind === "trick" ? q.trick.map(p => p.card) : [])];
         expect(new Set(all.map(c => c.id)).size).toBe(all.length);
         if (q.kind === "play") {
           expect(nextBeloteSeat(q.trick.at(-1)!.seat)).toBe(2);
@@ -170,6 +174,62 @@ test("seven shared free topics contain 21 decisions and 21 distinct bounded foll
   expect(lesson.phase).toBe("answer");
   expect(evaluateBeloteAnswer(beloteLearningSteps("partner")[0].question, "AC").reason).toBe("void_discard");
   expect(evaluateBeloteAnswer(beloteLearningSteps("trumping")[0].question, "7H").reason).toBe("trumped");
+});
+
+test("first tricks introduce partnership wins, trump and captured points without a prior course", () => {
+  expect(beloteLearningSteps("first-trick").map(step => beloteRecommendedAnswer(step.question))).toEqual(["0", "2", "25"]);
+  expect(beloteCourses[0].concept.body).toContain("32 cards");
+  expect(beloteCourses[0].concept.body).toContain("South");
+  expect(beloteTopics.slice(1).map(topic => topic.id)).toEqual(["belote-values", "belote-taking", "belote-follow", "belote-trumping", "belote-partner", "belote-bonus", "belote-scoring"]);
+});
+
+test("guided selected cards obey trump obligations and explain points without predicting hidden cards", () => {
+  const base = belotePosition(createBeloteSession(1).hand, 2);
+  const position = { ...base, phase: "playing" as const, turn: 2 as const, contract: { taker: 2 as const, trump: "H" as const },
+    hand: cards("7H JH AC"), currentTrick: trick("AD 7D 9H", [1, 0, 3]) };
+  expect(beloteLearningSelection(position, "7H")).toBeNull();
+  expect(beloteLearningSelection(position, "AC")).toBeNull();
+  expect(beloteLearningSelection(position, "JH")).toMatchObject({ winner: 2, last: true, cardPoints: 20, points: 45 });
+  expect(beloteGuidance(position, "JH").tip).toContain("South wins");
+  const early = { ...position, currentTrick: trick("9H", [3]) };
+  expect(beloteLearningSelection(early, "JH")).toMatchObject({ last: false, winner: 2 });
+  expect(beloteGuidance(early, "JH").tip).toContain("Later players can change");
+  const partner = { ...position, hand: cards("AC 7S"), currentTrick: trick("7H JH 8H", [1, 0, 3]) };
+  expect(beloteLearningSelection(partner, "AC")).toMatchObject({ partnerWinning: true, winner: 0, points: 31, cardPoints: 11 });
+  expect(beloteGuidance(partner, "AC").tip).toContain("North is secure");
+  const trumps = { ...position, currentTrick: trick("9H", [0]) };
+  expect(beloteLearningSelection(trumps, "7H")).toBeNull();
+  expect(beloteGuidance(trumps).rule).toContain("even when North");
+  const under = { ...position, hand: cards("7H 8H AC"), currentTrick: trick("AD 7D JH", [1, 0, 3]) };
+  expect(beloteLearningSelection(under, "7H")).toMatchObject({ winner: 3, cardPoints: 0 });
+  expect(beloteLearningSelection(under, "AC")).toBeNull();
+  expect(beloteLearningSelection({ ...position, phase: "review" }, "JH")).toBeNull();
+});
+
+test("guided reviews and recommendations describe actual public tricks, without awarding learning credit", () => {
+  for (let seed = 0; seed < 30; seed++) {
+    const state = finishDeal(createBeloteSession(seed));
+    const position = belotePosition(state.hand, 2);
+    const suggestion = beloteGuidedRecommendation(position);
+    let opened = "";
+    guidedLessonRecommendation(beloteDef.learnSteps, suggestion, action => { opened = action; })!.onOpen();
+    expect(opened).toBe(suggestion.action);
+    expect(beloteTopics.some(topic => topic.action === opened)).toBe(true);
+    const recap = beloteGuidedRecap(position);
+    if (position.contract) {
+      expect(recap[0].number).toBe(1);
+      expect(recap.at(-1)!.number).toBe(8);
+      expect(recap).toHaveLength(new Set(recap.map(moment => moment.number)).size);
+      for (const moment of recap) {
+        const trick = position.completedTricks[moment.number - 1];
+        expect(moment.summary).toContain(`${trick.points} card points`);
+        expect(moment.cards.map(play => play.card)).toEqual(trick.cards.map(play => play.card));
+      }
+      expect(beloteGuidedReview(position, 8)!.winning).toContain(`${state.hand.result!.capot === null ? 10 : 100} last-trick bonus`);
+      expect(beloteGuidedReview(position, 1)!.winning).not.toContain("last-trick bonus");
+      expect(beloteGuidance(position).rule).toBe(beloteGuidedReview(position)!.winning);
+    } else expect(recap).toEqual([]);
+  }
 });
 
 test("guided deals use the normal engine and stop without modifying saved matches", async () => {

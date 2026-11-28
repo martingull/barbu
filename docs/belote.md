@@ -54,12 +54,21 @@ or Pagat's alternative treatment of a lost Belote bonus.
 - `src/domain/belotePolicy.ts`: taking and play heuristics from an explicit
   public-information projection. No hidden hands, stock, seed or unannounced
   pair is available to opponents/coaching. This is not expert-strength AI.
-- `src/domain/beloteLearning.ts` and `src/lessons/belote/`: seven topics,
-  21 worked/supported/independent decisions and 21 distinct bounded companions;
+- `src/domain/beloteLearning.ts` and `src/lessons/belote/`: eight topics,
+  24 worked/supported/independent decisions and 24 distinct bounded companions;
   concepts/examples, decision review and one unsaved guided deal. Legal but
   tactically weaker taking choices are risky, not illegal.
+  The first-trick introduction covers partners, the 32-card pack, eight-card
+  hands, anticlockwise play, trump and captured points without another game's
+  course as a prerequisite. The seven older progress keys are unchanged.
 - `src/features/belote/`: presentation and interaction through `GameLearning`,
   `learningSession`, `createGuidedHandFeature` and `createSavedSessionFeature`.
+  Guided decisions describe the selected legal card, its point contribution and
+  the provisional or final winner using public information only. Trick reviews
+  and a short visual recap separate captured points from contract settlement;
+  the shared recommendation slot opens a registered lesson without awarding
+  completion or touching saved matches. Coaching copy lives in
+  `beloteGuidance.ts`; selected-play facts and legality remain in the domain.
   Card rows stay four-by-two; feedback and hand height are reserved during play.
 - `src/persistence/beloteSave.ts`: version-1 action-log saves under
   `barbu.savedBeloteRun.v1`. Restore replays legal transitions and recomputes
@@ -85,7 +94,8 @@ exceptions, protected bonuses, capot/litige/carry, complete seeded matches,
 save validation/replay, public-information invariance and all lesson companions.
 Browser coverage checks Learn completion, wrong-answer reinforcement, rules and
 example cards, a complete saved deal, guided play isolation, stable boards,
-four-by-two cards and non-overlapping controls at widths 320, 360, 393 and 1366.
+four-by-two cards and non-overlapping controls at widths 320, 360, 393, 820 and
+1366, including selection/review transitions and retained older course progress.
 
 Try http://localhost:1420/ -> Belote -> Learn or Play. Browser mode uses the same
 rules engine as installed builds. Physical Android/iPhone checks and a new

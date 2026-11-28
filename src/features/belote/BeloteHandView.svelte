@@ -6,16 +6,18 @@
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GameResult from "../../components/GameResult.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
+  import GuidedTrickRecap from "../../components/GuidedTrickRecap.svelte";
+  import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import { beloteComplete, belotePosition, type BeloteSession, type BeloteAction } from "../../domain/beloteSession";
   import { beloteSide, beloteSuits, legalBeloteCards, type BeloteSeat } from "../../domain/beloteRules";
-  import { beloteGuidance } from "../../domain/beloteLearning";
+  import { beloteGuidance, beloteGuidedReview, beloteGuidedRecap } from "./beloteGuidance";
   import { trickTakingSeats } from "../../domain/trickTakingScore";
   import { compareBeloteCards, beloteSeatNames, beloteSuitNames } from "../../presentation/beloteDisplay";
   import { compassSeatLabels, suitSymbol, formatCardText } from "../../presentation/cardDisplay";
   import { beloteTrickFeedback, beloteResultText, beloteLivePoints } from "./belotePresentation";
 
-  let { session, selectedCardId, error, guided = false, onSelect, onAction, onBack, onNext, onReplay, onNew }: {
-    session: BeloteSession; selectedCardId: string; error: string; guided?: boolean;
+  let { session, selectedCardId, error, guided = false, recommendation, onSelect, onAction, onBack, onNext, onReplay, onNew }: {
+    session: BeloteSession; selectedCardId: string; error: string; guided?: boolean; recommendation?: GuidedHandRecommendation;
     onSelect: (id: string) => void; onAction: (action: BeloteAction) => void; onBack: () => void;
     onNext: () => void; onReplay: () => void; onNew: () => void;
   } = $props();
@@ -30,7 +32,10 @@
   let roles = $derived(Object.fromEntries(trickTakingSeats.map((seat, index) => [seat, hand.contract
     ? hand.contract.taker === index ? "Taker" : beloteSide(index as BeloteSeat) === beloteSide(hand.contract.taker) ? "Taking side" : "Defender"
     : index === hand.dealer ? "Dealer" : ""])));
-  let guidance = $derived(beloteGuidance(belotePosition(hand, 2)));
+  let position = $derived(belotePosition(hand, 2));
+  let guidance = $derived(beloteGuidance(position, guided ? selectedCardId : ""));
+  let guidedReview = $derived(guided && review ? beloteGuidedReview(position) : null);
+  let explainingSelection = $derived(guided && legal.has(selectedCardId));
   let points = $derived(beloteLivePoints(hand));
   let calls = $derived(hand.round === 1 ? [hand.upcard.suit] : beloteSuits.filter(s => s !== hand.upcard.suit));
   let result = $derived(hand.result);
@@ -76,16 +81,17 @@
         </div>
       {/if}
       {#if guided}
+        {#if hand.completedTricks.length}<GuidedTrickRecap moments={beloteGuidedRecap(position)} seatLabels={compassSeatLabels} />{/if}
         <p class="explanation">Your saved match is unchanged.</p>
-        <GuidedHandActions {onBack} {onReplay} onIndependentPlay={onNext} />
+        <GuidedHandActions {onBack} {onReplay} onIndependentPlay={onNext} {recommendation} />
       {:else}
         <div class="action-row">{#if !gameOver}<button class="secondary-action" type="button" onclick={onReplay}>Replay deal</button>{/if}
           <button class="primary-action" type="button" onclick={gameOver ? onNew : onNext}>{gameOver ? "New game" : "Next deal"}</button></div>
       {/if}
     {:else}
       <ExerciseFeedback coach="barbu" reserveSpace eyebrow={review ? "Trick review" : guided ? "Your turn" : "Belote"}
-        title={review ? "Read the trick" : "Choose your move"} result={review ? beloteTrickFeedback(hand) : formatCardText(guidance.rule)}
-        explanation={guided ? review ? "The winner leads next. Count the card values, not just the number of tricks." : formatCardText(guidance.tip) : announcement ? `${beloteSeatNames[announcement.seat]}: ${announcement.label}` : ""} />
+        title={review ? "Read the trick" : "Choose your move"} result={guidedReview ? guidedReview.winning : review ? beloteTrickFeedback(hand) : formatCardText(explainingSelection ? guidance.tip : guidance.rule)}
+        explanation={guided ? guidedReview ? `${guidedReview.choice} ${guidedReview.next}` : formatCardText(explainingSelection ? guidance.rule : guidance.tip) : announcement ? `${beloteSeatNames[announcement.seat]}: ${announcement.label}` : ""} />
       <div class="belote-hand-area">
         <CardChoiceHand cards={hand.hands[2]} ariaLabel="Your Belote hand" className="hand full-hand-cards" cardClassName="card hand-card full-hand-card"
           compareCards={compareBeloteCards(trump)} onSelect={card => { if (legal.has(card.id)) onSelect(card.id); }} readonly={calling || Boolean(review)}

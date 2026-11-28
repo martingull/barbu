@@ -3,6 +3,10 @@ import { beloteCards } from "./exercises";
 import type { CourseContent } from "../courseTypes";
 
 const content = {
+  "first-trick": { heading: "Four cards make one trick.", body: "You are South, partnered with North against East and West. Belote uses 32 cards: 7, 8, 9, 10, J, Q, K and A in each suit. After choosing trump, each player has eight cards.",
+    points: ["A trick is one card from each player, played anticlockwise. The first card leads a suit; follow it when you can.", "Trump is the chosen strong suit. Highest trump wins; with no trump, highest of the led suit wins. The winner collects all four cards and leads next.", "Your partnership captures the points in those cards, not one point per trick. Taking trump commits your side to more points than the defenders. The match target is 1,000."],
+    cards: "AC 7C 10C KC", example: "Hearts are trump, but all four cards are clubs. A♣ wins. Its partnership collects 11 + 0 + 10 + 4 = 25 card points, not four tricks or one point.",
+    review: "Find the led suit, check for trump, then count the captured card points. North's wins count for you too." },
   values: { heading: "Winning rank and card points are different.", body: "Belote rewards the points inside tricks, not simply the number of tricks. Trump changes both the order and the value of the jack and nine.",
     points: ["Trump, high to low: J (20), 9 (14), A (11), 10 (10), K (4), Q (3), 8 (0), 7 (0).", "Other suits: A (11), 10 (10), K (4), Q (3), J (2), 9 (0), 8 (0), 7 (0).", "There are 152 card points. The last trick adds 10, making 162 in an ordinary deal."],
     cards: "JH 9H AH 10H KH QH 8H 7H", example: "With hearts trump, 9♥ beats A♥ and earns 14 points. Outside trump, 10♣ beats K♣. Keep rank and value separate.", review: "Look at the trump suit before comparing cards or counting points." },

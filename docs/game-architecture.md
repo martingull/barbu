@@ -132,12 +132,20 @@ active seats in a lone hand. Calling describes the selected suit and Partner/Alo
 format; dealer advice counts retained trumps and effective-suit voids without
 claiming unknown winners. Trick reviews distinguish personal wins from partnership
 tricks and recommend a registered topic. Its coaching copy lives in
-`features/euchre`, outside the domain. Belote and Cribbage await this pass.
+`features/euchre`, outside the domain. Cribbage awaits this pass.
 Euchre's nine-topic path includes a first-trick introduction, a linked dealer turn
 and explicit Partner/Alone choices. The linked lesson reuses normal session
 transitions and carries the actual selected discard into the next question,
 including across a bounded reinforcement. Its guided deals vary the dealer seat;
 existing progress and independent match keys are retained.
+Belote also uses shared guided navigation, recap and lesson recommendations.
+Its own selected-play helper respects compulsory trumping/overtrumping and the
+winning-partner exception; standard follow-suit rules alone are insufficient.
+Guidance shows card-point contributions and provisional winners, with public
+trick review separating captured points from contract settlement. Its eight-topic
+path starts with a self-contained first-trick introduction, preserving all seven
+older progress keys and independent saves. Coaching copy lives in
+`features/belote`, not the domain.
 Coached card decisions can opt into `TablePlaySurface.stableFeedback` paired with
 `ExerciseFeedback.reserveSpace`. This reserves a viewport-responsive feedback
 height plus the hand/action area across turns and reviews. Longer text scrolls

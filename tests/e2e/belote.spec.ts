@@ -43,16 +43,22 @@ async function fits(page: Page) {
   await expect.poll(() => page.locator("img").evaluateAll(imgs => imgs.every(img => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0))).toBe(true);
 }
 
-test("free Belote completes seven common Learn topics and records decision review", async ({ page }) => {
+test("free Belote completes eight common Learn topics and records decision review", async ({ page }, info) => {
   test.setTimeout(90000);
   await page.setViewportSize({ width: 320, height: 568 });
   const errors: string[] = []; page.on("pageerror", e => errors.push(e.message));
   for (const topic of beloteTopics) {
     await open(page);
     await page.locator(`[data-skill="${topic.id}"] .lesson-topic`).click();
+    if (topic.action === "first-trick") {
+      await expect(page.getByText("Four cards make one trick.", { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "See example", exact: true }).click();
+      await page.getByRole("button", { name: "Try cards", exact: true }).click();
+    }
     for (const [i, step] of beloteLearningSteps(topic.action).entries()) {
       await expect(page.getByLabel("Belote exercise", { exact: true })).toBeVisible();
       await fits(page);
+      if (topic.action === "first-trick" && i === 0) await page.screenshot({ path: info.outputPath("belote-first-trick-320.png") });
       const board = await page.locator(".play-board-region").count() ? await page.locator(".play-board-region").boundingBox() : null;
       await choose(page, step);
       await expect(page.locator(".coach-feedback")).toContainText("Good");
@@ -66,14 +72,14 @@ test("free Belote completes seven common Learn topics and records decision revie
     await expect(page.getByText("Your choice", { exact: false }).first()).toBeVisible();
   }
   await open(page);
-  await expect(page.getByLabel("Belote progress", { exact: true })).toContainText("7 / 7 complete");
+  await expect(page.getByLabel("Belote progress", { exact: true })).toContainText("8 / 8 complete");
   await expect(page.getByText("Learning path complete", { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
 test("wrong decisions add a different bounded example without completing the topic", async ({ page }) => {
   await open(page);
-  await page.getByRole("button", { name: "Start lesson", exact: true }).click();
+  await page.locator('[data-skill="belote-values"] .lesson-topic').click();
   const first = beloteLearningSteps("values")[0];
   await choose(page, first, "0");
   await expect(page.locator(".coach-feedback")).toContainText("Risky");
@@ -145,22 +151,71 @@ test("a full deal keeps eight-card geometry, resumes and settles once", async ({
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).handNumber, beloteSaveKey)).toBe(2);
 });
 
-test("guided Belote explains every turn and leaves the saved match alone", async ({ page }) => {
+test("guided Belote explains selections and reviews, then links to Learn without changing progress or a save", async ({ page }, info) => {
   test.setTimeout(60000);
   await open(page);
   await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  let board: number | undefined;
   for (let i = 0; i < 25; i++) {
     if (await page.getByText("Guided deal complete", { exact: true }).count()) break;
     await fits(page);
+    const height = (await page.locator(".play-board-region").boundingBox())!.height;
+    if (board !== undefined) expect(height).toBeCloseTo(board, 0);
+    board = height;
     await expect(page.getByLabel("Turn guidance", { exact: true })).not.toHaveText("");
     if (await page.getByRole("button", { name: "Pass", exact: true }).count()) await page.getByRole("button", { name: /^Take / }).first().click();
-    else if (await page.getByRole("button", { name: "Next trick", exact: true }).count()) await page.getByRole("button", { name: "Next trick", exact: true }).click();
-    else { await page.getByLabel("Your Belote hand", { exact: true }).locator("button.legal").first().click(); await page.getByRole("button", { name: "Play card", exact: true }).click(); }
+    else if (await page.getByRole("button", { name: "Next trick", exact: true }).count()) {
+      await expect(page.getByLabel("Turn guidance", { exact: true })).toContainText("added");
+      await page.screenshot({ path: info.outputPath("belote-guided-review.png") });
+      await page.getByRole("button", { name: "Next trick", exact: true }).click();
+    } else {
+      await page.getByLabel("Your Belote hand", { exact: true }).locator("button.legal").first().click();
+      await expect(page.getByLabel("Turn guidance", { exact: true })).toContainText("adds");
+      expect((await page.locator(".play-board-region").boundingBox())!.height).toBeCloseTo(board, 0);
+      await page.getByRole("button", { name: "Play card", exact: true }).click();
+    }
   }
   await expect(page.getByText("Guided deal complete", { exact: true })).toBeVisible();
   expect(await page.evaluate(key => localStorage.getItem(key), beloteSaveKey)).toBeNull();
-  await page.getByRole("button", { name: "Play without guidance", exact: true }).click();
-  await expect(page.getByRole("tab", { name: "Play", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByLabel("Your hand in review", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Suggested next lesson", { exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath("belote-guided-recap.png"), fullPage: true });
+  await page.getByLabel("Suggested next lesson", { exact: true }).getByRole("button", { name: /^Practise / }).click();
+  await expect(page.getByLabel("Belote exercise", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("barbu.courseProgress.v1") ?? "{}")).filter(key => key.startsWith("belote-")))).toEqual([]);
+  await page.getByRole("button", { name: "Table", exact: true }).first().click();
+  await expect(page.getByLabel("Belote progress", { exact: true })).toContainText("0 / 8 complete");
+});
+
+test("the new first-trick lesson preserves all seven older completed topics", async ({ page }) => {
+  await page.addInitScript(ids => localStorage.setItem("barbu.courseProgress.v1", JSON.stringify(Object.fromEntries(ids.map(id => [id, true])))), beloteTopics.slice(1).map(topic => topic.id));
+  await open(page);
+  await expect(page.getByLabel("Belote progress", { exact: true })).toContainText("7 / 8 complete");
+  await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
+  await expect(page.getByText("Four cards make one trick.", { exact: true })).toBeVisible();
+});
+
+test("guided choices keep a stable board on short phones and tablets without replacing a saved game", async ({ page }, info) => {
+  const saved = saveBeloteSession(createBeloteSession(1, 3), "2026-11-28T12:00:00Z");
+  await page.addInitScript(({ key, saved }) => localStorage.setItem(key, JSON.stringify(saved)), { key: beloteSaveKey, saved });
+  for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) {
+    await page.setViewportSize(viewport); await open(page);
+    await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+    const height = (await page.locator(".play-board-region").boundingBox())!.height;
+    if (await page.getByRole("button", { name: "Pass", exact: true }).count()) await page.getByRole("button", { name: /^Take / }).first().click();
+    await fits(page);
+    await page.getByLabel("Your Belote hand", { exact: true }).locator("button.legal").first().click();
+    await expect(page.getByLabel("Turn guidance", { exact: true }).locator(".result")).toContainText("adds");
+    expect(await page.getByLabel("Turn guidance", { exact: true }).evaluate(el => el.scrollTop)).toBe(0);
+    await fits(page);
+    expect((await page.locator(".play-board-region").boundingBox())!.height).toBeCloseTo(height, 0);
+    await page.screenshot({ path: info.outputPath(`belote-guided-selection-${viewport.width}.png`) });
+    await page.getByRole("button", { name: "Play card", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Next trick", exact: true })).toBeVisible();
+    await fits(page);
+    expect((await page.locator(".play-board-region").boundingBox())!.height).toBeCloseTo(height, 0);
+    expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), beloteSaveKey)).toEqual(saved);
+  }
 });
 
 test("eight-card Play fits short phones and wide browsers without overlapping cards", async ({ page }, info) => {

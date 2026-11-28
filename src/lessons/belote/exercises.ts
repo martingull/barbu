@@ -1,4 +1,5 @@
-import { beloteDeck, beloteSuits, scoreBeloteHand } from "../../domain/beloteRules";
+import { beloteCardPoints, beloteDeck, beloteSuits, scoreBeloteHand } from "../../domain/beloteRules";
+import { beloteSeatNames } from "../../presentation/beloteDisplay";
 import { beloteRecommendedAnswer, type BeloteQuestion } from "../../domain/beloteLearning";
 import { beloteTopics } from "../../games/belote";
 import { formatCardLabel, suitSymbol } from "../../presentation/cardDisplay";
@@ -13,6 +14,11 @@ const play = (hand: string, cards: string, seats: (0 | 1 | 2 | 3)[], goal: "lega
 });
 function questions(action: string): BeloteQuestion[] {
   switch (action) {
+    case "first-trick": return [
+      { kind: "trick", hand: [], trump: "H", trick: beloteCards("AC 7C 10C KC").map((card, i) => ({ card, seat: [0, 3, 2, 1][i] as 0 | 1 | 2 | 3 })), goal: "winner" },
+      { kind: "trick", hand: [], trump: "H", trick: beloteCards("AD KD 7H 8D").map((card, i) => ({ card, seat: [0, 3, 2, 1][i] as 0 | 1 | 2 | 3 })), goal: "winner" },
+      { kind: "trick", hand: [], trump: "H", trick: beloteCards("AC 7C 10C KC").map((card, i) => ({ card, seat: [0, 3, 2, 1][i] as 0 | 1 | 2 | 3 })), goal: "points" }
+    ];
     case "values": return [
       { kind: "value", hand: beloteCards("JH"), trump: "H" },
       { kind: "rank", hand: beloteCards("KH 9H AH"), trump: "H" },
@@ -51,16 +57,20 @@ function companion(q: BeloteQuestion): BeloteQuestion {
   if (q.kind === "value") return { kind: "value", trump: suit(q.trump), hand: [{ ...card(q.hand[0]), rank: "9", id: `9${suit(q.hand[0].suit)}` }] };
   return { ...q, trump: suit(q.trump), hand: q.hand.map(card),
     ...(q.kind === "take" ? { upcard: card(q.upcard) } : {}),
-    ...(q.kind === "play" ? { trick: q.trick.map(p => ({ ...p, card: card(p.card) })) } : {}) };
+    ...(q.kind === "play" || q.kind === "trick" ? { trick: q.trick.map(p => ({ ...p, card: card(p.card) })) } : {}) };
 }
 export type BeloteStep = { title: string; question: BeloteQuestion; teaching: Teaching; followUp?: BeloteStep };
 export function belotePrompt(q: BeloteQuestion): string {
+  if (q.kind === "trick") return q.goal === "winner" ? "All four cards are played. Who wins this trick?" : "North wins. How many card points does your partnership collect in this trick?";
   return q.kind === "value" ? "How many card points is this card worth?" : q.kind === "rank" ? "Choose the highest-ranking card shown."
     : q.kind === "take" ? "Which taking plan does the visible hand support?" : q.kind === "belote" ? "How many belote/rebelote bonus points can this hand earn?"
     : q.kind === "score" ? "How many points are added to You + North for this deal?" : q.goal === "support" ? "You play last and North is winning. Feed the most valuable legal card." : "Choose a legal card for South.";
 }
 export function beloteExplanation(q: BeloteQuestion): string {
   const answer = beloteRecommendedAnswer(q);
+  if (q.kind === "trick") return q.goal === "winner"
+    ? `${beloteSeatNames[Number(answer) as 0 | 1 | 2 | 3]} wins: highest trump wins, otherwise highest of the led suit. The winner collects all four cards and leads next. South and North share their points.`
+    : `${q.trick.map(play => `${formatCardLabel(play.card)} (${beloteCardPoints(play.card, q.trump)})`).join(" + ")} = ${answer} card points for your partnership. This is one trick, not one point. The last-trick bonus comes later.`;
   if (q.kind === "value") return `${formatCardLabel(q.hand[0])} is worth ${answer}. Trump jack scores 20, trump nine 14; aces score 11 and tens 10.`;
   if (q.kind === "rank") return `${formatCardLabel(q.hand.find(card => card.id === answer)!)} ranks highest here. Trump: J, 9, A, 10, K, Q, 8, 7. Other suits: A, 10, K, Q, J, 9, 8, 7.`;
   if (q.kind === "belote") return answer === "20" ? "One player holds both king and queen of trump. Playing the first automatically announces Belote, the second Rebelote. The 20-point bonus stays with that side even if its contract fails." : "Only the king and queen of trump together earn Belote. A plain-suit pair has no announcement in this profile.";
@@ -82,6 +92,8 @@ export function beloteLearningSteps(action: string): BeloteStep[] {
   });
 }
 export function beloteAnswerChoices(q: BeloteQuestion) {
+  if (q.kind === "trick") return q.goal === "winner" ? ([0, 3, 2, 1] as const).map(seat => ({ id: String(seat), label: beloteSeatNames[seat] }))
+    : [1, 4, 15, 25].map(n => ({ id: String(n), label: `${n} points` }));
   if (q.kind === "rank" || q.kind === "play") return q.hand.map(card => ({ id: card.id, label: formatCardLabel(card) }));
   if (q.kind === "take") return [{ id: "pass", label: "Pass" }, ...(q.round === 1 ? [q.upcard.suit] : beloteSuits.filter(s => s !== q.upcard.suit)).map(s => ({ id: s, label: `Take ${suitSymbol(s)}` }))];
   const answer = Number(beloteRecommendedAnswer(q));
@@ -90,6 +102,7 @@ export function beloteAnswerChoices(q: BeloteQuestion) {
 }
 export function beloteBreakdown(q: BeloteQuestion): FeedbackBreakdown {
   const rows = [{ label: "Trump", value: suitSymbol(q.trump) }];
+  if (q.kind === "trick") rows.push({ label: "Your partner", value: "North; you are South" });
   if (q.kind === "take") rows.push({ label: "Round", value: String(q.round) });
   if (q.kind === "play") rows.push({ label: "Play", value: "Anticlockwise; South is you" });
   if (q.kind === "score") rows.push(

@@ -2,6 +2,7 @@ import { createGameTableDefinition } from "./tableFactory";
 import type { GameDefinition } from "./gameRegistry";
 
 export const beloteTopics = [
+  { id: "belote-first-trick", action: "first-trick", title: "Your first trick", summary: "Play one card each, find the winner and capture points with North." },
   { id: "belote-values", action: "values", title: "Read ranks and points", summary: "Trump jack and nine change rank and value; ten beats king outside trump." },
   { id: "belote-taking", action: "taking", title: "Take or pass", summary: "Decide from five cards, then complete the eight-card hand." },
   { id: "belote-follow", action: "follow", title: "Follow the led suit", summary: "Follow suit before choosing whether to win the trick." },
@@ -18,7 +19,7 @@ export const beloteDef: GameDefinition = {
       nextSummary: "Learn Classic Belote one decision at a time.", completeSummary: "Try a guided deal, then take your skills into independent Play.",
       guidedHandGoal: "Take or pass from your own cards, follow the trumping rules and count your partnership's card points." },
     tabIntros: { learn: intro, play: intro, perfect: intro }, actionsByTab: {} }),
-  learnSteps: beloteTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: true })),
+  learnSteps: beloteTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: index !== 0 })),
   practiceGroups: [{ id: "belote-skills", ariaLabel: "Belote exercises", eyebrow: "Cards", title: "Try cards", layout: "action-list",
     entries: beloteTopics.map(topic => ({ ...topic, label: topic.title, group: "belote-skills" })) }],
   playTabConfig: { actionAriaLabel: "Belote play actions", groupAriaLabel: "Belote partnership game", groupEyebrow: "Classic, no announcements", primaryLabel: "Play Belote" },

@@ -21,7 +21,7 @@
   let checked = $derived(session.phase !== "answer");
   let selectsCard = $derived(q.kind === "rank" || q.kind === "play");
   let result = $derived(checked ? evaluateBeloteAnswer(q, selected) : null);
-  let tableCards = $derived(q.kind === "play" ? q.trick.map(play => ({ seat: trickTakingSeats[play.seat], card: play.card })) : []);
+  let tableCards = $derived(q.kind === "play" || q.kind === "trick" ? q.trick.map(play => ({ seat: trickTakingSeats[play.seat], card: play.card })) : []);
   function check() {
     if (!selected || checked) return;
     const label = beloteAnswerChoices(q).find(choice => choice.id === selected)?.label;
@@ -31,8 +31,8 @@
       { title: step.title, prompt: belotePrompt(q), explanation: beloteExplanation(q), context: step.teaching.guidance, breakdown: beloteBreakdown(q),
         selectedCardIds: selectsCard ? [selected] : [], groups: [
           ...(q.kind === "take" ? [{ label: "Upcard", cards: [q.upcard] }] : []),
-          ...(q.kind === "play" ? [{ label: "Table before your choice", cards: q.trick.map(play => play.card), captions: Object.fromEntries(q.trick.map(play => [play.card.id, compassSeatLabels[trickTakingSeats[play.seat]]!])) }] : []),
-          { label: "Cards shown", cards: q.hand }] });
+          ...(q.kind === "play" || q.kind === "trick" ? [{ label: "Table before your choice", cards: q.trick.map(play => play.card), captions: Object.fromEntries(q.trick.map(play => [play.card.id, compassSeatLabels[trickTakingSeats[play.seat]]!])) }] : []),
+          ...(q.hand.length ? [{ label: "Cards shown", cards: q.hand }] : [])] });
   }
   function next() { session = advanceLearningSession(session); selected = ""; if (session.phase === "complete") context.onComplete(session.results, session.reviews); }
 </script>
@@ -52,7 +52,7 @@
     {#if q.hand.length}<CardChoiceHand cards={q.hand} readonly={!selectsCard} ariaLabel="Your Belote exercise hand" className="hand full-hand-cards"
       cardClassName="card hand-card full-hand-card" compareCards={compareBeloteCards(q.trump)} onSelect={card => { if (!checked && selectsCard) selected = card.id; }}
       isPressed={card => selected === card.id} getCardClasses={card => ({ legal: true, selected: selected === card.id })} />{/if}
-    {#if !selectsCard}<div class="belote-choices" aria-label="Belote answer choices">{#each beloteAnswerChoices(q) as choice}
+    {#if !selectsCard}<div class="belote-choices" style:grid-template-columns={`repeat(${Math.min(4, beloteAnswerChoices(q).length)},minmax(0,1fr))`} aria-label="Belote answer choices">{#each beloteAnswerChoices(q) as choice}
       <button class="secondary-action" type="button" aria-pressed={selected === choice.id} disabled={checked} onclick={() => { selected = choice.id; }}>{choice.label}</button>
     {/each}</div>{/if}
     <div class="action-row"><button class="secondary-action" type="button" onclick={context.onBack}>Table</button>
