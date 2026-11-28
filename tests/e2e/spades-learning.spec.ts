@@ -144,4 +144,7 @@ test("Spades bidding uses full hands, bounded follow-ups and locked numeric answ
   expect(progress).toEqual({ "spades-books": true });
   const evidence = await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.learningEvidence.v1")!));
   expect(evidence.skills["spades-books"]).toMatchObject({ total: 4, correct: 3, attempts: 1 });
+  await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toBeVisible();
+  await expect(page.getByLabel("Personalised review", { exact: true })).toContainText("3 decisions");
 });

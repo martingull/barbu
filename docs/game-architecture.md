@@ -459,7 +459,7 @@ The finished path recommends revisiting a topic whose latest attempt missed its
 goal. This is not a spaced-repetition or mastery model. Resetting a game's lessons
 clears only its completion flags and evidence, never its saved match or other games.
 
-Hearts and Gin Rummy additionally offer **Practise what you missed** through the
+Hearts, Gin Rummy and Spades additionally offer **Practise what you missed** through the
 shared `LearningReview` feature. `domain/learningReview.ts` selects three to five
 independent decisions from completed topics with an evidenced missed goal. It
 prioritises weaker latest results, mixes topics round-robin and rotates each
@@ -471,7 +471,11 @@ or a replacement for the numbered path or guided hand.
 Each participating game supplies a `LearningReviewAdapter` under `lessons/<game>/`
 with action capacities and a loader. Hearts reuses generated companion tricks,
 five foundation companions and its three passing companions; Gin reuses its
-three authored companions per topic and the chosen scoring profile. These are
+three authored companions per topic and the chosen scoring profile. Spades uses
+its nine existing topic pools: card decisions use `DrillScreen`, while bidding,
+book identification and scoring use single-position `SpadesChoiceExercise`
+instances through `CustomExerciseContext.review`. All use the existing graders;
+no Spades branches or curriculum lists are added to the shared shell. These are
 bounded pools, not unlimited new puzzles. Every review position is independent:
 no worked answer is shown in advance and wrong answers do not insert additional
 decisions. Gin's draw/discard/count positions each carry their own valid engine
@@ -537,7 +541,8 @@ are factual breakdowns, not a shared scoring algorithm. No new progress keys,
 mastery claims, hint toggles or generic card-game engine are introduced.
 
 Guided play is part of the shared learning platform, alongside short lessons.
-Hearts, Gin Rummy, Spades, Whist, Bridge, Barbu and the Canasta preview use `features/guidedHandFeature.ts` for an isolated session,
+Hearts, Gin Rummy, Spades, Whist, Bridge, Barbu, Euchre, Belote, Cribbage and the
+Canasta preview use `features/guidedHandFeature.ts` for an isolated session,
 selection, errors and replay. The adapter supplies normal domain transitions;
 the controller has no storage or course-completion dependency. All enter through
 `GuidedHandEntry`, use `TablePlaySurface` with reserved `ExerciseFeedback`, and
@@ -545,8 +550,9 @@ finish with `GuidedHandActions` (Replay, Play without guidance, Back to Learn).
 New guided games should supply game-specific coaching and review facts, not clone
 the lifecycle or add a second rules engine. Do not expose a guided entry for a new
 game until its adapter is implemented. The short topic-review adapter is separate
-from this guided-hand lifecycle; normal and guided full hands do not yet create
-personalised review recommendations.
+from this guided-hand lifecycle. Full hands do not record mistake evidence or
+generate adaptive reviews; guided recap links select related lessons from public
+events, not a claim that the learner made a tactical mistake.
 
 `HeartsGuidedHand` offers an optional unsaved 13-trick hand after the introduction
 and from Learn. It composes the existing passing/hand views and normal
@@ -664,7 +670,7 @@ North American profile, heuristic-opponent limits and remaining release checks.
 Belote is registered as free through the same metadata and central access policy.
 Its anticlockwise partial deal and compulsory trumping use a dedicated domain
 session, sharing the deck/trick primitives rather than changing the standard
-13-card hand model. Seven topics, guided deals and saved matches reuse the same
+13-card hand model. Eight topics, guided deals and saved matches reuse the same
 Learn, feedback, card/table and session factories. Public observations exclude
 concealed cards and the seed; save restoration replays validated actions and
 recomputes settlement. See [Belote](belote.md) for the precise Classic profile,

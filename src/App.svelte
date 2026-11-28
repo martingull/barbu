@@ -504,7 +504,7 @@
   {:else if appView === "spadesFeature"}
     <SpadesGame feature={spadesFeature} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
       onBack={openCatalog} onReference={() => openReference("spades")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps}
+      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
       onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
       onSurfaceChange={fixed => { spadesFixedSurface = fixed; }} />
   {:else if appView === "heartsFeature"}

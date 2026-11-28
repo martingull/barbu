@@ -5,12 +5,14 @@
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import { createLearningSession, checkLearningAnswer, advanceLearningSession } from "../../domain/learningSession";
   import { spadesChoiceSteps, spadesChoiceDecision, type SpadesChoiceStep, type SpadesChoiceTopic } from "../../lessons/spades/choices";
+  import { spadesChoiceReviewStep } from "../../lessons/spades/review";
   import type { DrillResult } from "../../lessons/drillDecision";
   import type { DecisionReview } from "../../lessons/decisionReview";
   import type { CustomExerciseContext } from "../featureServices";
   let { context }: { context: CustomExerciseContext } = $props();
   const scoringSeats = ["You", "Tutor"] as const;
-  let session = $state(untrack(() => createLearningSession<SpadesChoiceStep, DrillResult, DecisionReview>(spadesChoiceSteps(context.action as SpadesChoiceTopic))));
+  let session = $state(untrack(() => createLearningSession<SpadesChoiceStep, DrillResult, DecisionReview>(context.review
+    ? [spadesChoiceReviewStep(context.action, context.review.position)] : spadesChoiceSteps(context.action as SpadesChoiceTopic))));
   let selected = $state("");
   let step = $derived(session.steps[session.index]);
   let checked = $derived(session.phase === "feedback");
@@ -29,8 +31,8 @@
 </script>
 
 <TablePlaySurface flowLayout stableFeedback showTable={step.table.length > 0} surfaceClassName="learning-play-surface"
-  ariaLabel="Spades choice exercise" title={step.title} eyebrow="Spades" onBack={context.onBack}
-  statusLabel="Decision" statusValue={`${session.index + 1} of ${session.steps.length}`}
+  ariaLabel="Spades choice exercise" title={step.title} eyebrow={context.review ? "Practise what you missed" : "Spades"} onBack={context.onBack}
+  statusLabel="Decision" statusValue={`${(context.review?.index ?? session.index) + 1} of ${context.review?.total ?? session.steps.length}`}
   tableAriaLabel="Completed Spades trick" tableCards={step.table} panelAriaLabel="Spades exercise choices">
   {#snippet summary()}
     {#if step.score}
@@ -60,7 +62,8 @@
     </div>
     <div class="action-row">
       <button class="secondary-action" onclick={context.onBack} type="button">Table</button>
-      {#if checked}<button class="primary-action" onclick={next} type="button">{step.followUp && !decision?.result.clean ? "Try another example" : session.index === session.steps.length - 1 ? "Finish topic" : "Next decision"}</button>
+      {#if checked}<button class="primary-action" onclick={next} type="button">{context.review ? context.review.index === context.review.total - 1 ? "Finish review" : "Next decision"
+        : step.followUp && !decision?.result.clean ? "Try another example" : session.index === session.steps.length - 1 ? "Finish topic" : "Next decision"}</button>
       {:else}<button class="primary-action" disabled={!selected} onclick={check} type="button">Check answer</button>{/if}
     </div>
   {/snippet}

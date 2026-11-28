@@ -12,6 +12,11 @@ import { defaultGinSettings, type GinSettings } from "../../src/domain/ginRummyR
 import { createLearningSession, checkLearningAnswer } from "../../src/domain/learningSession";
 import { evaluateHeartsPass } from "../../src/domain/heartsPractice";
 import { drillDecision } from "../../src/lessons/drillDecision";
+import { spadesDef } from "../../src/games/spades";
+import { spadesReviewAdapter, spadesChoiceReviewStep } from "../../src/lessons/spades/review";
+import { spadesChoiceSteps, spadesChoiceDecision, type SpadesChoiceTopic } from "../../src/lessons/spades/choices";
+import { spadesLearningSteps, type SpadesLearningTopic } from "../../src/lessons/spades/learning";
+import { advanceLearningSession } from "../../src/domain/learningSession";
 
 const skills: ReviewSkill[] = [
   { id: "first", action: "a", title: "First skill", positions: 3 },
@@ -114,4 +119,52 @@ test("Gin review covers all seven topics and both profiles, including independen
       expect(advanceGinLearningSession(session, correct!.id).phase).toBe("complete");
     }
   }
+});
+
+test("Spades review covers all nine topics with independently graded companion positions", () => {
+  expect(Object.keys(spadesReviewAdapter.positions).sort()).toEqual(spadesDef.learnSteps.map(step => step.action).sort());
+  for (const topic of spadesDef.learnSteps) for (let position = 0; position < spadesReviewAdapter.positions[topic.action]; position++) {
+    const decision = { skillId: topic.id, title: topic.title, action: topic.action, position, lessonAttempt: 1, reviewAttempt: 0 };
+    const exercise = spadesReviewAdapter.load(decision, 7);
+    if ("trick" in exercise) {
+      const base = spadesLearningSteps(topic.action as SpadesLearningTopic)[position];
+      expect(exercise.scenarioId).not.toBe(base.scenarioId);
+      expect(exercise.followUp).toBeUndefined();
+      expect(exercise.teaching).toEqual({ stage: "independent" });
+      expect(exercise.trick.hand.some(card => drillDecision(exercise, card).result.clean)).toBe(true);
+    } else {
+      const step = spadesChoiceReviewStep(topic.action, exercise.position);
+      expect(step.id).not.toBe(spadesChoiceSteps(topic.action as SpadesChoiceTopic)[position].id);
+      expect(step.followUp).toBeUndefined();
+      expect(step.teaching).toEqual({ stage: "independent" });
+      expect(spadesChoiceDecision(step, step.correct).result.clean).toBe(true);
+      const wrong = step.options.find(option => option.id !== step.correct)!;
+      const session = checkLearningAnswer(createLearningSession<typeof step, { clean: boolean }, object>([step]), { clean: false }, {});
+      expect(spadesChoiceDecision(step, wrong.id).result.clean).toBe(false);
+      expect(advanceLearningSession(session).phase).toBe("complete");
+    }
+  }
+});
+
+test("Spades review only mixes its evidenced weak skills and preserves original lesson attempts", () => {
+  const skills = spadesDef.learnSteps.map(step => ({ id: step.id, title: step.title, action: step.action, positions: spadesReviewAdapter.positions[step.action] }));
+  const evidence = { "spades-books": { ...weak, correct: 0 }, "spades-nil": weak, "hearts-object": weak };
+  const completed = { "spades-books": true, "spades-nil": true, "spades-scoring": true, "hearts-object": true };
+  const plan = planLearningReview(skills, evidence, completed);
+  expect(plan.map(decision => decision.action)).toEqual(["bid", "nil", "bid", "nil", "bid"]);
+  const reviewed = recordLearningReview(evidence, plan.map((decision, index) => ({ ...decision, clean: index !== 0 })));
+  expect(reviewed["spades-books"]).toEqual({ ...evidence["spades-books"], review: { attempts: 1, correct: 2, total: 3, nextPosition: 3 } });
+  expect(reviewed["spades-nil"].review).toMatchObject({ correct: 2, total: 2 });
+  expect(reviewed["hearts-object"]).toBe(evidence["hearts-object"]);
+  expect(planLearningReview(skills, reviewed, completed).map(decision => decision.action)).toEqual(["bid", "bid", "bid"]);
+  expect(recordLearningReview(reviewed, plan.map(decision => ({ ...decision, clean: true })))).toEqual(reviewed);
+});
+
+test("Spades review rejects unavailable topics and invalid positions before rendering", () => {
+  const decision = { skillId: "spades-books", title: "Count books", action: "bid", position: 0, lessonAttempt: 1, reviewAttempt: 0 };
+  for (const action of ["unknown", "constructor", "__proto__"])
+    expect(() => spadesReviewAdapter.load({ ...decision, action }, 0)).toThrow();
+  for (const position of [-1, 3, 1.5, NaN])
+    expect(() => spadesReviewAdapter.load({ ...decision, position }, 0)).toThrow();
+  expect(() => spadesChoiceReviewStep("nil", 0)).toThrow();
 });

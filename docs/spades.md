@@ -52,6 +52,15 @@ contracts and successful nil with both made and missed partner bids. All six
 existing lesson keys remain. New topics use `spades-leading`, `spades-nil` and
 `spades-settlement`; no prior learning evidence or match saves are reset.
 
+Learn also offers **Practise what you missed** for completed topics whose latest
+scored attempt missed a goal. The shared review planner selects three to five
+independent decisions from the existing companion pools across all nine topics,
+mixing weaker topics without showing worked answers or inserting more questions.
+These are bounded authored positions, not unlimited generated puzzles. Completing
+a review updates only review evidence; lesson scores/completion, exercise history
+and saved matches stay unchanged. An abandoned review records nothing. A clean
+review removes that topic's recommendation until another lesson attempt needs it.
+
 Lead questions use `legalSpadesCards`, also used by normal hands. They cover
 unbroken spades, an earlier trump breaking spades, and holding only spades.
 These are hand-only selection questions with no empty board, not completed tricks: no scripted future cards
@@ -76,7 +85,8 @@ heuristic, not an expert solver or a model of every club signalling convention.
 - `trickTakingHand.ts`: shared hand mechanics, Spades legality and policy.
 - `spadesSession.ts`: bid locking, review, settlement and dealer rotation.
 - `features/spades`: shared table/learning surfaces and presentation adapters.
-- `lessons/spades`: courses, tactical decisions and numeric/foundation questions.
+- `lessons/spades`: courses, tactical decisions, numeric/foundation questions and
+  the adapter to the shared personalised-review flow.
 
 The version-1 save key, stored deals and settled result history remain unchanged.
 Loading does not recompute historical totals. Unsettled hands use the corrected

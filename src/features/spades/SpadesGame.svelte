@@ -9,6 +9,7 @@
   import { spadesDef, type SpadesLearnPathAction } from "../../games/spades";
   import { spadesMatchTarget } from "../../domain/spadesScoring";
   import { spadesLearningSteps, spadesTakeaway, type SpadesLearningTopic } from "../../lessons/spades/learning";
+  import { spadesReviewAdapter } from "../../lessons/spades/review";
   import { savedSpadesRunSummary } from "./spadesPresentation";
   import type { FeatureServices } from "../featureServices";
   import type { SpadesFeature } from "./spadesFeature";
@@ -30,6 +31,7 @@
     onBid={feature.setBid} onToggleBids={feature.toggleBids} onStartPlay={feature.startPlay} />
 {:else}
   <GameLearning {...services} definition={spadesDef} gameName="Spades" tab={$feature.tab}
+    reviewAdapter={spadesReviewAdapter}
     onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
     loadExercise={action => ["object", "bid", "score", "settle"].includes(action) ? { seed: 0 } : spadesLearningSteps(action as SpadesLearningTopic)}
