@@ -10,15 +10,17 @@
   import { canastaComplete, canastaNeedsThrees, canastaPickupBlockReason, legalCanastaDiscards, type CanastaAction, type CanastaSession } from "../../domain/canastaSession";
   import { completedCanastas, initialCanastaMinimum, isCanastaWild, canastaSpecial } from "../../domain/canastaRules";
   import { canastaObservation } from "../../domain/canastaPolicy";
-  import { canastaGuidance, canastaGuidedRecap, type CanastaGuidedSession } from "../../domain/canastaLearning";
-  import { canastaGuidedReview } from "./canastaGuidance";
+  import { canastaGuidedRecap, type CanastaGuidedSession } from "../../domain/canastaLearning";
+  import { canastaGuidance, canastaGuidedReview } from "./canastaGuidance";
+  import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import { formatCardList, formatCardText } from "../../presentation/cardDisplay";
   import { formatSignedScore } from "../../presentation/scorePresentation";
   import { canastaScoreRows, canastaMeldChangeText } from "./canastaScorePresentation";
-  let { session, error, guided, onContinue, onAction, onBack, onNext, onReplay, onNew }: {
+  let { session, error, guided, onContinue, onAction, onBack, onNext, onReplay, onNew, recommendation }: {
     guided?: CanastaGuidedSession; onContinue?: () => void;
     session: CanastaSession; error: string; onAction: (action: CanastaAction) => boolean;
     onBack: () => void; onNext: () => void; onReplay: () => void; onNew: () => void;
+    recommendation?: GuidedHandRecommendation;
   } = $props();
   let selected = $state(""), team = $state(0), editor = $state<"meld" | "pickup" | null>(null);
   const hand = $derived(session.hand), cards = $derived(hand.hands[0]), top = $derived(hand.discards.at(-1));
@@ -100,7 +102,7 @@
             <article><h3>Decision {decision}: {item.title}</h3><p>{item.explanation}</p><p>{item.facts}</p></article>
           {/each}
         </section>
-        <GuidedHandActions {onReplay} {onBack} onIndependentPlay={onNext} />
+        <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNext} />
       {:else}<div class="action-row"><button class="secondary-action" onclick={onReplay} type="button">Replay hand</button>
         <button class="primary-action" onclick={complete ? onNew : onNext} type="button">{complete ? "New match" : "Next hand"}</button></div>{/if}
     {:else}

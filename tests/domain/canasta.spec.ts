@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { canastaDeck, canastaSpecial, initialCanastaMinimum, validateCanastaMeld, planCanastaMelds, scoreCanastaSide,
   canastaDiscards, type CanastaSide } from "../../src/domain/canastaRules";
 import { createCanastaSession, transitionCanastaSession, replayCanastaHand, canastaComplete, canastaPickupBlockReason, type CanastaSession } from "../../src/domain/canastaSession";
-import { canastaGuidance } from "../../src/domain/canastaLearning";
+import { canastaGuidance } from "../../src/features/canasta/canastaGuidance";
 import { canastaObservation, chooseCanastaAction, advanceCanastaOpponents } from "../../src/domain/canastaPolicy";
 import { normalizeCanastaSave, restoreCanastaSession, saveCanastaSession } from "../../src/persistence/canastaSave";
 import { canastaExercises, answerCanastaExercise, canastaExerciseChoices } from "../../src/lessons/canasta/exercises";

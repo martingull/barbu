@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { get } from "svelte/store";
 import { createGuidedHandFeature } from "../../src/features/guidedHandFeature";
-import { createCanastaGuidedSession, transitionCanastaGuidedSession, replayCanastaGuidedSession, canastaGuidance, canastaGuidedRecap } from "../../src/domain/canastaLearning";
+import { createCanastaGuidedSession, transitionCanastaGuidedSession, replayCanastaGuidedSession, canastaGuidedRecap } from "../../src/domain/canastaLearning";
 import { canastaObservation, chooseCanastaAction } from "../../src/domain/canastaPolicy";
 import { canastaLearningSteps, canastaExerciseChoices, answerCanastaExercise, canastaFeedbackBreakdown, canastaCards } from "../../src/lessons/canasta/exercises";
 import { canastaTopics } from "../../src/games/canasta";
@@ -9,7 +9,7 @@ import { canastaDef } from "../../src/games/canasta";
 import { canastaCourses } from "../../src/lessons/canasta/courses";
 import { canastaValue, canastaDeck } from "../../src/domain/canastaRules";
 import { createLearningSession, checkLearningAnswer, advanceLearningSession } from "../../src/domain/learningSession";
-import { canastaGuidedReview } from "../../src/features/canasta/canastaGuidance";
+import { canastaGuidance, canastaGuidedReview } from "../../src/features/canasta/canastaGuidance";
 import { canastaMeldDecision } from "../../src/domain/canastaMeldPreview";
 import { canastaMeldChangeText } from "../../src/features/canasta/canastaScorePresentation";
 

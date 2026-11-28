@@ -111,7 +111,15 @@ placement immediately unblocks; it never predicts opponents' concealed cards.
 Its unsaved teaching log records actual placements before opponents advance and
 supplies a short recap. Both kinds of guided hand recommend the matching existing
 lesson via registry metadata, without awarding credit or changing the saved
-seven-contract training session. The remaining guided games await this pass.
+seven-contract training session.
+Canasta also uses the shared navigation and recommendation slot. Its pure
+discard helper compares the selected card with the learner's remaining matching
+cards, legal additions to shared melds, closed ranks and held-card penalty
+exposure. Reviews retain those decision-time facts before opponents advance;
+they must not infer a bad choice from the eventual score or concealed cards.
+Coaching copy lives in `features/canasta/canastaGuidance.ts`, not the engine.
+Its eight existing lesson topics and save/progress keys are unchanged. The
+remaining guided games await this pass.
 Coached card decisions can opt into `TablePlaySurface.stableFeedback` paired with
 `ExerciseFeedback.reserveSpace`. This reserves a viewport-responsive feedback
 height plus the hand/action area across turns and reviews. Longer text scrolls
