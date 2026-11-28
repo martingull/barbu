@@ -112,6 +112,11 @@ test("Cribbage Learn completes six staged topics and records review on a small p
   await page.goto(learn);
   for (const topic of cribbageTopics) {
     await page.locator(`[data-skill="${topic.id}"] .lesson-topic`).click();
+    if (topic.action === "values") {
+      await expect(page.getByText("Two ways to score in one deal", { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "See example", exact: true }).click();
+      await page.getByRole("button", { name: "Try cards", exact: true }).click();
+    }
     for (const [index, step] of cribbageLearningSteps(topic.action).entries()) {
       await expect(page.getByLabel("Cribbage exercise", { exact: true })).toBeVisible();
       await fits(page);
@@ -174,10 +179,13 @@ test("Cribbage discard, pegging, counting and resume fit compact phones and desk
   }
   expect(errors).toEqual([]);
 });
-test("guided Cribbage is separate from a match and finishes after one deal", async ({ page }, info) => {
+test("guided Cribbage reviews actual choices, replays the same deal and links to Learn without changing a match", async ({ page }, info) => {
+  test.setTimeout(60000);
   await page.setViewportSize({ width: 320, height: 568 });
+  const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
   await page.goto("/?preview=cribbage&tab=play&seed=42");
   const saved = await page.evaluate(key => localStorage.getItem(key), cribbageSaveKey);
+  const progress = await page.evaluate(() => localStorage.getItem("barbu.courseProgress.v1"));
   await page.locator("header").getByRole("button", { name: "Table", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
   await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
@@ -185,23 +193,121 @@ test("guided Cribbage is separate from a match and finishes after one deal", asy
   const board = (await page.locator(".play-board-region").boundingBox())!;
   await fits(page);
   await page.screenshot({ path: info.outputPath("guided-320.png") });
+  const originalCards = await page.getByLabel("Your Cribbage hand", { exact: true }).getByRole("img").evaluateAll(images => images.map(image => image.getAttribute("alt")));
   await page.getByLabel("Your Cribbage hand", { exact: true }).getByRole("button").nth(0).click();
   await page.getByLabel("Your Cribbage hand", { exact: true }).getByRole("button").nth(1).click();
+  await expect(page.getByLabel("Turn guidance", { exact: true }).locator(".result")).toContainText("Keep");
+  await expect(page.getByLabel("Turn guidance", { exact: true })).toContainText("not a prediction");
   await page.getByRole("button", { name: "Lay away two", exact: true }).click();
-  for (let turn = 0; turn < 8 && await page.getByRole("button", { name: "Play card", exact: true }).count(); turn++) {
-    await page.getByLabel("Your Cribbage hand", { exact: true }).locator("button.legal").first().click();
-    await page.getByRole("button", { name: "Play card", exact: true }).click();
+  await expect(page.getByLabel("Turn guidance", { exact: true })).toContainText("You kept");
+  for (let turn = 0; turn < 20 && !await page.getByText("Guided hand complete", { exact: true }).count(); turn++) {
     await fits(page);
     expect((await page.locator(".play-board-region").boundingBox())!.height).toBeCloseTo(board.height, 0);
+    if (await page.getByRole("button", { name: "Next turn", exact: true }).count()) {
+      await page.screenshot({ path: info.outputPath("guided-move-review-320.png") });
+      await page.getByRole("button", { name: "Next turn", exact: true }).click();
+    } else if (await page.getByRole("button", { name: /^(Next count|Finish guided hand)$/, exact: true }).count()) {
+      if (await page.getByRole("button", { name: "Finish guided hand", exact: true }).count()) {
+        await expect(page.getByRole("region", { name: "Hand scoring details", exact: true })).toBeVisible();
+        await page.screenshot({ path: info.outputPath("guided-final-crib-count-320.png") });
+      }
+      await page.getByRole("button", { name: /^(Next count|Finish guided hand)$/, exact: true }).click();
+    } else {
+      await page.getByLabel("Your Cribbage hand", { exact: true }).locator("button.legal").first().click();
+      await expect(page.getByLabel("Turn guidance", { exact: true }).locator(".result")).toContainText("combination point");
+      expect((await page.locator(".play-board-region").boundingBox())!.height).toBeCloseTo(board.height, 0);
+      await page.getByRole("button", { name: "Play card", exact: true }).click();
+    }
   }
-  for (let count = 0; count < 2; count++) await page.getByRole("button", { name: "Next count", exact: true }).click();
+  await expect(page.getByText("Guided hand complete", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Your hand in review", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Suggested next lesson", { exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath("guided-recap-320.png"), fullPage: true });
+  await page.locator(".cribbage-recap > details").last().locator("summary").click();
+  await expect(page.getByRole("table", { name: "Cribbage scoring breakdown", exact: true })).toContainText("Total");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByLabel("Suggested next lesson", { exact: true }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("guided-next-lesson-320.png") });
   await expect(page.getByRole("button", { name: "Play without guidance", exact: true })).toBeVisible();
-  await fits(page);
-  await expect(page.getByRole("button", { name: "Back to Learn", exact: true })).toBeInViewport({ ratio: 1 });
-  expect((await page.locator(".play-board-region").boundingBox())!.height).toBeCloseTo(board.height, 0);
   expect(await page.evaluate(key => localStorage.getItem(key), cribbageSaveKey)).toBe(saved);
+  expect(await page.evaluate(() => localStorage.getItem("barbu.courseProgress.v1"))).toBe(progress);
+  await page.getByRole("button", { name: "Replay", exact: true }).click();
+  expect(await page.getByLabel("Your Cribbage hand", { exact: true }).getByRole("img").evaluateAll(images => images.map(image => image.getAttribute("alt")))).toEqual(originalCards);
+  await expect(page.getByRole("button", { name: "Lay away two", exact: true })).toBeDisabled();
+  await page.locator("header").getByRole("button", { name: "Table", exact: true }).click();
+  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText("0 / 6 complete");
+  expect(errors).toEqual([]);
+});
+
+test("guided Cribbage recommendation opens an exercise and independent Play stays separate", async ({ page }) => {
+  await page.goto(learn);
+  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  for (let turn = 0; turn < 24 && !await page.getByText("Guided hand complete", { exact: true }).count(); turn++) {
+    if (await page.getByRole("button", { name: "Next turn", exact: true }).count()) await page.getByRole("button", { name: "Next turn", exact: true }).click();
+    else if (await page.getByRole("button", { name: /^(Next count|Finish guided hand)$/, exact: true }).count()) await page.getByRole("button", { name: /^(Next count|Finish guided hand)$/, exact: true }).click();
+    else if (await page.getByRole("button", { name: "Lay away two", exact: true }).count()) {
+      await page.getByLabel("Your Cribbage hand", { exact: true }).getByRole("button").nth(0).click();
+      await page.getByLabel("Your Cribbage hand", { exact: true }).getByRole("button").nth(1).click();
+      await page.getByRole("button", { name: "Lay away two", exact: true }).click();
+    } else {
+      await page.getByLabel("Your Cribbage hand", { exact: true }).locator("button.legal").first().click();
+      await page.getByRole("button", { name: "Play card", exact: true }).click();
+    }
+  }
+  await page.getByLabel("Suggested next lesson", { exact: true }).getByRole("button", { name: /^Practise / }).click();
+  await expect(page.getByLabel("Cribbage exercise", { exact: true })).toBeVisible();
+  expect(await page.evaluate(key => localStorage.getItem(key), cribbageSaveKey)).toBeNull();
+  await page.getByRole("button", { name: "Table", exact: true }).first().click();
+  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText("0 / 6 complete");
+  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  // Independent play remains a deliberate route, never an implicit save of the guided deal.
+  await page.locator("header").getByRole("button", { name: "Table", exact: true }).click();
+  await page.getByRole("tab", { name: "Play", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Play Cribbage", exact: true })).toBeVisible();
+});
+
+test("guided Cribbage keeps selection and move reviews clear on compact and tablet viewports", async ({ page }, info) => {
+  for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 820, height: 1180 }]) {
+    await page.setViewportSize(viewport); await page.goto(learn);
+    await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+    const board = (await page.locator(".play-board-region").boundingBox())!;
+    await page.getByLabel("Your Cribbage hand", { exact: true }).getByRole("button").nth(0).click();
+    await page.getByLabel("Your Cribbage hand", { exact: true }).getByRole("button").nth(1).click();
+    await fits(page);
+    await page.screenshot({ path: info.outputPath(`guided-discard-selection-${viewport.width}.png`) });
+    await page.getByRole("button", { name: "Lay away two", exact: true }).click();
+    await fits(page);
+    expect((await page.locator(".play-board-region").boundingBox())!.height).toBeCloseTo(board.height, 0);
+    await page.getByRole("button", { name: "Next turn", exact: true }).click();
+    await page.getByLabel("Your Cribbage hand", { exact: true }).locator("button.legal").first().click();
+    await expect(page.getByLabel("Turn guidance", { exact: true }).locator(".result")).toContainText("combination point");
+    await fits(page);
+    await page.screenshot({ path: info.outputPath(`guided-peg-selection-${viewport.width}.png`) });
+    await page.getByRole("button", { name: "Play card", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Next turn", exact: true })).toBeVisible();
+    expect((await page.locator(".play-board-region").boundingBox())!.height).toBeCloseTo(board.height, 0);
+    await fits(page);
+  }
+});
+
+test("guided Cribbage can route directly to independent Play from its completed recap", async ({ page }) => {
+  await page.goto(learn);
+  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  for (let turn = 0; turn < 24 && !await page.getByText("Guided hand complete", { exact: true }).count(); turn++) {
+    const next = page.getByRole("button", { name: /^(Next turn|Next count|Finish guided hand)$/, exact: true });
+    if (await next.count()) await next.click();
+    else {
+      const cards = page.getByLabel("Your Cribbage hand", { exact: true });
+      await cards.locator("button.legal").first().click();
+      if (await page.getByRole("button", { name: "Lay away two", exact: true }).count()) {
+        await cards.getByRole("button").nth(1).click();
+        await page.getByRole("button", { name: "Lay away two", exact: true }).click();
+      } else await page.getByRole("button", { name: "Play card", exact: true }).click();
+    }
+  }
   await page.getByRole("button", { name: "Play without guidance", exact: true }).click();
   await expect(page.getByRole("tab", { name: "Play", exact: true })).toHaveAttribute("aria-selected", "true");
+  expect(await page.evaluate(key => localStorage.getItem(key), cribbageSaveKey)).toBeNull();
 });
 
 test("an independent Cribbage game ends at 121, emits one event and restores its result", async ({ page }) => {

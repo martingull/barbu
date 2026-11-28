@@ -1,33 +1,31 @@
 <script lang="ts">
-  import { untrack } from "svelte";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
   import CribbageHandView from "./CribbageHandView.svelte";
+  import CribbageGuidedHand from "./CribbageGuidedHand.svelte";
   import CribbageExercise from "./CribbageExercise.svelte";
   import CribbagePointsSheet from "./CribbagePointsSheet.svelte";
   import { cribbageDef } from "../../games/cribbage";
-  import { createCribbageFeature, type CribbageFeature } from "./cribbageFeature";
+  import type { CribbageFeature } from "./cribbageFeature";
+  import { createGuidedLearningNavigation } from "../guidedHandFeature";
   import type { FeatureServices } from "../featureServices";
   let { feature, ...services }: FeatureServices & { feature: CribbageFeature } = $props();
   let learningFixed = $state(false);
-  let guided = $state(false);
+  const guided = createGuidedLearningNavigation(() => services.nextSeed(), tab => { learningFixed = false; feature.openTable(tab); });
   let pointsOpen = $state(false);
-  const guidedFeature = untrack(() => createCribbageFeature({ storage: () => undefined, nextSeed: services.nextSeed }));
   let savedDiscards = $derived(feature.discards);
-  const guidedDiscards = guidedFeature.discards;
-  $effect(() => { services.onSurfaceChange(guided || $feature.view === "hand" || learningFixed); });
-  function endGuided(tab: "learn" | "play") { guided = false; learningFixed = false; feature.openTable(tab); }
+  $effect(() => { services.onSurfaceChange($guided.seed !== null || $feature.view === "hand" || learningFixed); });
 </script>
 
-{#if guided && $guidedFeature.session}
-  <CribbageHandView session={$guidedFeature.session} selectedCardId={$guidedFeature.selectedCardId} discards={$guidedDiscards} error={$guidedFeature.error} guided
-    onSelect={guidedFeature.select} onAction={guidedFeature.act} onBack={() => endGuided("learn")} onNew={() => void guidedFeature.start()} onIndependentPlay={() => endGuided("play")} />
+{#if $guided.seed !== null}
+  <CribbageGuidedHand seed={$guided.seed} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
 {:else if $feature.view === "hand" && $feature.session}
   <CribbageHandView session={$feature.session} selectedCardId={$feature.selectedCardId} discards={$savedDiscards} error={$feature.error}
     onSelect={feature.select} onAction={feature.act} onBack={() => feature.openTable()} onNew={() => void feature.start()} />
 {:else}
   <GameLearning {...services} definition={cribbageDef} gameName="Cribbage" tab={$feature.tab}
-    onGuidedPlay={() => { guided = true; void guidedFeature.start(); }} onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")}
+    entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
+    onGuidedPlay={guided.start} onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")}
     onSurfaceChange={fixed => { learningFixed = fixed; }} loadExercise={() => ({ seed: 0 })} exerciseTitle={() => "Cribbage"} drillTitle={step => step.trick.title}
     resources={[
       { id: "reference", title: cribbageDef.table.learn.referenceTitle, summary: cribbageDef.table.learn.referenceSummary, onClick: services.onReference },

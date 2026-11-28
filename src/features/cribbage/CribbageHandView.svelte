@@ -5,14 +5,18 @@
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GameResult from "../../components/GameResult.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
+  import CribbageGuidedRecap from "./CribbageGuidedRecap.svelte";
+  import { cribbageGuidance } from "./cribbageGuidance";
+  import { cribbageGuidedComplete, type CribbageGuidedSession } from "../../domain/cribbageLearning";
+  import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import CribbageScoreTable from "./CribbageScoreTable.svelte";
-  import { cribbageCards, cribbageComplete, cribbageDealer, cribbageName, cribbageLegalCards, cribbageScores, cribbageSuggestion, cribbageScoreParts,
+  import { cribbageCards, cribbageComplete, cribbageDealer, cribbageName, cribbageLegalCards, cribbageScores, cribbageScoreParts,
     type CribbageAction, type CribbageSession } from "../../domain/cribbage";
-  import { formatCardLabel, formatCardText } from "../../presentation/cardDisplay";
+  import { formatCardText } from "../../presentation/cardDisplay";
   import { compareCribbageCardsForDisplay } from "../../presentation/cardOrdering";
 
-  let { session, selectedCardId, discards, error, guided = false, onSelect, onAction, onBack, onNew, onIndependentPlay }:
-    { session: CribbageSession; selectedCardId: string; discards: string[]; error: string; guided?: boolean;
+  let { session, selectedCardId, discards, error, guided, recommendation, onSelect, onAction, onBack, onNew, onIndependentPlay }:
+    { session: CribbageSession; selectedCardId: string; discards: string[]; error: string; guided?: CribbageGuidedSession; recommendation?: GuidedHandRecommendation;
       onSelect: (id: string) => void; onAction: (action: CribbageAction) => void; onBack: () => void; onNew: () => void; onIndependentPlay?: () => void } = $props();
   let review = $derived(session.review);
   let row = $derived(review?.rows[review.index]);
@@ -22,19 +26,15 @@
   let hand = $derived(cribbageCards(row?.cards ?? session.game.hands[session.player]));
   let starter = $derived(cribbageCards(review ? [review.starter] : session.game.starter ? [session.game.starter] : [])[0]);
   let legal = $derived(cribbageLegalCards(session));
-  let recommendation = $derived(guided ? cribbageSuggestion(session) : []);
-  let suggested = $derived(cribbageCards(recommendation).map(formatCardLabel).join(" and "));
-  let finishedGuided = $derived(guided && review?.index === (review?.rows.length ?? 0) - 1);
+  let finishedGuided = $derived(Boolean(guided && cribbageGuidedComplete(guided)));
+  let guidance = $derived(guided ? cribbageGuidance(session, selectedCardId, discards, guided.review) : null);
   let prompt = $derived(row ? `${cribbageName(session, row.seat)}: ${row.label.toLowerCase()}, ${row.count.total} points. ${cribbageScoreParts(row.count)}.`
     : crib ? `Choose two cards for ${cribbageDealer(session) === session.player ? "your" : "Barbu's"} crib. Keep the other four.`
     : `Choose a card. Add its value to ${session.game.count}, without exceeding 31. Go and count resets are automatic.`);
-  let hint = $derived(row ? "Count non-dealer first, then dealer, then the crib. Use the same starter each time. Stop immediately if anyone reaches 121."
-    : crib ? `Suggested discard: ${suggested}. Balance your four kept cards against ${cribbageDealer(session) === session.player ? "helping your own crib" : "feeding Barbu's crib"}. This is advice, not a forced choice.`
-    : `Suggested: ${suggested}. Fifteen and 31 score two; pairs and runs also score. Suits do not restrict your play. Your four kept cards will be counted again afterwards.`);
 </script>
 
-<TablePlaySurface flowLayout stableFeedback={guided} surfaceClassName="cribbage-surface" title="Cribbage"
-  mode={complete ? "result" : "play"} showTable={!complete}
+<TablePlaySurface flowLayout stableFeedback={Boolean(guided)} surfaceClassName="cribbage-surface" title="Cribbage"
+  mode={complete || finishedGuided ? "result" : "play"} showTable={!complete && !finishedGuided}
   ariaLabel="Cribbage hand" statusLabel={row ? "Counting" : complete ? "Finished" : guided ? "Guided" : "Target"} statusValue={row ? `${review!.index + 1} / ${review!.rows.length}` : "121"}
   {onBack} tableCards={[]} useCustomTable tableAriaLabel="Cribbage table" panelAriaLabel="Cribbage hand and actions">
   {#snippet summary()}
@@ -47,7 +47,7 @@
     <div class="cribbage-board" aria-label="Cribbage table">
       <div class="starter"><span>Starter</span><div class="starter-card">{#if starter}<CardFace card={starter} />{:else}<span class="face-down">?</span>{/if}</div></div>
       <div class="pegging-area">
-        <div class="count"><span>{row ? row.label : crib ? "Lay away two" : "Running count"}</span><strong>{row ? `+${row.count.total}` : crib ? `${discards.length} / 2` : session.game.count}</strong></div>
+        <div class="count"><span>{row ? row.label : guided?.review?.kind === "discard" ? "Kept for counting" : crib ? "Lay away two" : "Running count"}</span><strong>{row ? `+${row.count.total}` : guided?.review?.kind === "discard" ? "4 cards" : crib ? `${discards.length} / 2` : session.game.count}</strong></div>
         {#if row}
           <!-- svelte-ignore a11y_no_noninteractive_tabindex (Long score breakdowns need keyboard scrolling.) -->
           <div class="count-breakdown" role="region" aria-label="Hand scoring details" tabindex="0"><CribbageScoreTable count={row.count} /></div>
@@ -64,29 +64,30 @@
     </div>
   {/snippet}
   {#snippet panel()}
-    {#if complete}
+    {#if finishedGuided && guided}
+      <GameResult game="Cribbage" completion={null} title="Guided hand complete" summary="You chose the crib cards, pegged combinations and counted the hands in order." />
+      <CribbageGuidedRecap {guided} />
+      <GuidedHandActions onReplay={onNew} onIndependentPlay={onIndependentPlay ?? onBack} {onBack} {recommendation} />
+    {:else if complete}
       <GameResult game="Cribbage" completion="game" title={scores[0] >= 121 ? "You reached 121" : "Barbu reached 121"} summary={`You ${scores[0]} - Barbu ${scores[1]}. The game ends as soon as a player reaches 121.`} />
       <button type="button" class="primary-action" onclick={onNew}>New game</button>
       <button type="button" class="secondary-action" onclick={onBack}>Table</button>
     {:else}
-      {#if guided}<ExerciseFeedback coach="barbu" reserveSpace eyebrow="Cribbage" title={row ? "Count the hand" : crib ? "Choose the crib" : "Peg combinations"} result={`${finishedGuided ? "Guided hand complete. " : ""}${prompt}`} explanation={`${hint} ${session.messages.slice(-2).join(" ")}`} />
+      {#if guidance}<ExerciseFeedback coach="barbu" reserveSpace eyebrow={guided?.review ? "Move review" : "Cribbage"} title={row ? "Count the hand" : crib ? "Choose the crib" : "Peg combinations"} result={guidance.result} explanation={guidance.explanation} />
       {:else}<p class="instruction">{prompt}</p>{/if}
       {#if !guided}<div class="last-plays" role="log" aria-label="Recent Cribbage plays">{formatCardText(session.messages.slice(-2).join(" "))}</div>{/if}
-      <CardChoiceHand cards={hand} readonly={Boolean(review)} compareCards={compareCribbageCardsForDisplay} ariaLabel={row ? row.label : "Your Cribbage hand"} className="hand full-hand-cards"
+      <CardChoiceHand cards={hand} readonly={Boolean(review || guided?.review)} compareCards={compareCribbageCardsForDisplay} ariaLabel={row ? row.label : "Your Cribbage hand"} className="hand full-hand-cards"
         cardClassName="card hand-card full-hand-card" onSelect={card => onSelect(card.id)}
         isPressed={card => crib ? discards.includes(card.id) : selectedCardId === card.id}
         getCardClasses={card => ({ legal: Boolean(review) || legal.includes(card.id), illegal: !review && !legal.includes(card.id), selected: crib ? discards.includes(card.id) : selectedCardId === card.id })} />
       {#if error}<p class="warning" role="alert">{error}</p>{/if}
-      {#if finishedGuided}
-        <GuidedHandActions onReplay={onNew} onIndependentPlay={onIndependentPlay ?? onBack} {onBack} />
-      {:else}
         <div class="action-row">
           <button type="button" class="secondary-action" onclick={onBack}>Table</button>
-          {#if review}<button type="button" class="primary-action" onclick={() => onAction({ type: "continue" })}>{review.index < review.rows.length - 1 ? "Next count" : session.game.phase === "over" ? "See result" : "Next deal"}</button>
+          {#if guided?.review}<button type="button" class="primary-action" onclick={() => onAction({ type: "continue" })}>Next turn</button>
+          {:else if review}<button type="button" class="primary-action" onclick={() => onAction({ type: "continue" })}>{review.index < review.rows.length - 1 ? "Next count" : guided ? "Finish guided hand" : session.game.phase === "over" ? "See result" : "Next deal"}</button>
           {:else if crib}<button type="button" class="primary-action" disabled={discards.length !== 2} onclick={() => onAction({ type: "discard", cards: [discards[0], discards[1]] })}>Lay away two</button>
           {:else}<button type="button" class="primary-action" disabled={!legal.includes(selectedCardId)} onclick={() => onAction({ type: "play", card: selectedCardId })}>Play card</button>{/if}
         </div>
-      {/if}
     {/if}
   {/snippet}
 </TablePlaySurface>

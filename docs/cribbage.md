@@ -29,9 +29,22 @@ five-card game, partnership play or multi-game/skunk settlement is implemented.
   hand snapshots. Restore recomputes legality, scores and current review.
 - `features/cribbage` composes the saved-session, Learn, card, feedback and play
   surfaces. Guided deals use separate in-memory state and never overwrite a match.
+  `domain/cribbageLearning.ts` uses the normal engine with the shared guided-hand
+  controller/navigation. Legal discard/pegging selections explain kept cards,
+  possible hand totals across unknown starters, count arithmetic and immediate
+  combinations. The public learning projection excludes the opponent hand, crib,
+  concealed starter and seed; it does not assume go from concealed cards.
+  Actual move reviews pause before opponents advance, separating scored go/last
+  card from combinations and from the later hand count. Counting stays in order;
+  the guided deal stops at the last count. Replay restores the original deal.
+  A short visual recap offers one registered lesson via the shared recommendation
+  slot without awarding progress or changing saved games. Copy lives in
+  `features/cribbage/cribbageGuidance.ts`, not in the engine.
 - Six topics each have three staged decisions and three distinct bounded
   reinforcements. Scoring examples use the same counter as Play. Discard advice
   is labelled as a heuristic, not the only legal choice.
+  The values lesson starts with a self-contained explanation of the deal, crib,
+  starter, pegging and counting order. All six progress keys are unchanged.
 - Learn and each exercise offer a compact points sheet separating pegging,
   hand/crib counting and starter bonuses. Counted hands and cribs show their
   actual fifteens, pairs, repeated runs, flush and nobs points with calculations
@@ -48,4 +61,6 @@ when there is no saved match. Do not claim a paid release or native verification
 
 Run `task domain:test`, `task ui:test`, and `task build`. Domain tests cover
 combinations, end conditions, ordered review, replay and lesson answers; browser
-tests exercise Learn, independent and guided play on compact phone viewports.
+tests exercise Learn, independent and guided play on compact phone viewports,
+with selected-card/review geometry at 320, 360 and 820 pixels, same-deal replay,
+recommendation routing, and saved-game/progress isolation.

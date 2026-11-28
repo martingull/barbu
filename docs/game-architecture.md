@@ -132,7 +132,7 @@ active seats in a lone hand. Calling describes the selected suit and Partner/Alo
 format; dealer advice counts retained trumps and effective-suit voids without
 claiming unknown winners. Trick reviews distinguish personal wins from partnership
 tricks and recommend a registered topic. Its coaching copy lives in
-`features/euchre`, outside the domain. Cribbage awaits this pass.
+`features/euchre`, outside the domain.
 Euchre's nine-topic path includes a first-trick introduction, a linked dealer turn
 and explicit Partner/Alone choices. The linked lesson reuses normal session
 transitions and carries the actual selected discard into the next question,
@@ -146,6 +146,15 @@ trick review separating captured points from contract settlement. Its eight-topi
 path starts with a self-contained first-trick introduction, preserving all seven
 older progress keys and independent saves. Coaching copy lives in
 `features/belote`, not the domain.
+Cribbage uses the same unsaved guided-hand controller, navigation and registered
+lesson recommendations. Its public learning projection excludes concealed crib,
+starter and opponent cards. Discard estimates use only the six known cards;
+pegging previews separate running count from combinations without guessing go.
+Decision-time facts are retained for move review before opponents advance, using
+actual engine awards rather than later hand-count totals. Same-seed replay and
+the final recap never update a match or award lesson credit. Its six-topic path
+now opens with deal/crib/starter/pegging/counting foundations; progress keys are
+unchanged. Coaching copy lives in `features/cribbage`.
 Coached card decisions can opt into `TablePlaySurface.stableFeedback` paired with
 `ExerciseFeedback.reserveSpace`. This reserves a viewport-responsive feedback
 height plus the hand/action area across turns and reviews. Longer text scrolls

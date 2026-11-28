@@ -19,7 +19,7 @@ export const cribbageDef: GameDefinition = {
       completeSummary: "Try a guided deal, then race Barbu to 121 without guidance.",
       guidedHandGoal: "Choose two cards for the crib, peg without exceeding 31, then count the hands and crib in order." },
     tabIntros: { learn: intro, play: intro, perfect: intro }, actionsByTab: {} }),
-  learnSteps: cribbageTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: true })),
+  learnSteps: cribbageTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: index !== 0 })),
   practiceGroups: [{ id: "cribbage-skills", ariaLabel: "Cribbage exercises", eyebrow: "Cards", title: "Try cards", layout: "action-list",
     entries: cribbageTopics.map(topic => ({ ...topic, label: topic.title, group: "cribbage-skills" })) }],
   playTabConfig: { actionAriaLabel: "Cribbage play actions", groupAriaLabel: "Cribbage game", groupEyebrow: "Game to 121", primaryLabel: "Play Cribbage" },
