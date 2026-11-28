@@ -5,6 +5,7 @@
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import { createLearningSession, checkLearningAnswer, advanceLearningSession } from "../../domain/learningSession";
   import { bridgeChoiceSteps, type BridgeChoiceStep } from "../../lessons/bridge/learning";
+  import { bridgeChoiceReviewStep } from "../../lessons/bridge/review";
   import type { DrillResult } from "../../lessons/drillDecision";
   import type { DecisionReview } from "../../lessons/decisionReview";
   import type { CustomExerciseContext } from "../featureServices";
@@ -12,7 +13,8 @@
   import { defaultBridgeSystem, type BridgeBiddingSystemId } from "../../domain/bridgeSystems";
   let { context, system = defaultBridgeSystem }: { context: CustomExerciseContext; system?: BridgeBiddingSystemId } = $props();
   let session = $state(untrack(() => createLearningSession<BridgeChoiceStep, DrillResult, DecisionReview>(
-    bridgeChoiceSteps(context.action === "contracts" ? "contracts" : context.action === "responding" ? "responding" : context.action === "support" ? "support" : context.action === "rebidding" ? "rebidding" : context.action === "stayman" ? "stayman" : context.action === "transfers" ? "transfers" : "bidding", system))));
+    context.review ? [bridgeChoiceReviewStep(context.action, context.review.position, system)]
+      : bridgeChoiceSteps(context.action === "contracts" ? "contracts" : context.action === "responding" ? "responding" : context.action === "support" ? "support" : context.action === "rebidding" ? "rebidding" : context.action === "stayman" ? "stayman" : context.action === "transfers" ? "transfers" : "bidding", system))));
   let selected = $state("");
   let step = $derived(session.steps[session.index]);
   let checked = $derived(session.phase === "feedback");
@@ -42,7 +44,7 @@
 
 <TablePlaySurface flowLayout stableFeedback showTable={false} surfaceClassName="learning-play-surface"
   ariaLabel={bidding ? "Bridge bidding practice" : "Bridge contract exercise"} title={bidding ? "Bridge bidding" : "Read the contract"}
-  onBack={context.onBack} statusLabel="Decision" statusValue={`${session.index + 1} of ${session.steps.length}`}
+  onBack={context.onBack} statusLabel="Decision" statusValue={`${(context.review?.index ?? session.index) + 1} of ${context.review?.total ?? session.steps.length}`}
   tableAriaLabel="Bridge exercise" tableCards={[]} panelAriaLabel={bidding ? "Bridge bidding exercise" : "Bridge contract choices"}>
   {#snippet summary()}
     <section class="choice-context" aria-label={bidding ? "Bridge bidding estimate" : "Contract to read"}>
@@ -53,7 +55,7 @@
     </section>
   {/snippet}
   {#snippet panel()}
-    <ExerciseFeedback coach={context.coach} reserveSpace eyebrow={context.action === "responding" || context.action === "support" ? "Respond to partner" : context.action === "rebidding" ? "Rebid" : context.action === "stayman" ? "Stayman" : context.action === "transfers" ? "Transfer" : bidding ? "Opening bid" : "Contract target"} title={step.title}
+    <ExerciseFeedback coach={context.coach} reserveSpace eyebrow={context.review ? "Practise what you missed" : context.action === "responding" || context.action === "support" ? "Respond to partner" : context.action === "rebidding" ? "Rebid" : context.action === "stayman" ? "Stayman" : context.action === "transfers" ? "Transfer" : bidding ? "Opening bid" : "Contract target"} title={step.title}
       result={checked ? "" : step.prompt} teaching={checked ? { stage: step.teaching.stage } : step.teaching}
       explanation={checked ? step.explanations[selected] : ""}
       outcome={checked ? good ? "Good" : "Risky" : ""} warning={checked && !good}
@@ -71,7 +73,7 @@
     </div>
     <div class="action-row">
       <button class="secondary-action" onclick={context.onBack} type="button">Table</button>
-      {#if checked}<button class="primary-action" onclick={next} type="button">{followUp ? "Try another example" : last ? "Finish topic" : "Next decision"}</button>
+      {#if checked}<button class="primary-action" onclick={next} type="button">{context.review ? context.review.index === context.review.total - 1 ? "Finish review" : "Next decision" : followUp ? "Try another example" : last ? "Finish topic" : "Next decision"}</button>
       {:else}<button class="primary-action" disabled={!selected} onclick={check} type="button">Check answer</button>{/if}
     </div>
   {/snippet}

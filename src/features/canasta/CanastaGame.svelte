@@ -5,6 +5,7 @@
   import CanastaExercise from "./CanastaExercise.svelte";
   import CanastaGuidedHand from "./CanastaGuidedHand.svelte";
   import { canastaDef } from "../../games/canasta";
+  import { canastaReviewAdapter } from "../../lessons/canasta/review";
   import type { FeatureServices } from "../featureServices";
   import type { CanastaFeature } from "./canastaFeature";
   import { compareCanastaCardsForDisplay } from "../../presentation/cardOrdering";
@@ -21,6 +22,7 @@
     onNext={() => void feature.start(true)} onReplay={feature.replay} onNew={() => void feature.start()} />
 {:else}
   <GameLearning {...services} definition={canastaDef} gameName="Canasta" tab={$feature.tab}
+    reviewAdapter={canastaReviewAdapter}
     entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     compareCards={compareCanastaCardsForDisplay}
     onGuidedPlay={guided.start}

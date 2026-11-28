@@ -70,8 +70,11 @@ test("Barbu locks mistakes, adds one companion and retains both decisions in rev
   await expect(page.getByLabel("Learning summary")).toContainText("3 of 4 decisions");
   await page.getByText("Review decisions", { exact: true }).click();
   await expect(page.locator(".decision-review")).toHaveCount(4);
-  await page.getByRole("button", { name: "Try again", exact: true }).click();
+  await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Practise what you missed", exact: true }).click();
   await expect(page.getByLabel("Drill progress")).toContainText("0 / 3");
+  await expect(page.getByText("Worked example", { exact: true })).toHaveCount(0);
 });
 
 for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 820, height: 1180 }, { width: 1365, height: 900 }]) {

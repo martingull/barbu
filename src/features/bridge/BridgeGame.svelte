@@ -10,6 +10,7 @@
   import { bridgeDefinitionFor } from "../../games/bridge";
   import { bridgeSystemAgreement } from "../../domain/bridgeSystems";
   import { bridgeCoursesFor } from "../../lessons/bridge/courses";
+  import { bridgeReviewAdapterFor } from "../../lessons/bridge/review";
   import BridgeSystemSettings from "./BridgeSystemSettings.svelte";
   import { bridgeLearningSteps, bridgeTakeaway } from "../../lessons/bridge/learning";
   import { compassSeatLabels } from "../../presentation/cardDisplay";
@@ -20,6 +21,7 @@
   const systemChoice = untrack(() => feature.biddingSystem);
   let definition = $derived(bridgeDefinitionFor($systemChoice));
   let courses = $derived(bridgeCoursesFor($systemChoice));
+  let reviewAdapter = $derived(bridgeReviewAdapterFor($systemChoice));
   let learningFixed = $state(false);
   let guidedFixed = $state(false);
   const guided = untrack(() => createGuidedLearningNavigation(() => services.nextSeed(), tab => {
@@ -43,7 +45,7 @@
   {/if}
 {:else}
   {#key $systemChoice}
-  <GameLearning {...services} {definition} {courses} gameName="Bridge" tab={$feature.tab}
+  <GameLearning {...services} {definition} {courses} {reviewAdapter} gameName="Bridge" tab={$feature.tab}
     onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
     loadExercise={action => ["bidding", "responding", "support", "contracts", "rebidding", "stayman", "transfers"].includes(action) ? { seed: 0 }
       : bridgeLearningSteps(action === "dummy" ? "dummy" : action === "defense" ? "defense" : "declarer")}

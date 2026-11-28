@@ -5,6 +5,7 @@
   import EuchreExercise from "./EuchreExercise.svelte";
   import EuchreGuidedHand from "./EuchreGuidedHand.svelte";
   import { euchreDef } from "../../games/euchre";
+  import { euchreReviewAdapter } from "../../lessons/euchre/review";
   import type { FeatureServices } from "../featureServices";
   import type { EuchreFeature } from "./euchreFeature";
   import { createGuidedLearningNavigation } from "../guidedHandFeature";
@@ -22,6 +23,7 @@
     onNext={() => void feature.start(true)} onReplay={feature.replay} onNew={() => void feature.start()} />
 {:else}
   <GameLearning {...services} definition={euchreDef} gameName="Euchre" tab={$feature.tab}
+    reviewAdapter={euchreReviewAdapter}
     entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     onGuidedPlay={guided.start} onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")}
     onSurfaceChange={fixed => { learningFixed = fixed; }} loadExercise={() => ({ seed: 0 })}

@@ -98,6 +98,19 @@ They define one US-style table, not universal club rules.
 
 ## Learning Journey
 
+Completed topics with recorded mistakes offer **Practise what you missed** through
+the shared review planner. `lessons/euchre/review.ts` reuses the 27 companions as
+independent decisions, without worked hints or extra reinforcement after an error.
+All answers use `evaluateEuchreAnswer`; legal risky calls, illegal effective-suit
+plays and scoring retain their existing meanings. The three hand-topic checkpoints
+stand alone, rather than pretending a review discard created the next position.
+Complete-trick questions never add a fifth card. Recaps keep compass captions and
+the position's effective-suit/bower ordering. Only completed reviews write review
+evidence, not lesson attempts, completion, exercise history or saved matches.
+Clean results and unscored legacy completion flags do not offer review; guided
+hands and normal Play do not produce mistake evidence. Premium/preview access
+and the linked choices in the normal hand lesson are unchanged.
+
 Every topic uses the shared Learn shell: three distinct worked/supported/independent
 decisions, explanation and decision review, with optional concept/example pages.
 Each base decision has one different reinforcement position after a mistake;

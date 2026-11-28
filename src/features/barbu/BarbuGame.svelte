@@ -10,6 +10,7 @@
   import DominoLessonTable from "./DominoLessonTable.svelte";
   import { barbuDef } from "../../games/barbu";
   import { guidedLessons } from "../../lessons/catalog";
+  import { barbuReviewAdapter } from "../../lessons/barbu/review";
   import { createBarbuPracticeLoader, barbuExerciseTitle, exerciseContract, isBarbuAttempt } from "./barbuLearning";
   import { savedPlayBarbuRunSummary } from "../../persistence/barbuSave";
   import type { FullHandContract } from "../../domain/types";
@@ -66,6 +67,7 @@
   <BarbuPlay {feature} onBack={table} onStandaloneHand={standalone} />
 {:else}
   <GameLearning {...services} definition={barbuDef} gameName="Barbu" tab={$feature.tab} {entry} {lessonEntries}
+    reviewAdapter={barbuReviewAdapter}
     onEntryConsumed={() => { entry = undefined; }}
     onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
     resources={[

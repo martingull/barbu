@@ -4,8 +4,10 @@ import { euchreCallChoices } from "../../domain/euchrePolicy";
 import { createEuchreTurnLesson, discardEuchreTurnLesson } from "../../domain/euchreTurnLesson";
 import type { EuchreSession } from "../../domain/euchreSession";
 import { formatCardLabel, suitSymbol } from "../../presentation/cardDisplay";
-import { euchreSeatNames, euchreSuitNames } from "../../presentation/euchreDisplay";
+import { compareEuchreCards, euchreSeatNames, euchreSuitNames } from "../../presentation/euchreDisplay";
+import { sortCardsForDisplay } from "../../presentation/cardOrdering";
 import { teachingStages, type Teaching, type FeedbackBreakdown } from "../learningPresentation";
+import type { DecisionReview } from "../decisionReview";
 
 export const euchreCards = (ids: string) => ids ? ids.split(" ").map(id => {
   const card = euchreDeck().find(card => card.id === id);
@@ -228,9 +230,13 @@ export function euchreLearningSteps(action: string): EuchreExerciseStep[] {
       : index === 1 ? supportedGuidance[question.kind] : undefined },
     followUp: { ...followUps[action][index], teaching: { stage: "reinforcement" } } }));
 }
-export const euchreExerciseGroups = (question: EuchreQuestion) => [
+export const euchreExerciseGroups = (question: EuchreQuestion): DecisionReview["groups"] => [
   ...(question.upcard ? [{ label: question.round === 2 ? "Turned-down upcard" : "Upcard", cards: [question.upcard] }] : []),
   ...(question.trick?.length ? [{ label: "Table before your choice", cards: question.trick.map(play => play.card),
     captions: Object.fromEntries(question.trick.map((play, index) => [play.card.id, `${euchreSeatNames[play.seat]}${index === 0 ? " (led)" : ""}`])) }] : []),
   ...(question.hand.length ? [{ label: question.kind === "discard" ? "Your six cards after pickup" : "Your cards", cards: question.hand }] : [])
 ];
+export const euchreExerciseReviewGroups = (question: EuchreQuestion) => euchreExerciseGroups(question).map(group => ({
+  ...group, preserveOrder: true,
+  cards: group.captions ? group.cards : sortCardsForDisplay(group.cards, compareEuchreCards(question.trump))
+}));

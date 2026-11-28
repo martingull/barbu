@@ -70,6 +70,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     await expect(page.getByText("3 of 4 decisions matched the lesson's goal.", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
     await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("8 / 9 complete");
+    await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toBeVisible();
     await page.locator('[data-skill="euchre-alone"] .lesson-topic').click();
     for (const [index, step] of euchreLearningSteps("alone").entries()) {
       await answer(page, step);

@@ -8,9 +8,11 @@
   import { createLearningSession, checkLearningAnswer, advanceLearningSession } from "../../domain/learningSession";
   import type { DrillResult } from "../../lessons/drillDecision";
   import type { DecisionReview } from "../../lessons/decisionReview";
+  import { canastaReviewStep } from "../../lessons/canasta/review";
   let { context }: { context: CustomExerciseContext } = $props();
   let selected = $state("");
-  let session = $state.raw(untrack(() => createLearningSession<CanastaExercise, DrillResult, DecisionReview>(canastaLearningSteps(context.action))));
+  let session = $state.raw(untrack(() => createLearningSession<CanastaExercise, DrillResult, DecisionReview>(context.review
+    ? [canastaReviewStep(context.action, context.review.position)] : canastaLearningSteps(context.action))));
   const step = $derived(session.steps[session.index]), checked = $derived(session.phase !== "answer");
   const feedback = $derived(checked ? answerCanastaExercise(context.action, step, selected) : null);
   const groups = $derived([
@@ -38,7 +40,7 @@
   }
 </script>
 <TablePlaySurface flowLayout stableFeedback showTable={false} surfaceClassName="learning-play-surface canasta-exercise" title={step.title} ariaLabel="Canasta exercise"
-  statusLabel="Decision" statusValue={`${session.index + 1} of ${session.steps.length}`} onBack={context.onBack} tableAriaLabel="Canasta example" tableCards={[]} panelAriaLabel="Canasta exercise choices">
+  statusLabel="Decision" statusValue={`${(context.review?.index ?? session.index) + 1} of ${context.review?.total ?? session.steps.length}`} onBack={context.onBack} tableAriaLabel="Canasta example" tableCards={[]} panelAriaLabel="Canasta exercise choices">
   {#snippet summary()}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable public cards need keyboard access.) -->
     {#if groups.length}<div class="position" role="region" aria-label="Canasta public position" tabindex="0">
@@ -46,7 +48,7 @@
     </div>{/if}
   {/snippet}
   {#snippet panel()}
-    <ExerciseFeedback coach={context.coach} reserveSpace eyebrow="Canasta" title={step.title} result={checked ? "" : step.prompt}
+    <ExerciseFeedback coach={context.coach} reserveSpace eyebrow={context.review ? "Practise what you missed" : "Canasta"} title={step.title} result={checked ? "" : step.prompt}
       teaching={!checked ? step.teaching : undefined} breakdown={checked ? canastaFeedbackBreakdown(context.action, step) : undefined}
       explanation={feedback?.text} outcome={feedback ? feedback.good ? "Good" : feedback.illegal ? "Illegal" : "Risky" : ""} warning={feedback ? !feedback.good : false} />
     <CanastaCards cards={step.session.hand.hands[0]} readonly={checked || context.action !== "discard"}
@@ -58,7 +60,8 @@
       {/each}{/if}
     </div>
     <div class="action-row"><button class="secondary-action" onclick={context.onBack} type="button">Table</button>
-      {#if checked}<button class="primary-action" onclick={next} type="button">{step.followUp && !feedback?.good ? "Try another example" : session.index === session.steps.length - 1 ? "Finish topic" : "Next decision"}</button>
+      {#if checked}<button class="primary-action" onclick={next} type="button">{context.review ? context.review.index === context.review.total - 1 ? "Finish review" : "Next decision"
+        : step.followUp && !feedback?.good ? "Try another example" : session.index === session.steps.length - 1 ? "Finish topic" : "Next decision"}</button>
       {:else}<button class="primary-action" disabled={!selected} onclick={check} type="button">Check answer</button>{/if}</div>
   {/snippet}
 </TablePlaySurface>

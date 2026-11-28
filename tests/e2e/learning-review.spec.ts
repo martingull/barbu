@@ -49,8 +49,8 @@ async function finishDecision(page: Page, last: boolean) {
   await button.click();
 }
 
-test("review is absent without mistakes, unscored legacy completions or a supported adapter", async ({ page }) => {
-  await seed(page, { "hearts-object": { ...weak, correct: 3 }, "contract-no-tricks": weak }, ["hearts-object", "hearts-avoid", "contract-no-tricks"]);
+test("review is absent for clean results and unscored legacy completions", async ({ page }) => {
+  await seed(page, { "hearts-object": { ...weak, correct: 3 }, "contract-no-tricks": { ...weak, correct: 3 } }, ["hearts-object", "hearts-avoid", "contract-no-tricks", "contract-domino"]);
   await openLearn(page);
   await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toHaveCount(0);
   await openLearn(page, "Gin Rummy");

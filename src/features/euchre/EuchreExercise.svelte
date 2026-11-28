@@ -10,14 +10,16 @@
   import { evaluateEuchreAnswer } from "../../domain/euchreLearning";
   import { createLearningSession, checkLearningAnswer, advanceLearningSession } from "../../domain/learningSession";
   import { euchreLearningSteps, euchreExerciseChoices, euchreExercisePrompt, euchreExerciseFeedback,
-    euchreExerciseGroups, euchreExerciseBreakdown, continueEuchreLinkedSteps, type EuchreExerciseStep } from "../../lessons/euchre/exercises";
+    euchreExerciseReviewGroups, euchreExerciseBreakdown, continueEuchreLinkedSteps, type EuchreExerciseStep } from "../../lessons/euchre/exercises";
+  import { euchreReviewStep } from "../../lessons/euchre/review";
   import type { CustomExerciseContext } from "../featureServices";
   import type { DrillResult } from "../../lessons/drillDecision";
   import type { DecisionReview } from "../../lessons/decisionReview";
 
   let { context }: { context: CustomExerciseContext } = $props();
   let selected = $state("");
-  let session = $state(untrack(() => createLearningSession<EuchreExerciseStep, DrillResult, DecisionReview>(euchreLearningSteps(context.action))));
+  let session = $state(untrack(() => createLearningSession<EuchreExerciseStep, DrillResult, DecisionReview>(context.review
+    ? [euchreReviewStep(context.action, context.review.position)] : euchreLearningSteps(context.action))));
   let step = $derived(session.steps[session.index]);
   let checked = $derived(session.phase !== "answer");
   let selectsCard = $derived(["bower", "follow", "discard", "partner"].includes(step.kind));
@@ -34,7 +36,7 @@
     const checkedSession = checkLearningAnswer(session, { contract: "Euchre", cardLabel: label, outcome: result.good ? "good" : result.illegal ? "illegal" : "risky",
       clean: result.good, reason: result.reason }, { title: step.title, prompt: euchreExercisePrompt(step),
       explanation: euchreExerciseFeedback(step, selected), context: step.teaching?.guidance, breakdown: euchreExerciseBreakdown(step),
-      selectedCardIds: selectsCard ? [selected] : [], groups: euchreExerciseGroups(step) });
+      selectedCardIds: selectsCard ? [selected] : [], groups: euchreExerciseReviewGroups(step) });
     session = { ...checkedSession, steps: continueEuchreLinkedSteps(checkedSession.steps, checkedSession.index, selected) };
   }
   function next() {
@@ -46,7 +48,7 @@
 </script>
 
 <TablePlaySurface flowLayout stableFeedback showTable={Boolean(step.trick?.length)} surfaceClassName="learning-play-surface euchre-exercise"
-  title={step.title} ariaLabel="Euchre exercise" statusLabel="Decision" statusValue={`${session.index + 1} of ${session.steps.length}`}
+  title={step.title} ariaLabel="Euchre exercise" statusLabel="Decision" statusValue={`${(context.review?.index ?? session.index) + 1} of ${context.review?.total ?? session.steps.length}`}
   onBack={context.onBack} tableAriaLabel="Euchre exercise table" {tableCards} seatLabels={compassSeatLabels} panelAriaLabel="Euchre exercise choices">
   {#snippet summary()}
     <div class="position-facts" aria-label="Euchre exercise position">
@@ -55,7 +57,7 @@
     </div>
   {/snippet}
   {#snippet panel()}
-    <ExerciseFeedback coach={context.coach} reserveSpace eyebrow="Euchre" title={step.title}
+    <ExerciseFeedback coach={context.coach} reserveSpace eyebrow={context.review ? "Practise what you missed" : "Euchre"} title={step.title}
       result={checked ? "" : euchreExercisePrompt(step)} teaching={!checked ? step.teaching : undefined}
       explanation={checked ? euchreExerciseFeedback(step, selected) : ""}
       outcome={answer ? answer.good ? "Good" : answer.illegal ? "Illegal" : "Risky" : ""} warning={Boolean(answer && !answer.good)} />
@@ -74,7 +76,8 @@
     {/if}
     <div class="action-row">
       <button class="secondary-action" type="button" onclick={context.onBack}>Table</button>
-      {#if checked}<button class="primary-action" type="button" onclick={next}>{step.followUp && !answer?.good ? "Try another example" : session.index === session.steps.length - 1 ? "Finish topic" : "Next decision"}</button>
+      {#if checked}<button class="primary-action" type="button" onclick={next}>{context.review ? context.review.index === context.review.total - 1 ? "Finish review" : "Next decision"
+        : step.followUp && !answer?.good ? "Try another example" : session.index === session.steps.length - 1 ? "Finish topic" : "Next decision"}</button>
       {:else}<button class="primary-action" type="button" disabled={!selected} onclick={check}>Check answer</button>{/if}
     </div>
   {/snippet}

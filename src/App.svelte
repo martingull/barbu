@@ -492,13 +492,13 @@
   {:else if appView === "barbuFeature"}
     <BarbuGame feature={barbuFeature} initialEntry={barbuEntry} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
       onBack={openCatalog} onReference={() => openReference("barbu")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps}
+      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
       onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
       onSurfaceChange={fixed => { barbuFixedSurface = fixed; }} />
   {:else if appView === "bridgeFeature"}
     <BridgeGame feature={bridgeFeature} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
       onBack={openCatalog} onReference={() => openReference("bridge")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps}
+      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
       onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
       onSurfaceChange={fixed => { bridgeFixedSurface = fixed; }} />
   {:else if appView === "spadesFeature"}
@@ -542,13 +542,13 @@
   {:else if appView === "euchreFeature"}
     <EuchreGame feature={euchreFeature} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
       onBack={openCatalog} onReference={() => openReference("euchre")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps}
+      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
       onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
       onSurfaceChange={fixed => { euchreFixedSurface = fixed; }} />
   {:else if appView === "canastaFeature"}
     <CanastaGame feature={canastaFeature} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
       onBack={openCatalog} onReference={() => openReference("canasta")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps}
+      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
       onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
       onSurfaceChange={fixed => { canastaFixedSurface = fixed; }} />
   {:else if appView === "cardCountingFeature"}

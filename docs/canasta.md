@@ -224,6 +224,17 @@ cards, and the seven-column layout is unchanged. Other games retain suit-first
 ordering. Sorting copies the display array; deals, turn state and saves are untouched.
 Standard single-deck shuffle outputs and all existing save identifiers are kept.
 
+Completed lessons with recorded mistakes offer **Practise what you missed** through
+the shared review planner. `lessons/canasta/review.ts` reuses three independent
+companions for each of the eight topics, with the existing engine-backed choice,
+discard, scoring and meld-risk graders. Reviews mix three to five decisions;
+worked hints and additional reinforcement are absent. Public cards and proposed
+groups remain visible, and recaps retain rank-first ordering. Only a completed
+review writes review evidence, never lesson scores, completion flags, exercise
+history or saved matches. Older unscored completions and clean results do not
+create a recommendation. Guided hands and normal Play do not record mistakes
+for this review, and the feature does not change Canasta's access/release gates.
+
 ## Boundaries And Verification
 
 Local play only, with one computer partner and two opponents. Optional partner

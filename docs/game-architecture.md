@@ -459,7 +459,7 @@ The finished path recommends revisiting a topic whose latest attempt missed its
 goal. This is not a spaced-repetition or mastery model. Resetting a game's lessons
 clears only its completion flags and evidence, never its saved match or other games.
 
-Hearts, Gin Rummy, Spades and Whist additionally offer **Practise what you missed** through the
+Hearts, Gin Rummy, Spades, Whist, Bridge, Barbu, Euchre and the Canasta preview additionally offer **Practise what you missed** through the
 shared `LearningReview` feature. `domain/learningReview.ts` selects three to five
 independent decisions from completed topics with an evidenced missed goal. It
 prioritises weaker latest results, mixes topics round-robin and rotates each
@@ -478,7 +478,27 @@ instances through `CustomExerciseContext.review`. All use the existing graders;
 no Spades branches or curriculum lists are added to the shared shell. Whist's
 seven topics load independent companions into `DrillScreen`, retaining trump,
 winner-identification and selection-only lead semantics. No new question renderer
-or scoring engine is added. These are
+or scoring engine is added. Bridge uses its selected bidding system's companions
+and progress keys, alongside shared contract, dummy, declarer and defense topics.
+Choice decisions reuse `BridgeChoiceExercise`; card decisions retain compass
+labels, the active hand and read-only reference hand through `DrillScreen`.
+Changing systems leaves saved boards and other systems' evidence untouched.
+Barbu selects its three authored companions by the existing contract skill ID,
+including Domino through the same optional table renderer as normal lessons.
+Its reinforcement tips appear only after selection, and forced legal penalties
+retain their accepted-decision grading. The separate four-pattern generated
+practice pools and their pattern memory are unchanged.
+Canasta loads independent companions for all eight topics into its existing
+choice/card exercise. Legality, points and meld-risk grading use the normal
+exercise evaluators, not a second rules engine. The shared result screen receives
+the game's card comparator, preserving rank-first order in Canasta recaps.
+Euchre reuses three independent companions for each of its nine topics. Its
+call-to-first-trick review checkpoints are unlinked: a review discard does not
+change a later independent question. Complete-trick questions retain four cards,
+and legal-card questions do not invent subsequent plays. Recap groups can declare
+`preserveOrder` for position-specific ordering; Euchre supplies the active trump's
+effective suits and bower order without putting game logic in the shared renderer.
+These are
 bounded pools, not unlimited new puzzles. Every review position is independent:
 no worked answer is shown in advance and wrong answers do not insert additional
 decisions. Gin's draw/discard/count positions each carry their own valid engine

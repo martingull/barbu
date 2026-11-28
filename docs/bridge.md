@@ -227,6 +227,18 @@ low-level APIs with omitted system arguments retain `defaultBridgeSystem`
 routes pass their selected profile explicitly. Save normalisation always treats
 an absent system as the original Barbu Natural agreement, never the new default.
 
+Completed topics with missed goals offer **Practise what you missed** through
+the shared review planner. `lessons/bridge/review.ts` loads three independent
+companions per available topic, using the selected profile's bidding questions
+and progress keys. Contract/card-play evidence remains shared across profiles.
+Reviews mix three to five decisions without worked hints or extra reinforcement
+after an error. Card positions retain compass labels, the active hand and any
+read-only reference hand; bidding positions reuse the normal choice exercise.
+Only a completed review records review evidence. It never changes lesson scores,
+course completion, exercise history or a saved board, and changing systems does
+not rewrite another profile's evidence. These are bounded topic-review pools,
+not spaced repetition or an assessment of mistakes made during normal Play.
+
 ## Remaining Strength Boundaries
 
 The table is local practice, not an expert-strength partner or duplicate event.
