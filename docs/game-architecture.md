@@ -459,7 +459,7 @@ The finished path recommends revisiting a topic whose latest attempt missed its
 goal. This is not a spaced-repetition or mastery model. Resetting a game's lessons
 clears only its completion flags and evidence, never its saved match or other games.
 
-Hearts, Gin Rummy, Spades, Whist, Bridge, Barbu, Euchre and the Canasta preview additionally offer **Practise what you missed** through the
+Hearts, Gin Rummy, Spades, Whist, Bridge, Barbu, Euchre, Belote, Cribbage and the Canasta preview additionally offer **Practise what you missed** through the
 shared `LearningReview` feature. `domain/learningReview.ts` selects three to five
 independent decisions from completed topics with an evidenced missed goal. It
 prioritises weaker latest results, mixes topics round-robin and rotates each
@@ -498,6 +498,15 @@ change a later independent question. Complete-trick questions retain four cards,
 and legal-card questions do not invent subsequent plays. Recap groups can declare
 `preserveOrder` for position-specific ordering; Euchre supplies the active trump's
 effective suits and bower order without putting game logic in the shared renderer.
+Belote reuses the three companions for each of its eight topics through its
+existing exercise renderer and domain grader. Complete-trick questions keep four
+cards; legality questions retain only the public partial trick. Recaps preserve
+anticlockwise compass labels and the active trump's jack/nine ranking.
+Cribbage reuses three companions per topic through its existing choice exercise,
+with the same counting engine and discard heuristic. Running-count arithmetic
+and the optional points sheet remain available; answer explanations and scored
+hand breakdowns appear after selection. Recaps retain pegging chronology, separate
+starters and rank-first hand ordering without changing the shared renderer.
 These are
 bounded pools, not unlimited new puzzles. Every review position is independent:
 no worked answer is shown in advance and wrong answers do not insert additional
@@ -516,7 +525,8 @@ resetting lessons removes review evidence through the existing reset handler.
 Storage failures retain progress for the current session without claiming durable
 storage. The feature is topic-level review, not proof of mastery, spaced
 repetition, per-card mistake tracking, or automatic assessment of normal Play.
-Other games retain their current topic-revisit entry until they supply an adapter.
+Card Counting remains a Learn-only memory activity, not a lesson-based review
+adapter or a duplicate Play mode.
 
 Hearts' introduction and first topic share five decision-first foundations:
 follow suit, identify the winner, assign a heart point, avoid a heart, then avoid

@@ -5,6 +5,7 @@
   import BeloteExercise from "./BeloteExercise.svelte";
   import BeloteGuidedHand from "./BeloteGuidedHand.svelte";
   import { beloteDef } from "../../games/belote";
+  import { beloteReviewAdapter } from "../../lessons/belote/review";
   import type { FeatureServices } from "../featureServices";
   import type { BeloteFeature } from "./beloteFeature";
   import { createGuidedLearningNavigation } from "../guidedHandFeature";
@@ -19,7 +20,7 @@
   <BeloteHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error} onSelect={feature.select} onAction={feature.act}
     onBack={() => feature.openTable()} onNext={() => void feature.start(true)} onReplay={feature.replay} onNew={() => void feature.start()} />
 {:else}
-  <GameLearning {...services} definition={beloteDef} gameName="Belote" tab={$feature.tab} onGuidedPlay={guided.start}
+  <GameLearning {...services} definition={beloteDef} gameName="Belote" tab={$feature.tab} onGuidedPlay={guided.start} reviewAdapter={beloteReviewAdapter}
     entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }} loadExercise={() => ({ seed: 0 })}
     exerciseTitle={() => "Belote"} drillTitle={step => step.trick.title}

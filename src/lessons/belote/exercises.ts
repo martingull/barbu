@@ -1,10 +1,11 @@
 import { beloteCardPoints, beloteDeck, beloteSuits, scoreBeloteHand } from "../../domain/beloteRules";
-import { beloteSeatNames } from "../../presentation/beloteDisplay";
+import { beloteSeatNames, compareBeloteCards } from "../../presentation/beloteDisplay";
 import { beloteRecommendedAnswer, type BeloteQuestion } from "../../domain/beloteLearning";
 import { beloteTopics } from "../../games/belote";
 import { formatCardLabel, suitSymbol } from "../../presentation/cardDisplay";
 import { teachingStages, type Teaching, type FeedbackBreakdown } from "../learningPresentation";
 import type { Card, Suit } from "../../domain/types";
+import type { DecisionReview } from "../decisionReview";
 
 export const beloteCards = (ids: string): Card[] => ids ? ids.split(" ").map(id => {
   const card = beloteDeck().find(card => card.id === id); if (!card) throw Error(`Unknown Belote card: ${id}`); return card;
@@ -60,6 +61,16 @@ function companion(q: BeloteQuestion): BeloteQuestion {
     ...(q.kind === "play" || q.kind === "trick" ? { trick: q.trick.map(p => ({ ...p, card: card(p.card) })) } : {}) };
 }
 export type BeloteStep = { title: string; question: BeloteQuestion; teaching: Teaching; followUp?: BeloteStep };
+export function beloteExerciseReviewGroups(q: BeloteQuestion): DecisionReview["groups"] {
+  return [
+    ...(q.kind === "take" ? [{ label: "Upcard", cards: [q.upcard] }] : []),
+    ...(q.kind === "play" || q.kind === "trick" ? [{
+      label: "Table before your choice", cards: q.trick.map(play => play.card),
+      captions: Object.fromEntries(q.trick.map((play, index) => [play.card.id, `${beloteSeatNames[play.seat]}${index === 0 ? " (led)" : ""}`]))
+    }] : []),
+    ...(q.hand.length ? [{ label: "Cards shown", cards: [...q.hand].sort(compareBeloteCards(q.trump)), preserveOrder: true }] : [])
+  ];
+}
 export function belotePrompt(q: BeloteQuestion): string {
   if (q.kind === "trick") return q.goal === "winner" ? "All four cards are played. Who wins this trick?" : "North wins. How many card points does your partnership collect in this trick?";
   return q.kind === "value" ? "How many card points is this card worth?" : q.kind === "rank" ? "Choose the highest-ranking card shown."

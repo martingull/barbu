@@ -8,15 +8,16 @@
   import { cribbageQuestionCount } from "../../domain/cribbageLearning";
   import { cribbageCountBreakdown } from "./cribbageScorePresentation";
   import { createLearningSession, checkLearningAnswer, advanceLearningSession } from "../../domain/learningSession";
-  import { cribbageCards } from "../../domain/cribbage";
   import { compareCribbageCardsForDisplay } from "../../presentation/cardOrdering";
-  import { cribbageLearningSteps, cribbagePrompt, cribbageExplanation, cribbagePegArithmetic, cribbageQuestionAnswer, cribbageQuestionChoices, cribbageAnswerLabel, type CribbageExerciseStep } from "../../lessons/cribbage/exercises";
+  import { cribbageLearningSteps, cribbageExerciseGroups, cribbagePrompt, cribbageExplanation, cribbagePegArithmetic, cribbageQuestionAnswer, cribbageQuestionChoices, cribbageAnswerLabel, type CribbageExerciseStep } from "../../lessons/cribbage/exercises";
+  import { cribbageReviewStep } from "../../lessons/cribbage/review";
   import type { CustomExerciseContext } from "../featureServices";
   import type { DrillResult } from "../../lessons/drillDecision";
   import type { DecisionReview } from "../../lessons/decisionReview";
   let { context, onPoints }: { context: CustomExerciseContext; onPoints: () => void } = $props();
   let selected = $state("");
-  let session = $state(untrack(() => createLearningSession<CribbageExerciseStep, DrillResult, DecisionReview>(cribbageLearningSteps(context.action))));
+  let session = $state(untrack(() => createLearningSession<CribbageExerciseStep, DrillResult, DecisionReview>(context.review
+    ? [cribbageReviewStep(context.action, context.review.position)] : cribbageLearningSteps(context.action))));
   let step = $derived(session.steps[session.index]);
   let question = $derived(step.question);
   let checked = $derived(session.phase !== "answer");
@@ -24,10 +25,7 @@
   let arithmetic = $derived(cribbagePegArithmetic(question));
   let count = $derived(cribbageQuestionCount(question));
   let breakdown = $derived(count ? cribbageCountBreakdown(count) : arithmetic);
-  let groups = $derived(question.kind === "peg" ? [
-    { label: "Already played", cards: cribbageCards(question.run) }, { label: "You play", cards: cribbageCards([question.card]) }
-  ] : [ { label: question.kind === "count" ? question.crib ? "Crib" : "Kept hand" : question.kind === "value" ? "Card" : "Your six cards", cards: cribbageCards(question.hand) },
-    ...(question.kind === "count" ? [{ label: "Starter", cards: cribbageCards([question.starter]) }] : []) ]);
+  let groups = $derived(cribbageExerciseGroups(question));
   function check() {
     if (!selected || checked) return;
     const clean = selected === cribbageQuestionAnswer(question);
@@ -39,7 +37,7 @@
 </script>
 
 <TablePlaySurface flowLayout stableFeedback showTable={false} title={step.title} ariaLabel="Cribbage exercise"
-  surfaceClassName="cribbage-exercise" statusLabel="Decision" statusValue={`${session.index + 1} of ${session.steps.length}`}
+  surfaceClassName="cribbage-exercise" statusLabel="Decision" statusValue={context.review ? `${context.review.index + 1} of ${context.review.total}` : `${session.index + 1} of ${session.steps.length}`}
   onBack={context.onBack} tableCards={[]} tableAriaLabel="Cribbage exercise position" panelAriaLabel="Cribbage answer choices">
   {#snippet summary()}
     <div class="points-toolbar"><button class="points-button" type="button" onclick={onPoints} aria-label="Open Cribbage points sheet" title="Points sheet"><BookOpen size={18} /><span>Points sheet</span></button></div>
@@ -49,7 +47,7 @@
     {#if arithmetic}<div class="arithmetic"><FeedbackBreakdown breakdown={arithmetic} /></div>{/if}
   {/snippet}
   {#snippet panel()}
-    <ExerciseFeedback coach={context.coach} reserveSpace eyebrow="Cribbage" title={step.title}
+    <ExerciseFeedback coach={context.coach} reserveSpace eyebrow={context.review ? "Practise what you missed" : "Cribbage"} title={step.title}
       result={checked ? "" : cribbagePrompt(question)} teaching={!checked ? step.teaching : undefined}
       explanation={checked ? cribbageExplanation(question) : ""} breakdown={checked && count ? breakdown : undefined}
       outcome={checked ? good ? "Good" : "Risky" : ""} warning={checked && !good} />
@@ -57,7 +55,7 @@
       {#each cribbageQuestionChoices(question) as id}<button type="button" class="secondary-action" disabled={checked} aria-pressed={selected === id} onclick={() => { selected = id; }}>{cribbageAnswerLabel(id, question)}</button>{/each}
     </div>
     <div class="action-row"><button type="button" class="secondary-action" onclick={context.onBack}>Table</button>
-      {#if checked}<button type="button" class="primary-action" onclick={next}>{session.index === session.steps.length - 1 ? "Finish topic" : "Next decision"}</button>
+      {#if checked}<button type="button" class="primary-action" onclick={next}>{context.review ? context.review.index === context.review.total - 1 ? "Finish review" : "Next decision" : session.index === session.steps.length - 1 ? "Finish topic" : "Next decision"}</button>
       {:else}<button type="button" class="primary-action" disabled={!selected} onclick={check}>Check answer</button>{/if}
     </div>
   {/snippet}

@@ -45,6 +45,15 @@ five-card game, partnership play or multi-game/skunk settlement is implemented.
   is labelled as a heuristic, not the only legal choice.
   The values lesson starts with a self-contained explanation of the deal, crib,
   starter, pegging and counting order. All six progress keys are unchanged.
+- Optional **Practise what you missed** uses the shared review planner and the
+  three existing companions per topic through `lessons/cribbage/review.ts`.
+  Three to five independent decisions revisit recorded mistakes in completed
+  topics, without worked answers or extra follow-ups. The normal counter and
+  discard heuristic still supply answers; the points sheet stays available.
+  Recaps preserve pegging order, keep the starter separate, and sort hands by
+  Cribbage rank. Only a finished review writes review evidence; it does not
+  change lesson credit, exercise history or a saved match. Clean results and
+  unscored legacy completion flags do not create a review recommendation.
 - Learn and each exercise offer a compact points sheet separating pegging,
   hand/crib counting and starter bonuses. Counted hands and cribs show their
   actual fifteens, pairs, repeated runs, flush and nobs points with calculations
@@ -64,3 +73,5 @@ combinations, end conditions, ordered review, replay and lesson answers; browser
 tests exercise Learn, independent and guided play on compact phone viewports,
 with selected-card/review geometry at 320, 360 and 820 pixels, same-deal replay,
 recommendation routing, and saved-game/progress isolation.
+`tests/e2e/cribbage-review.spec.ts` also covers mixed reviews, all six topics,
+points-sheet continuity, scoring recaps, abandonment, reload and scoped reset.

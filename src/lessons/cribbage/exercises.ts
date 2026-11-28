@@ -2,8 +2,18 @@ import { cribbageQuestionAnswer, cribbageQuestionCount, cribbageQuestionChoices,
 import { cribbageCards, cribbageScoreParts, countCribbagePeg, cribbageValue } from "../../domain/cribbage";
 import { teachingStages, type Teaching, type FeedbackBreakdown } from "../learningPresentation";
 import { formatCardLabel } from "../../presentation/cardDisplay";
+import type { DecisionReview } from "../decisionReview";
 
 export type CribbageExerciseStep = { title: string; question: CribbageQuestion; teaching: Teaching; followUp?: CribbageExerciseStep };
+export function cribbageExerciseGroups(question: CribbageQuestion): DecisionReview["groups"] {
+  return question.kind === "peg" ? [
+    { label: "Already played", cards: cribbageCards(question.run), preserveOrder: true },
+    { label: "You play", cards: cribbageCards([question.card]), preserveOrder: true }
+  ] : [
+    { label: question.kind === "count" ? question.crib ? "Crib" : "Kept hand" : question.kind === "value" ? "Card" : "Your six cards", cards: cribbageCards(question.hand) },
+    ...(question.kind === "count" ? [{ label: "Starter", cards: cribbageCards([question.starter]) }] : [])
+  ];
+}
 const counts: [string[], string][] = [
   [["5C", "5D", "6H", "7S"], "8C"], [["AC", "2D", "3S", "4H"], "5S"], [["JC", "5D", "8S", "9H"], "KC"],
   [["2H", "4H", "7H", "9H"], "KS"], [["3C", "3D", "4H", "5S"], "6H"], [["5H", "5D", "5C", "JS"], "5S"]

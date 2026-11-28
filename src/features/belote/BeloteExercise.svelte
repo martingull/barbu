@@ -9,13 +9,15 @@
   import { trickTakingSeats } from "../../domain/trickTakingScore";
   import { evaluateBeloteAnswer } from "../../domain/beloteLearning";
   import { createLearningSession, checkLearningAnswer, advanceLearningSession } from "../../domain/learningSession";
-  import { beloteLearningSteps, beloteAnswerChoices, belotePrompt, beloteExplanation, beloteBreakdown, type BeloteStep } from "../../lessons/belote/exercises";
+  import { beloteLearningSteps, beloteAnswerChoices, belotePrompt, beloteExplanation, beloteBreakdown, beloteExerciseReviewGroups, type BeloteStep } from "../../lessons/belote/exercises";
+  import { beloteReviewStep } from "../../lessons/belote/review";
   import type { CustomExerciseContext } from "../featureServices";
   import type { DrillResult } from "../../lessons/drillDecision";
   import type { DecisionReview } from "../../lessons/decisionReview";
   let { context }: { context: CustomExerciseContext } = $props();
   let selected = $state("");
-  let session = $state(untrack(() => createLearningSession<BeloteStep, DrillResult, DecisionReview>(beloteLearningSteps(context.action))));
+  let session = $state(untrack(() => createLearningSession<BeloteStep, DrillResult, DecisionReview>(context.review
+    ? [beloteReviewStep(context.action, context.review.position)] : beloteLearningSteps(context.action))));
   let step = $derived(session.steps[session.index]);
   let q = $derived(step.question);
   let checked = $derived(session.phase !== "answer");
@@ -29,15 +31,12 @@
     const answer = evaluateBeloteAnswer(q, selected);
     session = checkLearningAnswer(session, { contract: "Belote", cardLabel: label, outcome: answer.good ? "good" : answer.illegal ? "illegal" : "risky", clean: answer.good, reason: answer.reason },
       { title: step.title, prompt: belotePrompt(q), explanation: beloteExplanation(q), context: step.teaching.guidance, breakdown: beloteBreakdown(q),
-        selectedCardIds: selectsCard ? [selected] : [], groups: [
-          ...(q.kind === "take" ? [{ label: "Upcard", cards: [q.upcard] }] : []),
-          ...(q.kind === "play" || q.kind === "trick" ? [{ label: "Table before your choice", cards: q.trick.map(play => play.card), captions: Object.fromEntries(q.trick.map(play => [play.card.id, compassSeatLabels[trickTakingSeats[play.seat]]!])) }] : []),
-          ...(q.hand.length ? [{ label: "Cards shown", cards: q.hand }] : [])] });
+        selectedCardIds: selectsCard ? [selected] : [], groups: beloteExerciseReviewGroups(q) });
   }
   function next() { session = advanceLearningSession(session); selected = ""; if (session.phase === "complete") context.onComplete(session.results, session.reviews); }
 </script>
 <TablePlaySurface flowLayout stableFeedback showTable={tableCards.length > 0} title={step.title} ariaLabel="Belote exercise" statusLabel="Decision"
-  statusValue={`${session.index + 1} of ${session.steps.length}`} onBack={context.onBack} {tableCards} seatLabels={compassSeatLabels}
+  statusValue={context.review ? `${context.review.index + 1} of ${context.review.total}` : `${session.index + 1} of ${session.steps.length}`} onBack={context.onBack} {tableCards} seatLabels={compassSeatLabels}
   tableAriaLabel="Belote exercise table" panelAriaLabel="Belote exercise choices" surfaceClassName="learning-play-surface belote-exercise">
   {#snippet summary()}
     <div class="position-facts" aria-label="Belote exercise position">
@@ -46,7 +45,7 @@
     </div>
   {/snippet}
   {#snippet panel()}
-    <ExerciseFeedback coach={context.coach} reserveSpace eyebrow="Belote" title={step.title} result={checked ? "" : belotePrompt(q)}
+    <ExerciseFeedback coach={context.coach} reserveSpace eyebrow={context.review ? "Practise what you missed" : "Belote"} title={step.title} result={checked ? "" : belotePrompt(q)}
       teaching={!checked ? step.teaching : undefined} explanation={checked ? beloteExplanation(q) : ""}
       outcome={result ? result.good ? "Good" : result.illegal ? "Illegal" : "Risky" : ""} warning={Boolean(result && !result.good)} />
     {#if q.hand.length}<CardChoiceHand cards={q.hand} readonly={!selectsCard} ariaLabel="Your Belote exercise hand" className="hand full-hand-cards"
@@ -56,7 +55,7 @@
       <button class="secondary-action" type="button" aria-pressed={selected === choice.id} disabled={checked} onclick={() => { selected = choice.id; }}>{choice.label}</button>
     {/each}</div>{/if}
     <div class="action-row"><button class="secondary-action" type="button" onclick={context.onBack}>Table</button>
-      {#if checked}<button class="primary-action" type="button" onclick={next}>{step.followUp && !result?.good ? "Try another example" : session.index === session.steps.length - 1 ? "Finish topic" : "Next decision"}</button>
+      {#if checked}<button class="primary-action" type="button" onclick={next}>{context.review ? context.review.index === context.review.total - 1 ? "Finish review" : "Next decision" : step.followUp && !result?.good ? "Try another example" : session.index === session.steps.length - 1 ? "Finish topic" : "Next decision"}</button>
       {:else}<button class="primary-action" type="button" disabled={!selected} onclick={check}>Check answer</button>{/if}</div>
   {/snippet}
 </TablePlaySurface>

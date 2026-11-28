@@ -6,6 +6,8 @@
   import CribbageExercise from "./CribbageExercise.svelte";
   import CribbagePointsSheet from "./CribbagePointsSheet.svelte";
   import { cribbageDef } from "../../games/cribbage";
+  import { cribbageReviewAdapter } from "../../lessons/cribbage/review";
+  import { compareCribbageCardsForDisplay } from "../../presentation/cardOrdering";
   import type { CribbageFeature } from "./cribbageFeature";
   import { createGuidedLearningNavigation } from "../guidedHandFeature";
   import type { FeatureServices } from "../featureServices";
@@ -24,6 +26,7 @@
     onSelect={feature.select} onAction={feature.act} onBack={() => feature.openTable()} onNew={() => void feature.start()} />
 {:else}
   <GameLearning {...services} definition={cribbageDef} gameName="Cribbage" tab={$feature.tab}
+    reviewAdapter={cribbageReviewAdapter} compareCards={compareCribbageCardsForDisplay}
     entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     onGuidedPlay={guided.start} onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")}
     onSurfaceChange={fixed => { learningFixed = fixed; }} loadExercise={() => ({ seed: 0 })} exerciseTitle={() => "Cribbage"} drillTitle={step => step.trick.title}

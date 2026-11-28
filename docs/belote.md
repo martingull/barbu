@@ -61,6 +61,12 @@ or Pagat's alternative treatment of a lost Belote bonus.
   The first-trick introduction covers partners, the 32-card pack, eight-card
   hands, anticlockwise play, trump and captured points without another game's
   course as a prerequisite. The seven older progress keys are unchanged.
+  `review.ts` offers the same optional **Practise what you missed** loop as other
+  games: three to five independent companion decisions drawn from completed
+  topics with recorded mistakes. Review strips advance hints and follow-ups;
+  grading still uses `beloteLearning.ts`. Only a completed review writes review
+  evidence, without new lesson credit, history entries or saved-match changes.
+  Recaps retain anticlockwise compass captions and each position's trump ranking.
 - `src/features/belote/`: presentation and interaction through `GameLearning`,
   `learningSession`, `createGuidedHandFeature` and `createSavedSessionFeature`.
   Guided decisions describe the selected legal card, its point contribution and
@@ -86,7 +92,7 @@ or native command route is added.
 Run `task domain:test` and `task build`, then:
 
 ```sh
-npx playwright test tests/e2e/belote.spec.ts tests/e2e/catalog-availability.spec.ts --project=iphone-xr --project=galaxy-s9 --workers=1
+npx playwright test tests/e2e/belote.spec.ts tests/e2e/belote-review.spec.ts tests/e2e/catalog-availability.spec.ts --project=iphone-xr --project=galaxy-s9 --workers=1
 ```
 
 Domain coverage includes point totals/ranks, both taking rounds, legality
