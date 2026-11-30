@@ -92,6 +92,6 @@ test("a passing follow-up accepts a sound alternative and abandoning it does not
   await expect(page.getByLabel("Hearts pass practice cards")).toContainText("Good pass. A sound alternative");
   await expect(page.getByRole("button", { name: "Try another example", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
-  await expect(page.getByLabel("Hearts course progress")).toContainText("0 / 7 complete");
+  await expect(page.getByLabel("Hearts course progress")).toContainText("0 / 9 complete");
   expect(await page.evaluate(key => localStorage.getItem(key), learningEvidenceKey)).toBeNull();
 });

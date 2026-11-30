@@ -73,6 +73,7 @@
   let error = $state("");
   let introduction = $state("");
   let activeStep = $state<LearnPathStep | null>(null);
+  let miniHand = $derived(activeStep?.kind === "mini-hand");
   let exerciseComplete = $state(false);
   let exerciseFromCourse = $state(false);
   let completedCount = $derived(definition.learnSteps.filter(step => completedSteps[step.id]).length);
@@ -251,10 +252,10 @@
     completedPath={pathComplete ? gameName : undefined}
     {guidedHand}
     coach={learningGuide(definition.table.id)}
-    kind={activeStep ? "Topic" : "Exercise"}
+    kind={miniHand ? "Mini-hand" : activeStep ? "Topic" : "Exercise"}
     total={steps.length} onBack={table} review={course?.review}
     message={pathComplete ? "You've covered the foundations. Put them into practice in Play, and revisit lessons whenever you need a reminder."
-      : results.length ? resultMessage(results.every(result => result.clean), action) : "Try this skill in a full hand, or continue learning."}>
+      : results.length || miniHand ? resultMessage(results.every(result => result.clean), action) : "Try this skill in a full hand, or continue learning."}>
     {#snippet actions()}
       {#if pathComplete && hasPlay}<button class="primary-action" onclick={openPlay} type="button">Go to Play</button>{/if}
       <button class="secondary-action" onclick={retry} type="button">Try again</button>

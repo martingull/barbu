@@ -8,7 +8,8 @@
   import HeartsHandView from "./HeartsHandView.svelte";
   import HeartsPassExercise from "./HeartsPassExercise.svelte";
   import HeartsGuidedHand from "./HeartsGuidedHand.svelte";
-  import { heartsDef, heartsIntroduction, type HeartsPracticeAction } from "../../games/hearts";
+  import HeartsMiniHand from "./HeartsMiniHand.svelte";
+  import { heartsDef, heartsIntroduction, heartsMiniHands, type HeartsPracticeAction } from "../../games/hearts";
   import { heartsIntroductionSteps } from "../../lessons/hearts/introduction";
   import { heartsLessonTakeaway } from "../../lessons/hearts/takeaways";
   import type { HeartsPracticeFocus } from "../../domain/heartsPractice";
@@ -49,6 +50,7 @@
     break: "break hearts", moon: "stop the moon", score: "score a hand"
   };
   function loadExercise(action: string, nextSeed: () => number) {
+    if (heartsMiniHands.some(hand => hand.action === action)) return { seed: 0 };
     const seed = nextSeed();
     if (action === "introduction" || action === "object") return heartsIntroductionSteps(seed);
     if (action === "pass") return { seed };
@@ -80,7 +82,12 @@
     {loadExercise} exerciseTitle={action => action === "object" ? "Hearts basics" : `Hearts practice: ${names[action as HeartsPracticeAction]}`}
     drillTitle={step => step.title}
     resultMessage={(clean, action) => heartsLessonTakeaway(action, clean)}>
-    {#snippet customExercise(context)}<HeartsPassExercise {context} />{/snippet}
+    {#snippet customExercise(context)}
+      {@const miniHand = heartsMiniHands.find(hand => hand.action === context.action)}
+      {#if miniHand}
+        <HeartsMiniHand {context} entry={miniHand} />
+      {:else}<HeartsPassExercise {context} />{/if}
+    {/snippet}
     {#snippet play()}
       <PlayTabPanel table={heartsDef.table} {...heartsDef.playTabConfig}
         primaryDisabled={$feature.dealing} primaryWarning={$feature.error} onPrimary={() => void feature.start()}

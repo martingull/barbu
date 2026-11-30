@@ -59,7 +59,7 @@
     {#if steps.length}<p class="next-topic">{finished ? "Learning path complete" : "Next lesson"}</p>{/if}
     {#if !finished}<h2>{currentStep?.title ?? table.learn.pathTitle}</h2>{/if}
     <LearningCoach character={learningGuide(table.id)} message={welcome} compact />
-    {#if steps.length && completedCount === steps.length}
+    {#if finished}
       {#if review}<button class="drill-action" onclick={review.onStart} type="button">Practise what you missed</button>
       {:else if revisit}<button class="drill-action" onclick={() => onStepPractice(revisit!)} type="button">Revisit lesson</button>{/if}
       <button class="reset-lessons" onclick={onReset} type="button">Reset lessons</button>
@@ -98,12 +98,14 @@
             disabled={step.action === "planned"} onclick={() => onStepSelect(step)} type="button">
             <span class="lesson-number">{index + 1}</span>
             <span><strong>{step.title}</strong><small>{formatCardText(step.summary)}</small></span>
-            <span class="lesson-status">{completedSteps[step.id] ? "Complete" : step.action === "planned" ? "Planned" : step.id === nextStep?.id ? "Next" : "Explore"}
+            <span class="lesson-status">
+              {#if step.kind === "mini-hand"}<span class="lesson-format">Mini-hand</span> · {/if}
+              {completedSteps[step.id] ? "Complete" : step.action === "planned" ? "Planned" : step.id === nextStep?.id ? "Next" : "Explore"}
               {#if completedSteps[step.id] && evidence}<span class="skill-evidence"> · {evidence.correct}/{evidence.total} on last attempt · {needsLearningReview(evidence) ? "Revisit" : evidence.correct === evidence.total ? "Goal met" : "Reviewed"}
                 {#if evidence.review} · Review {evidence.review.correct}/{evidence.review.total}{/if}</span>{/if}
             </span>
           </button>
-          {#if step.action !== "planned"}
+          {#if step.action !== "planned" && step.kind !== "mini-hand"}
             <button class="exercise-shortcut" aria-label={`${step.decisionFirst ? "Read lesson" : "Try cards"}: ${exercise?.title ?? lesson?.contract ?? step.title}`}
               onclick={() => step.decisionFirst && onStepRead ? onStepRead(step) : onStepPractice(step)} type="button">{step.decisionFirst ? "Read lesson" : "Try cards"}</button>
           {/if}
@@ -177,6 +179,7 @@
   .current .lesson-number { background: #e7c766; color: #15291e; border-color: #e7c766; box-shadow: 0 0 0 4px #e7c76622; }
   .finished .lesson-number { border-color: #8ccfca; background: #244b45; color: #c6f2ed; }
   .lesson-status { grid-column: 2; font-size: 0.72rem; color: #f5f1cf; line-height: 1.5; }
+  .lesson-format { color: #a8d8c1; font-weight: 700; white-space: nowrap; }
   .skill-evidence { color: #cedbd3; }
   .complete .lesson-status { color: #9edab8; }
   .learn-resources { border-top: 1px solid #ffffff26; }

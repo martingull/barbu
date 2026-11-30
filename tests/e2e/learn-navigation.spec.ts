@@ -206,7 +206,7 @@ test("existing progress survives the merged menu and short hands stay beside act
     await page.goto("/");
     await page.getByRole("button", { name: "Open Hearts", exact: true }).click();
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    await expect(page.getByLabel("Hearts course progress")).toContainText("1 / 7 complete");
+    await expect(page.getByLabel("Hearts course progress")).toContainText("1 / 9 complete");
     await expect(page.getByRole("button", { name: "Continue lesson", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Try cards: Avoid hearts", exact: true }).click();
     await expectLearningLayout(page);

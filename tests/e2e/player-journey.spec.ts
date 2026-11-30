@@ -115,7 +115,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }
     await page.screenshot({ path: info.outputPath("introduction-result.png"), fullPage: true });
     await page.getByRole("button", { name: "Learn Hearts", exact: true }).click();
     await expect(page.getByRole("tab", { name: "Learn", exact: true })).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByLabel("Hearts course progress")).toContainText("0 / 7 complete");
+    await expect(page.getByLabel("Hearts course progress")).toContainText("0 / 9 complete");
     await page.getByRole("button", { name: "Games", exact: true }).click();
     await page.reload();
     await expect(page.getByRole("button", { name: "Try Hearts", exact: true })).toHaveCount(0);
@@ -123,7 +123,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }
     await page.screenshot({ path: info.outputPath("introduction-completed-home.png"), fullPage: true });
     await page.getByRole("button", { name: "Learn Hearts", exact: true }).click();
     await expect(page.getByLabel("Your drill hand")).toHaveCount(0);
-    await expect(page.getByLabel("Hearts course progress")).toContainText("0 / 7 complete");
+    await expect(page.getByLabel("Hearts course progress")).toContainText("0 / 9 complete");
   });
 }
 

@@ -1,8 +1,20 @@
 import type { GameDefinition } from "./gameRegistry";
-import { createGameTableDefinition, gameRulesCopy } from "./tableFactory";
+import { createGameTableDefinition, gameRulesCopy, type LearnPathStep } from "./tableFactory";
+import type { HeartsMiniHandId } from "../domain/heartsMiniHand";
 
-export type HeartsLearnPathAction = "object" | "queen" | "avoid" | "pass" | "break" | "moon" | "score";
+export type HeartsLearnPathAction = "object" | "queen" | "avoid" | "pass" | "break" | "moon" | "score" | HeartsMiniHandId;
 export type HeartsPracticeAction = "pass" | "first" | "avoid" | "queen" | "break" | "moon" | "score";
+
+export const heartsMiniHands: LearnPathStep<HeartsMiniHandId>[] = [
+  {
+    id: "hearts-mini-hand", step: "Mini-hand", kind: "mini-hand",
+    action: "first-tricks", title: "Play your first tricks", summary: "Follow suit, then stay clear of the queen of spades."
+  },
+  {
+    id: "hearts-mini-hand-void", step: "Mini-hand", kind: "mini-hand",
+    action: "use-void", title: "Use a void", summary: "When you have none of the led suit, make a safe discard."
+  }
+];
 
 export const heartsDef: GameDefinition<HeartsLearnPathAction | HeartsPracticeAction> = {
   table: createGameTableDefinition({
@@ -77,6 +89,7 @@ export const heartsDef: GameDefinition<HeartsLearnPathAction | HeartsPracticeAct
       summary: "Follow suit and let heart points move away.",
       action: "avoid"
     },
+    ...heartsMiniHands,
     {
       id: "hearts-pass",
       step: "Before play",

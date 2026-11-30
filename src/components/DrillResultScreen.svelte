@@ -13,7 +13,7 @@
 
   let { title, results, message, complete, total, kind, review, decisionReviews = [], onBack, actions, playAction, coach, guidedHand, completedPath, compareCards, summary }: {
     title: string; results: DrillResult[]; message: string; complete: boolean; total: number;
-    kind: "Topic" | "Exercise" | "Review";
+    kind: "Topic" | "Exercise" | "Review" | "Mini-hand";
     review?: CourseContent["review"]; onBack: () => void; actions: Snippet;
     playAction?: Snippet;
     summary?: Snippet;

@@ -99,6 +99,7 @@ export type LearnPathStep<Action extends string = string> = {
   lessonId?: string;
   exerciseAction?: string;
   decisionFirst?: boolean;
+  kind?: "mini-hand";
 };
 
 export type PracticeEntry<Action extends string = string> = {

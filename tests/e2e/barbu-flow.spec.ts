@@ -1662,7 +1662,7 @@ test("Hearts table reuses the shared avoid-hearts drill", async ({ page }, testI
   await page.getByRole("tab", { name: "Learn" }).click();
   await expect(page.getByLabel("Learning resources")).toContainText("Game rules");
   await expect(page.getByLabel("Learning resources")).not.toContainText("Hearts scorecard");
-  await expect(page.getByLabel("Hearts course progress")).toContainText("0 / 7 complete");
+  await expect(page.getByLabel("Hearts course progress")).toContainText("0 / 9 complete");
   await expect(page.getByLabel("Hearts lesson path")).not.toContainText("Quick drill");
   await expect(page.getByLabel("Hearts lesson path")).toContainText("Object of Hearts");
   await expect(page.getByLabel("Hearts lesson path")).toContainText("Queen of Spades");
@@ -1730,7 +1730,7 @@ test("Hearts learn start advances through learning stages instead of play loop",
 
   await page.getByRole("button", { name: "Back to Learn" }).click();
   await expect(page.getByRole("heading", { name: "Hearts table", exact: true })).toBeVisible();
-  await expect(page.getByLabel("Hearts course progress")).toContainText("1 / 7 complete");
+  await expect(page.getByLabel("Hearts course progress")).toContainText("1 / 9 complete");
 
   await page.locator('[data-skill="hearts-queen"] .lesson-topic').click();
   await expect(page.getByRole("heading", { name: "Queen of Spades" })).toBeVisible();
@@ -1869,7 +1869,7 @@ test("Hearts pass lesson completes and advances to rule lesson", async ({ page }
   await expect(page.getByText("Passing shapes the hand before the first trick.")).toBeVisible();
   await page.getByRole("button", { name: "Back to Learn" }).click();
   await expect(page.getByRole("heading", { name: "Hearts table", exact: true })).toBeVisible();
-  await expect(page.getByLabel("Hearts course progress")).toContainText("1 / 7 complete");
+  await expect(page.getByLabel("Hearts course progress")).toContainText("1 / 9 complete");
 });
 
 test("Hearts passing feedback stays beside the hand on compact and wide screens", async ({ page }, testInfo) => {

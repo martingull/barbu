@@ -16,6 +16,11 @@ test("Hearts uses suit symbols in Play, every lesson example, and decision revie
   for (const step of heartsDef.learnSteps) {
     await page.locator(`[data-skill="${step.id}"] ${step.decisionFirst ? ".exercise-shortcut" : ".lesson-topic"}`).click();
     await noRawCardCodes(page);
+    if (step.kind === "mini-hand") {
+      await expect(page.getByLabel("Hearts mini-hand table")).toBeVisible();
+      await page.getByRole("button", { name: "Table", exact: true }).first().click();
+      continue;
+    }
     await page.getByRole("button", { name: "See example", exact: true }).click();
     await noRawCardCodes(page);
     if (step.id === "hearts-pass") {

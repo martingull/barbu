@@ -35,12 +35,12 @@ test("Hearts match survives Card Counting, a lesson and a reload", async ({ page
   }
   await expect(page.getByRole("status")).toHaveText("Topic complete.");
   await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-  await expect(page.getByLabel("Hearts course progress")).toContainText("1 / 7 complete");
+  await expect(page.getByLabel("Hearts course progress")).toContainText("1 / 9 complete");
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), key)).toEqual(saved);
   await page.reload();
   await page.getByRole("button", { name: "Open Hearts", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Hearts course progress")).toContainText("1 / 7 complete");
+  await expect(page.getByLabel("Hearts course progress")).toContainText("1 / 9 complete");
   await page.getByRole("tab", { name: "Play", exact: true }).click();
   await page.getByRole("button", { name: "Continue Hearts", exact: true }).click();
   await expect(page.getByLabel("Your Hearts hand").getByRole("button")).toHaveCount(12);

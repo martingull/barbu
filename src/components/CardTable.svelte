@@ -8,6 +8,8 @@
     pendingBySeat?: Partial<Record<Seat, string>>;
     seatLabels?: Partial<Record<Seat, string>>;
     seatRoleLabels?: Partial<Record<Seat, string>>;
+    winningCardId?: string;
+    penaltyCardIds?: readonly string[];
   };
 
   let {
@@ -15,7 +17,9 @@
     tableCards,
     pendingBySeat = {},
     seatLabels = {},
-    seatRoleLabels = {}
+    seatRoleLabels = {},
+    winningCardId,
+    penaltyCardIds = []
   }: Props = $props();
 
   function cardAt(seat: Seat) {
@@ -41,14 +45,17 @@
 <section class="card-table compass-table" aria-label={ariaLabel}>
   {#each seats as { seat, slot } (seat)}
     {@const card = cardAt(seat)}
+    {@const winning = !!card && card.id === winningCardId}
+    {@const penalty = !!card && penaltyCardIds.includes(card.id)}
     <div class={`played-slot ${slot}-slot`}>
       <div class:active={Boolean(pendingBySeat[seat]) || Boolean(card)} class:occupied={Boolean(card)} class="cardholder">
         {#if card}
-          <div class:heart={card.suit === "H"} class="table-card">
+          <div class:heart={card.suit === "H"} class:penalty class:winning class="table-card"
+            role={winning || penalty ? "group" : undefined} aria-label={winning && penalty ? "Winning and penalty card" : winning ? "Winning card" : penalty ? "Penalty card" : undefined}>
             <CardFace {card} />
           </div>
         {/if}
-        <span class="cardholder-label">
+        <span class="cardholder-label" class:winning>
           <span>{seatLabel(seat)}</span>
           {#if seatRoleLabel(seat)}
             <small>{seatRoleLabel(seat)}</small>
@@ -145,6 +152,10 @@
   .table-card.heart {
     color: #a83232;
   }
+
+  .table-card.penalty { outline: 2px solid #f8a894; }
+  .table-card.winning:not(.penalty) { outline: 2px solid #f5e394; }
+  .cardholder-label.winning { background: #f5e394; color: #1b281f; }
 
   .cardholder {
     position: relative;

@@ -719,6 +719,37 @@ Game definitions do not override this copy; the destination page is named
 game-specific resource-position branches.
 Card Counting currently has no separate rules reference and supplies no resources.
 
+### Shared Learning Formats
+
+Teach a rule or tactic through a small decision, then give the learner a chance
+to apply it when their choices carry forward. Give feedback after the decision:
+explain the rule if a move is illegal, and describe the actual consequence of a
+legal move. Show less help before later decisions, without removing feedback
+afterwards. A mini-hand gives the learner a short bridge to a full guided hand;
+the full hand keeps its coaching throughout.
+
+| Label | What it means to the player | Shared behavior |
+| --- | --- | --- |
+| **Read lesson** | Read the explanation and see a worked example before trying the cards. | Shortcut on a `decisionFirst` topic, whose main row starts with a decision. |
+| **Try cards** | Go straight to the focused exercise. | Shortcut on an explanation-first topic; it skips the concept and example. |
+| **Mini-hand** | Play a short stretch of one deal. Your choices change what follows. | Non-interactive marker on a numbered `kind: "mini-hand"` step; the row opens the exercise directly, so it has no shortcut. |
+| **Start guided hand** | Play a full deal with coaching through its normal stages. | Separate Learn action, not a numbered step or a saved match. |
+
+Use these meanings across games. A mini-hand should teach one concrete skill
+through a few connected tricks or turns, not bundle unrelated quiz positions.
+Use the normal game engine to carry moves and consequences forward, and use
+visible information for coaching. Hearts is the reference: **Play your first
+tricks** applies following suit and avoiding the queen across three tricks;
+**Use a void** shows how a discard changes the next trick. Other games can use
+their own turn structure without changing the marker or the Learn layout.
+
+Register the mini-hand in the game's `learnSteps`. `LearnPanel` renders the
+marker and `GameLearning` dispatches the game-owned scenario through its custom
+exercise and result flow. Finishing earns course credit; an early exit does
+not. A mini-hand does not write a saved match or add review evidence by default.
+Keep Game rules as reference and personalised review as a separate revisit
+activity, not additional steps in this sequence.
+
 Save keys, schemas, course progress identifiers, rules and native commands are
 unchanged. Verify feature isolation, blocked storage, old-save resume, course
 completion and compact-screen play before migrating the next game.
@@ -738,7 +769,9 @@ completion and compact-screen play before migrating the next game.
    a completed hand cannot score it twice, and practice cannot overwrite a match.
 6. Add guided lessons and topic exercises to the shared Learn panel. Use
    `CourseLesson` for concept/example/review and `TablePlaySurface` with
-   `flowLayout` for decisions. Keep course-progress keys stable. Preserve
+   `flowLayout` for decisions. Match activities to the shared learning formats
+   above; add a mini-hand when a skill benefits from connected decisions.
+   Keep course-progress keys stable. Preserve
    generated practice behavior during migration rather than silently replacing it.
 7. Test legality, conservation where applicable, scoring, completion, and opponent
    information limits. Add native/TypeScript comparison fixtures during migration.
