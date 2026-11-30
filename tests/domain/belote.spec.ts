@@ -146,7 +146,7 @@ test("eight shared free topics contain 24 decisions and 24 distinct bounded foll
   expect(beloteDef.learnSteps[0]).toMatchObject({ id: "belote-first-trick", decisionFirst: false });
   expect(gameAccess("belote")).toBe("Free");
   expect(getCatalogCategories().flatMap(c => c.entries).find(c => c.id === "belote")?.access).toBe("Free");
-  expect(beloteCourses.map(c => c.pathStepId)).toEqual(beloteDef.learnSteps.map(s => s.id));
+  expect(beloteCourses.map(c => c.pathStepId)).toEqual(beloteDef.learnSteps.filter(s => s.kind !== "mini-hand").map(s => s.id));
   for (const topic of beloteTopics) {
     const steps = beloteLearningSteps(topic.action);
     expect(steps.map(s => s.teaching.stage)).toEqual(["worked", "supported", "independent"]);

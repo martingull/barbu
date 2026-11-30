@@ -72,7 +72,17 @@ test("free Belote completes eight common Learn topics and records decision revie
     await expect(page.getByText("Your choice", { exact: false }).first()).toBeVisible();
   }
   await open(page);
-  await expect(page.getByLabel("Belote progress", { exact: true })).toContainText("8 / 8 complete");
+  await expect(page.getByLabel("Belote progress", { exact: true })).toContainText("8 / 9 complete");
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  const play = async (name: string) => { await btn(name).click(); await btn("Play card").click(); };
+  await btn("Continue lesson").click();
+  await play("A H");
+  await expect(page.locator(".coach-feedback")).toContainText("Follow spades");
+  await play("7 S"); await btn("Next trick").click(); await play("8 C");
+  await btn("Retry mini-hand").click();
+  await play("10 S"); await btn("Next trick").click(); await play("8 C");
+  await btn("Finish mini-hand").click(); await btn("Back to Learn").click();
+  await expect(page.getByLabel("Belote progress", { exact: true })).toContainText("9 / 9 complete");
   await expect(page.getByText("Learning path complete", { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -184,13 +194,13 @@ test("guided Belote explains selections and reviews, then links to Learn without
   await expect(page.getByLabel("Belote exercise", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("barbu.courseProgress.v1") ?? "{}")).filter(key => key.startsWith("belote-")))).toEqual([]);
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
-  await expect(page.getByLabel("Belote progress", { exact: true })).toContainText("0 / 8 complete");
+  await expect(page.getByLabel("Belote progress", { exact: true })).toContainText("0 / 9 complete");
 });
 
 test("the new first-trick lesson preserves all seven older completed topics", async ({ page }) => {
   await page.addInitScript(ids => localStorage.setItem("barbu.courseProgress.v1", JSON.stringify(Object.fromEntries(ids.map(id => [id, true])))), beloteTopics.slice(1).map(topic => topic.id));
   await open(page);
-  await expect(page.getByLabel("Belote progress", { exact: true })).toContainText("7 / 8 complete");
+  await expect(page.getByLabel("Belote progress", { exact: true })).toContainText("7 / 9 complete");
   await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
   await expect(page.getByText("Four cards make one trick.", { exact: true })).toBeVisible();
 });

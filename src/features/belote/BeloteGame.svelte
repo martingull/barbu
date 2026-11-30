@@ -4,7 +4,9 @@
   import BeloteHandView from "./BeloteHandView.svelte";
   import BeloteExercise from "./BeloteExercise.svelte";
   import BeloteGuidedHand from "./BeloteGuidedHand.svelte";
-  import { beloteDef } from "../../games/belote";
+  import { beloteDef, beloteTensMiniHand } from "../../games/belote";
+  import BeloteMiniHand from "./BeloteMiniHand.svelte";
+  import { beloteTensTakeaway } from "../../lessons/belote/miniHand";
   import { beloteReviewAdapter } from "../../lessons/belote/review";
   import type { FeatureServices } from "../featureServices";
   import type { BeloteFeature } from "./beloteFeature";
@@ -24,8 +26,10 @@
     entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }} loadExercise={() => ({ seed: 0 })}
     exerciseTitle={() => "Belote"} drillTitle={step => step.trick.title}
-    resultMessage={clean => clean ? "Bring this skill to a guided deal or continue learning." : "Review the decisions, then try another example."}>
-    {#snippet customExercise(context)}<BeloteExercise {context} />{/snippet}
+    resultMessage={(clean, action) => action === beloteTensMiniHand.action ? beloteTensTakeaway : clean ? "Bring this skill to a guided deal or continue learning." : "Review the decisions, then try another example."}>
+    {#snippet customExercise(context)}
+      {#if context.action === beloteTensMiniHand.action}<BeloteMiniHand {context} />{:else}<BeloteExercise {context} />{/if}
+    {/snippet}
     {#snippet play()}<PlayTabPanel table={beloteDef.table} {...beloteDef.playTabConfig} primaryWarning={$feature.error} primaryDisabled={$feature.dealing}
       onPrimary={() => void feature.start()} resumeLabel={$feature.saved ? "Continue Belote" : undefined} onResume={$feature.saved ? feature.resume : undefined} />{/snippet}
   </GameLearning>

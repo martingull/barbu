@@ -1,4 +1,4 @@
-import { createGameTableDefinition } from "./tableFactory";
+import { createGameTableDefinition, type LearnPathStep } from "./tableFactory";
 import type { GameDefinition } from "./gameRegistry";
 
 export const beloteTopics = [
@@ -11,6 +11,10 @@ export const beloteTopics = [
   { id: "belote-bonus", action: "bonus", title: "Belote and rebelote", summary: "The king and queen of trump together earn a protected 20." },
   { id: "belote-scoring", action: "scoring", title: "Settle the contract", summary: "Count card points, the last trick, failed contracts and capot." }
 ] as const;
+export const beloteTensMiniHand = {
+  id: "belote-two-tens", action: "two-tens", step: "Mini-hand", kind: "mini-hand",
+  title: "Play your two tens", summary: "Bank points when North is winning. Keep them back when West trumps."
+} satisfies LearnPathStep;
 const intro = { eyebrow: "Classic Belote", title: "Win points together.", summary: "South and North play together. Choose trump, capture valuable cards and race to 1,000. No sequence or four-of-a-kind announcements." };
 export const beloteDef: GameDefinition = {
   table: createGameTableDefinition({ id: "belote", title: "Belote", family: "Jass", referenceId: "belote", defaultTab: "learn",
@@ -19,7 +23,7 @@ export const beloteDef: GameDefinition = {
       nextSummary: "Learn Classic Belote one decision at a time.", completeSummary: "Try a guided deal, then take your skills into independent Play.",
       guidedHandGoal: "Take or pass from your own cards, follow the trumping rules and count your partnership's card points." },
     tabIntros: { learn: intro, play: intro, perfect: intro }, actionsByTab: {} }),
-  learnSteps: beloteTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: index !== 0 })),
+  learnSteps: [...beloteTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: index !== 0 })), beloteTensMiniHand],
   practiceGroups: [{ id: "belote-skills", ariaLabel: "Belote exercises", eyebrow: "Cards", title: "Try cards", layout: "action-list",
     entries: beloteTopics.map(topic => ({ ...topic, label: topic.title, group: "belote-skills" })) }],
   playTabConfig: { actionAriaLabel: "Belote play actions", groupAriaLabel: "Belote partnership game", groupEyebrow: "Classic, no announcements", primaryLabel: "Play Belote" },

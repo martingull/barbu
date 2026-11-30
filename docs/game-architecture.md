@@ -758,6 +758,8 @@ the club ace is out and actually winning a club there.
 Euchre's **Protect your ace** uses the same mini-hand surface with its own
 session and effective-suit rules: draw trump, then lead a side ace. Both
 tricks use normal opponents and stop short of settling or saving a match.
+Belote's **Play your two tens** uses the same surface: the learner adds ten
+points to a secure partnership trick, then keeps a ten off an opponent's trick.
 Barbu's **Keep a low exit** uses tricks 11 and 12 from a No Last Two deal:
 the learner must avoid winning trick 12 to finish. It does not settle the deal.
 

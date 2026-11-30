@@ -145,7 +145,7 @@ for (const topic of beloteTopics) {
 
 test("Belote review respects clean and legacy results, abandonment, reload and scoped reset", async ({ page }) => {
   const evidence = { "belote-values": { ...weak, correct: 3 }, "belote-follow": weak, "hearts-object": weak };
-  await seed(page, evidence, beloteTopics.map(topic => topic.id));
+  await seed(page, evidence, [...beloteTopics.map(topic => topic.id), "belote-two-tens"]);
   const before = await stored(page), plan = planFor({ "belote-follow": weak });
   await page.getByRole("button", { name: "Practise what you missed", exact: true }).click();
   await answer(page, plan[0]); await next(page, false);
@@ -154,7 +154,7 @@ test("Belote review respects clean and legacy results, abandonment, reload and s
   await page.getByRole("button", { name: "Practise what you missed", exact: true }).click();
   for (const [index, decision] of plan.entries()) { await answer(page, decision); await next(page, index === 2); }
   await open(page);
-  await expect(page.getByLabel("Belote progress", { exact: true })).toContainText("8 / 8 complete");
+  await expect(page.getByLabel("Belote progress", { exact: true })).toContainText("9 / 9 complete");
   await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Reset lessons", exact: true }).click();
   const after = await stored(page);
