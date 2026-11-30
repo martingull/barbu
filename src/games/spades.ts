@@ -1,8 +1,13 @@
 import type { GameDefinition } from "./gameRegistry";
-import { createGameTableDefinition, gameRulesCopy } from "./tableFactory";
+import { createGameTableDefinition, gameRulesCopy, type LearnPathStep } from "./tableFactory";
 
-export type SpadesLearnPathAction = "object" | SpadesPracticeAction;
+export type SpadesLearnPathAction = "object" | SpadesPracticeAction | "save-trump";
 export type SpadesPracticeAction = "follow" | "trump" | "bid" | "bags" | "score" | "lead" | "nil" | "settle";
+
+export const spadesPartnerMiniHand = {
+  id: "spades-save-trump", step: "Mini-hand", kind: "mini-hand", action: "save-trump",
+  title: "Save your trump", summary: "Let your partner win, then see what your saved spade can do."
+} satisfies LearnPathStep<SpadesLearnPathAction>;
 
 export const spadesDef: GameDefinition<SpadesLearnPathAction | SpadesPracticeAction> = {
   table: createGameTableDefinition({
@@ -87,6 +92,7 @@ export const spadesDef: GameDefinition<SpadesLearnPathAction | SpadesPracticeAct
       summary: "Each trick is a book. Estimate your bid from visible winners and realistic nil chances.",
       action: "bid"
     },
+    spadesPartnerMiniHand,
     {
       id: "spades-nil", step: "Tactic", title: "Play nil",
       summary: "Duck, shed dangerous winners and help partner after a failed nil.", action: "nil"

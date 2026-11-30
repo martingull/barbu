@@ -9,7 +9,7 @@ import { drillDecision } from "../../src/lessons/drillDecision";
 
 const evidenceKey = "barbu.learningEvidence.v1", progressKey = "barbu.courseProgress.v1", historyKey = "barbu.playHistory.v1";
 const weak = { attempts: 2, correct: 1, total: 3 };
-const skills = spadesDef.learnSteps.map(step => ({ id: step.id, title: step.title, action: step.action, positions: spadesReviewAdapter.positions[step.action] }));
+const skills = spadesDef.learnSteps.map(step => ({ id: step.id, title: step.title, action: step.action, positions: spadesReviewAdapter.positions[step.action] ?? 0 }));
 async function seed(page: Page, evidence: LearningEvidence, completed = Object.keys(evidence)) {
   await page.addInitScript(({ evidence, completed, saved, evidenceKey, progressKey, historyKey, saveKey }) => {
     if (localStorage.getItem("spades-review.initialised")) return;

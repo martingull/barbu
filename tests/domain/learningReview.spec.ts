@@ -125,8 +125,9 @@ test("Gin review covers all seven topics and both profiles, including independen
 });
 
 test("Spades review covers all nine topics with independently graded companion positions", () => {
-  expect(Object.keys(spadesReviewAdapter.positions).sort()).toEqual(spadesDef.learnSteps.map(step => step.action).sort());
-  for (const topic of spadesDef.learnSteps) for (let position = 0; position < spadesReviewAdapter.positions[topic.action]; position++) {
+  const topics = spadesDef.learnSteps.filter(step => step.kind !== "mini-hand");
+  expect(Object.keys(spadesReviewAdapter.positions).sort()).toEqual(topics.map(step => step.action).sort());
+  for (const topic of topics) for (let position = 0; position < spadesReviewAdapter.positions[topic.action]; position++) {
     const decision = { skillId: topic.id, title: topic.title, action: topic.action, position, lessonAttempt: 1, reviewAttempt: 0 };
     const exercise = spadesReviewAdapter.load(decision, 7);
     if ("trick" in exercise) {
@@ -150,7 +151,7 @@ test("Spades review covers all nine topics with independently graded companion p
 });
 
 test("Spades review only mixes its evidenced weak skills and preserves original lesson attempts", () => {
-  const skills = spadesDef.learnSteps.map(step => ({ id: step.id, title: step.title, action: step.action, positions: spadesReviewAdapter.positions[step.action] }));
+  const skills = spadesDef.learnSteps.map(step => ({ id: step.id, title: step.title, action: step.action, positions: spadesReviewAdapter.positions[step.action] ?? 0 }));
   const evidence = { "spades-books": { ...weak, correct: 0 }, "spades-nil": weak, "hearts-object": weak };
   const completed = { "spades-books": true, "spades-nil": true, "spades-scoring": true, "hearts-object": true };
   const plan = planLearningReview(skills, evidence, completed);

@@ -52,6 +52,14 @@ contracts and successful nil with both made and missed partner bids. All six
 existing lesson keys remain. New topics use `spades-leading`, `spades-nil` and
 `spades-settlement`; no prior learning evidence or match saves are reset.
 
+The numbered **Save your trump** mini-hand follows **Count books**. It starts
+after the bids are locked, with Barbu winning and the learner last to play.
+Trumping Barbu or letting him win both earn the team a book, but the winner leads
+the next trick. Letting Barbu lead keeps the learner's spades available when
+Right trumps the next diamond lead. Turn two gives no advance advice. The
+normal session resolves both tricks; the mini-hand grants lesson credit
+without settling the deal, scoring review evidence, or touching a saved match.
+
 Learn also offers **Practise what you missed** for completed topics whose latest
 scored attempt missed a goal. The shared review planner selects three to five
 independent decisions from the existing companion pools across all nine topics,

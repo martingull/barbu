@@ -5,11 +5,13 @@
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
   import SpadesHandView from "./SpadesHandView.svelte";
   import SpadesGuidedHand from "./SpadesGuidedHand.svelte";
+  import SpadesMiniHand from "./SpadesMiniHand.svelte";
   import SpadesChoiceExercise from "./SpadesChoiceExercise.svelte";
-  import { spadesDef, type SpadesLearnPathAction } from "../../games/spades";
+  import { spadesDef, spadesPartnerMiniHand, type SpadesLearnPathAction } from "../../games/spades";
   import { spadesMatchTarget } from "../../domain/spadesScoring";
   import { spadesLearningSteps, spadesTakeaway, type SpadesLearningTopic } from "../../lessons/spades/learning";
   import { spadesReviewAdapter } from "../../lessons/spades/review";
+  import { spadesMiniHandTakeaway } from "../../lessons/spades/miniHand";
   import { savedSpadesRunSummary } from "./spadesPresentation";
   import type { FeatureServices } from "../featureServices";
   import type { SpadesFeature } from "./spadesFeature";
@@ -19,7 +21,7 @@
     learningFixed = false; feature.openTable(tab);
   }));
   $effect(() => { services.onSurfaceChange($guided.seed !== null || $feature.view === "hand" || learningFixed); });
-  const names: Record<SpadesLearnPathAction, string> = { object: "win your books", follow: "follow suit", trump: "trump or discard", bid: "bid books", bags: "avoid bags", score: "score a hand", lead: "lead spades legally", nil: "play nil", settle: "nil and set bids" };
+  const names: Record<SpadesLearnPathAction, string> = { object: "win your books", follow: "follow suit", trump: "trump or discard", bid: "bid books", bags: "avoid bags", score: "score a hand", lead: "lead spades legally", nil: "play nil", settle: "nil and set bids", "save-trump": "save your trump" };
 </script>
 
 {#if $guided.seed !== null}
@@ -34,10 +36,13 @@
     reviewAdapter={spadesReviewAdapter}
     onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
-    loadExercise={action => ["object", "bid", "score", "settle"].includes(action) ? { seed: 0 } : spadesLearningSteps(action as SpadesLearningTopic)}
+    loadExercise={action => ["object", "bid", "score", "settle", spadesPartnerMiniHand.action].includes(action) ? { seed: 0 } : spadesLearningSteps(action as SpadesLearningTopic)}
     exerciseTitle={action => `Spades practice: ${names[action as SpadesLearnPathAction]}`} drillTitle={() => "Spades lesson"} drillEyebrow="Spades"
-    resultMessage={(_clean, action) => spadesTakeaway(action)}>
-    {#snippet customExercise(context)}<SpadesChoiceExercise {context} />{/snippet}
+    resultMessage={(_clean, action) => action === spadesPartnerMiniHand.action ? spadesMiniHandTakeaway : spadesTakeaway(action)}>
+    {#snippet customExercise(context)}
+      {#if context.action === spadesPartnerMiniHand.action}<SpadesMiniHand {context} />
+      {:else}<SpadesChoiceExercise {context} />{/if}
+    {/snippet}
     {#snippet play()}
       <PlayTabPanel table={spadesDef.table} {...spadesDef.playTabConfig}
         footerNote={`Individual bids, nil, bags, and ten-bag penalties score locally. Play to ${spadesMatchTarget}.`}

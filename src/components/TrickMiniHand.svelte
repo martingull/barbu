@@ -1,0 +1,64 @@
+<script lang="ts">
+  import CardChoiceHand from "./CardChoiceHand.svelte";
+  import CardTable from "./CardTable.svelte";
+  import ExerciseFeedback from "./ExerciseFeedback.svelte";
+  import TablePlaySurface from "./TablePlaySurface.svelte";
+  import type { ReviewedHand, ReviewedHandEvent } from "../domain/reviewedHand";
+  import type { Card, CompletedHandTrick, FullHandState } from "../domain/types";
+  import type { LearningCharacterId } from "../presentation/learningCharacters";
+
+  let { session, title, gameName, coach, total, priorTricks = 0, highlightLegal = false, isPenalty,
+    prompt, correctionFor, explain, onBack, onTransition }: {
+    session: ReviewedHand; title: string; gameName: string; coach: LearningCharacterId; total: number;
+    priorTricks?: number; highlightLegal?: boolean; isPenalty?: (card: Card) => boolean;
+    prompt: (hand: FullHandState, number: number) => string;
+    correctionFor?: (hand: FullHandState) => string;
+    explain: (trick: CompletedHandTrick, number: number) => string;
+    onBack: () => void; onTransition: (event: ReviewedHandEvent) => void;
+  } = $props();
+  let selected = $state("");
+  let correction = $state("");
+  let hand = $derived(session.fullHand);
+  let reviewed = $derived(session.fullHandReviewTrickCount);
+  let trick = $derived(hand.completedTricks[reviewed - 1]);
+  let number = $derived((reviewed || hand.trickNumber) - priorTricks);
+  let tableCards = $derived(trick?.cards ?? hand.currentTrick);
+  let winner = $derived(trick?.cards.find(play => play.seat === trick.winner)?.card.id);
+  let penaltyCards = $derived(trick && isPenalty ? trick.cards.filter(play => isPenalty?.(play.card)).map(play => play.card.id) : []);
+  let highlighted = $derived(highlightLegal && !reviewed && number === 1);
+
+  function confirm() {
+    if (reviewed) onTransition({ type: "next-trick" });
+    else if (selected) {
+      if (!hand.legalCardIds.includes(selected)) { correction = correctionFor?.(hand) ?? hand.prompt; return; }
+      onTransition({ type: "play-card", cardId: selected });
+    }
+    selected = "";
+    correction = "";
+  }
+</script>
+
+<TablePlaySurface flowLayout stableFeedback useCustomTable {title} ariaLabel={`${gameName} mini-hand`}
+  statusLabel="Trick" statusValue={`${number} of ${total}`}
+  {tableCards} tableAriaLabel={`${gameName} mini-hand table`} panelAriaLabel={`${gameName} mini-hand decision`} {onBack}>
+  {#snippet table()}
+    <CardTable ariaLabel={`${gameName} mini-hand table`} {tableCards} winningCardId={winner} penaltyCardIds={penaltyCards} />
+  {/snippet}
+  {#snippet panel()}
+    <ExerciseFeedback {coach} reserveSpace eyebrow={reviewed ? "Trick complete" : "Your turn"}
+      title={reviewed ? "Read the trick" : "Choose your card"}
+      result={trick ? explain(trick, number) : prompt(hand, number)}
+      resultAriaLabel={reviewed ? "Trick explained" : undefined} error={correction} />
+    <CardChoiceHand cards={hand.playerHand} readonly={!!reviewed} ariaLabel="Your mini-hand"
+      className="hand full-hand-cards" cardClassName="card hand-card full-hand-card"
+      getCardClasses={card => ({ heart: card.suit === "H", legal: highlighted && hand.legalCardIds.includes(card.id),
+        illegal: highlighted && !hand.legalCardIds.includes(card.id), selected: selected === card.id })}
+      isPressed={card => selected === card.id} onSelect={card => { selected = card.id; correction = ""; }} />
+    <div class="action-row">
+      <button class="secondary-action" onclick={onBack} type="button">Table</button>
+      <button class="primary-action" disabled={!reviewed && !selected} onclick={confirm} type="button">
+        {reviewed && number === total ? "Finish mini-hand" : reviewed ? "Next trick" : "Play card"}
+      </button>
+    </div>
+  {/snippet}
+</TablePlaySurface>

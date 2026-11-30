@@ -106,7 +106,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
       await page.getByRole("button", { name: "Table", exact: true }).first().click();
     }
-    await expect(page.getByLabel("Spades course progress")).toContainText("0 / 9 complete");
+    await expect(page.getByLabel("Spades course progress")).toContainText("0 / 10 complete");
     expect(await page.evaluate(key => localStorage.getItem(key), saveKey)).toBe(saved);
     expect(errors).toEqual([]);
   });

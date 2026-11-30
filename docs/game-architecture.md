@@ -745,6 +745,11 @@ tricks** applies following suit and avoiding the queen across three tricks;
 draw/discard turns instead of tricks. Reuse each game's normal table where it
 already supports the required choices.
 
+Hearts and Spades share `TrickMiniHand` for selecting cards, revealing the
+winner on review, and advancing the exercise. Each game supplies its normal
+session transitions and coaching. Spades' **Save your trump** shows that
+winning for the same partnership can change the lead and the next choice.
+
 Register the mini-hand in the game's `learnSteps`. `LearnPanel` renders the
 marker and `GameLearning` dispatches the game-owned scenario through its custom
 exercise and result flow. Finishing earns course credit; an early exit does

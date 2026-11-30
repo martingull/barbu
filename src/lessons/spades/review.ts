@@ -5,7 +5,7 @@ import { spadesLearningSteps, type SpadesLearningTopic } from "./learning";
 
 const choiceTopics: readonly string[] = ["object", "bid", "score", "settle"];
 const cardTopics: readonly string[] = ["follow", "trump", "lead", "nil", "bags"];
-const positions = Object.fromEntries(spadesDef.learnSteps.map(step => [step.action, 3]));
+const positions = Object.fromEntries(spadesDef.learnSteps.filter(step => step.kind !== "mini-hand").map(step => [step.action, 3]));
 function validate(action: string, position: number) {
   if (!Object.prototype.hasOwnProperty.call(positions, action) || !Number.isInteger(position) || position < 0 || position >= positions[action])
     throw Error("This Spades review position could not be loaded.");

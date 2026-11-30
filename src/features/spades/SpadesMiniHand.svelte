@@ -1,0 +1,19 @@
+<script lang="ts">
+  import TrickMiniHand from "../../components/TrickMiniHand.svelte";
+  import { createSpadesMiniHand, spadesMiniHandComplete, spadesMiniHandLength, transitionSpadesMiniHand } from "../../domain/spadesMiniHand";
+  import type { ReviewedHandEvent } from "../../domain/reviewedHand";
+  import { spadesPartnerMiniHand } from "../../games/spades";
+  import { spadesMiniHandPrompt, spadesMiniHandReview } from "../../lessons/spades/miniHand";
+  import type { CustomExerciseContext } from "../featureServices";
+
+  let { context }: { context: CustomExerciseContext } = $props();
+  let session = $state.raw(createSpadesMiniHand());
+
+  function transition(event: ReviewedHandEvent) {
+    session = transitionSpadesMiniHand(session, event);
+    if (spadesMiniHandComplete(session)) context.onComplete();
+  }
+</script>
+
+<TrickMiniHand {session} title={spadesPartnerMiniHand.title} gameName="Spades" coach={context.coach} total={spadesMiniHandLength}
+  prompt={spadesMiniHandPrompt} explain={spadesMiniHandReview} onBack={context.onBack} onTransition={transition} />

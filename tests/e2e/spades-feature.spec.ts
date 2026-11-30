@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { courseCatalog } from "../../src/lessons/courses";
 import { spadesLearningSteps, type SpadesLearningTopic } from "../../src/lessons/spades/learning";
 import { spadesChoiceSteps, type SpadesChoiceTopic } from "../../src/lessons/spades/choices";
+import { spadesDef, spadesPartnerMiniHand } from "../../src/games/spades";
 
 test("Spades bidding survives other games and every guided lesson", async ({ page }, info) => {
   test.setTimeout(60_000);
@@ -25,7 +26,20 @@ test("Spades bidding survives other games and every guided lesson", async ({ pag
   await page.getByRole("button", { name: "Open Spades", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
   const courses = courseCatalog.filter(course => course.game === "spades");
+  let completed = 0;
   for (const [index, course] of courses.entries()) {
+    if (course.pathStepId === "spades-nil") {
+      await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
+      await expect(page.getByRole("heading", { name: spadesPartnerMiniHand.title, exact: true })).toBeVisible();
+      for (const [trick, card] of ["2 C", "5 S"].entries()) {
+        await page.getByLabel("Your mini-hand").getByRole("button", { name: card, exact: true }).click();
+        await page.getByRole("button", { name: "Play card", exact: true }).click();
+        await page.getByRole("button", { name: trick ? "Finish mini-hand" : "Next trick", exact: true }).click();
+      }
+      await expect(page.getByRole("status")).toHaveText("Mini-hand complete.");
+      await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+      completed++;
+    }
     await page.locator(`[data-skill="${course.pathStepId}"] .lesson-topic`).click();
     await page.getByRole("button", { name: "See example", exact: true }).click();
     await page.getByRole("button", { name: "Try cards", exact: true }).click();
@@ -45,13 +59,13 @@ test("Spades bidding survives other games and every guided lesson", async ({ pag
     }
     await expect(page.getByRole("status")).toHaveText(index === courses.length - 1 ? "Spades learning path complete." : "Topic complete.");
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-    await expect(page.getByLabel("Spades course progress")).toContainText(`${index + 1} / ${courses.length} complete`);
+    await expect(page.getByLabel("Spades course progress")).toContainText(`${++completed} / ${spadesDef.learnSteps.length} complete`);
     expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), key)).toEqual(saved);
   }
   await page.reload();
   await page.getByRole("button", { name: "Open Spades", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Spades course progress")).toContainText(`${courses.length} / ${courses.length} complete`);
+  await expect(page.getByLabel("Spades course progress")).toContainText(`${spadesDef.learnSteps.length} / ${spadesDef.learnSteps.length} complete`);
   await page.getByRole("tab", { name: "Play", exact: true }).click();
   await page.getByRole("button", { name: "Continue Spades", exact: true }).click();
   await expect(page.getByLabel("Spades bids for this hand")).toBeVisible();

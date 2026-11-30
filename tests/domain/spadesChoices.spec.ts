@@ -9,10 +9,10 @@ import { spadesDef } from "../../src/games/spades";
 import type { DrillResult } from "../../src/lessons/drillDecision";
 import type { DecisionReview } from "../../src/lessons/decisionReview";
 
-test("Spades has nine distinct learning topics and preserves the existing progress keys", () => {
-  expect(spadesDef.learnSteps.map(step => step.id)).toEqual(["spades-object", "spades-follow-suit", "spades-trump", "spades-leading", "spades-books", "spades-nil", "spades-bags", "spades-scoring", "spades-settlement"]);
+test("Spades inserts the mini-hand without replacing its nine existing topics", () => {
+  expect(spadesDef.learnSteps.map(step => step.id)).toEqual(["spades-object", "spades-follow-suit", "spades-trump", "spades-leading", "spades-books", "spades-save-trump", "spades-nil", "spades-bags", "spades-scoring", "spades-settlement"]);
   expect(new Set(spadesCourses.map(course => course.practiceTarget.kind === "practice" && course.practiceTarget.action)).size).toBe(9);
-  expect(spadesCourses.map(course => course.pathStepId)).toEqual(spadesDef.learnSteps.map(step => step.id));
+  expect(spadesCourses.map(course => course.pathStepId)).toEqual(spadesDef.learnSteps.filter(step => step.kind !== "mini-hand").map(step => step.id));
 });
 
 test("foundation, full-hand bidding and scoring questions use the live engines with three bounded companions", () => {
