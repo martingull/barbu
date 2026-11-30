@@ -20,7 +20,7 @@
 
   let { session, selectedCardId, error, guided, miniHand, onContinue, onSelect, onAction, onBack, onNext, onReplay, onNew, recommendation }: {
     guided?: GinGuidedSession; onContinue?: () => void;
-    miniHand?: { title: string; turn: string; reviewing: boolean; done: boolean; message: string; detail?: string };
+    miniHand?: { title: string; turn: string; reviewing: boolean; done: boolean; goalMet: boolean; message: string; detail?: string };
     session: GinSession; selectedCardId: string; error: string; onSelect: (id: string) => void;
     onAction: (action: GinAction) => void; onBack: () => void; onNext?: () => void; onReplay?: () => void; onNew?: () => void;
     recommendation?: GuidedHandRecommendation;
@@ -152,7 +152,7 @@
         <button class="secondary-action" onclick={onBack} type="button">Table</button>
         {#if reviewing}
           <button class="primary-action" onclick={onContinue} type="button">
-            {miniHand ? miniHand.done ? "Finish mini-hand" : "Next turn" : "Continue"}
+            {miniHand ? miniHand.done ? (miniHand.goalMet ? "Finish mini-hand" : "Retry mini-hand") : "Next turn" : "Continue"}
           </button>
         {:else if hand.phase === "offer"}
           <button class="secondary-action" onclick={() => onAction({ type: "pass" })} type="button">Pass upcard</button>

@@ -27,7 +27,11 @@ test("Gin mini-hand connects two turns, keeps the table stable, and preserves th
   await expect(stock).toBeInViewport({ ratio: 1 });
   await expect(guide).toContainText("Two cards aren't a run yet.");
   await expect(page.getByRole("img", { name: "J♠", exact: true })).toHaveCount(0);
-  for (const [card, result, detail] of [["K C", "37 to 12", "Run: J♠, Q♠, K♠"], ["Q S", "37 to 42", "aren't part of a completed run"]]) {
+  for (const [card, secondDraw, result, detail, goal] of [
+    ["Q S", take, "37 to 42", "The run broke up", false],
+    ["K C", stock, "37 to 42", "still need J♠", false],
+    ["K C", take, "37 to 12", "Run: J♠, Q♠, K♠", true],
+  ] as const) {
     await take.click();
     await hand.getByRole("button", { name: "K S", exact: true }).click();
     await expect(discard).toBeDisabled();
@@ -39,20 +43,24 @@ test("Gin mini-hand connects two turns, keeps the table stable, and preserves th
     await actions.getByRole("button", { name: "Next turn", exact: true }).click();
     await expect(guide).toContainText("Barbu discarded J♠. Choose a draw.");
     await expect(page.locator(".contract-status")).toContainText("Turn 2 of 2");
-    await take.click();
+    await secondDraw.click();
     await expect(guide).toContainText("Choose a discard.");
     await hand.getByRole("button", { name: "5 H", exact: true }).click();
     await discard.click();
     await expect(guide).toContainText("Deadwood: " + result);
     await expect(guide).toContainText(detail);
     expect((await board.boundingBox())?.height).toBeCloseTo(size.height, 0);
-    const finish = actions.getByRole("button", { name: "Finish mini-hand", exact: true });
+    const finish = actions.getByRole("button", { name: goal ? "Finish mini-hand" : "Retry mini-hand", exact: true });
     await expect(finish).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath(`gin-mini-hand-${card.replace(" ", "")}.png`), scale: "css" });
     await finish.click();
-    await expect(page.getByRole("status")).toHaveText("Mini-hand complete.");
-    if (card === "K C") await page.getByRole("button", { name: "Try again", exact: true }).click();
+    if (goal) await expect(page.getByRole("status")).toHaveText("Mini-hand complete.");
+    else {
+      await expect(page.locator(".contract-status")).toContainText("Turn 1 of 2");
+      await expect(guide).toContainText("Goal: build a spade run");
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.courseProgress.v1") ?? "{}"))).not.toHaveProperty("gin-build-run");
+    }
   }
   await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   await expect(step).toContainText("Complete");

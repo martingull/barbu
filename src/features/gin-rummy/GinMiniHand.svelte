@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { createGinMiniHand, ginMiniHandComplete, ginMiniHandTurns, transitionGinMiniHand } from "../../domain/ginMiniHand";
+  import { createGinMiniHand, ginMiniHandComplete, ginMiniHandTurns, ginMiniTargetRun, transitionGinMiniHand } from "../../domain/ginMiniHand";
   import type { GinSettings } from "../../domain/ginRummyRules";
   import type { GinAction } from "../../domain/ginRummySession";
   import { ginMiniHandFeedback } from "../../lessons/gin-rummy/miniHand";
@@ -16,6 +16,7 @@
   let feedback = $derived(ginMiniHandFeedback(state));
   let reviewing = $derived(Boolean(state.review));
   let done = $derived(ginMiniHandComplete(state));
+  let goalMet = $derived(done && !!ginMiniTargetRun(state.session.hand.hands[0]));
   let turn = $derived(state.turnsPlayed + (reviewing ? 0 : 1));
 
   function act(action: GinAction) {
@@ -25,10 +26,11 @@
 
   function continueTurn() {
     if (!done) feature.dispatch({ type: "continue" });
-    if (ginMiniHandComplete($feature.session)) context.onComplete();
+    else if (goalMet) context.onComplete();
+    else feature.replay();
   }
 </script>
 
 <GinHandView session={state.session} selectedCardId={$feature.selectedCardId} error={$feature.error}
-  miniHand={{ title: "Build a run", turn: `${turn} of ${ginMiniHandTurns}`, reviewing, done, ...feedback }}
+  miniHand={{ title: "Build a run", turn: `${turn} of ${ginMiniHandTurns}`, reviewing, done, goalMet, ...feedback }}
   onSelect={feature.select} onAction={act} onContinue={continueTurn} onBack={context.onBack} />

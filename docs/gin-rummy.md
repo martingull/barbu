@@ -97,7 +97,9 @@ with normal Barbu play between them. On turn one, discarding K♣ or Q♠ can le
 the same deadwood. Keeping Q♠ alongside K♠ creates a possible run when J♠
 appears on the next turn. The hint never names a future card. Turn two leaves
 the choice to the learner, and each review reports the actual deadwood change
-and whether the pair became a run. The lesson does not settle a hand, change a
+and whether the pair became a run. Credit requires keeping a legal run containing
+Q♠ and K♠ after the second discard, not a particular deadwood score or sequence
+of discards. Otherwise the learner can retry the same deal. The lesson does not settle a hand, change a
 saved match, or write scored review evidence. Its completion is shared by both
 scoring profiles.
 

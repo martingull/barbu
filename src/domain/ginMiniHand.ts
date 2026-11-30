@@ -1,7 +1,7 @@
 import { advanceGinOpponent } from "./ginRummyPolicy";
 import type { GinSettings } from "./ginRummyRules";
 import { createGinSession, transitionGinSession, type GinAction, type GinSession } from "./ginRummySession";
-import { bestMeldLayout, type MeldLayout } from "./rummyMelds";
+import { bestMeldLayout, rummyMelds, type MeldLayout } from "./rummyMelds";
 import type { Card } from "./types";
 
 export const ginMiniHandTurns = 2;
@@ -23,6 +23,11 @@ export function createGinMiniHand(settings: GinSettings): GinMiniHand {
 
 export function ginMiniHandComplete(state: GinMiniHand): boolean {
   return state.turnsPlayed >= ginMiniHandTurns || state.session.hand.phase === "complete";
+}
+
+// The lesson asks for an available run, not the solver's choice between overlapping melds.
+export function ginMiniTargetRun(cards: Card[]) {
+  return rummyMelds(cards).find(meld => meld.kind === "run" && ["QS", "KS"].every(id => meld.cards.some(card => card.id === id)));
 }
 
 export function transitionGinMiniHand(state: GinMiniHand, event: GinMiniHandEvent): GinMiniHand {
