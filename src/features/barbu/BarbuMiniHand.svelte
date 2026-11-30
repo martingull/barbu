@@ -9,15 +9,12 @@
   let session = $state.raw(createBarbuMiniHand());
   function transition(event: ReviewedHandEvent) {
     session = transitionBarbuMini(session, event);
-    if (barbuMiniComplete(session)) {
-      if (avoidedTwelfth(session.fullHand)) context.onComplete();
-      else session = createBarbuMiniHand();
-    }
+    if (barbuMiniComplete(session)) context.onComplete();
   }
 </script>
 
 <TrickMiniHand {session} title="Keep a low exit" eyebrow="No Last Two" gameName="Barbu" coach={context.coach}
   total={barbuMiniLength} {priorTricks} prompt={barbuMiniPrompt} explain={barbuMiniReview}
   correctionFor={() => "Hearts were led. You still have a heart, so you must follow suit."}
-  finishLabel={avoidedTwelfth(session.fullHand) ? "Finish mini-hand" : "Retry mini-hand"}
+  onRetry={avoidedTwelfth(session.fullHand) ? undefined : () => { session = createBarbuMiniHand(); }}
   onBack={context.onBack} onTransition={transition} />

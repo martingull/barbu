@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createSpadesMiniHand, spadesMiniHandComplete, transitionSpadesMiniHand as act } from "../../src/domain/spadesMiniHand";
+import { createSpadesMiniHand, savedTrumpGoalMet, spadesMiniHandComplete, transitionSpadesMiniHand as act } from "../../src/domain/spadesMiniHand";
 import { spadesBooksForSide, spadesPlayerSideSeats, spadesTrickCounts } from "../../src/domain/spadesScoring";
 import { trickWinner } from "../../src/domain/trickTakingRules";
 import { spadesMiniHandPrompt, spadesMiniHandReview } from "../../src/lessons/spades/miniHand";
@@ -14,7 +14,13 @@ test("the same first book can leave a trump for later or change the leader", () 
   expect(first.fullHand.playerHand.every(card => card.suit !== "D")).toBe(true);
   expect(spadesMiniHandPrompt(first.fullHand, 1)).not.toContain("3♠");
   const books = (session: typeof first) => spadesBooksForSide(spadesTrickCounts(session.fullHand.completedTricks), session.bids, spadesPlayerSideSeats).won;
-  for (const [firstCard, secondCard, winner] of [["2C", "5S", "Tutor"], ["5S", "2C", "You"]]) {
+  for (const [firstCard, secondCard, winner, count, goal, feedback] of [
+    ["2C", "5S", "Tutor", 2, true, "your saved 5♠"],
+    ["3H", "9S", "Tutor", 2, true, "your saved 9♠"],
+    ["2C", "3H", "Tutor", 1, false, "You saved your spades, but"],
+    ["5S", "2C", "You", 1, false, "One book, but"],
+    ["5S", "AC", "You", 2, false, "Two books, but"],
+  ] as const) {
     const review = act(first, { type: "play-card", cardId: firstCard });
     expect(review.fullHand.completedTricks[0].winner).toBe(winner);
     expect(books(review)).toBe(1);
@@ -23,8 +29,9 @@ test("the same first book can leave a trump for later or change the leader", () 
     expect(next.fullHand.currentTrick.map(play => play.card.id)).toEqual(winner === "Tutor" ? ["AD", "3S"] : []);
     expect(next.fullHand.playerHand.some(card => card.id === "5S")).toBe(winner === "Tutor");
     const last = act(next, { type: "play-card", cardId: secondCard });
-    expect(books(last)).toBe(winner === "Tutor" ? 2 : 1);
-    expect(spadesMiniHandReview(last.fullHand.completedTricks[1], 2)).toContain(winner === "Tutor" ? "a second book" : "stays at one book");
+    expect(books(last)).toBe(count);
+    expect(savedTrumpGoalMet(last.fullHand.completedTricks)).toBe(goal);
+    expect(spadesMiniHandReview(last.fullHand, last.fullHand.completedTricks[1], 2)).toContain(feedback);
     expect(spadesMiniHandComplete(last)).toBe(false);
     const done = act(last, { type: "next-trick" });
     expect(spadesMiniHandComplete(done)).toBe(true);

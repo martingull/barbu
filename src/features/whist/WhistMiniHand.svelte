@@ -10,14 +10,11 @@
 
   function transition(event: ReviewedHandEvent) {
     session = transitionWhistMiniHand(session, event);
-    if (whistMiniHandComplete(session)) {
-      if (whistReturnGoalMet(session.fullHand.completedTricks)) context.onComplete();
-      else session = createWhistMiniHand();
-    }
+    if (whistMiniHandComplete(session)) context.onComplete();
   }
 </script>
 
 <TrickMiniHand {session} title="Return the suit" eyebrow={whistMiniHandTrump(session.fullHand)} gameName="Whist" coach={context.coach}
-  total={whistMiniHandLength} finishLabel={whistReturnGoalMet(session.fullHand.completedTricks) ? "Finish mini-hand" : "Retry mini-hand"}
+  total={whistMiniHandLength} onRetry={whistReturnGoalMet(session.fullHand.completedTricks) ? undefined : () => { session = createWhistMiniHand(); }}
   highlightLegal prompt={whistMiniHandPrompt} correctionFor={whistMiniHandCorrection}
   explain={(trick, number) => whistMiniHandReview(session.fullHand, trick, number)} onBack={context.onBack} onTransition={transition} />

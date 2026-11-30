@@ -57,8 +57,10 @@ after the bids are locked, with Barbu winning and the learner last to play.
 Trumping Barbu or letting him win both earn the team a book, but the winner leads
 the next trick. Letting Barbu lead keeps the learner's spades available when
 Right trumps the next diamond lead. Turn two gives no advance advice. The
-normal session resolves both tricks; the mini-hand grants lesson credit
-without settling the deal, scoring review evidence, or touching a saved match.
+normal session resolves both tricks. Credit requires letting Barbu win and
+then winning with a saved spade. Even two books by a different route do not
+demonstrate that tactic. Missing the goal offers the same deal again without
+settling the deal, scoring review evidence, or touching a saved match.
 
 Learn also offers **Practise what you missed** for completed topics whose latest
 scored attempt missed a goal. The shared review planner selects three to five

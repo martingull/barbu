@@ -8,12 +8,12 @@
   import type { LearningCharacterId } from "../presentation/learningCharacters";
 
   let { session, title, eyebrow, gameName, coach, total, priorTricks = 0, highlightLegal = false, isPenalty,
-    prompt, correctionFor, explain, finishLabel = "Finish mini-hand", onBack, onTransition }: {
+    prompt, correctionFor, explain, onRetry, onBack, onTransition }: {
     session: ReviewedHand; title: string; eyebrow?: string; gameName: string; coach: LearningCharacterId; total: number;
     priorTricks?: number; highlightLegal?: boolean; isPenalty?: (card: Card) => boolean;
     prompt: (hand: FullHandState, number: number) => string;
     correctionFor?: (hand: FullHandState) => string;
-    finishLabel?: string;
+    onRetry?: () => void;
     explain: (trick: CompletedHandTrick, number: number) => string;
     onBack: () => void; onTransition: (event: ReviewedHandEvent) => void;
   } = $props();
@@ -29,7 +29,8 @@
   let highlighted = $derived(highlightLegal && !reviewed && number === 1);
 
   function confirm() {
-    if (reviewed) onTransition({ type: "next-trick" });
+    if (reviewed && number === total && onRetry) onRetry();
+    else if (reviewed) onTransition({ type: "next-trick" });
     else if (selected) {
       if (!hand.legalCardIds.includes(selected)) { correction = correctionFor?.(hand) ?? hand.prompt; return; }
       onTransition({ type: "play-card", cardId: selected });
@@ -58,7 +59,7 @@
     <div class="action-row">
       <button class="secondary-action" onclick={onBack} type="button">Table</button>
       <button class="primary-action" disabled={!reviewed && !selected} onclick={confirm} type="button">
-        {reviewed && number === total ? finishLabel : reviewed ? "Next trick" : "Play card"}
+        {reviewed && number === total ? (onRetry ? "Retry mini-hand" : "Finish mini-hand") : reviewed ? "Next trick" : "Play card"}
       </button>
     </div>
   {/snippet}
