@@ -2,7 +2,7 @@ import { whistDef, type WhistLearnPathAction } from "../../games/whist";
 import { independentReviewStep, type LearningReviewAdapter } from "../learningReview";
 import { whistLearningSteps } from "./learning";
 
-const positions = Object.fromEntries(whistDef.learnSteps.map(step => [step.action, 3]));
+const positions = Object.fromEntries(whistDef.learnSteps.filter(step => step.kind !== "mini-hand").map(step => [step.action, 3]));
 export const whistReviewAdapter: LearningReviewAdapter = {
   positions,
   load(decision) {

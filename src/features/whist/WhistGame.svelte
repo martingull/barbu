@@ -5,9 +5,11 @@
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
   import WhistHandView from "./WhistHandView.svelte";
   import WhistGuidedHand from "./WhistGuidedHand.svelte";
-  import { whistDef, type WhistLearnPathAction } from "../../games/whist";
+  import WhistMiniHand from "./WhistMiniHand.svelte";
+  import { whistDef, whistReturnMiniHand, type WhistLearnPathAction } from "../../games/whist";
   import { whistLearningSteps, whistTakeaway } from "../../lessons/whist/learning";
   import { whistReviewAdapter } from "../../lessons/whist/review";
+  import { whistMiniHandTakeaway } from "../../lessons/whist/miniHand";
   import { savedWhistRunSummary } from "../../persistence/whistSave";
   import type { FeatureServices } from "../featureServices";
   import type { WhistFeature } from "./whistFeature";
@@ -35,9 +37,10 @@
     reviewAdapter={whistReviewAdapter}
     onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
     onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
-    loadExercise={action => whistLearningSteps(action as WhistLearnPathAction)}
+    loadExercise={action => action === whistReturnMiniHand.action ? { seed: 0 } : whistLearningSteps(action as WhistLearnPathAction)}
     exerciseTitle={action => `Whist practice: ${names[action as WhistLearnPathAction]}`} drillTitle={() => "Whist lesson"} drillEyebrow="Whist"
-    resultMessage={(_clean, action) => whistTakeaway(action)}>
+    resultMessage={(_clean, action) => action === whistReturnMiniHand.action ? whistMiniHandTakeaway : whistTakeaway(action)}>
+    {#snippet customExercise(context)}<WhistMiniHand {context} />{/snippet}
     {#snippet play()}
       <PlayTabPanel table={whistDef.table} {...whistDef.playTabConfig}
         primaryDisabled={$feature.dealing} primaryWarning={$feature.error} onPrimary={() => void feature.start()}

@@ -34,7 +34,7 @@ remain necessary before making claims about opponent strength.
 - Authored decisions: `src/lessons/whist/exercises.ts`; concepts and examples: `src/lessons/whist/courses.ts`.
   Learn covers the same clockwise deal/play, exposed trump, five-point games,
   honours-off scoring and optional rubber as Play. Tests check all 18 tactical
-  decisions against the public-information policy and complete all seven lessons.
+  decisions against the public-information policy and complete the learning path.
 - Foundations: `src/lessons/whist/foundations.ts` gives the first lesson three
   distinct winner-identification positions, not a repeat of Follow suit. Learners
   identify the winning card, its partnership and the next leader, including a
@@ -49,6 +49,12 @@ remain necessary before making claims about opponent strength.
   Opening leads and suit returns identify a plan rather than showing fabricated
   responses to a different lead. The old standalone opening-lead controller is
   removed; both Learn entry points now use the same feedback and attempt evidence.
+- Numbered mini-hand: **Win and return the suit**, after **Invite a suit**,
+  applies third-hand play and a suit return to two live tricks. The learner sees
+  the actual trump and first lead, then gets the lead only if their card wins.
+  Returning clubs and switching suits can give different winners. The second
+  trick offers no advance advice. It uses normal opponents and earns lesson
+  credit without recording scored review evidence or changing a saved match.
 - Personalised review: `src/lessons/whist/review.ts` connects all seven topics to
   **Practise what you missed**. The shared planner mixes three to five independent
   questions from completed topics with recorded missed goals. Existing companion

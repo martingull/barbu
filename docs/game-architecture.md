@@ -745,10 +745,12 @@ tricks** applies following suit and avoiding the queen across three tricks;
 draw/discard turns instead of tricks. Reuse each game's normal table where it
 already supports the required choices.
 
-Hearts and Spades share `TrickMiniHand` for selecting cards, revealing the
-winner on review, and advancing the exercise. Each game supplies its normal
-session transitions and coaching. Spades' **Save your trump** shows that
-winning for the same partnership can change the lead and the next choice.
+Hearts, Spades and Whist share `TrickMiniHand` for selecting cards and revealing
+the winner on review, and `createTrickMiniHandFlow` for stopping after a fixed
+number of reviewed tricks. Each game supplies its normal session transitions
+and coaching. Spades' **Save your trump** shows how overtaking a partner
+changes the lead; Whist's **Win and return the suit** shows what earning the
+lead lets the player do for their partner.
 
 Register the mini-hand in the game's `learnSteps`. `LearnPanel` renders the
 marker and `GameLearning` dispatches the game-owned scenario through its custom

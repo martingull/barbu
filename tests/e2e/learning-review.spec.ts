@@ -208,7 +208,7 @@ test("reset clears review evidence without affecting other games", async ({ page
   await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toHaveCount(0);
 });
 
-const whistSkills = whistDef.learnSteps.map(step => ({ id: step.id, title: step.title, action: step.action, positions: whistReviewAdapter.positions[step.action] }));
+const whistSkills = whistDef.learnSteps.map(step => ({ id: step.id, title: step.title, action: step.action, positions: whistReviewAdapter.positions[step.action] ?? 0 }));
 async function answerWhistReview(page: Page, decision: ReviewDecision, correct = true) {
   const exercise = whistReviewAdapter.load(decision, 0);
   if (!("trick" in exercise)) throw Error("Whist review needs a card decision.");

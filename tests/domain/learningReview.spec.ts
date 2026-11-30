@@ -174,8 +174,10 @@ test("Spades review rejects unavailable topics and invalid positions before rend
 });
 
 test("Whist review covers all seven topics with independent companions and the existing graders", () => {
-  expect(Object.keys(whistReviewAdapter.positions).sort()).toEqual(whistDef.learnSteps.map(step => step.action).sort());
-  for (const topic of whistDef.learnSteps) {
+  const topics = whistDef.learnSteps.filter(step => step.kind !== "mini-hand");
+  expect(Object.keys(whistReviewAdapter.positions).sort()).toEqual(topics.map(step => step.action).sort());
+  for (const entry of topics) {
+    const topic = { ...entry, action: entry.action as WhistLearnPathAction };
     const originals = whistLearningSteps(topic.action);
     const before = structuredClone(originals);
     expect(whistReviewAdapter.positions[topic.action]).toBe(originals.length);
@@ -202,7 +204,7 @@ test("Whist review covers all seven topics with independent companions and the e
 });
 
 test("Whist review mixes only completed weak topics, rotates positions and preserves lesson evidence", () => {
-  const skills = whistDef.learnSteps.map(step => ({ id: step.id, title: step.title, action: step.action, positions: whistReviewAdapter.positions[step.action] }));
+  const skills = whistDef.learnSteps.map(step => ({ id: step.id, title: step.title, action: step.action, positions: whistReviewAdapter.positions[step.action] ?? 0 }));
   const evidence = { "whist-object": { ...weak, correct: 0 }, "whist-opening-lead": weak,
     "whist-odd-tricks": { ...weak, correct: 2 }, "spades-books": weak };
   const completed = Object.fromEntries(Object.keys(evidence).map(id => [id, true]));
@@ -220,8 +222,8 @@ test("Whist review mixes only completed weak topics, rotates positions and prese
 
 test("Whist review rejects unknown topics and invalid companion positions before rendering", () => {
   const decision = { skillId: "whist-object", title: "Win tricks together", action: "object", position: 0, lessonAttempt: 1, reviewAttempt: 0 };
-  for (const action of ["unknown", "constructor", "__proto__"])
+  for (const action of ["unknown", "constructor", "__proto__", "return-the-suit"])
     expect(() => whistReviewAdapter.load({ ...decision, action }, 0)).toThrow();
-  for (const action of whistDef.learnSteps.map(step => step.action as WhistLearnPathAction))
+  for (const action of Object.keys(whistReviewAdapter.positions))
     for (const position of [-1, 3, 1.5, NaN]) expect(() => whistReviewAdapter.load({ ...decision, action, position }, 0)).toThrow();
 });

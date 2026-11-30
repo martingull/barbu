@@ -4,7 +4,7 @@ import { createWhistSession } from "../../src/domain/whistSession";
 import { saveWhistSession, whistSaveKey } from "../../src/persistence/whistSave";
 import { whistLearningSteps } from "../../src/lessons/whist/learning";
 import { whistCourses } from "../../src/lessons/whist/courses";
-import type { WhistLearnPathAction } from "../../src/games/whist";
+import { whistDef, type WhistLearnPathAction } from "../../src/games/whist";
 
 async function learn(page: Page) {
   await page.goto("/");
@@ -149,7 +149,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
       await page.getByRole("button", { name: "Table", exact: true }).first().click();
     }
-    await expect(page.getByLabel("Whist course progress")).toContainText("0 / 7 complete");
+    await expect(page.getByLabel("Whist course progress")).toContainText("0 / 8 complete");
     expect(await page.evaluate(key => localStorage.getItem(key), whistSaveKey)).toBe(saved);
     expect(errors).toEqual([]);
   });
@@ -186,11 +186,22 @@ test("Whist opening lead shares stages, bounded reinforcement and selection-only
   await expect(page.getByLabel("Drill progress")).toContainText("0 / 3");
 });
 
-test("all seven Whist courses retain completion keys and finish at the shared guided-play entry", async ({ page }) => {
+test("Whist courses and mini-hand retain completion keys and finish at the shared guided-play entry", async ({ page }) => {
   test.setTimeout(60_000);
   await learn(page);
-  for (const [i, course] of whistCourses.entries()) {
-    await page.getByRole("button", { name: new RegExp(`^${i + 1} .*${course.title}`) }).click();
+  for (const step of whistDef.learnSteps) {
+    await page.locator(`[data-skill="${step.id}"] .lesson-topic`).click();
+    if (step.kind === "mini-hand") {
+      for (const [index, card] of ["A C", "4 C"].entries()) {
+        await page.getByLabel("Your mini-hand").getByRole("button", { name: card, exact: true }).click();
+        await page.getByRole("button", { name: "Play card", exact: true }).click();
+        await page.getByRole("button", { name: index ? "Finish mini-hand" : "Next trick", exact: true }).click();
+      }
+      await expect(page.getByRole("status")).toHaveText("Mini-hand complete.");
+      await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+      continue;
+    }
+    const course = whistCourses.find(course => course.pathStepId === step.id)!;
     await page.getByRole("button", { name: "See example", exact: true }).click();
     await page.getByRole("button", { name: "Try cards", exact: true }).click();
     const action = course.practiceTarget.kind === "practice" ? course.practiceTarget.action as WhistLearnPathAction : "follow";
@@ -200,10 +211,10 @@ test("all seven Whist courses retain completion keys and finish at the shared gu
       await page.getByRole("button", { name: "Check answer", exact: true }).click();
       await page.getByRole("button", { name: index === 2 ? "Finish topic" : "Next decision", exact: true }).click();
     }
-    await expect(page.getByRole("status")).toHaveText(i === 6 ? "Whist learning path complete." : "Topic complete.");
+    await expect(page.getByRole("status")).toHaveText(step.id === "whist-odd-tricks" ? "Whist learning path complete." : "Topic complete.");
     await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   }
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.courseProgress.v1")!))).toEqual(Object.fromEntries(whistCourses.map(course => [course.pathStepId, true])));
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.courseProgress.v1")!))).toEqual(Object.fromEntries(whistDef.learnSteps.map(step => [step.id, true])));
   expect(await page.evaluate(key => localStorage.getItem(key), whistSaveKey)).toBeNull();
 });

@@ -60,7 +60,8 @@ test("Whist has six tactical topics with distinct bounded companions, legal play
 test("Whist foundations identify real winners, partnerships and next leaders without playing a fifth card", () => {
   const foundations = whistLearningSteps("object");
   expect(whistCourses[0].practiceTarget).toEqual({ kind: "practice", game: "whist", action: "object" });
-  expect(whistDef.learnSteps.map(step => step.id)).toEqual(whistCourses.map(course => course.pathStepId));
+  expect(whistDef.learnSteps.filter(step => step.kind !== "mini-hand").map(step => step.id)).toEqual(whistCourses.map(course => course.pathStepId));
+  expect(whistDef.learnSteps.slice(-2).map(step => step.id)).toEqual(["whist-return-the-suit", "whist-odd-tricks"]);
   expect(foundations.map(step => step.teaching?.stage)).toEqual(["worked", "supported", "independent"]);
   expect(foundations[2].teaching?.guidance).toBeUndefined();
   const winners = new Set<string>();

@@ -1,10 +1,15 @@
 import type { GameDefinition } from "./gameRegistry";
-import { createGameTableDefinition, gameRulesCopy } from "./tableFactory";
+import { createGameTableDefinition, gameRulesCopy, type LearnPathStep } from "./tableFactory";
 
 export type WhistLearnPathAction = "object" | WhistPracticeAction;
 export type WhistPracticeAction = "lead" | "follow" | "trump" | "third" | "return" | "odd";
 
-export const whistDef: GameDefinition<WhistLearnPathAction | WhistPracticeAction> = {
+export const whistReturnMiniHand = {
+  id: "whist-return-the-suit", step: "Mini-hand", kind: "mini-hand", action: "return-the-suit",
+  title: "Win and return the suit", summary: "Win partner's opening lead, then decide which suit to lead back."
+} satisfies LearnPathStep;
+
+export const whistDef: GameDefinition<WhistLearnPathAction | typeof whistReturnMiniHand.action> = {
   table: createGameTableDefinition({
     id: "whist",
     title: "Whist table",
@@ -98,6 +103,7 @@ export const whistDef: GameDefinition<WhistLearnPathAction | WhistPracticeAction
       summary: "Lead a strong or long suit to show partner where your hand wants help.",
       action: "return"
     },
+    whistReturnMiniHand,
     {
       id: "whist-odd-tricks",
       step: "Scoring",

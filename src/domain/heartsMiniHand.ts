@@ -1,5 +1,6 @@
 import { heartsHandEngine } from "./handEngine";
 import { transitionReviewedHand, type ReviewedHand, type ReviewedHandEvent } from "./reviewedHand";
+import { createTrickMiniHandFlow } from "./trickMiniHand";
 
 export const heartsMiniHandLength = 3;
 export type HeartsMiniHandId = "first-tricks" | "use-void";
@@ -13,11 +14,7 @@ export function createHeartsMiniHand(id: HeartsMiniHandId): HeartsMiniHand {
   return { fullHand, priorTricks: fullHand.completedTricks.length, fullHandReviewTrickCount: 0 };
 }
 
-export function heartsMiniHandComplete(session: HeartsMiniHand) {
-  return session.fullHand.completedTricks.length - session.priorTricks === heartsMiniHandLength && !session.fullHandReviewTrickCount;
-}
-
-export function transitionHeartsMiniHand(session: HeartsMiniHand, event: ReviewedHandEvent): HeartsMiniHand {
-  if (event.type === "play-card" && session.fullHand.completedTricks.length - session.priorTricks >= heartsMiniHandLength) return session;
-  return transitionReviewedHand(session, event, heartsHandEngine);
-}
+export const { complete: heartsMiniHandComplete, transition: transitionHeartsMiniHand } =
+  createTrickMiniHandFlow(heartsMiniHandLength,
+    (session: HeartsMiniHand, event: ReviewedHandEvent) => transitionReviewedHand(session, event, heartsHandEngine),
+    session => session.priorTricks);

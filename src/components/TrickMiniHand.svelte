@@ -7,9 +7,9 @@
   import type { Card, CompletedHandTrick, FullHandState } from "../domain/types";
   import type { LearningCharacterId } from "../presentation/learningCharacters";
 
-  let { session, title, gameName, coach, total, priorTricks = 0, highlightLegal = false, isPenalty,
+  let { session, title, eyebrow, gameName, coach, total, priorTricks = 0, highlightLegal = false, isPenalty,
     prompt, correctionFor, explain, onBack, onTransition }: {
-    session: ReviewedHand; title: string; gameName: string; coach: LearningCharacterId; total: number;
+    session: ReviewedHand; title: string; eyebrow?: string; gameName: string; coach: LearningCharacterId; total: number;
     priorTricks?: number; highlightLegal?: boolean; isPenalty?: (card: Card) => boolean;
     prompt: (hand: FullHandState, number: number) => string;
     correctionFor?: (hand: FullHandState) => string;
@@ -38,7 +38,7 @@
   }
 </script>
 
-<TablePlaySurface flowLayout stableFeedback useCustomTable {title} ariaLabel={`${gameName} mini-hand`}
+<TablePlaySurface flowLayout stableFeedback useCustomTable {title} {eyebrow} surfaceClassName="trick-mini-surface" ariaLabel={`${gameName} mini-hand`}
   statusLabel="Trick" statusValue={`${number} of ${total}`}
   {tableCards} tableAriaLabel={`${gameName} mini-hand table`} panelAriaLabel={`${gameName} mini-hand decision`} {onBack}>
   {#snippet table()}
@@ -47,7 +47,7 @@
   {#snippet panel()}
     <ExerciseFeedback {coach} reserveSpace eyebrow={reviewed ? "Trick complete" : "Your turn"}
       title={reviewed ? "Read the trick" : "Choose your card"}
-      result={trick ? explain(trick, number) : prompt(hand, number)}
+      result={trick ? explain(trick, number) : correction ? "" : prompt(hand, number)}
       resultAriaLabel={reviewed ? "Trick explained" : undefined} error={correction} />
     <CardChoiceHand cards={hand.playerHand} readonly={!!reviewed} ariaLabel="Your mini-hand"
       className="hand full-hand-cards" cardClassName="card hand-card full-hand-card"
@@ -62,3 +62,9 @@
     </div>
   {/snippet}
 </TablePlaySurface>
+
+<style>
+  :global(.table-play-topbar.compact-play:has(+ .trick-mini-surface) .eyebrow) {
+    display: block; margin: 0 0 2px; font-size: 0.625rem; line-height: 1.1;
+  }
+</style>
