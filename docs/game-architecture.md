@@ -751,6 +751,10 @@ number of reviewed tricks. Each game supplies its normal session transitions
 and coaching. Spades' **Save your trump** shows how overtaking a partner
 changes the lead; Whist's **Win and return the suit** shows what earning the
 lead lets the player do for their partner.
+Bridge's **Save the entry to dummy** is shared across bidding systems. It uses
+the normal Bridge engine, exposed-hand table and both declarer-controlled hands
+in a four-trick no-trump ending. Credit requires getting back to dummy after
+the club ace is out and actually winning a club there.
 Barbu's **Keep a low exit** uses tricks 11 and 12 from a No Last Two deal:
 the learner must avoid winning trick 12 to finish. It does not settle the deal.
 

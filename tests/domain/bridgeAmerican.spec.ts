@@ -146,9 +146,9 @@ test("new tables default to Standard American without upgrading a legacy board o
 
 test("American learning has ten topics and does not inherit another profile's bidding credit", () => {
   const definition = bridgeDefinitionFor(system), acol = bridgeDefinitionFor("acol-foundation"), courses = bridgeCoursesFor(system);
-  expect(definition.learnSteps).toHaveLength(10);
-  expect(courses.map(course => course.pathStepId)).toEqual(definition.learnSteps.map(step => step.id));
+  expect(definition.learnSteps).toHaveLength(11);
+  expect(courses.map(course => course.pathStepId)).toEqual(definition.learnSteps.filter(step => step.kind !== "mini-hand").map(step => step.id));
   expect(courses.every(course => course.concept.body && course.review.body)).toBe(true);
-  expect(definition.learnSteps.filter(step => acol.learnSteps.some(other => step.id === other.id))).toHaveLength(4);
+  expect(definition.learnSteps.filter(step => acol.learnSteps.some(other => step.id === other.id))).toHaveLength(5);
   expect(definition.learnSteps.filter(step => step.id.startsWith("bridge-american-"))).toHaveLength(6);
 });

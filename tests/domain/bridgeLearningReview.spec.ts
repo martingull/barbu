@@ -14,8 +14,9 @@ const weak = { attempts: 2, correct: 1, total: 3 };
 for (const system of systems) {
   test(`Bridge ${system} review reuses all independent companions without changing lesson content`, () => {
     const definition = bridgeDefinitionFor(system), adapter = bridgeReviewAdapterFor(system);
-    expect(Object.keys(adapter.positions).sort()).toEqual(definition.learnSteps.map(step => step.action).sort());
-    for (const topic of definition.learnSteps) {
+    const reviewTopics = definition.learnSteps.filter(step => step.kind !== "mini-hand");
+    expect(Object.keys(adapter.positions).sort()).toEqual(reviewTopics.map(step => step.action).sort());
+    for (const topic of reviewTopics) {
       const cardTopic = (["dummy", "declarer", "defense"] as const).find(action => action === topic.action);
       const originals = cardTopic ? bridgeLearningSteps(cardTopic) : bridgeChoiceSteps(topic.action as BridgeChoiceTopic, system);
       const before = structuredClone(originals);

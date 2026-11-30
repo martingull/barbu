@@ -104,6 +104,15 @@
   min-height: calc(var(--flow-card-width) * 5.6 + var(--flow-board-space));
 }
 
+/* The reduced Bridge deal has one row in each visible hand throughout. */
+.flow-play.bridge-play-surface.trick-mini-surface > .play-board-region {
+  flex-basis: calc(var(--flow-card-width) * 4.2 + var(--flow-board-space));
+  min-height: calc(var(--flow-card-width) * 4.2 + var(--flow-board-space));
+}
+.app-shell.fixed-play-screen .flow-play.trick-mini-surface .play-board-region .bridge-table {
+  --bridge-hand-height: var(--flow-hand-height);
+}
+
 .flow-play.domino-play-surface > .play-board-region {
   container-type: inline-size;
   flex-basis: auto;

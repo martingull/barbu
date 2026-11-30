@@ -20,7 +20,7 @@ test("existing Bridge learners discover major support, reinforce a mistake and p
   await page.getByRole("button", { name: "Open Bridge", exact: true }).click();
   await expect(page.getByRole("tabpanel", { name: "Play", exact: true })).toContainText("Not Acol or complete SAYC");
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Bridge course progress")).toContainText("6 / 7 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText("6 / 8 complete");
   await page.getByLabel("Continue learning").getByRole("button").click();
   await expect(page.getByRole("heading", { name: "Support partner's major", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "See example", exact: true }).click();
@@ -48,7 +48,7 @@ test("existing Bridge learners discover major support, reinforce a mistake and p
     await page.screenshot({ path: info.outputPath(`major-support-${index}.png`), fullPage: true });
     await next.click();
   }
-  await expect(page.getByRole("status")).toHaveText("Bridge learning path complete.");
+  await expect(page.getByRole("status")).toHaveText("Topic complete.");
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.learningEvidence.v1")!).skills["bridge-support"]))
     .toMatchObject({ total: 4, correct: 3, attempts: 1 });
   await page.reload();

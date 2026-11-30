@@ -13,6 +13,7 @@
     declarerSeat?: Seat;
     isDummyTurn?: boolean;
     isReviewing?: boolean;
+    winningCardId?: string;
     pendingBySeat?: Partial<Record<Seat, string>>;
     tableCards: TableCard[];
   };
@@ -25,6 +26,7 @@
     declarerSeat = "You",
     isDummyTurn = false,
     isReviewing = false,
+    winningCardId,
     pendingBySeat = {},
     tableCards
   }: Props = $props();
@@ -91,6 +93,8 @@
           </span>
         {/each}
       </div>
+    {:else if isReviewing && dummySeat !== "You"}
+      <span>No cards remaining.</span>
     {:else if dummySeat !== "You"}
       <div class="bridge-dummy-hidden" aria-label="Dummy hidden">Dummy appears after the opening lead.</div>
     {:else}
@@ -105,6 +109,7 @@
       seatLabels={bridgeTableSeatLabels}
       seatRoleLabels={bridgeTableRoleLabels}
       {tableCards}
+      {winningCardId}
     />
   </div>
 </section>

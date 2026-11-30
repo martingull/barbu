@@ -35,12 +35,27 @@ test("the default Standard American path completes ten topics on a compact scree
   expect(settingsGap).toBeGreaterThanOrEqual(12);
   expect(settingsGap).toBeLessThanOrEqual(20);
   await page.screenshot({ path: info.outputPath("american-learn-divider.png"), fullPage: true });
-  await expect(page.getByLabel("Bridge course progress")).toContainText("0 / 10 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText("0 / 11 complete");
   const definition = bridgeDefinitionFor(system), courses = bridgeCoursesFor(system);
   for (const [topicIndex, topic] of definition.learnSteps.entries()) {
     await page.locator(`[data-skill="${topic.id}"] .lesson-topic`).click();
+    if (topic.kind === "mini-hand") {
+      await expect(page.getByLabel("South Declarer hand", { exact: true }).locator("img")).toHaveCount(4);
+      for (const [i, pair] of [["2 D", "K D"], ["2 C", "Q C"], ["A D", "3 D"], ["K C", "2 H"]].entries()) {
+        for (const card of pair) {
+          await page.getByRole("button", { name: card, exact: true }).click();
+          await page.getByRole("button", { name: "Play card", exact: true }).click();
+        }
+        const next = page.getByRole("button", { name: i === 3 ? "Finish mini-hand" : "Next trick", exact: true });
+        await expect(next).toBeInViewport({ ratio: 1 });
+        await next.click();
+      }
+      await expect(page.getByRole("status")).toHaveText("Mini-hand complete.");
+      await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+      continue;
+    }
     await page.getByRole("button", { name: "See example", exact: true }).click();
-    await expect(page.getByLabel(courses[topicIndex].example.ariaLabel)).toBeVisible();
+    await expect(page.getByLabel(courses.find(course => course.pathStepId === topic.id)!.example.ariaLabel)).toBeVisible();
     await page.getByRole("button", { name: "Try cards", exact: true }).click();
     if (["dummy", "declarer", "defense"].includes(topic.action)) {
       for (const [i, step] of bridgeLearningSteps(topic.action as "dummy" | "declarer" | "defense").entries()) {
@@ -70,9 +85,9 @@ test("the default Standard American path completes ten topics on a compact scree
     await expect(page.getByRole("status")).toHaveText(topicIndex === definition.learnSteps.length - 1 ? "Bridge learning path complete." : "Topic complete.");
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   }
-  await expect(page.getByLabel("Bridge course progress")).toContainText("10 / 10 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText("11 / 11 complete");
   await page.getByRole("button", { name: "Acol Foundation", exact: true }).click();
-  await expect(page.getByLabel("Bridge course progress")).toContainText("4 / 9 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText("5 / 10 complete");
   expect(await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey)).toBe(saved);
   expect(errors).toEqual([]);
 });

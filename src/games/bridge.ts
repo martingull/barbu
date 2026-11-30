@@ -1,5 +1,5 @@
 import type { GameDefinition } from "./gameRegistry";
-import { createGameTableDefinition, gameRulesCopy } from "./tableFactory";
+import { createGameTableDefinition, gameRulesCopy, type LearnPathStep } from "./tableFactory";
 import { bridgeSystemAgreement, type BridgeBiddingSystemId } from "../domain/bridgeSystems";
 
 export type BridgeLearnPathAction = "contracts" | "bidding" | "responding" | "support" | "rebidding" | "stayman" | "transfers" | "declarer" | "dummy" | "defense";
@@ -10,7 +10,12 @@ export const bridgeBiddingSkillId = (id: string, system: BridgeBiddingSystemId) 
   system !== "barbu-natural" && ["bridge-bidding", "bridge-responding", "bridge-support", "bridge-rebidding", "bridge-stayman", "bridge-transfers"].includes(id)
     ? id.replace("bridge-", system === "acol-foundation" ? "bridge-acol-" : "bridge-american-") : id;
 
-export const bridgeDef: GameDefinition<BridgeLearnPathAction | BridgePracticeAction> = {
+export const bridgeEntryMiniHand = {
+  id: "bridge-save-entry", step: "Mini-hand", kind: "mini-hand", action: "save-entry",
+  title: "Save the entry to dummy", summary: "Set up a club winner, then use dummy's ace to get back and take it."
+} satisfies LearnPathStep;
+
+export const bridgeDef: GameDefinition<BridgeLearnPathAction | BridgePracticeAction | typeof bridgeEntryMiniHand.action> = {
   table: createGameTableDefinition({
     id: "bridge",
     title: "Bridge table",
@@ -95,6 +100,7 @@ export const bridgeDef: GameDefinition<BridgeLearnPathAction | BridgePracticeAct
       summary: "The declarer plays both their own hand and their partner's exposed hand.",
       action: "declarer"
     },
+    bridgeEntryMiniHand,
     {
       id: "bridge-defense",
       step: "Partnership",

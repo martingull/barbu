@@ -258,13 +258,13 @@ const courses: CourseContent[] = [
   }
 ];
 
-export const bridgeCourses = bridgeDef.learnSteps.map(step => courses.find(course => course.pathStepId === step.id)!);
+export const bridgeCourses = bridgeDef.learnSteps.filter(step => step.kind !== "mini-hand").map(step => courses.find(course => course.pathStepId === step.id)!);
 
 export function bridgeCoursesFor(system: BridgeBiddingSystemId = defaultBridgeSystem): CourseContent[] {
   if (system === "barbu-natural") return bridgeCourses;
   const principles = system === "acol-foundation" ? acolPrinciples : americanPrinciples;
   const profile = bridgeBiddingSystems[system];
-  return bridgeDefinitionFor(system).learnSteps.map(step => {
+  return bridgeDefinitionFor(system).learnSteps.filter(step => step.kind !== "mini-hand").map(step => {
     const topic = step.action;
     if (!(topic in principles)) return bridgeCourses.find(course => course.pathStepId === step.id)!;
     const principle = principles[topic as keyof typeof principles];

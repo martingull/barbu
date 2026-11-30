@@ -6,7 +6,7 @@ import { bridgeChoiceSteps, bridgeLearningSteps, type BridgeChoiceTopic } from "
 const cardTopics = ["dummy", "declarer", "defense"] as const;
 function validate(action: string, position: number, system: BridgeBiddingSystemId) {
   const topic = bridgeDefinitionFor(system).learnSteps.find(step => step.action === action);
-  if (!topic || !Number.isInteger(position) || position < 0 || position >= 3)
+  if (!topic || topic.kind === "mini-hand" || !Number.isInteger(position) || position < 0 || position >= 3)
     throw Error("This Bridge review position could not be loaded.");
   return topic;
 }
@@ -19,7 +19,7 @@ export function bridgeChoiceReviewStep(action: string, position: number, system:
 }
 export function bridgeReviewAdapterFor(system: BridgeBiddingSystemId): LearningReviewAdapter {
   return {
-    positions: Object.fromEntries(bridgeDefinitionFor(system).learnSteps.map(step => [step.action, 3])),
+    positions: Object.fromEntries(bridgeDefinitionFor(system).learnSteps.filter(step => step.kind !== "mini-hand").map(step => [step.action, 3])),
     load(decision, seed) {
       const topic = validate(decision.action, decision.position, system);
       if (topic.id !== decision.skillId) throw Error("This Bridge review uses different bidding agreements.");

@@ -14,7 +14,7 @@ test("completed Bridge learners discover and finish the new bidding lesson witho
   await page.goto("/");
   await page.getByRole("button", { name: "Open Bridge", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Bridge course progress")).toContainText("6 / 7 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText("6 / 8 complete");
   await page.getByLabel("Continue learning").getByRole("button").click();
   await expect(page.getByRole("heading", { name: "Respond to 1NT", exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath("responding-concept.png"), fullPage: true });
@@ -42,7 +42,7 @@ test("completed Bridge learners discover and finish the new bidding lesson witho
     await page.screenshot({ path: info.outputPath(`responding-${index}-feedback.png`), fullPage: true });
     await next.click();
   }
-  await expect(page.getByRole("status")).toHaveText("Bridge learning path complete.");
+  await expect(page.getByRole("status")).toHaveText("Topic complete.");
   await page.reload();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.courseProgress.v1")!))).toMatchObject({ ...prior, "bridge-responding": true });
   expect(errors).toEqual([]);
