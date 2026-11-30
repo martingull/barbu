@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { heartsLearningPass, heartsLearningRecap, heartsLearningTrick, heartsLearningSelection, heartsLearningRecommendation } from "../../src/domain/heartsLearning";
+import { heartsAvoidanceExample, heartsLearningPass, heartsLearningRecap, heartsLearningTrick, heartsLearningSelection, heartsLearningRecommendation, type HeartsLearningPosition } from "../../src/domain/heartsLearning";
+import { createHeartsGuidedSession, transitionHeartsGuidedSession } from "../../src/domain/heartsGuidedSession";
 import { heartsGuidance, heartsGuidedReview, heartsPassGuidance, heartsGuidedRecommendation } from "../../src/features/hearts/heartsGuidance";
 import { heartsHandEngine } from "../../src/domain/handEngine";
 import { heartsLessonTakeaway } from "../../src/lessons/hearts/takeaways";
@@ -34,6 +35,52 @@ test("clean wins and unavoidable penalties are facts, not tactical mistakes", ()
   const points = heartsGuidedReview(trick(["3H", "6H", "AH", "KH"]))!;
   expect(points.scoring).toBe("4 hearts = 4 points for You.");
   expect(JSON.stringify(points)).not.toMatch(/mistake|risky|should have|bad/i);
+});
+
+test("a guided revisit names a legal losing alternative only for a settled trick comparison", () => {
+  const completed = trick(["9C", "QS", "4C", "KC"], ["Tutor", "Right", "Left", "You"]);
+  const hand = [...completed.cards.slice(3).map(play => play.card), ...trick(["2C", "5H"]).cards.map(play => play.card)];
+  const position: HeartsLearningPosition = {
+    playerHand: hand, currentTrick: completed.cards.slice(0, 3), legalCardIds: ["KC", "2C"], trickNumber: 7,
+    completedTricks: [trick(["AD", "2D", "6H", "3D"]), trick(["AS", "2S", "7H", "3S"], ["Right", "You", "Left", "Tutor"])]
+  };
+  const example = heartsAvoidanceExample(position, "KC");
+  expect(example).toMatchObject({ action: "queen", trickNumber: 7, points: 13, played: { id: "KC" }, alternative: { id: "2C" } });
+  expect(heartsGuidedRecommendation([completed], example)).toEqual({
+    action: "queen", summary: "On trick 7, K♣ took 13 points. Playing 2♣ instead would have lost the trick."
+  });
+  const heartTrick = trick(["9H", "7H", "8H", "AH"], ["Tutor", "Right", "Left", "You"]);
+  expect(heartsAvoidanceExample({ ...position, currentTrick: heartTrick.cards.slice(0, 3),
+    playerHand: [heartTrick.cards[3].card, hand[2]], legalCardIds: ["AH", "5H"] }, "AH"))
+    .toMatchObject({ action: "avoid", points: 4, alternative: { id: "5H" } });
+  for (const incomplete of [
+    { ...position, currentTrick: position.currentTrick.slice(0, 2) },
+    { ...position, completedTricks: position.completedTricks.slice(0, 1) },
+    { ...position, legalCardIds: ["KC"] },
+    { ...position, currentTrick: trick(["9C", "10C", "4C", "KC"]).cards.slice(0, 3) }
+  ]) expect(heartsAvoidanceExample(incomplete, "KC")).toBeNull();
+  expect(heartsAvoidanceExample(position, "5H")).toBeNull();
+  expect(heartsAvoidanceExample(position, "2C")).toBeNull();
+});
+
+test("guided sessions record only a played comparison and replay the same deal without it", () => {
+  let state = createHeartsGuidedSession(23);
+  for (const card of state.session.fullHand.playerHand.slice(0, 3))
+    state = transitionHeartsGuidedSession(state, { type: "select-pass", cardId: card.id });
+  state = transitionHeartsGuidedSession(state, { type: "pass" });
+  const firstHand = state.session.fullHand;
+  for (let i = 0; i < 13; i++) {
+    const hand = state.session.fullHand;
+    const target = hand.legalCardIds.find(id => heartsAvoidanceExample(hand, id));
+    expect(transitionHeartsGuidedSession(state, { type: "play-card", cardId: "unknown" })).toBe(state);
+    state = transitionHeartsGuidedSession(state, { type: "play-card", cardId: target ?? hand.legalCardIds[0] });
+    if (i < 12) state = transitionHeartsGuidedSession(state, { type: "next-trick" });
+  }
+  expect(state.session.fullHand.status).toBe("complete");
+  expect(state.example).toMatchObject({ action: "avoid", trickNumber: 11, played: { id: "JH" }, alternative: { id: "5H" } });
+  const replay = transitionHeartsGuidedSession(state, { type: "replay" });
+  expect(replay.example).toBeNull();
+  expect(replay.session.fullHand).toEqual(firstHand);
 });
 
 test("review handles every winning seat and final-trick wording", () => {
@@ -140,12 +187,15 @@ test("post-trick explanations connect the choice to points without inventing an 
 test("recommendations refer to public hand events, not a mastery or mistake verdict", () => {
   const queen = trick(["3S", "4S", "AS", "QS"]);
   expect(heartsLearningRecommendation([queen])).toBe("queen");
-  expect(heartsGuidedRecommendation([queen]).summary).toContain("does not by itself mean you played badly");
+  expect(heartsGuidedRecommendation([queen])?.summary).toContain("does not by itself mean you played badly");
   expect(heartsLearningRecommendation([trick(["3H", "4H", "AH", "KH"])])).toBe("avoid");
-  expect(heartsLearningRecommendation([trick(["2C", "KC", "3D", "AC"])])).toBe("object");
-  expect(heartsLearningRecommendation([trick(["2C", "KC", "AC", "4C"])])).toBe("score");
+  expect(heartsLearningRecommendation([trick(["2C", "KC", "3D", "AC"])])).toBeNull();
+  expect(heartsLearningRecommendation([trick(["2C", "KC", "AC", "4C"])])).toBeNull();
+  expect(heartsGuidedRecommendation([trick(["9C", "QS", "AH", "KC"])])).toBeUndefined();
   const moon = [queen, trick(["2H", "3H", "AH", "4H"]), trick(["5H", "6H", "KH", "7H"]),
     trick(["8H", "9H", "QH", "10H"]), trick(["2C", "3C", "AC", "JH"])];
   expect(heartsLearningRecommendation(moon)).toBe("moon");
-  expect(heartsLearningRecommendation([])).toBe("score");
+  const opponentMoon = moon.map(({ cards }) => trick(cards.map(play => play.card.id), ["Tutor", "Right", "Left", "You"]));
+  expect(heartsLearningRecommendation(opponentMoon)).toBe("moon");
+  expect(heartsLearningRecommendation([])).toBeNull();
 });

@@ -22,9 +22,10 @@
   import { planLearningReview, type ReviewDecision } from "../domain/learningReview";
   import type { LearningReviewAdapter } from "../lessons/learningReview";
   import LearningReview from "./LearningReview.svelte";
+  import type { GuidedHandRecommendation } from "../presentation/guidedLearning";
 
   let { definition, gameName, tab, onTab, play, customExercise, loadExercise, exerciseTitle, drillTitle, drillEyebrow, seatLabels = {}, resultMessage,
-    entry, onEntryConsumed, onIntroductionComplete, onGuidedPlay, introductionRecommendation, resources, lessonEntries = [], customExample: renderExample, drillTableFor, drillTopic, compareCards, courses = defaultCourses, settings,
+    entry, onEntryConsumed, onIntroductionComplete, onGuidedPlay, guidedPractice, introductionRecommendation, resources, lessonEntries = [], customExample: renderExample, drillTableFor, drillTopic, compareCards, courses = defaultCourses, settings,
     completedSteps, learningEvidence = {}, nextSeed, onBack, onReference, onCompleteStep, onResetSteps, onExerciseComplete, onReviewComplete, onSurfaceChange, reviewAdapter }: FeatureServices & {
     definition: GameDefinition; gameName: string; tab: TableTabId; onTab: (tab: TableTabId) => void;
     play?: Snippet; customExercise?: Snippet<[CustomExerciseContext]>;
@@ -36,6 +37,7 @@
     onEntryConsumed?: () => void;
     onIntroductionComplete?: () => void;
     onGuidedPlay?: () => void;
+    guidedPractice?: GuidedHandRecommendation;
     introductionRecommendation?: { title: string; summary: string; label: string; onOpen: () => void };
     resources?: Array<{ id: string; title: string; summary: string; onClick: () => void }>;
     lessonEntries?: Array<{ id: string; contract: string; title: string }>;
@@ -268,7 +270,7 @@
   <GameTableShell table={definition.table} {activeTab} {onBack} onTabSelect={onTab}>
     {#if settings}{@render settings()}{/if}
     {#if activeTab === "learn"}
-      <LearnPanel table={definition.table} steps={definition.learnSteps} {completedSteps} {learningEvidence} {completedCount} {nextStep} {guidedHand}
+      <LearnPanel table={definition.table} steps={definition.learnSteps} {completedSteps} {learningEvidence} {completedCount} {nextStep} {guidedHand} {guidedPractice}
         review={suggestedReview.length ? { count: suggestedReview.length, titles: [...new Set(suggestedReview.map(decision => decision.title))], onStart: startReview } : undefined}
         actions={resources ?? [{ id: "reference", title: definition.table.learn.referenceTitle, summary: definition.table.learn.referenceSummary, onClick: onReference }]}
         {lessonEntries}

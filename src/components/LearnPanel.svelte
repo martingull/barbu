@@ -2,6 +2,8 @@
   import { tableTabsFor, type GameTableDefinition, type LearnPathStep, type PracticeGroup } from "../games/tableFactory";
   import LearningCoach from "./LearningCoach.svelte";
   import GuidedHandEntry from "./GuidedHandEntry.svelte";
+  import GuidedPracticeLink from "./GuidedPracticeLink.svelte";
+  import type { GuidedHandRecommendation } from "../presentation/guidedLearning";
   import { learningGuide } from "../presentation/learningCharacters";
   import { needsLearningReview, type LearningEvidence } from "../domain/learningEvidence";
   import { formatCardText } from "../presentation/cardDisplay";
@@ -21,6 +23,7 @@
     onStepRead?: (step: LearnPathStep) => void;
     onReset: () => void;
     guidedHand?: { gameName: string; goal?: string; onStart: () => void };
+    guidedPractice?: GuidedHandRecommendation;
     groups: PracticeGroup[];
     exerciseActions: Record<string, () => void>;
     lessonEntries?: Array<{ id: string; contract: string; title: string }>;
@@ -28,7 +31,7 @@
   };
 
   let { table, steps, completedSteps, learningEvidence = {}, completedCount, nextStep, actions = [], onStepSelect, onStepPractice, onStepRead, onReset, guidedHand,
-    groups, exerciseActions, lessonEntries = [], review }: Props = $props();
+    groups, exerciseActions, lessonEntries = [], review, guidedPractice }: Props = $props();
   let firstStep = $derived(steps.find(step => step.action !== "planned"));
   let orderedActions = $derived([...actions].sort((a, b) => Number(b.id === "reference") - Number(a.id === "reference")));
   let exercises = $derived(groups.flatMap(group => group.entries ?? []));
@@ -74,6 +77,7 @@
     </div>
   {/if}
 
+  {#if guidedPractice}<GuidedPracticeLink recommendation={guidedPractice} inLearn />{/if}
   {#if guidedHand}<GuidedHandEntry {...guidedHand} />{/if}
 
   <section class="learn-section" aria-label="Choose a topic">

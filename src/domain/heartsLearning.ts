@@ -30,6 +30,23 @@ export function heartsLearningSelection(position: HeartsLearningPosition, select
   };
 }
 
+// Compare only this trick, when the last card decides it and no moon is possible.
+export function heartsAvoidanceExample(position: HeartsLearningPosition, selectedId: string) {
+  if (position.currentTrick.length !== 3 || position.currentTrick.some(play => play.seat === "You")) return null;
+  const selected = heartsLearningSelection(position, selectedId);
+  if (!selected || selected.winner.seat !== "You" || !selected.points) return null;
+  const scorers = new Set(position.completedTricks.filter(trick => trick.penalty > 0).map(trick => trick.winner));
+  if (scorers.size < 2) return null;
+  const alternative = position.playerHand.find(card => {
+    const play = heartsLearningSelection(position, card.id);
+    return play && play.winner.seat !== "You";
+  });
+  if (!alternative) return null;
+  const queen = selected.card.id === "QS" || position.currentTrick.some(play => play.card.id === "QS");
+  return { action: queen ? "queen" as const : "avoid" as const, trickNumber: position.trickNumber,
+    played: selected.card, alternative, points: selected.points };
+}
+
 // Short teaching positions use the same legality and scoring as a full hand.
 export function heartsLearningDecision(table: TableCard[], hand: Card[], card: Card, identify = false) {
   const legal = identify || legalHeartsCards(hand, table[0]?.card.suit, false, true).some(item => item.id === card.id);
@@ -78,6 +95,5 @@ export function heartsLearningRecommendation(tricks: readonly CompletedHandTrick
   if (scoring.reduce((sum, fact) => sum + fact.points, 0) === 26 && new Set(scoring.map(fact => fact.winner.seat)).size === 1) return "moon";
   if (facts.some(fact => fact.queen && fact.winner.seat === "You")) return "queen";
   if (facts.some(fact => fact.hearts > 0 && fact.winner.seat === "You")) return "avoid";
-  if (facts.some(fact => !fact.followedSuit)) return "object";
-  return "score";
+  return null;
 }

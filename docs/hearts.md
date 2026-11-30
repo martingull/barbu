@@ -58,6 +58,18 @@ win as a tactical error. The final trick remains available in the hand result.
 Review facts come from `domain/heartsLearning.ts` using the shared winner and point
 rules; display copy stays in `features/hearts/heartsGuidance.ts`.
 
+When the player acts last, a completed guided hand can recommend a targeted
+exercise if the player took points but had a legal losing card. Two different
+seats must already have taken points so this comparison does not mistake a
+possible moon attempt or defense for an avoidance lesson. The guided session
+keeps one example from the actual decision, preferring a queen penalty. The recap
+links directly to the matching exercise; returning to Learn first shows the same
+link during the current table visit. Forced plays and uncertain alternatives use
+the usual recap suggestions instead. A zero-penalty result offers independent
+play without a lesson recommendation. Shooting the moon still gets its own
+explanation and exercise, even if the learner did not win a trick. The guided hand does not change lesson
+progress, personalised review evidence, or the saved match.
+
 The extra opening exercise is labelled "Opening trick rules". Its three goals
 are following clubs, leaving the next lead to another player, and choosing a legal
 non-penalty discard when void. Only the second is a tactical preference. A legal

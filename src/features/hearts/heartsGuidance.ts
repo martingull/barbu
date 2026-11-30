@@ -2,7 +2,7 @@ import type { Card, CompletedHandTrick, FullHandState } from "../../domain/types
 import { formatCardLabel, formatCardList } from "../../presentation/cardDisplay";
 import { scoreSeatLabel } from "../../presentation/scorePresentation";
 import { heartsHaveBeenBroken, heartsPoints } from "../../domain/heartsRules";
-import { heartsLearningPass, heartsLearningSelection, heartsLearningTrick, heartsLearningRecommendation, type HeartsLearningPosition } from "../../domain/heartsLearning";
+import { heartsLearningPass, heartsLearningSelection, heartsLearningTrick, heartsLearningRecommendation, type heartsAvoidanceExample, type HeartsLearningPosition } from "../../domain/heartsLearning";
 
 const suits = { C: "clubs", D: "diamonds", H: "hearts", S: "spades" };
 
@@ -67,14 +67,14 @@ export function heartsPassGuidance(hand: readonly Card[], selectedIds: readonly 
   return { selection, explanation: details.join(" "), reminder: "Incoming cards can change this plan. There is no single forced pass." };
 }
 
-export function heartsGuidedRecommendation(tricks: readonly CompletedHandTrick[]) {
+export function heartsGuidedRecommendation(tricks: readonly CompletedHandTrick[], example?: ReturnType<typeof heartsAvoidanceExample>) {
+  if (example) return { action: example.action, summary: `On trick ${example.trickNumber}, ${formatCardLabel(example.played)} took ${example.points} ${example.points === 1 ? "point" : "points"}. Playing ${formatCardLabel(example.alternative)} instead would have lost the trick.` };
   const action = heartsLearningRecommendation(tricks);
+  if (!action) return undefined;
   const summaries = {
     queen: "You collected Q♠ in this hand. Try a short queen-danger exercise to explore who must take it; collecting it does not by itself mean you played badly.",
     moon: "One player collected all 26 points. Explore when taking a penalty trick can prevent a shoot-the-moon result.",
-    avoid: "You collected heart points in this hand. Try comparing a winning card with a lower legal card, when one is available.",
-    object: "You played off-suit in this hand. Practise recognising when a discard cannot win and where its points go.",
-    score: "Practise adding the hearts and Q♠ in a trick, then connect that total to the winning player."
+    avoid: "You collected heart points in this hand. Try comparing a winning card with a lower legal card, when one is available."
   };
   return { action, summary: summaries[action] };
 }
@@ -92,7 +92,7 @@ export function heartsGuidedReview(trick: CompletedHandTrick, final = false) {
     ? points ? "Winning the trick brought its points to you." : "Winning a point-free trick gives you the next lead without a penalty."
     : `The lead passed to ${name}.`}`
     : followedSuit ? `Your ${formatCardLabel(player.card)} followed suit${winner.seat === "You" ? " and won" : " without winning"}. ${winner.seat === "You"
-      ? points ? "Winning the led suit also meant collecting the penalty cards. This does not tell us whether a lower losing card was available." : "You took the lead without taking penalty points."
+      ? points ? "Winning the led suit also meant collecting the penalty cards." : "You took the lead without taking penalty points."
       : `It finished below ${formatCardLabel(winner.card)}, leaving ${points ? "the points and " : ""}the next lead with ${name}.`}`
       : `Your ${formatCardLabel(player.card)} was off-suit, so it could not win. ${heartsPoints(player.card)
         ? `Its ${heartsPoints(player.card)} point${heartsPoints(player.card) === 1 ? "" : "s"} went to ${name}, not you.`

@@ -1,7 +1,7 @@
 import { writable } from "svelte/store";
 import type { LearningEntry } from "./featureServices";
 import type { LearnPathStep } from "../games/tableFactory";
-import type { GuidedHandRecommendation } from "../presentation/guidedLearning";
+import type { GuidedHandRecommendation, GuidedLessonSuggestion } from "../presentation/guidedLearning";
 
 export function createGuidedLearningNavigation(nextSeed: () => number, onTable: (tab: "learn" | "play") => void) {
   const store = writable<{ seed: number | null; entry?: LearningEntry }>({ seed: null });
@@ -15,7 +15,7 @@ export function createGuidedLearningNavigation(nextSeed: () => number, onTable: 
     consumeEntry: () => store.update(state => ({ ...state, entry: undefined })) };
 }
 
-export function guidedLessonRecommendation(steps: readonly LearnPathStep[], suggestion: { action: string; summary: string },
+export function guidedLessonRecommendation(steps: readonly LearnPathStep[], suggestion: GuidedLessonSuggestion,
   onLesson?: (action: string) => void): GuidedHandRecommendation | undefined {
   const step = steps.find(step => (step.exerciseAction ?? step.action) === suggestion.action || step.lessonId === suggestion.action);
   return step && onLesson ? { label: `Practise ${step.title}`, summary: suggestion.summary,

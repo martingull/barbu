@@ -5,6 +5,7 @@
   import GameResult from "../../components/GameResult.svelte";
   import HeartsGuidedRecap from "./HeartsGuidedRecap.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
+  import GuidedPracticeLink from "../../components/GuidedPracticeLink.svelte";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import { heartsGuidance, heartsGuidedReview } from "./heartsGuidance";
   import { heartsSessionSettlement, heartsMoonShooter, heartsScoredSeatPenalties, heartsMatchTarget, type HeartsSession } from "../../domain/heartsSession";
@@ -12,12 +13,13 @@
   import { heartsDef } from "../../games/hearts";
   import { scoreSeats, scoreSeatLabel, scoreSeatRunLabel, formatOrdinal, seatTricksWonForTricks } from "../../presentation/scorePresentation";
   import { heartsScorecardStandings, heartsResultCopy, heartsPlayerHandResult, heartsHandResultLabel, heartsTrickFeedback, heartsMoonResultText } from "./heartsPresentation";
-  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, recommendation }: {
+  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, recommendation, prioritisePractice = false }: {
     guided?: boolean;
     session: HeartsSession; selectedCardId: string; error: string; dealing: boolean;
     onBack: () => void; onSelect: (id: string) => void; onPlay: () => void;
     onNextTrick: () => void; onNextHand: () => void; onReplay: () => void;
     recommendation?: GuidedHandRecommendation;
+    prioritisePractice?: boolean;
   } = $props();
   const heartsScorecardMeta = heartsDef.table.scorecard;
   let hand = $derived(session.fullHand);
@@ -34,9 +36,11 @@
   let heartsPlayerPlaceLabel = $derived(formatOrdinal(heartsStandings.find(item => item.seat === "You")?.rank ?? 1));
   let raw = $derived(seatPenaltiesForTricks(hand.completedTricks));
   let moonShooter = $derived(heartsMoonShooter(raw));
-  let guidedSummary = $derived(`All 13 tricks are played. ${moonShooter ? heartsMoonResultText(moonShooter) : "Lowest score wins. Each heart counts 1; Q♠ counts 13."} Your saved match is unchanged.`);
   let heartsCurrentScoredSeatPenalties = $derived(heartsScoredSeatPenalties(raw));
   let fullHandSeatTrickCounts = $derived(seatTricksWonForTricks(hand.completedTricks));
+  let guidedSummary = $derived(`${moonShooter ? heartsMoonResultText(moonShooter)
+    : raw.You === 0 ? fullHandSeatTrickCounts.You === 0 ? "You took no tricks and scored 0 penalty points." : "You finished with 0 penalty points."
+    : "Each heart counts 1 point; Q♠ counts 13. Lowest score wins."} Your saved match is unchanged.`);
   let results = $derived(settlement.result ? [...session.results, settlement.result] : session.results);
   let heartsVisibleHandCount = $derived(results.length);
   let heartsMatchIsComplete = $derived(settlement.complete);
@@ -103,7 +107,10 @@
   {#snippet panel()}
     {#if complete}
       <GameResult game="Hearts" completion={settlement.complete ? "match" : null} title={guided ? "Guided hand complete" : heartsResult.heading} summary={guided ? guidedSummary : heartsResult.summary} />
-      {#if guided}<HeartsGuidedRecap tricks={hand.completedTricks} />{/if}
+      {#if guided}
+        {#if prioritisePractice && recommendation}<GuidedPracticeLink {recommendation} primary />{/if}
+        <HeartsGuidedRecap tricks={hand.completedTricks} />
+      {/if}
       <div class="hearts-result-stack" aria-label="Hearts hand score">
         {#if !guided}{@render heartsScorecard("Hearts final scorecard")}{/if}
         <div class="hearts-hand-breakdown" aria-label="This hand breakdown">
@@ -162,7 +169,7 @@
     {/if}
     {#if error && (review || complete)}<p class="outcome warning">{error}</p>{/if}
     {#if guided && complete}
-      <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNextHand} />
+      <GuidedHandActions {onReplay} {onBack} recommendation={prioritisePractice ? undefined : recommendation} onIndependentPlay={onNextHand} />
     {:else}
     <div class="action-row">
       <button class="secondary-action" onclick={onBack} type="button">Table</button>

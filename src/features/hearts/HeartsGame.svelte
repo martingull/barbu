@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { createGuidedLearningNavigation } from "../guidedHandFeature";
+  import { createGuidedLearningNavigation, guidedLessonRecommendation } from "../guidedHandFeature";
+  import type { GuidedLessonSuggestion } from "../../presentation/guidedLearning";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
   import HeartsPassing from "./HeartsPassing.svelte";
@@ -24,6 +25,17 @@
   const guided = untrack(() => createGuidedLearningNavigation(() => services.nextSeed(), tab => {
     learningFixed = false; feature.openTable(tab);
   }));
+  let practice = $state<GuidedLessonSuggestion>();
+  let guidedPractice = $derived(practice ? guidedLessonRecommendation(heartsDef.learnSteps, practice, openGuidedLesson) : undefined);
+  function leaveGuided(destination: "learn" | "play", suggestion?: GuidedLessonSuggestion) {
+    if (suggestion) practice = suggestion;
+    if (destination === "learn") guided.back();
+    else guided.play();
+  }
+  function openGuidedLesson(action: string) {
+    if (practice?.action === action) practice = undefined;
+    guided.lesson(action);
+  }
   $effect(() => { services.onSurfaceChange($guided.seed !== null || $feature.view === "hand" || learningFixed); });
   function consumeEntry() {
     if ($guided.entry) guided.consumeEntry();
@@ -46,7 +58,8 @@
 </script>
 
 {#if $guided.seed !== null}
-  <HeartsGuidedHand seed={$guided.seed} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
+  <HeartsGuidedHand seed={$guided.seed} onBack={suggestion => leaveGuided("learn", suggestion)}
+    onIndependentPlay={suggestion => leaveGuided("play", suggestion)} onLesson={openGuidedLesson} />
 {:else if $feature.view === "hand" && $feature.session}
   {#if $feature.session.phase === "passing"}
     <HeartsPassing session={$feature.session} error={$feature.error} onBack={() => feature.openTable()}
@@ -59,7 +72,7 @@
 {:else}
   <GameLearning {...services} definition={heartsDef} gameName="Hearts" tab={$feature.tab}
     reviewAdapter={heartsReviewAdapter}
-    onGuidedPlay={guided.start}
+    onGuidedPlay={guided.start} {guidedPractice}
     entry={$guided.entry ?? initialEntry} onEntryConsumed={consumeEntry}
     onIntroductionComplete={() => services.onCompleteStep(heartsIntroduction.id)}
     introductionRecommendation={onExploreBarbu ? { ...heartsIntroduction.recommendation, onOpen: onExploreBarbu } : undefined}

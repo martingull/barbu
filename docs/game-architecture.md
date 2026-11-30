@@ -88,7 +88,9 @@ describes the retained cards and possible suit gaps before unknown incoming card
 not a forced answer. The hand recap offers one related lesson through the shared
 `GuidedHandActions` recommendation slot. Following that link opens the normal
 Learn exercise; the guided hand itself awards no lesson credit, records no review
-evidence, and never changes the saved match.
+evidence, and never changes the saved match. Hearts can prefer a concrete
+last-seat card comparison and surface the same link in Learn during the current
+table visit. It does not add evidence to **Practise what you missed**.
 Gin Rummy, Whist and Spades use that same recommendation slot and
 `createGuidedLearningNavigation` to open a registered Learn exercise without
 awarding credit for the guided hand. Hearts also uses this navigation helper;
@@ -585,7 +587,7 @@ the lifecycle or add a second rules engine. Do not expose a guided entry for a n
 game until its adapter is implemented. The short topic-review adapter is separate
 from this guided-hand lifecycle. Full hands do not record mistake evidence or
 generate adaptive reviews; guided recap links select related lessons from public
-events, not a claim that the learner made a tactical mistake.
+events or a verifiable comparison within one trick, not a judgment of the whole hand.
 
 `HeartsGuidedHand` offers an optional unsaved 13-trick hand after the introduction
 and from Learn. It composes the existing passing/hand views and normal
