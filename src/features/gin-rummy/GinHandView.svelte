@@ -15,8 +15,8 @@
   import { ginComplete, ginDiscardLayout, ginScoreBreakdown, type GinSession, type GinAction } from "../../domain/ginRummySession";
   import { ginRulesFor } from "../../domain/ginRummyRules";
   import { ginProfileNames } from "../../presentation/ginRummyDisplay";
-  import { formatCardList, formatCardText } from "../../presentation/cardDisplay";
-  import { formatRummyMeld } from "../../presentation/rummyDisplay";
+  import { formatCardText } from "../../presentation/cardDisplay";
+  import { compareGinCardsForDisplay, formatGinCardList, formatRummyMeld } from "../../presentation/rummyDisplay";
 
   let { session, selectedCardId, error, guided, miniHand, onContinue, onSelect, onAction, onBack, onNext, onReplay, onNew, recommendation }: {
     guided?: GinGuidedSession; onContinue?: () => void;
@@ -117,8 +117,8 @@
         <section class="meld-review" aria-label={`${player === 0 ? "Your" : "Barbu's"} melds`}>
           <h2>{player === 0 ? "You" : "Barbu"}: {final.points} deadwood</h2>
           {#each final.melds as meld}<p>{meld.kind === "set" ? "Set" : "Run"}: {formatRummyMeld(meld)}</p>{/each}
-          {#each final.layoffs as layoff}<p>Laid off: {formatCardList(layoff.cards)}</p>{/each}
-          <p>Deadwood: {final.deadwood.length ? formatCardList(final.deadwood) : "None"}</p>
+          {#each final.layoffs as layoff}<p>Laid off: {formatGinCardList(layoff.cards)}</p>{/each}
+          <p>Deadwood: {final.deadwood.length ? formatGinCardList(final.deadwood) : "None"}</p>
         </section>
       {/each}
       {#if guided && onReplay && onNext}
@@ -144,7 +144,7 @@
         <span>{layout.melds.length ? layout.melds.map(formatRummyMeld).join(" / ") : "No complete melds yet"}</span>
       </div>
       {/if}
-      <CardChoiceHand cards={hand.hands[0]} ariaLabel="Your Gin Rummy hand" className="hand full-hand-cards"
+      <CardChoiceHand cards={hand.hands[0]} compareCards={compareGinCardsForDisplay} ariaLabel="Your Gin Rummy hand" className="hand full-hand-cards"
         readonly={reviewing}
         cardClassName="card hand-card full-hand-card" onSelect={card => onSelect(card.id)} isPressed={card => card.id === selectedCardId}
         getCardClasses={card => ({ legal: card.id !== hand.blockedDiscard, illegal: card.id === hand.blockedDiscard, selected: card.id === selectedCardId })} />

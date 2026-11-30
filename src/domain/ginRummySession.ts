@@ -100,7 +100,8 @@ export function transitionGinSession(session: GinSession, action: GinAction): Gi
     hand.known[player] = hand.known[player].filter(c => c.id !== card.id);
     hand.discards.push(card);
     hand.blockedDiscard = "";
-    hand.message = `${name} discarded ${card.label}.`;
+    hand.message = player === 0 ? `You discarded ${card.label}.`
+      : `Barbu ${session.hand.blockedDiscard ? `took ${session.hand.blockedDiscard}` : "drew from stock"} and discarded ${card.label}.`;
     if (action.knock) hand.result = scoreGinHand(hand.hands, player, session.settings);
     else if (hand.stock.length <= 2) hand.result = { kind: "draw", winner: null, knocker: null, points: 0,
       layouts: [bestMeldLayout(hand.hands[0]), bestMeldLayout(hand.hands[1])] };

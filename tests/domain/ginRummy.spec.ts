@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { shuffledDeck, standardDeck } from "../../src/domain/deck";
 import { bestMeldLayout, deadwoodPoints, rummyMelds } from "../../src/domain/rummyMelds";
 import { createGinSession, ginComplete, ginFinalScores, ginScoreBreakdown, replayGinHand, scoreGinHand, transitionGinSession, type GinSession } from "../../src/domain/ginRummySession";
-import { formatRummyMeld } from "../../src/presentation/rummyDisplay";
+import { formatGinCardList, formatRummyMeld } from "../../src/presentation/rummyDisplay";
 import { formatCardList } from "../../src/presentation/cardDisplay";
 import { advanceGinOpponent, chooseGinAction, ginObservation } from "../../src/domain/ginRummyPolicy";
 import { createGinSaveStore, normalizeGinSave, restoreGinSession, saveGinSession } from "../../src/persistence/ginRummySave";
@@ -103,6 +103,34 @@ test("opponent observation excludes hidden cards and stock order", () => {
   expect(Object.keys(ginObservation(original))).not.toContain("stock");
 });
 
+test("Barbu's turn reports the public pickup or stock source, including after restore", () => {
+  for (const source of ["discard", "stock"] as const) {
+    let s = createGinSession(2); // Barbu has the opening offer.
+    if (source === "stock") {
+      s = transitionGinSession(transitionGinSession(s, { type: "pass" }), { type: "pass" });
+    }
+    const upcard = s.hand.discards[0];
+    const discard = s.hand.hands[1][0];
+    s = transitionGinSession(s, { type: "draw", source });
+    s = transitionGinSession(s, { type: "discard", cardId: discard.id });
+    const expected = `Barbu ${source === "stock" ? "drew from stock" : `took ${upcard.id}`} and discarded ${discard.id}.`;
+    expect(s.hand.message).toBe(expected);
+    expect(restoreGinSession(saveGinSession(s, "2026-11-30T12:00:00Z")).hand.message).toBe(expected);
+  }
+});
+
+test("a marginal knock depends on the agreement, stock count and match score; gin never waits", () => {
+  const position = { ...ginObservation(createGinSession(8)), phase: "discard" as const, stockCount: 12,
+    hand: ginCards("3C 4C 5C 7D 7H 7S 9H 10H JH 9D KC") };
+  const classic = chooseGinAction(position);
+  expect(classic).toEqual({ type: "discard", cardId: "KC", knock: true });
+  expect(chooseGinAction({ ...position, opponentScore: 93 })).toEqual({ ...classic, knock: false });
+  const american = { ...position, settings: { profile: "american" as const } };
+  expect(chooseGinAction(american)).toEqual({ ...classic, knock: false });
+  expect(chooseGinAction({ ...american, stockCount: 29 })).toEqual(classic);
+  expect(chooseGinAction({ ...american, stockCount: 2, opponentScore: 99, hand: [...gin(), ...ginCards("KC")] })).toEqual(classic);
+});
+
 test("complete matches settle once, rotate dealer, replay and restore exactly", () => {
   for (const seed of [1, 2, 3]) {
     let session = createGinSession(seed), turns = 0;
@@ -165,6 +193,7 @@ test("phone result separates the 100-point race from final bonuses", () => {
 });
 
 test("rummy runs display ace low without changing shared card ordering", () => {
+  expect(formatGinCardList(ginCards("KC AH 2H AS KS AC 2S"))).toBe("A♠, 2♠, K♠, A♥, 2♥, A♣, K♣");
   const cards = ginCards("2D 3D AD"), original = [...cards];
   expect(formatRummyMeld({ kind: "run", cards })).toBe("A♦, 2♦, 3♦");
   expect(formatRummyMeld({ kind: "run", cards: ginCards("KH JH QH") })).toBe("J♥, Q♥, K♥");

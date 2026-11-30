@@ -2,8 +2,8 @@ import { bestMeldLayout } from "../../domain/rummyMelds";
 import { ginDiscardChoices, type GinObservation } from "../../domain/ginRummyPolicy";
 import { defaultGinSettings, ginRulesFor, type GinSettings } from "../../domain/ginRummyRules";
 import { ginLearningDiscard, ginLearningRecommendation, type GinGuidedMoment, type GinGuidedSession } from "../../domain/ginRummyLearning";
-import { formatCardLabel, formatCardList, formatCardText } from "../../presentation/cardDisplay";
-import { formatRummyMeld } from "../../presentation/rummyDisplay";
+import { formatCardLabel, formatCardText } from "../../presentation/cardDisplay";
+import { formatGinCardList, formatRummyMeld } from "../../presentation/rummyDisplay";
 
 export function ginGuidance(position: GinObservation, selected: string, settings: GinSettings = defaultGinSettings) {
   const ginRules = ginRulesFor(settings);
@@ -35,9 +35,9 @@ export function ginGuidance(position: GinObservation, selected: string, settings
 function ginDiscardExplanation(discard: NonNullable<ReturnType<typeof ginLearningDiscard>>) {
   const reasons: string[] = [];
   if (discard.meld) reasons.push(`${formatCardLabel(discard.card)} belongs to the ${formatRummyMeld(discard.meld)} ${discard.meld.kind}; discarding it changes that combination.`);
-  else if (discard.connections.length) reasons.push(`It connects with ${formatCardList(discard.connections)}; discarding it gives up those possible combinations.`);
+  else if (discard.connections.length) reasons.push(`It connects with ${formatGinCardList(discard.connections)}; discarding it gives up those possible combinations.`);
   else reasons.push("It has no matching rank or nearby same-suit card in your current hand.");
-  if (discard.opponentConnections.length) reasons.push(`Barbu has publicly taken ${formatCardList(discard.opponentConnections)}; this related discard might help Barbu.`);
+  if (discard.opponentConnections.length) reasons.push(`Barbu has publicly taken ${formatGinCardList(discard.opponentConnections)}; this related discard might help Barbu.`);
   if (discard.alternative) reasons.push(`${formatCardLabel(discard.alternative.card)} can leave ${discard.alternative.points} deadwood instead. Lower deadwood is one consideration, not a guarantee of the best long-term play.`);
   return reasons.join(" ");
 }

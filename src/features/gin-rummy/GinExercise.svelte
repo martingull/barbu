@@ -2,6 +2,7 @@
   import { untrack } from "svelte";
   import TablePlaySurface from "../../components/TablePlaySurface.svelte";
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
+  import { compareGinCardsForDisplay } from "../../presentation/rummyDisplay";
   import CardFace from "../../components/CardFace.svelte";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import type { CustomExerciseContext } from "../featureServices";
@@ -54,7 +55,7 @@
     {#if step.settlement}
       <div class="exposed-hand">
         <strong>{groups[0].label}</strong>
-        <CardChoiceHand cards={step.settlement.opponentHand} readonly ariaLabel="Barbu's exposed Gin exercise hand"
+        <CardChoiceHand cards={step.settlement.opponentHand} compareCards={compareGinCardsForDisplay} readonly ariaLabel="Barbu's exposed Gin exercise hand"
           className="hand exposed-cards" cardClassName="card hand-card" onSelect={() => {}} />
       </div>
     {/if}
@@ -66,7 +67,7 @@
     {#if step.settlement}
       <strong class="hand-caption">{groups[1].label}</strong>
     {/if}
-    <CardChoiceHand cards={step.hand} readonly={checked || !discardChoice} ariaLabel="Your Gin Rummy exercise hand" className="hand full-hand-cards"
+    <CardChoiceHand cards={step.hand} compareCards={compareGinCardsForDisplay} readonly={checked || !discardChoice} ariaLabel="Your Gin Rummy exercise hand" className="hand full-hand-cards"
       cardClassName="card hand-card full-hand-card" onSelect={card => { if (!checked && discardChoice) selected = card.id; }}
       isPressed={card => selected === card.id} getCardClasses={card => ({ legal: card.id !== step.turn?.session.hand.blockedDiscard,
         illegal: card.id === step.turn?.session.hand.blockedDiscard, selected: selected === card.id })} />

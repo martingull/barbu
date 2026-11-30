@@ -81,6 +81,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }
     expect((await saved(page)).hand).toEqual(before.hand);
     await move(page, await saved(page));
     await expect(hand.getByRole("button")).toHaveCount(10);
+    await expect(board.locator(".last-action")).toHaveText(/^Barbu (took (?:10|[2-9JQKA])[♣♦♥♠]|drew from stock) and discarded (?:10|[2-9JQKA])[♣♦♥♠]\.$/);
+    expect(Math.abs(original.height - (await board.boundingBox())!.height)).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);
   });
 }

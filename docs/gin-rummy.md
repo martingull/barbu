@@ -50,7 +50,10 @@ do not advance the target. Both profiles keep the same deal and play rules.
 - `ginRummyRules.ts` owns validated scoring settings. New-game preferences use
   `barbu.ginSettings.v1`; sessions embed their own scoring profile. Changing preferences
   never changes a saved match, its next deal or replay.
-- `ginRummyPolicy.ts` sees only its own cards, the upcard and public pickups.
+- `ginRummyPolicy.ts` sees its own cards, the upcard, known public pickups,
+  stock count, scores and scoring agreement. On independent Play's existing
+  status line the player sees Barbu's draw source and discard together; a
+  face-up pickup is named, but a stock draw is never identified.
   No hidden opponent hand or stock order is passed to its decision function.
 - `ginRummySave.ts` uses the shared save-store factory. Version-1 saves keep
   explicit actions, replayed and validated to rebuild state and score summaries.
@@ -120,7 +123,11 @@ This is a local classic-Gin table, not certified tournament play. Meld declarati
 and defensive layoffs are automatically optimized; players cannot choose a
 different equally good declaration to restrict layoffs. The deterministic AI
 reduces deadwood, preserves nearby cards and avoids feeding known pickups. It
-knocks whenever eligible rather than conducting expert probabilistic search.
+usually knocks promptly in Classic. It becomes more cautious if an undercut
+bonus alone would give the opponent the match. With American scoring it also
+tightens its knock threshold as the stock shrinks, since an undercut costs
+25 points rather than 10. Gin is never delayed. This is a timing heuristic,
+not a change to the player's legal knock limit or expert probabilistic search.
 Oklahoma Gin, Big Gin, Hollywood scoring, multiplayer, gambling
 and tournament settlement are not implemented. Final points are informational;
 there are no wagers. Physical iOS/Android checks are required before release.

@@ -13,6 +13,7 @@
   import { ginReviewAdapter } from "../../lessons/gin-rummy/review";
   import { defaultGinSettings } from "../../domain/ginRummyRules";
   import { ginSettingsSummary } from "../../presentation/ginRummyDisplay";
+  import { compareGinCardsForDisplay } from "../../presentation/rummyDisplay";
   import type { FeatureServices } from "../featureServices";
   import type { GinRummyFeature } from "./ginRummyFeature";
   let { feature, ...services }: FeatureServices & { feature: GinRummyFeature } = $props();
@@ -35,6 +36,7 @@
 {:else}
   {#key $settingsChoice.profile}
   <GameLearning {...services} {definition} {courses} gameName="Gin Rummy" tab={$feature.tab}
+    compareCards={compareGinCardsForDisplay}
     reviewAdapter={ginReviewAdapter}
     onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
