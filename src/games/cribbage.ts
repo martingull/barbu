@@ -1,4 +1,4 @@
-import { createGameTableDefinition } from "./tableFactory";
+import { createGameTableDefinition, type LearnPathStep } from "./tableFactory";
 import type { GameDefinition } from "./gameRegistry";
 
 export const cribbageTopics = [
@@ -9,6 +9,11 @@ export const cribbageTopics = [
   { id: "cribbage-hand", action: "hand", title: "Count your hand", summary: "Count every fifteen, pair and run; add flushes and nobs." },
   { id: "cribbage-crib", action: "crib", title: "Count the dealer's crib", summary: "Apply the stricter crib flush and count in the right order." }
 ] as const;
+export const cribbagePegMiniHand = {
+  id: "cribbage-peg-fifteen", action: "peg-fifteen", step: "Mini-hand", kind: "mini-hand",
+  title: "Peg fifteen and thirty-one", summary: "Play two cards in sequence. Watch the count rise and the pegs move."
+} satisfies LearnPathStep;
+const steps = cribbageTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: index !== 0 }));
 const intro = { eyebrow: "Cribbage", title: "Make combinations. Race to 121.",
   summary: "Play against Barbu. Keep four of your six cards, peg combinations, then count both hands and the dealer's crib." };
 export const cribbageDef: GameDefinition = {
@@ -19,7 +24,7 @@ export const cribbageDef: GameDefinition = {
       completeSummary: "Try a guided deal, then race Barbu to 121 without guidance.",
       guidedHandGoal: "Choose two cards for the crib, peg without exceeding 31, then count the hands and crib in order." },
     tabIntros: { learn: intro, play: intro, perfect: intro }, actionsByTab: {} }),
-  learnSteps: cribbageTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: index !== 0 })),
+  learnSteps: [...steps.slice(0, 4), cribbagePegMiniHand, ...steps.slice(4)],
   practiceGroups: [{ id: "cribbage-skills", ariaLabel: "Cribbage exercises", eyebrow: "Cards", title: "Try cards", layout: "action-list",
     entries: cribbageTopics.map(topic => ({ ...topic, label: topic.title, group: "cribbage-skills" })) }],
   playTabConfig: { actionAriaLabel: "Cribbage play actions", groupAriaLabel: "Cribbage game", groupEyebrow: "Game to 121", primaryLabel: "Play Cribbage" },

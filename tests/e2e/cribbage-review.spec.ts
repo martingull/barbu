@@ -146,7 +146,7 @@ for (const topic of cribbageTopics) {
 
 test("Cribbage review respects clean and legacy results, abandonment, reload and scoped reset", async ({ page }) => {
   const evidence = { "cribbage-values": { ...weak, correct: 3 }, "cribbage-pegging": weak, "hearts-object": weak };
-  await seed(page, evidence, cribbageTopics.map(topic => topic.id));
+  await seed(page, evidence, [...cribbageTopics.map(topic => topic.id), "cribbage-peg-fifteen"]);
   const before = await stored(page), plan = planFor({ "cribbage-pegging": weak });
   await page.getByRole("button", { name: "Practise what you missed", exact: true }).click();
   await answer(page, plan[0]); await next(page, false);
@@ -155,7 +155,7 @@ test("Cribbage review respects clean and legacy results, abandonment, reload and
   await page.getByRole("button", { name: "Practise what you missed", exact: true }).click();
   for (const [index, decision] of plan.entries()) { await answer(page, decision); await next(page, index === 2); }
   await page.reload();
-  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText("6 / 6 complete");
+  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText("7 / 7 complete");
   await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Reset lessons", exact: true }).click();
   const after = await stored(page);

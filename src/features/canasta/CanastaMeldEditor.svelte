@@ -7,8 +7,8 @@
   import { formatCardList } from "../../presentation/cardDisplay";
   import { formatSignedScore } from "../../presentation/scorePresentation";
   import { canastaRiskLabel } from "./canastaScorePresentation";
-  let { session, pickup = false, guided = false, onConfirm, onClose }: {
-    session: CanastaSession; pickup?: boolean; guided?: boolean; onConfirm: (action: CanastaAction) => boolean; onClose: () => void;
+  let { session, pickup = false, guided = false, lesson, onConfirm, onClose }: {
+    session: CanastaSession; pickup?: boolean; guided?: boolean; lesson?: { pair: string[]; hint: string }; onConfirm: (action: CanastaAction) => boolean; onClose: () => void;
   } = $props();
   let dialog: HTMLDialogElement;
   let selected = $state<string[]>([]), groups = $state<MeldRequest[]>([]), target = $state(""), localError = $state("");
@@ -17,7 +17,7 @@
   const chosen = $derived(available.filter(card => selected.includes(card.id)));
   const rank = $derived(target || chosen.find(card => !isCanastaWild(card))?.rank || "Wild");
   const top = $derived(session.hand.discards.at(-1));
-  const pair = $derived(hand.filter(card => card.rank === top?.rank && !isCanastaWild(card)).slice(0, 2).map(card => card.id));
+  const pair = $derived(lesson?.pair ?? hand.filter(card => card.rank === top?.rank && !isCanastaWild(card)).slice(0, 2).map(card => card.id));
   const action = $derived<Extract<CanastaAction, { type: "meld" | "pickup" }>>(pickup ? { type: "pickup", pair, groups } : { type: "meld", groups });
   const preview = $derived(canastaMeldPreview(canastaObservation(session), action));
   const validation = $derived(preview.error);
@@ -41,15 +41,17 @@
 </script>
 
 <dialog bind:this={dialog} oncancel={onClose} aria-labelledby="canasta-meld-title">
-  <div class="editor">
+  <div class="editor" class:mini={!!lesson}>
     <header><h2 id="canasta-meld-title">{pickup ? "Take discard pile" : "Build melds"}</h2><button class="secondary-action" onclick={onClose} type="button">Cancel</button></header>
-    <p>{session.hand.sides[0].opened ? "Add to your partnership's melds." : `Opening: ${points} / ${initialCanastaMinimum(session.scores[0])} points`}</p>
+    {#if lesson}<p aria-live="polite">Opening: {points} points. {Math.max(0, initialCanastaMinimum(session.scores[0]) - points)} points still needed.</p>
+      <p>{lesson.hint}</p>
+    {:else}<p>{session.hand.sides[0].opened ? "Add to your partnership's melds." : `Opening: ${points} / ${initialCanastaMinimum(session.scores[0])} points`}</p>{/if}
     {#if guided}
       <p class="guided-instruction">{pickup && session.hand.sides[0].opened
         ? "Your natural pair is included automatically. Confirm pickup adds the top discard to that meld and brings the buried cards into your hand."
         : "Select matching ranks and Stage cards, or use Suggest groups for a legal starting point. Check the staged groups before confirming; you still need a final discard."}</p>
     {/if}
-    {#if pickup}<p>Top discard: {top ? formatCardList([top]) : "Empty"}. Your matching pair is included when taking the pile.</p>{/if}
+    {#if pickup && !lesson}<p>Top discard: {top ? formatCardList([top]) : "Empty"}. Your matching pair is included when taking the pile.</p>{/if}
     <div class="drafts" aria-label="Staged melds">
       {#each groups as group}
         <div><span><strong>{group.rank}</strong> {formatCardList(hand.filter(card => group.cardIds.includes(card.id)))}</span>
@@ -62,7 +64,7 @@
         <label><input type="radio" name="meld-rank" value={value} checked={rank === value} onchange={() => { target = value; }} />{value}</label>
       {/each}</div></fieldset>
     {/if}
-    <div class="controls"><button class="secondary-action" onclick={suggest} type="button">Suggest groups</button>
+    <div class="controls">{#if !lesson}<button class="secondary-action" onclick={suggest} type="button">Suggest groups</button>{/if}
       <button class="secondary-action" disabled={!selected.length} onclick={stage} type="button">Stage {selected.length || ""} cards</button></div>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable validation needs keyboard access.) -->
     <div class="validation" role="region" aria-label="Meld validation" tabindex="0">
@@ -81,6 +83,8 @@
   dialog { width: min(520px, calc(100% - 24px)); max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 32px); padding: 14px; border: 1px solid #789c86; border-radius: 8px; background: #183e2e; color: #f7faf3; }
   dialog::backdrop { background: #0009; }
   .editor { display: flex; flex-direction: column; gap: 10px; }
+  .editor.mini { gap: 6px; --canasta-hand-height: clamp(104px, 20dvh, 164px); }
+  .mini .validation { height: auto; max-height: 60px; }
   header, .controls { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
   h2 { font-size: 1.15rem; margin: 0; } p { margin: 0; font-size: 0.82rem; line-height: 1.35; }
   button { min-height: 44px; padding: 8px 12px; font-size: 0.85rem; } .controls button { flex: 1; }

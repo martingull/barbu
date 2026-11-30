@@ -133,7 +133,7 @@ for (const topic of canastaTopics) {
 
 test("Canasta review distinguishes old completions and clean results, and preserves other games on reset", async ({ page }) => {
   const evidence = { "canasta-values": { ...weak, correct: 3 }, "canasta-risk": weak, "hearts-object": weak };
-  await seed(page, evidence, canastaTopics.map(topic => topic.id));
+  await seed(page, evidence, [...canastaTopics.map(topic => topic.id), "canasta-open-pile"]);
   const before = await stored(page);
   await page.getByRole("button", { name: "Practise what you missed", exact: true }).click();
   await answer(page, planFor({ "canasta-risk": weak })[0]);

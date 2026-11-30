@@ -5,7 +5,8 @@
   import CribbageGuidedHand from "./CribbageGuidedHand.svelte";
   import CribbageExercise from "./CribbageExercise.svelte";
   import CribbagePointsSheet from "./CribbagePointsSheet.svelte";
-  import { cribbageDef } from "../../games/cribbage";
+  import { cribbageDef, cribbagePegMiniHand } from "../../games/cribbage";
+  import CribbageMiniHand from "./CribbageMiniHand.svelte";
   import { cribbageReviewAdapter } from "../../lessons/cribbage/review";
   import { compareCribbageCardsForDisplay } from "../../presentation/cardOrdering";
   import type { CribbageFeature } from "./cribbageFeature";
@@ -34,8 +35,10 @@
       { id: "reference", title: cribbageDef.table.learn.referenceTitle, summary: cribbageDef.table.learn.referenceSummary, onClick: services.onReference },
       { id: "points", title: "Points sheet", summary: "A short guide to combinations and their points.", onClick: () => { pointsOpen = true; } }
     ]}
-    resultMessage={clean => clean ? "Try the next skill or a guided deal." : "Review the combinations, then try another example."}>
-    {#snippet customExercise(context)}<CribbageExercise {context} onPoints={() => { pointsOpen = true; }} />{/snippet}
+    resultMessage={(clean, action) => action === cribbagePegMiniHand.action ? "Fifteen and thirty-one each score two. Only thirty-one resets the count immediately." : clean ? "Try the next skill or a guided deal." : "Review the combinations, then try another example."}>
+    {#snippet customExercise(context)}
+      {#if context.action === cribbagePegMiniHand.action}<CribbageMiniHand {context} />{:else}<CribbageExercise {context} onPoints={() => { pointsOpen = true; }} />{/if}
+    {/snippet}
     {#snippet play()}<PlayTabPanel table={cribbageDef.table} {...cribbageDef.playTabConfig} primaryWarning={$feature.error} primaryDisabled={$feature.dealing}
       onPrimary={() => void feature.start()} resumeLabel={$feature.saved ? "Continue Cribbage" : undefined} onResume={$feature.saved ? feature.resume : undefined} />{/snippet}
   </GameLearning>

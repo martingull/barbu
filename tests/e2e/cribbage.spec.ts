@@ -133,7 +133,8 @@ test("Cribbage Learn completes six staged topics and records review on a small p
     await expect(page.getByText("Your choice", { exact: false }).first()).toBeVisible();
     await page.goto(learn);
   }
-  await expect(page.getByText("Learning path complete", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText("6 / 7 complete");
+  await expect(page.getByLabel("Continue learning")).toContainText("Peg fifteen and thirty-one");
   expect(errors).toEqual([]);
 });
 test("Cribbage discard, pegging, counting and resume fit compact phones and desktop", async ({ page }, info) => {
@@ -235,7 +236,7 @@ test("guided Cribbage reviews actual choices, replays the same deal and links to
   expect(await page.getByLabel("Your Cribbage hand", { exact: true }).getByRole("img").evaluateAll(images => images.map(image => image.getAttribute("alt")))).toEqual(originalCards);
   await expect(page.getByRole("button", { name: "Lay away two", exact: true })).toBeDisabled();
   await page.locator("header").getByRole("button", { name: "Table", exact: true }).click();
-  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText("0 / 6 complete");
+  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText("0 / 7 complete");
   expect(errors).toEqual([]);
 });
 
@@ -258,7 +259,7 @@ test("guided Cribbage recommendation opens an exercise and independent Play stay
   await expect(page.getByLabel("Cribbage exercise", { exact: true })).toBeVisible();
   expect(await page.evaluate(key => localStorage.getItem(key), cribbageSaveKey)).toBeNull();
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
-  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText("0 / 6 complete");
+  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText("0 / 7 complete");
   await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
   // Independent play remains a deliberate route, never an implicit save of the guided deal.
   await page.locator("header").getByRole("button", { name: "Table", exact: true }).click();

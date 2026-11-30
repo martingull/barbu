@@ -55,6 +55,12 @@ export function legalCanastaDiscards(hand: CanastaHand): Card[] {
   return canastaDiscards(hand.hands[hand.turn], hand.sides, canastaTeam(hand.turn), !hand.discards.length,
     hand.allWildAtDraw, hand.openedThisTurn && hand.stock.length >= 9);
 }
+export function canastaPickupPair(hand: CanastaHand, ids: string[]) {
+  const pair = resolveCanastaCards(hand.hands[hand.turn], ids);
+  if (pair.length !== 2 || pair.some(card => card.rank !== hand.discards.at(-1)?.rank || isCanastaWild(card)))
+    throw Error("You need two natural cards matching the top discard.");
+  return pair;
+}
 function log(hand: CanastaHand, message: string) { hand.log = [...hand.log.slice(-11), message]; }
 function finish(hand: CanastaHand, reason: string, out = -1, special?: CanastaResult["special"]) {
   const scoring = hand.sides.map((side, team) => canastaSideScoring(side,
@@ -125,8 +131,7 @@ export function transitionCanastaSession(session: CanastaSession, action: Canast
       const blocked = canastaPickupBlockReason(hand);
       if (blocked) throw Error(blocked);
       const top = hand.discards.at(-1)!;
-      const pair = resolveCanastaCards(hand.hands[player], action.pair);
-      if (pair.length !== 2 || pair.some(card => card.rank !== top.rank || isCanastaWild(card))) throw Error("You need two natural cards matching the top discard.");
+      const pair = canastaPickupPair(hand, action.pair);
       if (!side.opened) opening(hand, action.groups, session.scores[team]);
       else if (action.groups.length) throw Error("After opening, take the pile before making other melds.");
       const existing = side.melds.find(meld => meld.rank === top.rank);

@@ -29,7 +29,7 @@ test("Canasta puts rules first and teaches card values before opening points", a
     await expect(resources.locator("small")).toHaveText("Read the rules, scoring and variations.");
     expect(await page.locator(".learn-panel > section").first().getAttribute("aria-label")).toBe("Learning resources");
     await expect(page.getByLabel("Continue learning")).toContainText("Count card points");
-    await expect(page.getByLabel("Canasta course progress")).toContainText("1 / 8 complete");
+    await expect(page.getByLabel("Canasta course progress")).toContainText("1 / 9 complete");
     await page.screenshot({ path: info.outputPath(`canasta-learn-values-${size.width}.png`), fullPage: true });
     await resources.getByRole("button", { name: /^Game rules/ }).click();
     const sections = page.getByLabel("Canasta rules sections").locator("article");
@@ -192,7 +192,7 @@ test("Canasta teaches twenty-four decisions without changing a saved match", asy
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
   for (const topic of Object.keys(canastaExercises)) {
     const steps = canastaLearningSteps(topic);
-    await page.getByRole("button", { name: /^(Start lesson|Continue lesson)$/ }).click();
+    await page.locator(`[data-skill="canasta-${topic}"] .lesson-topic`).click();
     if (topic === "values") {
       await expect(page.getByRole("heading", { name: "Each card has a point value.", exact: true })).toBeVisible();
       await page.getByRole("button", { name: "See example", exact: true }).click();
@@ -220,7 +220,7 @@ test("Canasta teaches twenty-four decisions without changing a saved match", asy
     }
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   }
-  await expect(page.getByLabel("Canasta course progress")).toContainText("8 / 8 complete");
+  await expect(page.getByLabel("Canasta course progress")).toContainText("8 / 9 complete");
   expect(await saved(page)).toEqual(before);
   await page.getByRole("button", { name: /^Game rules/ }).click();
   await expect(page.getByRole("heading", { name: "Canasta rules", exact: true })).toBeVisible();

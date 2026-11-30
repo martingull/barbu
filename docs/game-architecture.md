@@ -760,6 +760,10 @@ session and effective-suit rules: draw trump, then lead a side ace. Both
 tricks use normal opponents and stop short of settling or saving a match.
 Belote's **Play your two tens** uses the same surface: the learner adds ten
 points to a secure partnership trick, then keeps a ten off an opponent's trick.
+Canasta and Cribbage share a non-trick mini-hand surface with public cards,
+labelled counts and a game-owned hand. Canasta opens and takes a discard pile
+through the Play meld editor; Cribbage pegs 15 and 31 with normal opponent
+replies. Both run unsaved, and only Finish records the path step.
 Barbu's **Keep a low exit** uses tricks 11 and 12 from a No Last Two deal:
 the learner must avoid winning trick 12 to finish. It does not settle the deal.
 

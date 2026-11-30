@@ -1,5 +1,5 @@
 import type { GameDefinition } from "./gameRegistry";
-import { createGameTableDefinition } from "./tableFactory";
+import { createGameTableDefinition, type LearnPathStep } from "./tableFactory";
 
 export const canastaTopics = [
   { id: "canasta-values", action: "values", title: "Count card points", summary: "Learn what each card is worth before counting an opening." },
@@ -11,6 +11,11 @@ export const canastaTopics = [
   { id: "canasta-finish", action: "finish", title: "Go out together", summary: "Complete two canastas before going out." },
   { id: "canasta-score", action: "score", title: "Score a hand", summary: "Count bonuses, exposed threes, and cards left in hand." }
 ] as const;
+export const canastaPileMiniHand = {
+  id: "canasta-open-pile", action: "open-pile", step: "Mini-hand", kind: "mini-hand",
+  title: "Open and take the pile", summary: "Match the discard, then build your opening from the cards in your hand."
+} satisfies LearnPathStep;
+const steps = canastaTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: topic.action !== "values" }));
 export const canastaDef: GameDefinition = {
   table: createGameTableDefinition({ id: "canasta", title: "Canasta table", family: "Rummy", referenceId: "canasta", defaultTab: "play",
     scorecard: { label: "Canasta score", unitLabel: "Points", objective: "First to 8500", leaderRule: "high-score" },
@@ -21,7 +26,7 @@ export const canastaDef: GameDefinition = {
     tabIntros: { learn: { eyebrow: "Rummy", title: "Learn Canasta", summary: "Build melds together. Know when to take the pile." },
       play: { eyebrow: "Modern American", title: "Canasta", summary: "You and Barbu against West and East. First to 8500 points." },
       perfect: { eyebrow: "Canasta", title: "Competitive Canasta", summary: "Partnership play." } }, actionsByTab: {} }),
-  learnSteps: canastaTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: topic.action !== "values" })),
+  learnSteps: [...steps.slice(0, 5), canastaPileMiniHand, ...steps.slice(5)],
   practiceGroups: [{ id: "canasta-skills", ariaLabel: "Canasta exercises", eyebrow: "Cards", title: "Try cards", layout: "action-list",
     entries: canastaTopics.map(topic => ({ ...topic, label: topic.title, group: "canasta-skills" })) }],
   playTabConfig: { actionAriaLabel: "Canasta actions", groupAriaLabel: "Play Canasta actions", groupEyebrow: "Modern American",
