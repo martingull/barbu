@@ -6,6 +6,12 @@ export const heartsMiniHandLength = 3;
 export type HeartsMiniHandId = "first-tricks" | "use-void";
 export type HeartsMiniHand = ReviewedHand & { priorTricks: number };
 
+export function voidDiscard({ fullHand, priorTricks }: HeartsMiniHand) {
+  const opening = fullHand.completedTricks[priorTricks];
+  if (opening?.cards[0]?.card.suit === "C")
+    return opening.cards.find(play => play.seat === "You")?.card;
+}
+
 export function createHeartsMiniHand(id: HeartsMiniHandId): HeartsMiniHand {
   // Start the void lesson after the player's only club was used on the opening trick.
   const fullHand = id === "use-void"

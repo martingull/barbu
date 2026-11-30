@@ -53,13 +53,14 @@ These replace the two legacy exercises that both required QS, KH and AH.
 The nine-lesson Hearts path includes two mini-hands after **Avoid hearts**:
 
 - **Play your first tricks** highlights the legal clubs on the opening trick,
-  then offers a lighter hint about the exposed queen.
+  then offers a lighter hint about the exposed queen. Finishing earns credit,
+  even if the learner takes penalty points.
 - **Use a void** starts after the opening trick, with no clubs left to follow.
-  Discarding the queen safely here changes the choices on the next spade trick.
+  Credit requires discarding Q♠ on this club trick, not a zero-point finish.
+  Other legal discards play out before the learner can retry the same deal.
 
 Both follow three connected decisions with normal rules and opponent play. Each
-reviews the actual winner and penalty cards. Finishing grants lesson credit
-and lets the learner continue, replay, or start a full guided hand. Neither
+shows the actual winner and penalty cards. Neither
 activity modifies a saved match or adds review evidence.
 
 Learn offers a separate unsaved guided hand. Before a turn, rule text is separated

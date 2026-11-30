@@ -1,5 +1,5 @@
 import type { CompletedHandTrick, FullHandState, Suit } from "../../domain/types";
-import type { HeartsMiniHandId } from "../../domain/heartsMiniHand";
+import { voidDiscard, type HeartsMiniHand, type HeartsMiniHandId } from "../../domain/heartsMiniHand";
 import { heartsLearningTrick } from "../../domain/heartsLearning";
 import { heartsPoints } from "../../domain/heartsRules";
 import { formatCardLabel } from "../../presentation/cardDisplay";
@@ -12,7 +12,7 @@ export function heartsMiniHandPrompt(id: HeartsMiniHandId, hand: FullHandState, 
     if (number === 1) return "The cards are already dealt. Clubs were led, so play one of the highlighted clubs.";
     if (number === 2) return "The Q♠ is on the table. Can you stay under the highest diamond?";
   } else {
-    if (number === 1) return "The opening trick is over. You have no clubs left, so you can discard any card. Which gets rid of the most points?";
+    if (number === 1) return "You have no clubs left. Any discard is legal. Your goal: get rid of the 13-point queen while she can't win.";
     if (number === 2) return hand.playerHand.some(card => card.id === "QS")
       ? "Spades were led. If you play Q♠ now, could it win?"
       : "Spades were led. Now that Q♠ is gone, a spade winner can't take its 13 points.";
@@ -24,6 +24,16 @@ export function heartsMiniHandCorrection(hand: FullHandState) {
   const lead = hand.currentTrick[0]?.card.suit;
   return lead && hand.playerHand.some(card => card.suit === lead) ? `You have ${suits[lead]}, so you must follow suit.`
     : "Hearts haven't been broken. Lead another suit.";
+}
+
+export function heartsVoidRecap(session: HeartsMiniHand) {
+  const discard = voidDiscard(session);
+  if (!discard) return "";
+  const tricks = session.fullHand.completedTricks.slice(session.priorTricks);
+  const points = tricks.reduce((sum, trick) => sum + (trick.winner === "You" ? trick.penalty : 0), 0);
+  const score = `You took ${formatPointCount(points)} in three tricks.`;
+  return discard.id === "QS" ? `${score} You discarded Q♠ on clubs, so it couldn't win.`
+    : `${score} Your ${formatCardLabel(discard)} was legal but left Q♠ in hand. Try discarding Q♠ on clubs.`;
 }
 
 export function heartsMiniHandReview(id: HeartsMiniHandId, trick: CompletedHandTrick, number: number) {

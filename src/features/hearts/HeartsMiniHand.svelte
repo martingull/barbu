@@ -2,10 +2,10 @@
   import { untrack } from "svelte";
   import TrickMiniHand from "../../components/TrickMiniHand.svelte";
   import { heartsPoints } from "../../domain/heartsRules";
-  import { createHeartsMiniHand, heartsMiniHandComplete, heartsMiniHandLength, transitionHeartsMiniHand, type HeartsMiniHandId } from "../../domain/heartsMiniHand";
+  import { createHeartsMiniHand, heartsMiniHandComplete, heartsMiniHandLength, transitionHeartsMiniHand, voidDiscard, type HeartsMiniHandId } from "../../domain/heartsMiniHand";
   import type { ReviewedHandEvent } from "../../domain/reviewedHand";
   import type { LearnPathStep } from "../../games/tableFactory";
-  import { heartsMiniHandCorrection, heartsMiniHandPrompt, heartsMiniHandReview } from "../../lessons/hearts/miniHand";
+  import { heartsMiniHandCorrection, heartsMiniHandPrompt, heartsMiniHandReview, heartsVoidRecap } from "../../lessons/hearts/miniHand";
   import type { CustomExerciseContext } from "../featureServices";
 
   let { context, entry }: { context: CustomExerciseContext; entry: LearnPathStep<HeartsMiniHandId> } = $props();
@@ -20,4 +20,6 @@
 <TrickMiniHand {session} title={entry.title} gameName="Hearts" coach={context.coach} total={heartsMiniHandLength}
   priorTricks={session.priorTricks} highlightLegal={entry.action === "first-tricks"} isPenalty={card => heartsPoints(card) > 0}
   prompt={(hand, number) => heartsMiniHandPrompt(entry.action, hand, number)} correctionFor={heartsMiniHandCorrection}
-  explain={(trick, number) => heartsMiniHandReview(entry.action, trick, number)} onBack={context.onBack} onTransition={transition} />
+  onRetry={entry.action === "use-void" && voidDiscard(session)?.id !== "QS" ? () => { session = createHeartsMiniHand(entry.action); } : undefined}
+  explain={(trick, number) => entry.action === "use-void" && number === heartsMiniHandLength
+    ? heartsVoidRecap(session) : heartsMiniHandReview(entry.action, trick, number)} onBack={context.onBack} onTransition={transition} />

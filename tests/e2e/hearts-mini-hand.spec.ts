@@ -131,6 +131,17 @@ test("both mini-hands extend an existing completed course without changing its s
   await expect(hand.getByRole("button")).toHaveCount(12);
   await expect(hand.getByRole("button", { name: / C$/ })).toHaveCount(0);
   await expect(hint).toContainText("You have no clubs left");
+  for (const card of ["9 H", "3 S", "2 D"]) {
+    await hand.getByRole("button", { name: card, exact: true }).click();
+    await play.click();
+    if (card === "9 H") await expect(hint).toContainText("you still hold Q♠");
+    if (card !== "2 D") await next.click();
+  }
+  await expect(hint).toContainText("You took 0 points in three tricks. Your 9♥ was legal but left Q♠ in hand.");
+  await page.getByRole("button", { name: "Retry mini-hand", exact: true }).click();
+  await expect(page.getByLabel("Use a void", { exact: true })).toContainText("1 of 3");
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), keys[1]))
+    .toEqual({ ...legacy, "hearts-mini-hand": true });
   await hand.getByRole("button", { name: "Q S", exact: true }).click();
   await play.click();
   await expect(hint).toContainText("Right takes its 13 points");
@@ -145,6 +156,7 @@ test("both mini-hands extend an existing completed course without changing its s
   await expect(hint).toContainText("Choose a card.");
   await hand.getByRole("button", { name: "2 D", exact: true }).click();
   await play.click();
+  await expect(hint).toContainText("You discarded Q♠ on clubs");
   await page.getByRole("button", { name: "Finish mini-hand", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("Hearts learning path complete.");
   await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
