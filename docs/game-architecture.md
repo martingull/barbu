@@ -754,8 +754,10 @@ lead lets the player do for their partner.
 
 Register the mini-hand in the game's `learnSteps`. `LearnPanel` renders the
 marker and `GameLearning` dispatches the game-owned scenario through its custom
-exercise and result flow. Finishing earns course credit; an early exit does
-not. A mini-hand does not write a saved match or add review evidence by default.
+exercise and result flow. For a goal-based mini-hand, state the goal before play
+and award credit for demonstrating it, not simply reaching the last trick.
+Offer the same deal again after a missed goal. An early exit earns no credit.
+A mini-hand does not write a saved match or add review evidence by default.
 Keep Game rules as reference and personalised review as a separate revisit
 activity, not additional steps in this sequence.
 

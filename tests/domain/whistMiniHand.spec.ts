@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createWhistMiniHand, transitionWhistMiniHand as act, whistMiniHandComplete } from "../../src/domain/whistMiniHand";
+import { createWhistMiniHand, transitionWhistMiniHand as act, whistMiniHandComplete, whistReturnGoalMet } from "../../src/domain/whistMiniHand";
 import { whistLearningPosition } from "../../src/domain/whistLearning";
 import { whistMiniHandReview } from "../../src/lessons/whist/miniHand";
 
@@ -23,11 +23,12 @@ test("winning third hand earns a real choice of suit on the next trick", () => {
   expect(second.fullHand.playerHand.some(card => card.id === "AC")).toBe(false);
   expect(new Set(second.fullHand.legalCardIds)).toEqual(new Set(second.fullHand.playerHand.map(card => card.id)));
   for (const [cardId, winner, feedback] of [
-    ["4C", "Tutor", "You returned clubs. Barbu wins with K♣."],
-    ["4S", "Right", "You switched to spades. Right wins with Q♠."]
+    ["4C", "Tutor", "Your side: 2 of 2. You returned clubs. Barbu wins with K♣."],
+    ["4S", "Right", "Your side: 1 of 2. You won the lead but switched to spades. Try leading a club back."]
   ]) {
     const review = act(second, { type: "play-card", cardId });
     expect(review.fullHand.completedTricks[1].winner).toBe(winner);
+    expect(whistReturnGoalMet(review.fullHand.completedTricks)).toBe(cardId === "4C");
     expect(whistMiniHandReview(review.fullHand, review.fullHand.completedTricks[1], 2)).toBe(feedback);
     expect(whistMiniHandComplete(review)).toBe(false);
     const done = act(review, { type: "next-trick" });

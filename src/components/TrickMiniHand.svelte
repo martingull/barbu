@@ -8,11 +8,12 @@
   import type { LearningCharacterId } from "../presentation/learningCharacters";
 
   let { session, title, eyebrow, gameName, coach, total, priorTricks = 0, highlightLegal = false, isPenalty,
-    prompt, correctionFor, explain, onBack, onTransition }: {
+    prompt, correctionFor, explain, finishLabel = "Finish mini-hand", onBack, onTransition }: {
     session: ReviewedHand; title: string; eyebrow?: string; gameName: string; coach: LearningCharacterId; total: number;
     priorTricks?: number; highlightLegal?: boolean; isPenalty?: (card: Card) => boolean;
     prompt: (hand: FullHandState, number: number) => string;
     correctionFor?: (hand: FullHandState) => string;
+    finishLabel?: string;
     explain: (trick: CompletedHandTrick, number: number) => string;
     onBack: () => void; onTransition: (event: ReviewedHandEvent) => void;
   } = $props();
@@ -57,7 +58,7 @@
     <div class="action-row">
       <button class="secondary-action" onclick={onBack} type="button">Table</button>
       <button class="primary-action" disabled={!reviewed && !selected} onclick={confirm} type="button">
-        {reviewed && number === total ? "Finish mini-hand" : reviewed ? "Next trick" : "Play card"}
+        {reviewed && number === total ? finishLabel : reviewed ? "Next trick" : "Play card"}
       </button>
     </div>
   {/snippet}

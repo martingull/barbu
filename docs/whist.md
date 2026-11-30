@@ -53,8 +53,10 @@ remain necessary before making claims about opponent strength.
   applies third-hand play and a suit return to two live tricks. The learner sees
   the actual trump and first lead, then gets the lead only if their card wins.
   Returning clubs and switching suits can give different winners. The second
-  trick offers no advance advice. It uses normal opponents and earns lesson
-  credit without recording scored review evidence or changing a saved match.
+  trick offers no advance advice. The recap counts tricks for the partnership;
+  credit requires winning the first lead and returning the opening suit, not
+  a particular score. Missing that goal offers the same deal again without
+  recording scored review evidence or changing a saved match.
 - Personalised review: `src/lessons/whist/review.ts` connects all seven topics to
   **Practise what you missed**. The shared planner mixes three to five independent
   questions from completed topics with recorded missed goals. Existing companion
