@@ -19,8 +19,8 @@ test("nine Euchre topics contain 27 staged decisions and 27 distinct bounded com
     order: ["H", "pass", "9D"], second: ["H", "S", "pass"], partner: ["9C", "QS", "9D"], score: ["0:1", "0:4", "0:2"] };
   expected.hand = euchreLearningSteps("hand").map(euchreRecommendedChoice);
   expected.alone = ["alone", "partner", "partner"];
-  expect(euchreDef.learnSteps).toHaveLength(9);
-  expect(euchreCourses.map(course => course.pathStepId)).toEqual(euchreDef.learnSteps.map(step => step.id));
+  expect(euchreDef.learnSteps).toHaveLength(10);
+  expect(euchreCourses.map(course => course.pathStepId)).toEqual(euchreDef.learnSteps.filter(step => step.kind !== "mini-hand").map(step => step.id));
   const ids = new Set<string>();
   for (const [action, answers] of Object.entries(expected)) {
     const steps = euchreLearningSteps(action);

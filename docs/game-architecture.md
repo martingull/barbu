@@ -755,6 +755,9 @@ Bridge's **Save the entry to dummy** is shared across bidding systems. It uses
 the normal Bridge engine, exposed-hand table and both declarer-controlled hands
 in a four-trick no-trump ending. Credit requires getting back to dummy after
 the club ace is out and actually winning a club there.
+Euchre's **Protect your ace** uses the same mini-hand surface with its own
+session and effective-suit rules: draw trump, then lead a side ace. Both
+tricks use normal opponents and stop short of settling or saving a match.
 Barbu's **Keep a low exit** uses tricks 11 and 12 from a No Last Two deal:
 the learner must avoid winning trick 12 to finish. It does not settle the deal.
 

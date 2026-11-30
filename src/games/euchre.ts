@@ -1,4 +1,4 @@
-import { createGameTableDefinition } from "./tableFactory";
+import { createGameTableDefinition, type LearnPathStep } from "./tableFactory";
 import type { GameDefinition } from "./gameRegistry";
 
 export const euchreTopics = [
@@ -12,6 +12,10 @@ export const euchreTopics = [
   { id: "euchre-alone", action: "alone", title: "Partner or alone?", summary: "Weigh a five-trick attempt against keeping North's help." },
   { id: "euchre-score", action: "score", title: "Score a hand", summary: "Count made calls, sweeps, lone hands and euchres on the way to 10." }
 ] as const;
+export const euchreDrawMiniHand = {
+  id: "euchre-draw-trump", action: "draw-trump", step: "Mini-hand", kind: "mini-hand",
+  title: "Protect your ace", summary: "Draw trump, then try to win with your ace of clubs."
+} satisfies LearnPathStep;
 const intro = { eyebrow: "Euchre", title: "Win three tricks together.",
   summary: "You are South, partnered with North. Call trump, follow suit and take at least three of five tricks. First partnership to 10 wins." };
 export const euchreTable = createGameTableDefinition({
@@ -25,7 +29,7 @@ export const euchreTable = createGameTableDefinition({
 });
 export const euchreDef: GameDefinition = {
   table: euchreTable,
-  learnSteps: euchreTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: topic.action !== "first-trick" })),
+  learnSteps: [...euchreTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: topic.action !== "first-trick" })), euchreDrawMiniHand],
   practiceGroups: [{ id: "euchre-skills", ariaLabel: "Euchre exercises", eyebrow: "Cards", title: "Try cards", layout: "action-list",
     entries: euchreTopics.map(topic => ({ ...topic, label: topic.title, group: "euchre-skills" })) }],
   playTabConfig: { actionAriaLabel: "Euchre play actions", groupAriaLabel: "Euchre partnership game", groupEyebrow: "Game to 10", primaryLabel: "Play Euchre" },

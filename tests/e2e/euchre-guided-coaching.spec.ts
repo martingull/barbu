@@ -89,7 +89,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       expect(await page.getByLabel("Your Euchre hand", { exact: true }).locator("img").evaluateAll(images => images.map(image => image.getAttribute("alt")))).toEqual(opening);
       await page.getByRole("button", { name: "Table", exact: true }).first().click();
     }
-    await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("0 / 9 complete");
+    await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("0 / 10 complete");
     expect(await page.evaluate(key => localStorage.getItem(key), euchreSaveKey)).toBe(saved);
     expect(errors).toEqual([]);
   });
@@ -122,5 +122,5 @@ test("a passed-out guided Euchre hand recommends the second-round lesson", async
   await page.getByRole("button", { name: "Practise Choose another trump", exact: true }).click();
   await expect(page.getByLabel("Euchre exercise", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
-  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("0 / 9 complete");
+  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("0 / 10 complete");
 });

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { euchreTopics } from "../../src/games/euchre";
+import { euchreDef, euchreTopics } from "../../src/games/euchre";
 import { euchreReviewAdapter, euchreReviewStep } from "../../src/lessons/euchre/review";
 import { euchreExerciseChoices } from "../../src/lessons/euchre/exercises";
 import { evaluateEuchreAnswer } from "../../src/domain/euchreLearning";
@@ -149,7 +149,7 @@ test("Euchre hand review keeps later checkpoints independent after a legal risky
 
 test("Euchre review respects legacy flags, clean results, abandonment, reload and game-scoped reset", async ({ page }) => {
   const evidence = { "euchre-bowers": { ...weak, correct: 3 }, "euchre-follow": weak, "hearts-object": weak };
-  await seed(page, evidence, euchreTopics.map(topic => topic.id));
+  await seed(page, evidence, euchreDef.learnSteps.map(step => step.id));
   const before = await stored(page), plan = planFor({ "euchre-follow": weak });
   await page.getByRole("button", { name: "Practise what you missed", exact: true }).click();
   await answer(page, plan[0]); await next(page, false);
@@ -158,7 +158,7 @@ test("Euchre review respects legacy flags, clean results, abandonment, reload an
   await page.getByRole("button", { name: "Practise what you missed", exact: true }).click();
   for (const [index, decision] of plan.entries()) { await answer(page, decision); await next(page, index === 2); }
   await page.reload();
-  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("9 / 9 complete");
+  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("10 / 10 complete");
   await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Reset lessons", exact: true }).click();
   const after = await stored(page);

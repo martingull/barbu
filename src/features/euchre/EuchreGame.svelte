@@ -4,7 +4,9 @@
   import EuchreHandView from "./EuchreHandView.svelte";
   import EuchreExercise from "./EuchreExercise.svelte";
   import EuchreGuidedHand from "./EuchreGuidedHand.svelte";
-  import { euchreDef } from "../../games/euchre";
+  import { euchreDef, euchreDrawMiniHand } from "../../games/euchre";
+  import EuchreMiniHand from "./EuchreMiniHand.svelte";
+  import { euchreDrawTakeaway } from "../../lessons/euchre/miniHand";
   import { euchreReviewAdapter } from "../../lessons/euchre/review";
   import type { FeatureServices } from "../featureServices";
   import type { EuchreFeature } from "./euchreFeature";
@@ -28,8 +30,10 @@
     onGuidedPlay={guided.start} onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")}
     onSurfaceChange={fixed => { learningFixed = fixed; }} loadExercise={() => ({ seed: 0 })}
     exerciseTitle={() => "Euchre"} drillTitle={step => step.trick.title}
-    resultMessage={clean => clean ? "Take this skill into a guided hand, or continue learning." : "Review the choices, then try a different example."}>
-    {#snippet customExercise(context)}<EuchreExercise {context} />{/snippet}
+    resultMessage={(clean, action) => action === euchreDrawMiniHand.action ? euchreDrawTakeaway : clean ? "Take this skill into a guided hand, or continue learning." : "Review the choices, then try a different example."}>
+    {#snippet customExercise(context)}
+      {#if context.action === euchreDrawMiniHand.action}<EuchreMiniHand {context} />{:else}<EuchreExercise {context} />{/if}
+    {/snippet}
     {#snippet play()}
       <PlayTabPanel table={euchreDef.table} {...euchreDef.playTabConfig} primaryWarning={$feature.error} primaryDisabled={$feature.dealing}
         onPrimary={() => void feature.start()} resumeLabel={$feature.saved ? "Continue Euchre" : undefined} onResume={$feature.saved ? feature.resume : undefined} />

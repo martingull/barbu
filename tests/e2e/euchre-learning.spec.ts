@@ -61,8 +61,25 @@ test("Euchre completes all nine topics, records review and hands off to Play", a
     await expect(page.getByText("Your choice", { exact: false }).first()).toBeVisible();
     await page.goto(learn);
   }
+  await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  await btn("A C").click(); await btn("Play card").click();
+  await expect(page.getByLabel("Trick explained")).toContainText("East had no clubs");
+  await btn("Next trick").click();
+  await page.getByLabel("Your mini-hand").getByRole("button", { name: "J H", exact: true }).click();
+  await btn("Play card").click();
+  await expect(btn("Retry mini-hand")).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.courseProgress.v1")!)["euchre-draw-trump"])).toBeUndefined();
+  await btn("Retry mini-hand").click();
+  await btn("J H").click(); await btn("Play card").click();
+  await expect(page.getByLabel("Trick explained")).toContainText("Both defenders followed");
+  await btn("Next trick").click();
+  await btn("A C").click(); await btn("Play card").click();
+  await expect(btn("Finish mini-hand")).toBeInViewport({ ratio: 1 });
+  await btn("Finish mini-hand").click();
+  await btn("Back to Learn").click();
   await expect(page.getByText("Learning path complete", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("9 / 9 complete");
+  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("10 / 10 complete");
   await page.getByRole("tab", { name: "Play", exact: true }).click();
   await page.getByRole("button", { name: "Play Euchre", exact: true }).click();
   await expect(page.getByLabel("Your Euchre hand", { exact: true }).locator(".hand-card")).toHaveCount(5);
@@ -107,7 +124,7 @@ test("a wrong Euchre decision adds a different companion and leaves progress inc
   await choose(page, first.followUp!);
   await page.getByRole("button", { name: "Next decision", exact: true }).click();
   await page.locator("header").getByRole("button", { name: "Table", exact: true }).click();
-  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("0 / 9 complete");
+  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("0 / 10 complete");
 });
 
 test("Euchre rules and lesson explanation use the common reference and course surfaces", async ({ page }) => {
