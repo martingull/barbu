@@ -47,7 +47,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 
       await expect(page.getByLabel("Learning summary")).toContainText("3 of 3 decisions matched the lesson's goal");
       await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toBeVisible();
       await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-      await expect(page.getByLabel("Barbu course progress")).toContainText(`${topic + 1} / 7 complete`);
+      await expect(page.getByLabel("Barbu course progress")).toContainText(`${topic + 1} / 8 complete`);
     }
   });
 }
@@ -155,7 +155,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }
         await expect(page.getByRole("button", { name: "See example", exact: true })).toBeVisible();
         await page.getByRole("button", { name: "Table", exact: true }).first().click();
       } else await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-      await expect(page.getByLabel("Barbu course progress")).toContainText("0 / 7 complete");
+      await expect(page.getByLabel("Barbu course progress")).toContainText("0 / 8 complete");
       expect(await page.evaluate(() => localStorage.getItem("barbu.savedPlayRun.v1"))).toBe(saved);
       expect(errors).toEqual([]);
     });
@@ -204,7 +204,7 @@ for (const contract of ["No Hearts", "No Queens", "King of Hearts", "No Tricks",
     await page.getByRole("button", { name: "Try cards", exact: true }).click();
     await expect(page.getByLabel("Drill decision", { exact: true })).toContainText("Worked example");
     await page.getByRole("button", { name: "Table", exact: true }).first().click();
-    await expect(page.getByLabel("Barbu course progress")).toContainText("0 / 7 complete");
+    await expect(page.getByLabel("Barbu course progress")).toContainText("0 / 8 complete");
     expect(await page.evaluate(() => localStorage.getItem("barbu.savedPlayRun.v1"))).toBeNull();
     expect(errors).toEqual([]);
   });

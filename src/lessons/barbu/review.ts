@@ -3,7 +3,7 @@ import { independentReviewStep, type LearningReviewAdapter } from "../learningRe
 import { barbuLearningSteps } from "./learning";
 
 export const barbuReviewAdapter: LearningReviewAdapter = {
-  positions: Object.fromEntries(barbuDef.learnSteps.map(step => [step.exerciseAction ?? step.action, 3])),
+  positions: Object.fromEntries(barbuDef.learnSteps.filter(step => step.lessonId).map(step => [step.exerciseAction ?? step.action, 3])),
   load(decision) {
     const topic = barbuDef.learnSteps.find(step => step.id === decision.skillId);
     if (!topic?.lessonId || decision.action !== (topic.exerciseAction ?? topic.action)

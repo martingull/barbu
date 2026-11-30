@@ -53,6 +53,27 @@ test("Barbu courses retain progress through reference navigation and compact-scr
   for (const [index, step] of barbuDef.learnSteps.entries()) {
     await page.getByRole("button", { name: /^Game rules\b/ }).click();
     await page.getByRole("button", { name: "Continue path", exact: true }).click();
+    if (step.kind === "mini-hand") {
+      const hand = page.getByLabel("Your mini-hand");
+      for (const card of ["7 D", "A H"]) {
+        await hand.getByRole("button", { name: card, exact: true }).click();
+        await page.getByRole("button", { name: "Play card", exact: true }).click();
+        if (card === "A H") {
+          await expect(page.getByLabel("Trick explained")).toContainText("lost 10 points");
+          await page.screenshot({ path: info.outputPath("barbu-mini-retry.png") });
+        }
+        await page.getByRole("button", { name: card === "A H" ? "Retry mini-hand" : "Next trick", exact: true }).click();
+      }
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.courseProgress.v1")!))).not.toHaveProperty(step.id);
+      for (const card of ["A H", "7 D"]) {
+        await page.getByLabel("Your mini-hand").getByRole("button", { name: card, exact: true }).click();
+        await page.getByRole("button", { name: "Play card", exact: true }).click();
+        await page.getByRole("button", { name: card === "7 D" ? "Finish mini-hand" : "Next trick", exact: true }).click();
+      }
+      await expect(page.getByRole("status")).toHaveText("Barbu learning path complete.");
+      await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+      continue;
+    }
     await page.getByRole("button", { name: "See example", exact: true }).click();
     if (index === 6) {
       await page.screenshot({ path: info.outputPath("barbu-domino-example.png"), fullPage: true });
@@ -74,15 +95,15 @@ test("Barbu courses retain progress through reference navigation and compact-scr
       if (decision === 0) await page.screenshot({ path: info.outputPath(`${step.id}-guided.png`), fullPage: true });
       await next.click();
     }
-    await expect(page.getByRole("status")).toHaveText(index === 6 ? "Barbu learning path complete." : "Topic complete.");
+    await expect(page.getByRole("status")).toHaveText("Topic complete.");
     await expect(page.getByLabel("Learning summary")).toContainText("of 3 decisions matched the lesson's goal");
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-    await expect(page.getByLabel("Barbu course progress")).toContainText(`${index + 1} / 7 complete`);
+    await expect(page.getByLabel("Barbu course progress")).toContainText(`${index + 1} / 8 complete`);
   }
   await page.reload();
   await page.getByRole("button", { name: "Open Barbu", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Barbu course progress")).toContainText("7 / 7 complete");
+  await expect(page.getByLabel("Barbu course progress")).toContainText("8 / 8 complete");
   await page.evaluate(() => { Storage.prototype.setItem = () => { throw Error("Storage blocked"); }; });
   await page.getByRole("button", { name: /^Review results/ }).click();
   await page.getByRole("button", { name: "Finish review", exact: true }).click();

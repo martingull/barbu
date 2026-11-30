@@ -122,7 +122,7 @@ test("legacy Barbu review flags do not add skills or reset completed lessons", a
   await page.goto("/");
   await page.getByRole("button", { name: "Open Barbu", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Barbu course progress")).toContainText("1 / 7 complete");
+  await expect(page.getByLabel("Barbu course progress")).toContainText("1 / 8 complete");
   await expect(page.locator('[data-skill="meet-contract"]')).toContainText("Complete");
   await expect(page.locator('[data-skill="generated-drill"], [data-skill="review"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Continue lesson", exact: true }).click();

@@ -10,7 +10,7 @@ const weak = { attempts: 2, correct: 1, total: 3 };
 test("Barbu review retains all 21 companions, contract grades and forced-penalty acceptance without hints", () => {
   expect(barbuReviewAdapter.positions).toEqual({ lesson: 3, domino: 3 });
   let forcedPenalties = 0;
-  for (const topic of barbuDef.learnSteps) {
+  for (const topic of barbuDef.learnSteps.filter(step => step.lessonId)) {
     const originals = barbuLearningSteps(topic.lessonId!), before = structuredClone(originals);
     for (let position = 0; position < 3; position++) {
       const decision = { skillId: topic.id, title: topic.title, action: topic.exerciseAction ?? topic.action, position, lessonAttempt: 2, reviewAttempt: 0 };

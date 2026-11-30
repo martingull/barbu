@@ -1,10 +1,15 @@
 import type { GameDefinition } from "./gameRegistry";
-import { createGameTableDefinition, gameRulesCopy } from "./tableFactory";
+import { createGameTableDefinition, gameRulesCopy, type LearnPathStep } from "./tableFactory";
 
 export type BarbuLearnPathAction = "lesson" | "planned";
 export type BarbuPracticeAction = "fixed" | "domino";
 
-export const barbuDef: GameDefinition<BarbuLearnPathAction | BarbuPracticeAction> = {
+export const barbuExitMiniHand = {
+  id: "barbu-keep-a-low-exit", step: "Mini-hand", kind: "mini-hand", action: "keep-a-low-exit",
+  title: "Keep a low exit", summary: "Use the last safe trick to prepare for the first penalty in No Last Two."
+} as const satisfies LearnPathStep;
+
+export const barbuDef: GameDefinition<BarbuLearnPathAction | BarbuPracticeAction | typeof barbuExitMiniHand.action> = {
   table: createGameTableDefinition({
     id: "barbu",
     title: "Barbu's table",
@@ -118,7 +123,8 @@ export const barbuDef: GameDefinition<BarbuLearnPathAction | BarbuPracticeAction
       action: "lesson",
       lessonId: "barbu-domino",
       exerciseAction: "domino"
-    }
+    },
+    barbuExitMiniHand
   ],
   practiceGroups: [
     {

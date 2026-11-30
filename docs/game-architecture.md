@@ -751,6 +751,8 @@ number of reviewed tricks. Each game supplies its normal session transitions
 and coaching. Spades' **Save your trump** shows how overtaking a partner
 changes the lead; Whist's **Win and return the suit** shows what earning the
 lead lets the player do for their partner.
+Barbu's **Keep a low exit** uses tricks 11 and 12 from a No Last Two deal:
+the learner must avoid winning trick 12 to finish. It does not settle the deal.
 
 Register the mini-hand in the game's `learnSteps`. `LearnPanel` renders the
 marker and `GameLearning` dispatches the game-owned scenario through its custom

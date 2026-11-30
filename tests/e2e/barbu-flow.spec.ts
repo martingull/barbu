@@ -697,7 +697,7 @@ test("catalog opens Barbu's table", async ({ page }, testInfo) => {
 
   await openBarbuTab(page, "Learn");
   await expect(page.getByRole("button", { name: /^1 Meet the contract/ })).toBeVisible();
-  await expect(page.getByLabel("Barbu course progress")).toContainText("0 / 7 complete");
+  await expect(page.getByLabel("Barbu course progress")).toContainText("0 / 8 complete");
   await expect(page.getByLabel("Barbu lesson path")).toContainText("Meet the contract");
   await expect(page.getByLabel("Barbu lesson path")).not.toContainText("Quick drill");
   await expect(page.getByRole("button", { name: /Barbu contracts/ })).toBeVisible();
@@ -3196,7 +3196,7 @@ test("finishing a lesson advances course progress", async ({ page }, testInfo) =
   await page.getByRole("button", { name: "Back to Learn" }).click();
 
   await expect(page.getByRole("heading", { name: "Barbu's table" })).toBeVisible();
-  await expect(page.getByText("1 / 7 complete")).toBeVisible();
+  await expect(page.getByText("1 / 8 complete")).toBeVisible();
   await expect(page.getByRole("button", { name: /^2 Spot the danger/ })).toContainText("Next");
   await expect(page.getByRole("button", { name: /Meet the contract/ })).toContainText("Complete");
 });
@@ -3232,7 +3232,7 @@ test("No Queens course has concept example play and review", async ({ page }) =>
   await expect(page.getByText("No Queens rewards patience")).toBeVisible();
   await page.getByRole("button", { name: "Back to Learn" }).click();
 
-  await expect(page.getByText("2 / 7 complete")).toBeVisible();
+  await expect(page.getByText("2 / 8 complete")).toBeVisible();
   await expect(page.getByRole("button", { name: /^3 Play the trick/ })).toContainText("Next");
   await expect(page.getByRole("button", { name: /Spot the danger/ })).toContainText("Complete");
 });
@@ -3271,7 +3271,7 @@ test("King of Hearts course has concept example play and review", async ({ page 
   await expect(page.getByText("locate K♥, then ask who wins this trick")).toBeVisible();
   await page.getByRole("button", { name: "Back to Learn" }).click();
 
-  await expect(page.getByText("3 / 7 complete")).toBeVisible();
+  await expect(page.getByText("3 / 8 complete")).toBeVisible();
   await expect(page.getByRole("button", { name: /^4 Avoid the final tricks/ })).toContainText("Next");
   await expect(page.getByRole("button", { name: /Play the trick/ })).toContainText("Complete");
 });
@@ -3402,6 +3402,7 @@ test("Domino course uses a layout example and guided placement", async ({ page }
 
 test("completed course does not loop back to the first lesson", async ({ page }) => {
   await gotoWithCourseProgress(page, {
+    "barbu-keep-a-low-exit": true,
     "meet-contract": true,
     "spot-danger": true,
     "play-trick": true,
@@ -3416,7 +3417,7 @@ test("completed course does not loop back to the first lesson", async ({ page })
   await page.getByRole("button", { name: "Open Barbu", exact: true }).click();
   await openBarbuTab(page, "Learn");
 
-  await expect(page.getByText("7 / 7 complete")).toBeVisible();
+  await expect(page.getByText("8 / 8 complete")).toBeVisible();
   await expect(page.getByRole("button", { name: "Reset lessons", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /^1 Meet the contract/ })).toContainText("Complete");
 

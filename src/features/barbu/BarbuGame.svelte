@@ -8,7 +8,9 @@
   import BarbuContracts from "./BarbuContracts.svelte";
   import BarbuReview from "./BarbuReview.svelte";
   import DominoLessonTable from "./DominoLessonTable.svelte";
-  import { barbuDef } from "../../games/barbu";
+  import { barbuDef, barbuExitMiniHand } from "../../games/barbu";
+  import BarbuMiniHand from "./BarbuMiniHand.svelte";
+  import { barbuMiniTakeaway } from "../../lessons/barbu/miniHand";
   import { guidedLessons } from "../../lessons/catalog";
   import { barbuReviewAdapter } from "../../lessons/barbu/review";
   import { createBarbuPracticeLoader, barbuExerciseTitle, exerciseContract, isBarbuAttempt } from "./barbuLearning";
@@ -75,18 +77,22 @@
       { id: "reference", title: barbuDef.table.learn.referenceTitle, summary: barbuDef.table.learn.referenceSummary, onClick: services.onReference },
       { id: "contracts", title: "Barbu contracts", summary: "See the contract roster and what each table asks you to notice.", onClick: () => { route = "contracts"; } }
     ]}
-    loadExercise={(action, _seed, fromCourse) => loader.load(action, fromCourse)}
+    loadExercise={(action, _seed, fromCourse) => action === barbuExitMiniHand.action ? { seed: 0 } : loader.load(action, fromCourse)}
     onGuidedPlay={() => { learningFixed = false; route = "guided-setup"; }}
     exerciseTitle={barbuExerciseTitle} drillTitle={step => step.contract}
     drillTopic={exerciseContract} drillTableFor={step => step.contract === "Domino" ? dominoTable : undefined}
-    resultMessage={clean => clean
+    resultMessage={(clean, action) => action === barbuExitMiniHand.action ? barbuMiniTakeaway : clean
       ? "Clean session. Barbu is ready to raise the pressure." : "Use the next repetition to make the weak decision automatic."}>
     {#snippet customExample(course)}
       <DominoLessonTable cards={course.example.tableCards} label={course.example.ariaLabel} />
     {/snippet}
     {#snippet customExercise(context)}
       {#key context.action}
+        {#if context.action === barbuExitMiniHand.action}
+        <BarbuMiniHand {context} />
+        {:else}
         <BarbuPracticeHand initialContract="Domino" initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack} />
+        {/if}
       {/key}
     {/snippet}
     {#snippet play()}
