@@ -1,5 +1,5 @@
 import type { GameDefinition } from "./gameRegistry";
-import { createGameTableDefinition } from "./tableFactory";
+import { createGameTableDefinition, type LearnPathStep } from "./tableFactory";
 import { ginRulesFor, type GinSettings } from "../domain/ginRummyRules";
 import { ginProfileNames } from "../presentation/ginRummyDisplay";
 
@@ -15,6 +15,18 @@ export const ginTopics = [
   { id: "gin-gin", action: "gin", title: "Go gin", summary: "Choose a final discard that leaves every card in a meld." },
   { id: "gin-settlement", action: "settlement", title: "Layoffs and undercuts", summary: "Lay off unmatched cards and see why a legal knock can lose." }
 ] as const;
+
+export const ginRunMiniHand = {
+  id: "gin-build-run",
+  action: "build-run",
+  kind: "mini-hand",
+  step: "Mini-hand",
+  title: "Build a run over two turns",
+  summary: "Keep cards that work together, then see what Barbu discards."
+} satisfies LearnPathStep;
+
+const ginSteps = ginTopics.map((topic, index) => ({ ...topic, step: String(index + 1) }));
+
 export const ginRummyDef: GameDefinition = {
   table: createGameTableDefinition({
     id: "gin-rummy", title: "Gin Rummy table", family: "Rummy", referenceId: "gin-rummy", defaultTab: "play",
@@ -27,7 +39,7 @@ export const ginRummyDef: GameDefinition = {
       perfect: { eyebrow: "Later", title: "Competitive Gin", summary: "Tournament variants are not included." }
     }, actionsByTab: {}
   }),
-  learnSteps: ginTopics.map((topic, index) => ({ ...topic, step: String(index + 1) })),
+  learnSteps: [...ginSteps.slice(0, 4), ginRunMiniHand, ...ginSteps.slice(4)],
   practiceGroups: [{ id: "gin-skills", ariaLabel: "Gin Rummy exercises", eyebrow: "Cards", title: "Try cards", layout: "action-list",
     entries: ginTopics.map(topic => ({ ...topic, label: topic.title, group: "gin-skills" })) }],
   playTabConfig: { actionAriaLabel: "Gin Rummy actions", groupAriaLabel: "Play Gin Rummy actions", groupEyebrow: "Classic Gin",

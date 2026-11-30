@@ -18,17 +18,19 @@
   import { formatCardList, formatCardText } from "../../presentation/cardDisplay";
   import { formatRummyMeld } from "../../presentation/rummyDisplay";
 
-  let { session, selectedCardId, error, guided, onContinue, onSelect, onAction, onBack, onNext, onReplay, onNew, recommendation }: {
+  let { session, selectedCardId, error, guided, miniHand, onContinue, onSelect, onAction, onBack, onNext, onReplay, onNew, recommendation }: {
     guided?: GinGuidedSession; onContinue?: () => void;
+    miniHand?: { title: string; turn: string; reviewing: boolean; done: boolean; message: string; detail?: string };
     session: GinSession; selectedCardId: string; error: string; onSelect: (id: string) => void;
-    onAction: (action: GinAction) => void; onBack: () => void; onNext: () => void; onReplay: () => void; onNew: () => void;
+    onAction: (action: GinAction) => void; onBack: () => void; onNext?: () => void; onReplay?: () => void; onNew?: () => void;
     recommendation?: GuidedHandRecommendation;
   } = $props();
   let hand = $derived(session.hand);
   let ginRules = $derived(ginRulesFor(session.settings));
-  let finished = $derived(hand.phase === "complete");
+  let coached = $derived(Boolean(guided || miniHand));
+  let finished = $derived(!miniHand && hand.phase === "complete");
   let gameOver = $derived(!guided && ginComplete(session));
-  let reviewing = $derived(Boolean(guided?.review));
+  let reviewing = $derived(Boolean(guided?.review || miniHand?.reviewing));
   let guidance = $derived(guided && !finished ? ginGuidance(ginObservation(session), selectedCardId, session.settings) : null);
   let review = $derived(guided?.review ? ginGuidedReview(guided.review) : null);
   let layout = $derived(bestMeldLayout(hand.hands[0]));
@@ -50,14 +52,15 @@
     : hand.result?.kind === "draw" ? "Hand drawn" : `${hand.result?.winner === 0 ? "You" : "Barbu"} ${hand.result?.kind === "gin" ? "went gin" : hand.result?.kind === "undercut" ? "undercut" : "won the hand"}`);
 </script>
 
-<TablePlaySurface flowLayout stableFeedback={Boolean(guided)} mode={finished ? "result" : "play"} title={guided ? "Guided Gin Rummy" : "Gin Rummy"} ariaLabel="Gin Rummy hand"
-  eyebrow={ginProfileNames[session.settings.profile]}
-  statusLabel="Hand" statusValue={String(session.handNumber)} {onBack} showTable={!finished} useCustomTable
+<TablePlaySurface flowLayout stableFeedback={coached} mode={finished ? "result" : "play"}
+  title={miniHand?.title ?? (guided ? "Guided Gin Rummy" : "Gin Rummy")} ariaLabel="Gin Rummy hand"
+  eyebrow={miniHand ? "Mini-hand" : ginProfileNames[session.settings.profile]}
+  statusLabel={miniHand ? "Turn" : "Hand"} statusValue={miniHand?.turn ?? String(session.handNumber)} {onBack} showTable={!finished} useCustomTable
   tableAriaLabel="Gin Rummy piles" tableCards={[]} panelAriaLabel="Gin Rummy decisions" surfaceClassName="gin-play-surface">
   {#snippet summary()}
-    <div class="full-hand-summary grouped-play-summary" aria-label={guided && !finished ? "Gin Rummy hand summary" : "Gin Rummy score"}>
+    <div class="full-hand-summary grouped-play-summary" aria-label={coached && !finished ? "Gin Rummy hand summary" : "Gin Rummy score"}>
       <div class="full-hand-summary-row current-hand" style="grid-template-columns: repeat(4, minmax(0, 1fr))">
-        {#if guided && !finished}
+        {#if coached && !finished}
         <div><span>Deadwood</span><strong>{layout.points}</strong></div>
         <div><span>Melds</span><strong>{layout.melds.length}</strong></div>
         <div><span>Cards</span><strong>{hand.hands[0].length}</strong></div>
@@ -71,7 +74,7 @@
     </div>
   {/snippet}
   {#snippet table()}
-    <div class="gin-table" class:guided-table={Boolean(guided)}>
+    <div class="gin-table" class:guided-table={coached}>
       <p class="opponent">Barbu <span>10 cards</span></p>
       <div class="piles">
         <button class="pile" disabled={!canDrawStock} onclick={() => onAction({ type: "draw", source: "stock" })} aria-label="Draw stock" type="button">
@@ -81,7 +84,7 @@
           <span class="upcard">{#if upcard}<CardFace card={upcard} />{:else}<span class="empty-pile">Empty</span>{/if}</span><strong>Upcard</strong>
         </button>
       </div>
-      {#if !guided}<p class="last-action" aria-live="polite">{formatCardText(hand.message)}</p>{/if}
+      {#if !coached}<p class="last-action" aria-live="polite">{formatCardText(hand.message)}</p>{/if}
     </div>
   {/snippet}
   {#snippet panel()}
@@ -118,14 +121,17 @@
           <p>Deadwood: {final.deadwood.length ? formatCardList(final.deadwood) : "None"}</p>
         </section>
       {/each}
-      {#if guided}
+      {#if guided && onReplay && onNext}
         <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNext} />
       {:else}<div class="action-row">
         <button class="secondary-action" onclick={onReplay} type="button">Replay hand</button>
         <button class="primary-action" onclick={gameOver ? onNew : onNext} type="button">{gameOver ? "New game" : "Next hand"}</button>
       </div>{/if}
     {:else}
-      {#if guided && guidance}
+      {#if miniHand}
+        <ExerciseFeedback coach="barbu" reserveSpace eyebrow={reviewing ? "Turn complete" : "Your turn"}
+          title={reviewing ? "What changed" : "Choose your move"} result={miniHand.message} explanation={miniHand.detail} />
+      {:else if guided && guidance}
         <ExerciseFeedback coach="barbu" reserveSpace eyebrow={review ? "Decision review" : "Your turn"}
           title={review ? "What changed" : "Choose your move"}
           result={review ? review.title : `Rule: ${guidance.rule}`}
@@ -145,7 +151,9 @@
       <div class="action-row gin-actions" aria-label="Gin turn actions">
         <button class="secondary-action" onclick={onBack} type="button">Table</button>
         {#if reviewing}
-          <button class="primary-action" onclick={onContinue} type="button">Continue</button>
+          <button class="primary-action" onclick={onContinue} type="button">
+            {miniHand ? miniHand.done ? "Finish mini-hand" : "Next turn" : "Continue"}
+          </button>
         {:else if hand.phase === "offer"}
           <button class="secondary-action" onclick={() => onAction({ type: "pass" })} type="button">Pass upcard</button>
           <button class="primary-action" disabled={!canTakeUpcard} onclick={() => onAction({ type: "draw", source: "discard" })} type="button">Take upcard</button>
@@ -153,8 +161,11 @@
           <button class="primary-action" disabled={!canDrawStock} onclick={() => onAction({ type: "draw", source: "stock" })} type="button">Draw stock</button>
           <button class="secondary-action" disabled={!canTakeUpcard} onclick={() => onAction({ type: "draw", source: "discard" })} type="button">Take upcard</button>
         {:else}
-          <button class="secondary-action" disabled={!preview} onclick={() => onAction({ type: "discard", cardId: selectedCardId })} type="button">Discard</button>
-          <button class="primary-action" disabled={!preview || preview.points > ginRules.knockLimit} onclick={() => onAction({ type: "discard", cardId: selectedCardId, knock: true })} type="button">{preview?.points === 0 ? "Go gin" : "Knock"}</button>
+          <button class={miniHand ? "primary-action" : "secondary-action"} disabled={!preview}
+            onclick={() => onAction({ type: "discard", cardId: selectedCardId })} type="button">Discard</button>
+          {#if !miniHand}
+            <button class="primary-action" disabled={!preview || preview.points > ginRules.knockLimit} onclick={() => onAction({ type: "discard", cardId: selectedCardId, knock: true })} type="button">{preview?.points === 0 ? "Go gin" : "Knock"}</button>
+          {/if}
         {/if}
       </div>
     {/if}

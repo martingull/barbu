@@ -3,7 +3,9 @@ import { createGinSession, ginComplete, transitionGinSession, type GinSession } 
 import { advanceGinOpponent, chooseGinAction, ginObservation } from "../../src/domain/ginRummyPolicy";
 import { ginSaveKey, restoreGinSession, saveGinSession } from "../../src/persistence/ginRummySave";
 import { ginExercises, ginLearningSteps, ginExerciseAnswer, ginExerciseChoices, ginSelectsCard, ginFeedbackBreakdown } from "../../src/lessons/gin-rummy/exercises";
-import { ginTopics } from "../../src/games/ginRummy";
+import { ginRummyDef } from "../../src/games/ginRummy";
+
+const lessonCount = ginRummyDef.learnSteps.length;
 
 async function saved(page: Page) {
   return restoreGinSession(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), ginSaveKey));
@@ -149,6 +151,18 @@ test("Gin teaches twenty-one decisions and persists progress separately from pla
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
   for (const [topic, steps] of Object.entries(ginExercises)) {
+    if (topic === "knock") {
+      await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Build a run", exact: true })).toBeVisible();
+      for (const [index, card] of ["K C", "5 H"].entries()) {
+        await page.getByRole("button", { name: "Take upcard", exact: true }).last().click();
+        await page.getByLabel("Your Gin Rummy hand").getByRole("button", { name: card, exact: true }).click();
+        await page.getByRole("button", { name: "Discard", exact: true }).click();
+        await page.getByRole("button", { name: index ? "Finish mini-hand" : "Next turn", exact: true }).click();
+      }
+      await expect(page.getByRole("status")).toHaveText("Mini-hand complete.");
+      await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+    }
     await page.getByRole("button", { name: /^(Start lesson|Continue lesson)$/ }).click();
     await page.getByRole("button", { name: "See example", exact: true }).click();
     await page.getByRole("button", { name: "Try cards", exact: true }).click();
@@ -180,12 +194,12 @@ test("Gin teaches twenty-one decisions and persists progress separately from pla
       await page.getByRole("tab", { name: "Learn", exact: true }).click();
     } else await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   }
-  await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`${ginTopics.length} / ${ginTopics.length} complete`);
+  await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`${lessonCount} / ${lessonCount} complete`);
   expect(await saved(page)).toEqual(before);
   await page.reload();
   await page.getByRole("button", { name: "Open Gin Rummy", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`${ginTopics.length} / ${ginTopics.length} complete`);
+  await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`${lessonCount} / ${lessonCount} complete`);
   await page.getByRole("button", { name: /^Game rules/ }).click();
   await expect(page.getByRole("heading", { name: "Gin Rummy rules", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Back to Gin Rummy table", exact: true }).click();
@@ -234,7 +248,7 @@ test("a new Gin player can finish a lesson, try guidance and resume independent 
     await page.getByRole("button", { name: index === 2 ? "Finish topic" : "Next decision", exact: true }).click();
   }
   await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-  await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`1 / ${ginTopics.length} complete`);
+  await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`1 / ${lessonCount} complete`);
   await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
   const actions = page.getByLabel("Gin turn actions"), hand = page.getByLabel("Your Gin Rummy hand", { exact: true });
   await actions.getByRole("button", { name: "Take upcard", exact: true }).click();
@@ -245,7 +259,7 @@ test("a new Gin player can finish a lesson, try guidance and resume independent 
   await actions.getByRole("button", { name: "Continue", exact: true }).click();
   await actions.getByRole("button", { name: "Table", exact: true }).click();
   expect(await page.evaluate(key => localStorage.getItem(key), ginSaveKey)).toBeNull();
-  await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`1 / ${ginTopics.length} complete`);
+  await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`1 / ${lessonCount} complete`);
   await page.getByRole("tab", { name: "Play", exact: true }).click();
   await page.getByRole("button", { name: "Play Gin Rummy", exact: true }).click();
   await expect(hand.getByRole("button")).toHaveCount(10);
@@ -302,7 +316,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }
       }
       await page.getByRole("button", { name: "Table", exact: true }).first().click();
     }
-    await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`0 / ${ginTopics.length} complete`);
+    await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`0 / ${lessonCount} complete`);
     expect(await page.evaluate(key => localStorage.getItem(key), ginSaveKey)).toBeNull();
   });
 }
@@ -311,12 +325,12 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }
   test(`Gin settlement keeps exposed hands and actions separate at ${viewport.width}x${viewport.height}`, async ({ page }, info) => {
     await page.setViewportSize(viewport);
     await page.addInitScript(() => localStorage.setItem("barbu.courseProgress.v1", JSON.stringify({
-      "gin-melds": true, "gin-deadwood": true, "gin-draw": true, "gin-turn": true, "gin-knock": true, "gin-gin": true
+      "gin-melds": true, "gin-deadwood": true, "gin-draw": true, "gin-turn": true, "gin-build-run": true, "gin-knock": true, "gin-gin": true
     })));
     await page.goto("/");
     await page.getByRole("button", { name: "Open Gin Rummy", exact: true }).click();
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`6 / ${ginTopics.length} complete`);
+    await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`7 / ${lessonCount} complete`);
     await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Layoffs and undercuts", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "See example", exact: true }).click();

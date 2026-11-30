@@ -740,8 +740,10 @@ through a few connected tricks or turns, not bundle unrelated quiz positions.
 Use the normal game engine to carry moves and consequences forward, and use
 visible information for coaching. Hearts is the reference: **Play your first
 tricks** applies following suit and avoiding the queen across three tricks;
-**Use a void** shows how a discard changes the next trick. Other games can use
-their own turn structure without changing the marker or the Learn layout.
+**Use a void** shows how a discard changes the next trick. Gin Rummy's
+**Build a run over two turns** uses the same marker and result flow with two
+draw/discard turns instead of tricks. Reuse each game's normal table where it
+already supports the required choices.
 
 Register the mini-hand in the game's `learnSteps`. `LearnPanel` renders the
 marker and `GameLearning` dispatches the game-owned scenario through its custom

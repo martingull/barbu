@@ -6,7 +6,7 @@ import { chooseGinAction, ginObservation } from "../../src/domain/ginRummyPolicy
 import { createGinGuidedSession, replayGinGuidedSession } from "../../src/domain/ginRummyLearning";
 import { ginSaveKey, normalizeGinSave, restoreGinSession, saveGinSession } from "../../src/persistence/ginRummySave";
 import { createGinRummyFeature, ginSettingsKey } from "../../src/features/gin-rummy/ginRummyFeature";
-import { ginDefinitionFor, ginTopics } from "../../src/games/ginRummy";
+import { ginDefinitionFor, ginTopics, ginRunMiniHand } from "../../src/games/ginRummy";
 import { ginCoursesFor } from "../../src/lessons/gin-rummy/courses";
 import { ginCards, ginExerciseAnswer, ginExerciseChoices, ginFeedbackBreakdown, ginLearningSteps, ginSettlementResult } from "../../src/lessons/gin-rummy/exercises";
 
@@ -95,8 +95,11 @@ test("preferences affect new play only, survive reload and never reinterpret an 
 });
 
 test("profile-aware learning shares non-scoring progress and derives every settlement answer from Play", () => {
-  expect(ginDefinitionFor(american).learnSteps.map(step => step.id)).toEqual(ginTopics.map(topic => topic.action === "settlement" ? "gin-american-settlement" : topic.id));
-  expect(ginCoursesFor(american).map(course => course.pathStepId)).toEqual(ginDefinitionFor(american).learnSteps.map(step => step.id));
+  const steps = ginDefinitionFor(american).learnSteps;
+  const topicIds = steps.filter(step => step.kind !== "mini-hand").map(step => step.id);
+  expect(topicIds).toEqual(ginTopics.map(topic => topic.action === "settlement" ? "gin-american-settlement" : topic.id));
+  expect(ginCoursesFor(american).map(course => course.pathStepId)).toEqual(topicIds);
+  expect(steps[4]).toEqual(ginRunMiniHand);
   expect(ginCoursesFor(american).find(course => course.id === "gin-gin")!.concept.points!.at(-1)!.text).toContain("plus 25");
   for (const settings of [defaultGinSettings, american]) for (const topic of ginTopics) {
     for (const base of ginLearningSteps(topic.action, settings)) for (const step of [base, base.followUp!]) {

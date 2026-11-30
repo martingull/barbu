@@ -4,7 +4,7 @@ import { chooseGinAction, ginObservation } from "../../src/domain/ginRummyPolicy
 import type { GinSettings } from "../../src/domain/ginRummyRules";
 import { ginSaveKey, saveGinSession } from "../../src/persistence/ginRummySave";
 import { ginSettingsKey } from "../../src/features/gin-rummy/ginRummyFeature";
-import { ginTopics } from "../../src/games/ginRummy";
+import { ginRummyDef } from "../../src/games/ginRummy";
 import { ginLearningSteps, ginExerciseChoices, ginExerciseAnswer, ginSelectsCard } from "../../src/lessons/gin-rummy/exercises";
 
 const american: GinSettings = { profile: "american" };
@@ -58,11 +58,11 @@ test("American Gin lessons use 25-point answers and guidance without resetting s
   const saved = JSON.stringify(saveGinSession(createGinSession(9), "now"));
   await page.evaluate(({ key, saved, progress }) => {
     localStorage.setItem(key, saved); localStorage.setItem("barbu.courseProgress.v1", JSON.stringify(progress));
-  }, { key: ginSaveKey, saved, progress: Object.fromEntries(ginTopics.map(topic => [topic.id, true])) });
+  }, { key: ginSaveKey, saved, progress: Object.fromEntries(ginRummyDef.learnSteps.map(topic => [topic.id, true])) });
   await page.reload(); await open(page);
   await page.getByRole("button", { name: "American 25/25", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Gin Rummy course progress")).toContainText("6 / 7 complete");
+  await expect(page.getByLabel("Gin Rummy course progress")).toContainText("7 / 8 complete");
   await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
   await expect(page.getByRole("list", { name: "Gin Rummy concept points", exact: true })).toContainText("plus 25");
   await page.getByRole("button", { name: "See example", exact: true }).click();

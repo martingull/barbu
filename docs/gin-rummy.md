@@ -91,6 +91,16 @@ including after a fresh reinforcement position. Reviews retain only the cards
 visible for each decision. Existing six-topic progress and match saves are
 unchanged; the new topic begins incomplete.
 
+**Build a run over two turns** is the next numbered lesson, marked **Mini-hand**.
+It starts mid-deal with both draw options and runs two live draw/discard turns,
+with normal Barbu play between them. On turn one, discarding K♣ or Q♠ can leave
+the same deadwood. Keeping Q♠ alongside K♠ creates a possible run when J♠
+appears on the next turn. The hint never names a future card. Turn two leaves
+the choice to the learner, and each review reports the actual deadwood change
+and whether the pair became a run. The lesson does not settle a hand, change a
+saved match, or write scored review evidence. Its completion is shared by both
+scoring profiles.
+
 The settlement topic exposes both ten-card hands after a knock. Its three
 decisions select a layoff card, score a lower-deadwood undercut, and score an
 equal-deadwood undercut. Three distinct companions reinforce missed decisions.

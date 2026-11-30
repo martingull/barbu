@@ -6,8 +6,9 @@
   import GinHandView from "./GinHandView.svelte";
   import GinExercise from "./GinExercise.svelte";
   import GinGuidedHand from "./GinGuidedHand.svelte";
+  import GinMiniHand from "./GinMiniHand.svelte";
   import GinSettings from "./GinSettings.svelte";
-  import { ginDefinitionFor } from "../../games/ginRummy";
+  import { ginDefinitionFor, ginRunMiniHand } from "../../games/ginRummy";
   import { ginCoursesFor } from "../../lessons/gin-rummy/courses";
   import { ginReviewAdapter } from "../../lessons/gin-rummy/review";
   import { defaultGinSettings } from "../../domain/ginRummyRules";
@@ -38,11 +39,16 @@
     onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
     loadExercise={() => ({ seed: 0 })} exerciseTitle={() => "Gin Rummy"} drillTitle={step => step.trick.title}
-    resultMessage={clean => clean ? "Take this skill into a full hand, or continue learning." : "Check the decisions you missed, then try this topic again."}>
+    resultMessage={(clean, action) => action === ginRunMiniHand.action
+      ? "Two cards aren't a run, but keeping them together can give the next draw more value."
+      : clean ? "Take this skill into a full hand, or continue learning." : "Check the decisions you missed, then try this topic again."}>
     {#snippet settings()}
       <GinSettings settings={$settingsChoice} savedSettings={$feature.saved?.settings} hasSaved={Boolean($feature.saved)} onSelect={feature.selectSettings} />
     {/snippet}
-    {#snippet customExercise(context)}<GinExercise {context} settings={$settingsChoice} />{/snippet}
+    {#snippet customExercise(context)}
+      {#if context.action === ginRunMiniHand.action}<GinMiniHand {context} settings={$settingsChoice} />
+      {:else}<GinExercise {context} settings={$settingsChoice} />{/if}
+    {/snippet}
     {#snippet play()}
       <PlayTabPanel table={definition.table} {...definition.playTabConfig} primaryWarning={$feature.error} primaryDisabled={$feature.dealing}
         onPrimary={() => void feature.start()} resumeLabel={$feature.saved ? "Continue Gin Rummy" : undefined}
