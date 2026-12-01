@@ -17,6 +17,10 @@ export const spadesDef: GameDefinition<SpadesLearnPathAction | SpadesPracticeAct
     title: "Spades table",
     family: "Whist",
     referenceId: "spades",
+    guided: {
+      goal: "You and Barbu share a trick target. Spades are trump: they beat cards of other suits.",
+      firstDecision: "Look at your cards, then bid how many tricks you expect to win. Nil is a bid of zero: you must take none."
+    },
     scorecard: {
       label: "Spades scorecard",
       unitLabel: "Books",

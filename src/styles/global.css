@@ -219,20 +219,21 @@ button {
   line-height: 1.12;
 }
 
-.barbu-mode-copy p:last-child {
+.barbu-mode-copy .mode-summary,
+.barbu-mode-copy .mode-first-decision,
+.perfect-panel .barbu-mode-copy p:last-child {
   color: #dbe7d1;
-  font-weight: 700;
   line-height: 1.35;
+}
+
+.barbu-mode-copy .mode-summary,
+.perfect-panel .barbu-mode-copy p:last-child {
+  font-weight: 700;
 }
 
 .play-panel .barbu-mode-copy .eyebrow,
 .perfect-panel .barbu-mode-copy .eyebrow {
   color: #f5f1cf;
-}
-
-.play-panel .barbu-mode-copy p:last-child,
-.perfect-panel .barbu-mode-copy p:last-child {
-  color: #dbe7d1;
 }
 
 .play-panel .table-action-groups {

@@ -16,6 +16,18 @@ function discardPosition(ids: string) {
   return session;
 }
 
+test("Canasta distinguishes being able to match the top discard from having enough points to open", () => {
+  const session = discardPosition("0-9C 0-9D 0-KC");
+  session.hand.phase = "draw";
+  session.hand.sides[0].opened = false;
+  session.hand.discards = canastaCards("1-9H");
+  const coach = canastaGuidance(canastaObservation(session));
+  expect(coach.tip).toContain("125 points from your hand");
+  expect(coach.tip).toContain("No pickup is suggested");
+  session.hand.discards = canastaCards("1-4H");
+  expect(canastaGuidance(canastaObservation(session)).rule).toContain("needs two matching natural cards");
+});
+
 test("Canasta discard coaching distinguishes a pair, retained matches and an isolated rank", () => {
   const session = discardPosition("0-9C 0-9D 0-KC");
   const observation = canastaObservation(session), before = structuredClone(observation);

@@ -63,7 +63,7 @@ test("guided hand copy distinguishes following, discarding and the all-hearts ex
   const steps = heartsIntroductionSteps(0);
   const heart = steps[0].trick.hand.find(card => card.suit === "H")!;
   const club = steps[0].trick.hand.find(card => card.suit === "C")!;
-  expect(heartsGuidance({ ...hand, trickNumber: 1, currentTrick: [{ seat: "Left", card: club }], playerHand: [heart] }).rule).toContain("discard without points if you can");
+  expect(heartsGuidance({ ...hand, trickNumber: 1, currentTrick: [{ seat: "Left", card: club }], playerHand: [heart] }).rule).toContain("only penalty cards");
   expect(heartsGuidance({ ...hand, trickNumber: 1, currentTrick: [] }).rule).toContain("must lead it");
   const later = { ...hand, trickNumber: 5, currentTrick: [], completedTricks: [], playerHand: [heart] };
   expect(heartsGuidance(later).rule).toContain("Only hearts remain");

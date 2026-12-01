@@ -68,6 +68,8 @@ test("Spades proposed winners follow nil, failed-nil and bag objectives rather t
   expect(spadesGuidance(failed, "AC").tip).toContain("add a bag, not a book");
   const bags = { ...position, bids: { ...position.bids, You: 1, Tutor: 1 }, completedTricks: history(["You", "Tutor"]) };
   expect(spadesGuidance(bags, "AC").tip).toContain("further tricks add bags");
+  const coveredWithNil = { ...bags, bids: { ...bags.bids, Tutor: 0 }, completedTricks: history(["You"]) };
+  expect(spadesGuidance(coveredWithNil, "AC").tip).toContain("add bags, even when taking one protects nil");
   expect(spadesLearningRecommendation(bags.completedTricks, bags.bids)).toBe("score");
   expect(spadesLearningRecommendation([...bags.completedTricks, ...history(["You"])], bags.bids)).toBe("bags");
   expect(spadesLearningRecommendation([], bags.bids)).toBe("bid");
@@ -91,6 +93,8 @@ test("Gin explains actual melds, connected cards, public opponent cards and lowe
   expect(tip).toContain("publicly taken 4♦");
   expect(tip).toContain("not a guarantee");
   expect(ginLearningDiscard(position, "KS")).toBeNull();
+  expect(ginGuidance(position, "").tip).toContain("ace = 1, face cards = 10");
+  expect(ginGuidance({ ...position, blockedDiscard: "" }, "KS").tip).toContain("remaining points tie or beat yours");
   expect(ginLearningDiscard({ ...position, phase: "draw" }, "4C")).toBeNull();
   const isolated = { ...position, blockedDiscard: "", opponentKnown: [] };
   expect(ginGuidance(isolated, "KS").tip).toContain("no matching rank");

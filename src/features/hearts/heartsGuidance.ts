@@ -11,13 +11,15 @@ function heartsTurnGuidance(hand: HeartsLearningPosition) {
   if (hand.trickNumber === 1) return {
     rule: !lead ? "You hold 2♣, so you must lead it."
       : hand.playerHand.some(card => card.suit === "C") ? "Clubs were led. You must follow clubs."
-        : "You have no clubs. On the first trick, discard without points if you can.",
+        : hand.playerHand.some(card => heartsPoints(card) === 0)
+          ? "You have no clubs. Discard a card that is neither a heart nor Q♠ on this first trick."
+          : "You have no clubs and only penalty cards. You may discard one on this first trick.",
     tip: "The highest club wins and leads next. A low club can leave the lead to someone else."
   };
   if (!lead) return {
     rule: heartsHaveBeenBroken(hand) ? "You lead next. Hearts are broken, so any suit is allowed."
       : hand.playerHand.every(card => card.suit === "H") ? "Only hearts remain. You may lead one; this breaks hearts."
-        : "You lead next. Hearts are not broken, so lead another suit if you can.",
+        : "You lead next. No heart has been played yet, so lead another suit if you can.",
     tip: "A low lead can help you avoid winning; it does not guarantee a safe trick."
   };
   return hand.playerHand.some(card => card.suit === lead.suit) ? {
@@ -56,7 +58,7 @@ export function heartsGuidance(hand: FullHandState, selectedId = "") {
 
 export function heartsPassGuidance(hand: readonly Card[], selectedIds: readonly string[]) {
   const facts = heartsLearningPass(hand, selectedIds);
-  const selection = facts.selected.length ? `Passing: ${formatCardList(facts.selected)}.` : "Choose three cards; compare what you keep as well as what you pass.";
+  const selection = facts.selected.length ? `Passing: ${formatCardList(facts.selected)}.` : "Choose three cards to give away. You receive three replacements before the first trick.";
   const details: string[] = [];
   if (facts.highSpades.length) details.push(`Keeping ${formatCardList(facts.highSpades)} ${facts.lowerSpades.length
     ? `with ${facts.lowerSpades.length} lower spade${facts.lowerSpades.length === 1 ? "" : "s"} gives you cards to play below a winning spade.`

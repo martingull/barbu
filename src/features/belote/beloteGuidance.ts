@@ -11,7 +11,7 @@ export function beloteGuidance(position: BelotePosition, selectedId = "") {
     const suggestion = chooseBeloteAction({ ...position, turn: position.viewer });
     const suit = suggestion.type === "take" ? suggestion.trump : position.upcard.suit;
     const trumps = position.hand.filter(card => card.suit === suit).length;
-    return { rule: `Round ${position.round}: ${position.round === 1 ? "take the upcard suit or pass" : "choose a suit other than the turned-down suit, or pass"}. Only your first five cards are known.`,
+    return { rule: `Round ${position.round}: ${position.round === 1 ? "take the face-up card's suit as trump or pass" : "choose a suit other than the turned-down suit, or pass"}. In trump, the jack and nine rank highest and are worth 20 and 14 points.`,
       tip: suggestion.type === "take"
         ? `Taking ${beloteSuitNames[suit].toLowerCase()} is the estimate: you hold ${trumps} trumps before receiving the upcard and two unknown cards. Your side must outscore the defenders; this is advice, not a guarantee.`
         : "Pass is the cautious estimate. Taking is still legal. The taker receives the upcard and two unknown cards; everyone else receives three. No one discards." };
@@ -25,9 +25,9 @@ export function beloteGuidance(position: BelotePosition, selectedId = "") {
   const follows = trick.length && position.hand.some(card => card.suit === trick[0].card.suit);
   const winner = beloteTrickWinner(trick, trump);
   const rule = !trick.length ? "You lead any card. Play runs anticlockwise. Highest trump wins; otherwise highest of the led suit wins."
-    : follows ? trick[0].card.suit === trump ? "Follow trump and overtrump when possible, even when North is winning." : `Follow ${beloteSuitNames[trick[0].card.suit].toLowerCase()}. You do not have to beat a plain-suit card.`
-    : winner !== undefined && beloteSide(winner) === beloteSide(position.viewer) ? "You are void and North is winning: any card is legal, including a lower trump."
-    : "You are void and an opponent is winning: trump if possible. Overtrump if you can; otherwise undertrump. With no trumps, discard.";
+    : follows ? trick[0].card.suit === trump ? "Follow trump and beat the highest trump if you can, even when North is winning." : `Follow ${beloteSuitNames[trick[0].card.suit].toLowerCase()}. You do not have to beat a non-trump card.`
+    : winner !== undefined && beloteSide(winner) === beloteSide(position.viewer) ? "You have none of the led suit and North is winning: any card is legal, including a lower trump."
+    : "You have none of the led suit and an opponent is winning. Play trump if you can, beating any trump already played if possible. With no trumps, discard.";
   const selected = beloteLearningSelection(position, selectedId);
   const action = chooseBeloteAction({ ...position, turn: position.viewer });
   const suggested = action.type === "play-card" && position.hand.find(card => card.id === action.cardId);

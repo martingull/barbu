@@ -21,10 +21,14 @@ export const cribbageDef: GameDefinition = {
     summary: "Keep four, build the crib and race Barbu to 121." },
   table: createGameTableDefinition({ id: "cribbage", title: "Cribbage", family: "Adding games", referenceId: "cribbage", defaultTab: "learn",
     scorecard: { label: "Cribbage score", unitLabel: "Points", objective: "First to 121", leaderRule: "high-score" },
+    guided: {
+      goal: "Score points while taking turns playing cards, then score combinations in the cards you kept. These are two separate ways to score.",
+      firstDecision: "Keep four cards and give two to the crib, an extra hand scored by the dealer. Barbu also contributes two cards."
+    },
     learn: { pathAriaLabel: "Cribbage lesson path", pathEyebrow: "Learn", pathTitle: "Learn Cribbage", progressAriaLabel: "Cribbage progress",
       nextSummary: "Start with card values, then learn the crib, pegging and hand counting.",
       completeSummary: "Try a guided deal, then race Barbu to 121 without guidance.",
-      guidedHandGoal: "Choose two cards for the crib, peg without exceeding 31, then count the hands and crib in order." },
+    },
     tabIntros: { learn: intro, play: intro, perfect: intro }, actionsByTab: {} }),
   learnSteps: [...steps.slice(0, 4), cribbagePegMiniHand, ...steps.slice(4)],
   practiceGroups: [{ id: "cribbage-skills", ariaLabel: "Cribbage exercises", eyebrow: "Cards", title: "Try cards", layout: "action-list",

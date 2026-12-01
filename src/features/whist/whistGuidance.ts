@@ -14,17 +14,17 @@ export function whistGuidance(position: WhistLearningPosition, selectedId = "") 
   const winner = trickWinner(trick, trump);
   let rule = !led ? "You lead. Any card is legal, including trump; the trick winner leads next."
     : hand.some(card => card.suit === led) ? `You must follow ${suitName(led)}, the led suit.`
-    : `You have no ${suitName(led)}. Any card is legal: you may trump or discard, but need not trump or overtrump.`;
+    : `You have no ${suitName(led)}. Any card is legal. You may play a trump, but you do not have to play or beat one.`;
   if (!history.length) {
     const turned = position.whistTurnedTrump;
-    rule = `${turned ? `The dealer's last card, ${formatCardLabel(turned)}, set` : "This hand uses"} ${suitName(trump)} as trump. ${rule}`;
+    rule = `${rule} ${turned ? `The dealer's last card, ${formatCardLabel(turned)}, set` : "This hand uses"} ${suitName(trump)} as trump. The highest trump wins; without trump, the highest card in the first suit wins.`;
   }
   const partnerLead = [...history].reverse().find(trick => trick.cards[0]?.seat === "Tutor")?.cards[0].card.suit;
   let tip = !led ? partnerLead && hand.some(card => card.suit === partnerLead)
     ? `Barbu previously led ${suitName(partnerLead)}. Consider returning it, unless shown voids or exhausted winners suggest another plan.`
-    : "Consider a long plain suit: low from broken length, top of an honour sequence. Leading trump is legal, but should serve a plan."
+    : "Try a low card from a long non-trump suit, or the highest of consecutive high cards such as K-Q-J. Leading trump is legal, but should serve a plan."
     : winner?.seat === "Tutor" ? "Barbu is currently winning for your side. Consider saving strength; any player still to act could change the winner."
-    : trick.length === 2 ? "Third hand often plays high to support partner. Left still has to play; allow for unseen honours rather than just beating the current card."
+    : trick.length === 2 ? "As third to play, consider a high card to support your partner. One player still to act could beat the card you choose."
     : trick.length === 3 ? "You play last. Use the lowest winning card if you can take the trick for your side; otherwise preserve useful cards."
     : "Second hand often plays low, leaving partner a chance. This is a guideline, not a rule or a guaranteed winner.";
   const selection = trickLearningSelection(position, selectedId, trump);

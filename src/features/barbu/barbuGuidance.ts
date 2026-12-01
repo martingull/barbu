@@ -22,6 +22,8 @@ export function barbuGuidance(position: BarbuLearningPosition, selectedId = "") 
   const led = trick[0]?.card.suit;
   const follows = led && hand.some(card => card.suit === led);
   const winner = trickWinner(trick, contract === "Hearts Trumps" ? "H" : null);
+  const winningRule = contract === "Hearts Trumps" ? "The highest heart wins; if none is played, the highest card in the first suit wins."
+    : "Only cards in the first suit can win; the highest one takes the trick.";
   const rule = !led ? "You lead. Choose any card; the winner leads the next trick."
     : follows ? `You must follow ${suitName(led)}.` : `You have no ${suitName(led)}. You may play any card.`;
   let tip = contract === "Hearts Trumps"
@@ -47,7 +49,7 @@ export function barbuGuidance(position: BarbuLearningPosition, selectedId = "") 
       : contract === "No Last Two" ? "" : "Consider who will lead next.";
     tip = `${result} ${stake} ${goal}`;
   }
-  return { rule: `${barbuContractGoals[contract]} ${rule}`, tip: selected ? tip
+  return { rule: `${barbuContractGoals[contract]} ${rule}${trickNumber === 1 ? ` ${winningRule}` : ""}`, tip: selected ? tip
     : `${tip}${winner ? ` ${scoreSeatLabel(winner.seat)} currently leads with ${formatCardLabel(winner.card)}${trick.length < 3 ? "; players still to act can change that" : ""}.` : ""}` };
 }
 

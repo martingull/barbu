@@ -33,6 +33,10 @@ export const ginRummyDef: GameDefinition = {
   table: createGameTableDefinition({
     id: "gin-rummy", title: "Gin Rummy table", family: "Rummy", referenceId: "gin-rummy", defaultTab: "play",
     scorecard: { label: "Gin score", unitLabel: "Points", objective: "First to 100", leaderRule: "high-score" },
+    guided: {
+      goal: "Make sets of matching ranks or runs of consecutive cards in one suit. Cards left outside those groups are deadwood.",
+      firstDecision: "Take the face-up card if it helps a set or run. Otherwise pass the opening offer, or draw from the face-down stock when available."
+    },
     learn: { pathAriaLabel: "Gin Rummy lessons", pathEyebrow: "Learn", pathTitle: "Learn Gin Rummy",
       progressAriaLabel: "Gin Rummy course progress", nextSummary: "Build your next combination.", completeSummary: "Take your skills into a full game." },
     tabIntros: {

@@ -54,7 +54,7 @@
           <div><span>Your side</span><strong>{tricks.playerSide}</strong></div>
           <div><span>Opponents</span><strong>{tricks.opponentSide}</strong></div>
           <div><span>Tricks</span><strong>{hand.completedTricks.length} / 13</strong></div>
-          <div><span>{odd.label}</span><strong>{odd.value}</strong></div>
+          <div><span>{guided ? odd.label === "To odd" ? "To 7 tricks" : "Hand points" : odd.label}</span><strong>{odd.value}</strong></div>
         </div>
         {#if !guided}<div class="full-hand-summary-row table-score" aria-label="Whist match score">
           <span class="summary-row-label">Game to 5</span>

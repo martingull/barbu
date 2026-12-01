@@ -14,14 +14,14 @@ export function ginGuidance(position: GinObservation, selected: string, settings
     const preview = ginLearningDiscard(position, selected);
     const rule = `Discard one card. ${position.blockedDiscard ? "You cannot discard the upcard you just took. " : ""}Knock at ${ginRules.knockLimit} deadwood or less; gin needs zero.`;
     const tip = preview ? `Discarding ${formatCardText(preview.card.label)} leaves ${preview.points} deadwood. ${ginDiscardExplanation(preview)} ${preview.points === 0
-      ? `You can go gin for ${ginRules.ginBonus} extra points; Barbu cannot lay off cards.`
-      : preview.points <= ginRules.knockLimit ? "You may knock, but Barbu can lay off and might undercut."
+      ? `All ten cards fit in sets or runs. Go gin for ${ginRules.ginBonus} extra points; Barbu cannot add leftover cards to your groups.`
+      : preview.points <= ginRules.knockLimit ? "Knocking ends the hand. Barbu can add leftover cards to your groups (lay off) and wins instead if their remaining points tie or beat yours."
       : "Keep playing; this is too much deadwood to knock."}`
       : selected === position.blockedDiscard && selected ? "Keep the upcard you just took and choose another card."
-      : "Compare your discards: protect sets and runs, and reduce unmelded points.";
+      : "Count only cards outside sets and runs: ace = 1, face cards = 10, other cards at face value. Select a discard to see your count with ten cards.";
     return { rule, tip, facts };
   }
-  const rule = position.phase === "offer" ? "Take the opening upcard or pass. You cannot draw stock until the opening offers end."
+  const rule = position.phase === "offer" ? "Take the face-up card (upcard) or pass. The face-down stock is not available until the opening offers end."
     : position.forcedStock ? "Both players passed the opening upcard. You must draw from stock."
     : "Draw one card from stock or take the face-up upcard, then discard.";
   const best = position.upcard && !position.forcedStock

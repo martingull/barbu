@@ -26,6 +26,7 @@ export type TableTabIntroDefinition = {
   eyebrow: string;
   title: string;
   summary: string;
+  firstDecision?: string;
 };
 
 export type TableTabDefinition = {
@@ -45,7 +46,6 @@ export type TableLearnDefinition = {
   completeSummary: string;
   referenceSummary: string;
   referenceTitle: string;
-  guidedHandGoal?: string;
 };
 
 export const gameRulesCopy = {
@@ -67,6 +67,7 @@ export type GameTableDefinition = {
 
 type CreateGameTableInput = Omit<GameTableDefinition, "tabs" | "learn"> & {
   learn: Omit<TableLearnDefinition, keyof typeof gameRulesCopy>;
+  guided?: { goal: string; firstDecision: string };
   tabIntros: Record<Exclude<TableTabId, "guided">, TableTabIntroDefinition>;
   actionsByTab: Partial<Record<TableTabId, TableActionDefinition[]>>;
 };
@@ -122,13 +123,16 @@ const tabLabels: Record<TableTabId, string> = {
   perfect: "Pro"
 };
 
-export function createGameTableDefinition(config: CreateGameTableInput): GameTableDefinition {
+export function createGameTableDefinition({ guided, ...config }: CreateGameTableInput): GameTableDefinition {
   const available = config.availableTabs ?? tableModes;
   if (!available.length || new Set(available).size !== available.length || available.some(tab => !tableModes.includes(tab))) {
     throw Error("Available table tabs must be unique Learn/Guided/Play modes.");
   }
   if (!available.some(tab => tab === config.defaultTab)) {
     throw Error("The default table tab must be available.");
+  }
+  if (available.includes("guided") && (!guided?.goal.trim() || !guided.firstDecision.trim())) {
+    throw Error("Guided hands need a goal and first decision.");
   }
   return {
     ...config,
@@ -141,7 +145,7 @@ export function createGameTableDefinition(config: CreateGameTableInput): GameTab
           label: tabLabels[tab],
           panelId: `${config.id}-${tab}-panel`,
           intro: tab === "guided"
-            ? { eyebrow: "Guided", title: "Guided hand", summary: config.learn.guidedHandGoal ?? "Play a full deal with coaching." }
+            ? { eyebrow: "Guided", title: "Guided hand", summary: guided?.goal ?? "", firstDecision: guided?.firstDecision }
             : config.tabIntros[tab],
           actions: config.actionsByTab[tab] ?? []
         }

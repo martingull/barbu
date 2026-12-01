@@ -18,6 +18,8 @@ test("guided auctions compare visible HCP and shape against the selected opening
   expect(acol).toMatchObject({ points: 13, balanced: true, legal: true, suggested: "1NT",
     shape: { S: 3, H: 3, D: 3, C: 4 }, notrump: { low: 12, high: 14, pointsFit: true, shapeFit: true } });
   expect(bridgeAuctionGuidance(position, "1NT").explanation).toContain("fit the 12-14 opening range");
+  expect(bridgeAuctionGuidance(position, "1NT").result).toContain("13 high-card points (A=4, K=3, Q=2, J=1)");
+  expect(bridgeAuctionGuidance(position, "1NT").rule).toContain("six plus its level");
   const american = { ...position, system: "standard-american" as const };
   expect(bridgeLearningAuction(american, "1NT").notrump?.pointsFit).toBe(false);
   expect(bridgeAuctionGuidance(american, "1NT").explanation).toContain("do not fit the 15-17 opening range");

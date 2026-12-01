@@ -87,8 +87,10 @@ test("Acol guided and independent boards use the same selected agreements", asyn
   await page.getByRole("button", { name: "Acol Foundation", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
   await startGuidedHand(page);
+  await page.getByText("Bidding notes", { exact: true }).click();
   await expect(page.getByLabel("Bridge bidding agreement")).toContainText("Acol Foundation");
-  await expect(page.getByLabel("Bridge bidding agreement")).toContainText("12-14");
+  await expect(page.getByLabel("Bridge bidding agreement")).toContainText(/12.14/);
+  await page.getByText("Bidding notes", { exact: true }).click();
   for (let turns = 0; turns < 40; turns++) {
     const makeCall = page.getByRole("button", { name: "Make call", exact: true });
     if (!await makeCall.isVisible()) break;

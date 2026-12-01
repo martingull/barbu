@@ -17,6 +17,10 @@ export const whistDef: GameDefinition<WhistLearnPathAction | typeof whistReturnM
     title: "Whist table",
     family: "Whist",
     referenceId: "whist",
+    guided: {
+      goal: "You and Barbu win tricks together. Each trick won above six earns your side one point.",
+      firstDecision: "Check which suit is trump. On your turn, follow the suit of the first card if you can; a trump can beat the other suits only if you are free to play it."
+    },
     scorecard: {
       label: "Whist scorecard",
       unitLabel: "Odd tricks",
@@ -30,7 +34,6 @@ export const whistDef: GameDefinition<WhistLearnPathAction | typeof whistReturnM
       progressAriaLabel: "Whist course progress",
       nextSummary: "Open a compact Whist decision, then repeat the same habit in practice.",
       completeSummary: "You have tried the first Whist habits: partnerships, trumps, suit invites, and odd tricks.",
-      guidedHandGoal: "Practise a classic Whist deal: check trump, follow suit, support Barbu and count your side's tricks above six.",
     },
     tabIntros: {
       learn: {

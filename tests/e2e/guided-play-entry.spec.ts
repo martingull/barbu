@@ -8,14 +8,24 @@ async function openGame(page: Page, name: string, preview?: string) {
 }
 
 test("all full games use the same Guided tab without changing Learn or independent Play", async ({ page }) => {
-  for (const [name, preview] of [
-    ["Hearts"], ["Barbu"], ["Whist"], ["Spades"], ["Bridge"], ["Gin Rummy"], ["Belote"],
-    ["Canasta", "canasta"], ["Euchre", "euchre"], ["Cribbage", "cribbage"]
+  for (const [name, goal, firstDecision, preview] of [
+    ["Hearts", "penalty score", "swapping three cards"],
+    ["Barbu", "contract tells you", "Choose a contract"],
+    ["Whist", "above six", "follow the suit"],
+    ["Spades", "share a trick target", "bid how many tricks"],
+    ["Bridge", "set a contract", "South's cards"],
+    ["Gin Rummy", "are deadwood", "face-down stock"],
+    ["Belote", "cards you capture", "Take its suit"],
+    ["Canasta", "a canasta", "two matching natural cards", "canasta"],
+    ["Euchre", "at least three", "face-up card", "euchre"],
+    ["Cribbage", "two separate ways", "extra hand scored by the dealer", "cribbage"]
   ]) {
     await openGame(page, name, preview);
     await expect(page.getByRole("tab")).toHaveText(["Learn", "Guided", "Play"]);
     await page.getByRole("tab", { name: "Guided", exact: true }).click();
     const guided = page.getByRole("tabpanel", { name: "Guided", exact: true });
+    await expect(guided.getByText(goal, { exact: false })).toBeVisible();
+    await expect(guided.getByText(firstDecision, { exact: false })).toBeVisible();
     await expect(guided.getByRole("button", { name: "Start guided hand", exact: true })).toBeVisible();
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
     await expect(page.getByRole("tabpanel", { name: "Learn", exact: true })
@@ -62,10 +72,12 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }
     await expect(guided).toHaveClass(/\bplay-panel\b/);
     const start = guided.getByRole("button", { name: "Start guided hand", exact: true });
     await expect(start).toBeInViewport({ ratio: 1 });
+    await expect(guided.getByText("Check which suit is trump.", { exact: false })).toBeInViewport({ ratio: 1 });
     expect(await guided.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
     await page.screenshot({ path: info.outputPath("guided-tab.png"), fullPage: true, scale: "css" });
     await start.click();
     await expect(page.getByRole("region", { name: "Turn guidance", exact: true })).toBeVisible();
+    await expect(page.getByText("To 7 tricks", { exact: true })).toBeVisible();
     await page.getByLabel("Your Whist hand", { exact: true }).locator(".legal").first().click();
     await page.getByRole("button", { name: "Play card", exact: true }).click();
     await expect(page.getByLabel("Trick winner explained")).toBeVisible();

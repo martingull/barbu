@@ -30,8 +30,8 @@ export function cribbageGuidance(session: CribbageSession, selectedId = "", disc
   const selection = cribbagePegLearning(position, selectedId);
   return selection ? { result: `${labels([selection.card])}: ${selection.before} + ${selection.value} = ${selection.after}. This makes ${selection.points} combination point${selection.points === 1 ? "" : "s"}.`,
     explanation: `${selection.reasons.length ? `Scoring: ${selection.reasons.join(", ")}.` : "No fifteen, 31, pair or run is made."} ${selection.after === 31 ? "31 earns two and resets the count, without another last-card point." : "The count stays here unless go or the last card ends it. Any extra go/last-card point is shown after playing, not assumed from hidden cards."}` }
-    : { result: `The count is ${position.count}. Add a card without exceeding 31; suits do not restrict play.`,
-      explanation: `Suggested: ${labels(cribbageSuggestion(session))}. Fifteen and 31 earn two; equal ranks and consecutive runs also score. Your four kept cards are counted again afterwards. A suggested card is not a guaranteed best play.` };
+    : { result: `The count is ${position.count}. Add a card without exceeding 31. An ace adds 1; a jack, queen or king adds 10. Other cards add their number.`,
+      explanation: `Suggested: ${labels(cribbageSuggestion(session))}. Suits do not matter. Bringing the count to 15 or 31 earns two points, separate from the count itself. Matching ranks and consecutive runs can also score.` };
 }
 
 export function cribbageGuidedRecommendation(state: CribbageGuidedSession) {

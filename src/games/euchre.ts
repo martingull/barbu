@@ -21,10 +21,14 @@ const intro = { eyebrow: "Euchre", title: "Win three tricks together.",
 export const euchreTable = createGameTableDefinition({
   id: "euchre", title: "Euchre", family: "Euchre", referenceId: "euchre", defaultTab: "learn",
   scorecard: { label: "Euchre score", unitLabel: "Points", objective: "First partnership to 10", leaderRule: "high-score" },
+  guided: {
+    goal: "The side that chooses trump must win at least three of the five tricks. The other side tries to stop them.",
+    firstDecision: "Look at your five cards and the face-up card. Accept its suit as trump or pass; a second round offers the other suits."
+  },
   learn: { pathAriaLabel: "Euchre lesson path", pathEyebrow: "Learn", pathTitle: "Learn Euchre",
     progressAriaLabel: "Euchre progress", nextSummary: "Try a short card decision, then use it in a guided hand with North.",
     completeSummary: "You have covered the foundations. Try a guided hand, then an independent game.",
-    guidedHandGoal: "Try different dealer roles, recognise the bowers and work towards three of five tricks. Advice follows your call, dealer discard or card play." },
+  },
   tabIntros: { learn: intro, play: intro, perfect: intro }, actionsByTab: {}
 });
 export const euchreDef: GameDefinition = {

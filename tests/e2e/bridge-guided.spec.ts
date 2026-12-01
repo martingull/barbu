@@ -47,7 +47,9 @@ for (const { width, height, role } of [
     }, { seed: seedFor(role), key: bridgeSaveKey, saved });
     await learn(page);
     await startGuidedHand(page);
-    const opening = await page.getByLabel("Your Bridge auction hand").getByRole("button").evaluateAll(cards => cards.map(card => card.getAttribute("aria-label")));
+    const auctionHand = page.getByLabel("Your Bridge auction hand").getByRole("img");
+    expect(await auctionHand.count()).toBe(13);
+    const opening = await auctionHand.evaluateAll(cards => cards.map(card => card.getAttribute("alt")));
     await auction(page);
     await page.screenshot({ path: info.outputPath("bridge-guided-auction.png"), fullPage: true });
     await page.getByRole("button", { name: "Start play", exact: true }).click();
@@ -101,7 +103,7 @@ for (const { width, height, role } of [
     await expect(page.getByRole("region", { name: "Suggested next lesson", exact: true })).toBeVisible();
     await page.screenshot({ path: info.outputPath("bridge-guided-result.png"), fullPage: true });
     await page.getByRole("button", { name: "Replay", exact: true }).click();
-    expect(await page.getByLabel("Your Bridge auction hand").getByRole("button").evaluateAll(cards => cards.map(card => card.getAttribute("aria-label")))).toEqual(opening);
+    expect(await auctionHand.evaluateAll(cards => cards.map(card => card.getAttribute("alt")))).toEqual(opening);
     await page.getByRole("button", { name: "Table", exact: true }).first().click();
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
     await expect(page.getByLabel("Bridge course progress")).toContainText("0 / 8 complete");

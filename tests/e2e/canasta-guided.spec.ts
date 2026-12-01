@@ -27,7 +27,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     await page.getByRole("button", { name: "Open Canasta", exact: true }).click();
     await page.getByRole("tab", { name: "Guided", exact: true }).click();
     const entry = page.getByRole("tabpanel", { name: "Guided", exact: true });
-    await expect(entry).toContainText("Complete two seven-card canastas before going out.");
+    await expect(entry).toContainText("A group of seven is a canasta; your side needs two before going out.");
     await expect(entry).toContainText("Your saved game stays separate.");
     if (size.width === 360) await page.screenshot({ path: info.outputPath("canasta-guided-entry.png"), fullPage: true });
     await entry.getByRole("button", { name: "Start guided hand", exact: true }).click();

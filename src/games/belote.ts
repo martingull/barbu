@@ -21,9 +21,13 @@ export const beloteDef: GameDefinition = {
     summary: "Take trump, capture valuable cards and help your partner." },
   table: createGameTableDefinition({ id: "belote", title: "Belote", family: "Jass", referenceId: "belote", defaultTab: "learn",
     scorecard: { label: "Belote score", unitLabel: "Points", objective: "First partnership to 1,000", leaderRule: "high-score" },
+    guided: {
+      goal: "You and North earn points for the cards you capture, not just for the number of tricks. The side that chooses trump must outscore the other side.",
+      firstDecision: "Look at your five cards and the face-up card. Take its suit as trump or pass; a second round offers the other suits."
+    },
     learn: { pathAriaLabel: "Belote lesson path", pathEyebrow: "Learn", pathTitle: "Learn Belote", progressAriaLabel: "Belote progress",
       nextSummary: "Learn Classic Belote one decision at a time.", completeSummary: "Try a guided deal, then take your skills into independent Play.",
-      guidedHandGoal: "Take or pass from your own cards, follow the trumping rules and count your partnership's card points." },
+    },
     tabIntros: { learn: intro, play: intro, perfect: intro }, actionsByTab: {} }),
   learnSteps: [...beloteTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: index !== 0 })), beloteTensMiniHand],
   practiceGroups: [{ id: "belote-skills", ariaLabel: "Belote exercises", eyebrow: "Cards", title: "Try cards", layout: "action-list",

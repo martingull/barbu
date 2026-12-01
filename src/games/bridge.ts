@@ -23,6 +23,10 @@ export const bridgeDef: GameDefinition<BridgeLearnPathAction | BridgePracticeAct
     title: "Bridge table",
     family: "Bridge",
     referenceId: "bridge",
+    guided: {
+      goal: "Bid with your partner to set a contract: how many tricks your side promises and which suit, if any, is trump.",
+      firstDecision: "Start by looking at South's cards. Choose a call using the selected bidding system, or pass. If the other side wins the auction, try to stop them making their contract."
+    },
     scorecard: {
       label: "Bridge scorecard",
       unitLabel: "Points",
@@ -36,7 +40,6 @@ export const bridgeDef: GameDefinition<BridgeLearnPathAction | BridgePracticeAct
       progressAriaLabel: "Bridge course progress",
       nextSummary: "Read the contract and seats, build your bidding agreements, then practise declarer play and defense.",
       completeSummary: "Bring your contract, bidding and card-play decisions into a guided board.",
-      guidedHandGoal: "Follow one board from auction to scoring. Use your selected bidding agreements, identify your role and choose from the correct hand.",
     },
     tabIntros: {
       learn: {

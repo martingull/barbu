@@ -156,10 +156,10 @@ test("Whist coaching only sees public cards and distinguishes legality from part
   expect(whistGuidance(position).rule).toContain("including trump");
   const follow = { ...position, currentTrick: [{ seat: "Left" as const, card: card("KC") }] };
   expect(whistGuidance(follow).rule).toContain("must follow clubs");
-  expect(whistGuidance({ ...follow, playerHand: [card("2D")] }).rule).toContain("need not trump or overtrump");
+  expect(whistGuidance({ ...follow, playerHand: [card("2D")] }).rule).toContain("do not have to play or beat one");
   const partner = { ...position, currentTrick: [{ seat: "Tutor" as const, card: card("AC") }, { seat: "Right" as const, card: card("4C") }] };
   expect(whistGuidance(partner).tip).toContain("Barbu is currently winning");
-  expect(whistGuidance({ ...partner, currentTrick: [{ seat: "Tutor", card: card("3C") }, { seat: "Right", card: card("QC") }] }).tip).toContain("Left still has to play");
+  expect(whistGuidance({ ...partner, currentTrick: [{ seat: "Tutor", card: card("3C") }, { seat: "Right", card: card("QC") }] }).tip).toContain("One player still to act");
 });
 
 test("Whist learning points match the six-trick baseline and use trump rather than rank alone", () => {

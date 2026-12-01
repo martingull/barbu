@@ -586,14 +586,18 @@ the controller has no storage or course-completion dependency. All enter through
 the Guided tab, use `TablePlaySurface` with reserved `ExerciseFeedback`, and
 finish with `GuidedHandActions` (Replay, Play without guidance, Back to table).
 New guided games should supply game-specific coaching and review facts, not clone
-the lifecycle or add a second rules engine. Do not expose a guided entry for a new
-game until its adapter is implemented. The short topic-review adapter is separate
+the lifecycle or add a second rules engine. The table factory requires a
+`guided` brief with a plain-language goal and first decision. Treat Guided as
+an entry point with no Learn prerequisites: explain the first move and define
+unfamiliar terms at the point of use. Keep mandatory rules ahead of optional
+advice, and distinguish known outcomes from possible ones. Do not expose a
+guided entry until its adapter, one-deal recap and Learn links are verified.
+The short topic-review adapter is separate
 from this guided-hand lifecycle. Full hands do not record mistake evidence or
 generate adaptive reviews; guided recap links select related lessons from public
 events or a verifiable comparison within one trick, not a judgment of the whole hand.
 
-`HeartsGuidedHand` offers an optional unsaved 13-trick hand after the introduction
-and from Learn. It composes the existing passing/hand views and normal
+`HeartsGuidedHand` offers an unsaved 13-trick hand from Guided. It composes the existing passing/hand views and normal
 `heartsSession` transitions, with contextual coaching instead of a separate engine.
 Passing, every card decision and every trick review show guidance automatically;
 there are no hint or explanation toggles during guided play.
@@ -601,8 +605,8 @@ Help stays inside the reserved feedback region, so it cannot resize the board.
 The result selects up to three distinct, actual tricks (Q♠, heart points and an
 off-suit discard where one occurred), using `heartsLearningRecap` without hidden
 cards or tactical grading. Replay repeats the deal; Play without guidance opens
-the normal Play menu, preserving its existing Continue option. Back to Learn is
-still available. The hand does not award topic completion or overwrite a saved
+the normal Play menu, preserving its existing Continue option. Back to table
+returns to Guided; the practice recommendation opens Learn. The hand does not award topic completion or overwrite a saved
 match. This is rules guidance, not expert tactical analysis.
 
 `SpadesGuidedHand` uses normal `spadesSession` transitions, starting with the full

@@ -28,7 +28,7 @@ export function canastaGuidance(observation: CanastaObservation, selectedId = ""
   const hand = observation.hand, cards = hand.hands[0], side = hand.sides[0];
   const selected = cards.find(card => card.id === selectedId);
   const minimum = initialCanastaMinimum(observation.scores[0]);
-  const facts = `You + Barbu: ${completedCanastas(side)} canastas (2 needed to go out). ${side.opened ? "Partnership opened." : `Opening: ${minimum} card points.`}`;
+  const facts = `You + Barbu: ${completedCanastas(side)} canastas (2 needed to go out). ${side.opened ? "Your team has made its first melds." : `Your team's first melds normally need ${minimum} card points.`}`;
   const three = cards.find(card => card.rank === "3");
   if (three && (canastaNeedsThrees(hand) || selected?.rank === "3")) return { facts, title: "Expose a three",
     rule: hand.stock.length ? "Choose Expose three to replace it with a stock card." : "No replacement card remains. Expose three ends the hand.",
@@ -45,7 +45,8 @@ export function canastaGuidance(observation: CanastaObservation, selectedId = ""
       rule: blocked || (pickup ? "Choose Draw stock, or Take pile to use your matching pair." : "Choose Draw stock to take one face-down card."),
       tip: blocked ? "Choose Draw stock instead. After drawing, meld if you wish, then discard."
         : pickup ? `Your natural pair can meld ${top!.label}. The other pile cards join your hand and cost points if left there.`
-        : `To take ${top!.label}, you need two matching natural cards and a legal meld. Drawing stock keeps building your hand.` };
+        : !side.opened ? `Taking ${top!.label} also requires a qualifying opening: the minimum is ${minimum} points from your hand unless you complete a natural or wild canasta. No pickup is suggested.`
+          : `Taking ${top!.label} needs a legal meld and a legal discard to finish the turn. No pickup is suggested.` };
   }
   const special = hand.drewStock && !side.opened ? canastaSpecial(cards) : null;
   if (special) return { facts, title: "A special hand is available",

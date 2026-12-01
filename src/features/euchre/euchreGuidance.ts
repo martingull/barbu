@@ -21,15 +21,15 @@ function partnershipGoal(position: EuchrePosition) {
 export function euchreGuidance(position: EuchrePosition, selectedId = "", selectedTrump: Suit = position.upcard.suit, alone = false) {
   if (position.phase === "calling") {
     const call = euchreCallLearning(position, selectedTrump, alone);
-    const rule = position.round === 1 ? "Accept the upcard suit or pass. The dealer picks up and discards."
-      : "The rejected suit cannot be called. You may pass or choose another suit.";
+    const rule = position.round === 1 ? "Accept the face-up card's suit or pass. If accepted, the dealer takes that card and discards."
+      : "The first suit was turned down. Call a different suit as trump or pass.";
     if (!call) return { rule, tip: "Choose an available suit or pass." };
     const estimate = call.recommended === null ? "The conservative estimate is Pass; calling is legal, not compulsory."
       : call.recommended !== selectedTrump ? `The estimate favours ${suitSymbol(call.recommended)} instead; this is advice, not a forced call.`
       : "This suit matches the conservative estimate; three tricks are not guaranteed.";
     const lone = alone ? `Going alone leaves ${euchreSeatNames[euchrePartner(position.viewer)]} out. A sweep earns ${scoreEuchreHand({ maker: position.viewer, trump: selectedTrump, alone }, 5).points}; three or four tricks still earn one.${call.recommendedAlone ? "" : " The estimate does not recommend going alone."}`
       : `${euchreSeatNames[euchrePartner(position.viewer)]} can help when you play with partner.`;
-    return { rule, tip: `${suitSymbol(selectedTrump)}: ${call.trumps} trumps, ${Number(call.rightBower) + Number(call.leftBower)} bowers, ${call.outsideAces} outside aces${call.picksUp ? " after one possible dealer discard" : ""}. ${estimate} ${lone}` };
+    return { rule, tip: `${suitSymbol(selectedTrump)}: ${call.trumps} trumps, ${Number(call.rightBower) + Number(call.leftBower)} bowers (the trump jack and the other jack of that colour), ${call.outsideAces} aces in other suits${call.picksUp ? " after one possible dealer discard" : ""}. ${estimate} ${lone}` };
   }
   if (position.phase === "discard") {
     const selected = euchreDiscardLearning(position, selectedId);
@@ -41,7 +41,7 @@ export function euchreGuidance(position: EuchrePosition, selectedId = "", select
   const ledSuit = lead && euchreEffectiveSuit(lead.card, trump);
   const follows = ledSuit && position.hand.some(card => euchreEffectiveSuit(card, trump) === ledSuit);
   const rule = ledSuit ? follows ? `Follow ${euchreSuitNames[ledSuit].toLowerCase()}. The left bower belongs to trump, not its printed suit.`
-    : `You have no ${euchreSuitNames[ledSuit].toLowerCase()} in effective suits. Any card is legal; you do not have to trump.`
+    : `You have no ${euchreSuitNames[ledSuit].toLowerCase()} after counting the same-colour jack as trump. Any card is legal; you do not have to trump.`
     : "Lead any card. The highest trump wins; otherwise the highest card of the led suit wins.";
   const selection = euchreLearningSelection(position, selectedId);
   let tip = `${partnershipGoal(position)} Save a secure partner's winner.`;

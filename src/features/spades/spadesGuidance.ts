@@ -15,8 +15,8 @@ export function spadesGuidance(position: SpadesLearningPosition, selectedId = ""
   const { playerHand, currentTrick, completedTricks, bids } = position;
   if (!position.playStarted) {
     const estimate = suggestedSpadesBidForCards(playerHand);
-    return { rule: "Bid expected tricks. You and Barbu combine bids; nil (0) means no tricks for you. Bids need not total 13.",
-      tip: `Estimate: ${estimate === 0 ? "nil" : estimate}, from aces, protected kings, high and long spades. Not a guarantee. Your bid: ${bids.You === 0 ? "nil" : bids.You}. ${bids.You === 0 && estimate > 0 ? "Your likely winners make nil risky. " : bids.You > estimate ? "You have bid above that estimate; you will need extra tricks beyond the likely winners. " : bids.You > 0 && bids.You < estimate ? "You have bid below that estimate; extra tricks may become bags. " : ""}Nil scores +100 if kept, -100 if broken.` };
+    return { rule: "Use Adjust bid to set your own bid, then Start hand to lock it in. You and Barbu combine positive bids; nil is a separate promise to win no tricks.",
+      tip: `Estimate: ${estimate === 0 ? "nil" : estimate}, from aces, kings with support in their suit, and strong or numerous spades. Your bid: ${bids.You === 0 ? "nil" : bids.You}. ${bids.You === 0 && estimate > 0 ? "Your likely winners make nil risky. " : bids.You > estimate ? "You have bid above that estimate; you will need extra tricks beyond the likely winners. " : bids.You > 0 && bids.You < estimate ? "You have bid below that estimate; extra tricks may become bags. " : ""}Bids need not total 13. Nil scores +100 if kept, -100 if broken.` };
   }
   const lead = currentTrick[0]?.card;
   const rule = lead ? playerHand.some(card => card.suit === lead.suit)
@@ -24,7 +24,7 @@ export function spadesGuidance(position: SpadesLearningPosition, selectedId = ""
     : `You have no ${suits[lead.suit]}. Any card is legal; a spade can trump, but you do not have to trump.`
     : spadesHaveBeenBroken(position) ? "You lead. Spades are broken, so any suit is legal."
     : playerHand.every(card => card.suit === "S") ? "Only spades remain. You may lead one even though spades are not broken."
-    : "You lead. Spades are not broken; lead a different suit while you still have one.";
+    : "You lead. Spades are not broken: no spade has been played yet. Lead a different suit while you still have one.";
   const ownTricks = completedTricks.filter(trick => trick.winner === "You").length;
   const partnerTricks = completedTricks.filter(trick => trick.winner === "Tutor").length;
   const books = spadesBooksForSide(spadesTrickCounts(completedTricks), bids, spadesPlayerSideSeats);
@@ -49,7 +49,7 @@ export function spadesGuidance(position: SpadesLearningPosition, selectedId = ""
       ? ownWin ? "Taking this trick would break your nil, even if your side needs books." : "Your aim is still to avoid taking a trick yourself."
       : bids.Tutor === 0 && partnerTricks === 0 && partnerWin ? "Barbu's nil would be at risk; cover partner's card if a legal winning card is available."
       : ownWin && bids.You === 0 ? "Your nil has already failed: this winner would add a bag, not a book toward Barbu's bid."
-      : books.won >= target ? "Your side has covered its bid; further tricks add bags unless they protect nil."
+      : books.won >= target ? "Your side has covered its bid; further tricks add bags, even when taking one protects nil."
       : partnerWin && bids.Tutor === 0 ? "Barbu's failed-nil tricks add bags, not books toward your bid."
       : `Your side still needs ${needed}; ${ownWin || partnerWin ? "a positive bidder's winner would help" : "preserve cards that can help fulfil the bid"}.`;
     tip = `${goal} ${result}`;

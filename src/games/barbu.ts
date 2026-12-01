@@ -17,6 +17,10 @@ export const barbuDef: GameDefinition<BarbuLearnPathAction | BarbuPracticeAction
     title: "Barbu's table",
     family: "Hearts",
     referenceId: "barbu",
+    guided: {
+      goal: "In Barbu, the contract tells you what to aim for. Some reward winning cards, others penalise them, and Domino is about emptying your hand.",
+      firstDecision: "Choose a contract and read its goal before dealing. No Hearts is a good first choice: try not to win any hearts."
+    },
     scorecard: {
       label: "Barbu scorecard",
       unitLabel: "Score",
@@ -30,7 +34,6 @@ export const barbuDef: GameDefinition<BarbuLearnPathAction | BarbuPracticeAction
       progressAriaLabel: "Barbu course progress",
       nextSummary: "Learn each contract's goal in short card decisions, then try it in a guided hand.",
       completeSummary: "Try a guided contract or play the seven-contract training session without guidance.",
-      guidedHandGoal: "Choose one contract. See what your selected card does, review the result, then revisit its lesson or play without guidance."
     },
     tabIntros: {
       learn: {

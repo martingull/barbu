@@ -90,6 +90,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       expect(await page.getByLabel("Your Euchre hand", { exact: true }).locator("img").evaluateAll(images => images.map(image => image.getAttribute("alt")))).toEqual(opening);
       await page.getByRole("button", { name: "Table", exact: true }).first().click();
     }
+    await page.getByRole("tab", { name: "Learn", exact: true }).click();
     await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("0 / 10 complete");
     expect(await page.evaluate(key => localStorage.getItem(key), euchreSaveKey)).toBe(saved);
     expect(errors).toEqual([]);
@@ -113,7 +114,7 @@ test("a passed-out guided Euchre hand recommends the second-round lesson", async
       for (const suit of ["C", "D", "H", "S"] as const) {
         if (suit === state.session.hand.upcard.suit) continue;
         await page.getByRole("button", { name: `Call ${euchreSuitNames[suit]}`, exact: true }).click();
-        await expect(page.getByLabel("Turn guidance", { exact: true })).toContainText("outside aces");
+        await expect(page.getByLabel("Turn guidance", { exact: true })).toContainText("aces in other suits");
       }
     }
     await page.getByRole("button", { name: "Pass", exact: true }).click();

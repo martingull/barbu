@@ -142,6 +142,17 @@ test("passing explains retained spades, low exits and provisional suit gaps with
   expect(JSON.stringify(hand)).toBe(before);
 });
 
+test("the guided first trick explains the penalty-card exception only when it applies", () => {
+  const hand = heartsHandEngine.start({ seed: 42 });
+  const { cards } = trick(["2C", "QS", "AH", "KC"]);
+  const position = { ...hand, trickNumber: 1, currentTrick: cards.slice(0, 1),
+    playerHand: [cards[1].card, cards[2].card], legalCardIds: ["QS", "AH"] };
+  expect(heartsGuidance(position).rule).toContain("only penalty cards");
+  const safe = trick(["2D", "3D", "4D", "5D"]).cards[0].card;
+  expect(heartsGuidance({ ...position, playerHand: [...position.playerHand, safe], legalCardIds: [safe.id] }).rule)
+    .toContain("neither a heart nor Q♠");
+});
+
 test("selected cards explain provisional winners, actual last-seat winners and contributed points", () => {
   const hand = heartsHandEngine.start({ seed: 42 });
   const cards = trick(["9C", "QS", "AH", "KC"]).cards;

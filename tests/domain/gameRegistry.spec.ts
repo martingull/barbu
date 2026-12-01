@@ -7,7 +7,8 @@ import "../../src/games";
 
 function tableConfig() {
   const { table } = cardCountingDef;
-  return { ...table, tabIntros: { learn: table.tabs.learn.intro, play: table.tabs.play.intro, perfect: table.tabs.perfect.intro }, actionsByTab: {} };
+  return { ...table, guided: { goal: "Example goal.", firstDecision: "Example decision." },
+    tabIntros: { learn: table.tabs.learn.intro, play: table.tabs.play.intro, perfect: table.tabs.perfect.intro }, actionsByTab: {} };
 }
 
 test("registry rejects mismatched and duplicate ids without overwriting a registered game", () => {
@@ -36,6 +37,23 @@ test("factory validates visible modes while preserving the standard Learn/Guided
   }
   const standard = createGameTableDefinition({ ...config, availableTabs: undefined, defaultTab: "play" });
   expect(tableTabsFor(standard).map(tab => tab.id)).toEqual(["learn", "guided", "play"]);
+  for (const guided of [undefined, { ...config.guided, goal: " " }, { ...config.guided, firstDecision: " " }]) {
+    expect(() => createGameTableDefinition({ ...config, guided, availableTabs: undefined }))
+      .toThrow("Guided hands need a goal and first decision");
+  }
+  const learnOnly = createGameTableDefinition({ ...config, guided: undefined });
+  expect(tableTabsFor(learnOnly).map(tab => tab.id)).toEqual(["learn"]);
+});
+
+test("every registered guided game has a distinct goal and first decision", () => {
+  const intros = registry.getAll().flatMap(({ table }) => tableTabsFor(table).filter(tab => tab.id === "guided").map(tab => tab.intro));
+  expect(intros).toHaveLength(10);
+  expect(new Set(intros.map(intro => intro.summary)).size).toBe(intros.length);
+  expect(new Set(intros.map(intro => intro.firstDecision)).size).toBe(intros.length);
+  for (const intro of intros) {
+    expect(intro.summary.trim()).toBeTruthy();
+    expect(intro.firstDecision?.trim()).toBeTruthy();
+  }
 });
 
 test("registered definitions keep unique progress keys and unambiguous activity dispatch", () => {

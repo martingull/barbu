@@ -24,6 +24,10 @@ export const heartsDef: GameDefinition<HeartsLearnPathAction | HeartsPracticeAct
     title: "Hearts table",
     family: "Hearts",
     referenceId: "hearts",
+    guided: {
+      goal: "Keep your penalty score low. Each heart you win costs 1 point, and Q♠ costs 13.",
+      firstDecision: "Start by swapping three cards. Keep some low cards so you can play below someone else and let them win."
+    },
     scorecard: {
       label: "Hearts scorecard",
       unitLabel: "Penalty",

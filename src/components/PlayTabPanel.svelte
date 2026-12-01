@@ -49,7 +49,8 @@
   <div class="barbu-mode-copy">
     <p class="eyebrow">{tab.intro.eyebrow}</p>
     <h2>{tab.intro.title}</h2>
-    <p>{formatCardText(supportingCopy ?? tab.intro.summary)}</p>
+    <p class="mode-summary">{formatCardText(supportingCopy ?? tab.intro.summary)}</p>
+    {#if tab.intro.firstDecision}<p class="mode-first-decision">{formatCardText(tab.intro.firstDecision)}</p>{/if}
   </div>
 
   <div class="table-action-groups" aria-label={actionAriaLabel}>
