@@ -78,7 +78,7 @@
     entry={$guided.entry ?? initialEntry} onEntryConsumed={consumeEntry}
     onIntroductionComplete={() => services.onCompleteStep(heartsIntroduction.id)}
     introductionRecommendation={onExploreBarbu ? { ...heartsIntroduction.recommendation, onOpen: onExploreBarbu } : undefined}
-    onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
+    onTab={feature.openTable} onSurfaceChange={fixed => { learningFixed = fixed; }}
     {loadExercise} exerciseTitle={action => action === "object" ? "Hearts basics" : `Hearts practice: ${names[action as HeartsPracticeAction]}`}
     drillTitle={step => step.title}
     resultMessage={(clean, action) => heartsLessonTakeaway(action, clean)}>

@@ -34,14 +34,14 @@ try {
   }
 
   await openCanasta("Learn");
-  await expect(page.getByLabel("Canasta course progress")).toContainText("0 / 8 complete");
+  await expect(page.getByLabel("Canasta course progress")).toContainText("0 / 9 complete");
   await capture("01-canasta-learn.draft.png", "Canasta Learn entry");
   await page.getByRole("button", { name: "Start lesson", exact: true }).click();
   await page.getByRole("button", { name: "See example", exact: true }).click();
   await expect(page.getByLabel("Canasta example", { exact: true }).locator("img")).toHaveCount(7);
   await capture("02-canasta-card-values.draft.png", "Card points before opening requirements");
 
-  await openCanasta("Learn");
+  await openCanasta("Guided");
   await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
   const actions = page.locator(".table-play-panel > .action-row");
   await actions.getByRole("button", { name: "Draw stock", exact: true }).click();

@@ -7,7 +7,7 @@ import "../../src/games";
 
 test("table metadata gives skill activities one mode without changing game navigation", () => {
   for (const { table } of registry.getAll()) {
-    expect(tableTabsFor(table).map(tab => tab.id)).toEqual(table.id === "card-counting" ? ["learn"] : ["learn", "play"]);
+    expect(tableTabsFor(table).map(tab => tab.id)).toEqual(table.id === "card-counting" ? ["learn"] : ["learn", "guided", "play"]);
     expect(tableTabsFor(table).some(tab => tab.id === table.defaultTab)).toBe(true);
   }
   const { table, practiceGroups, learnSteps } = registry.get("card-counting")!;

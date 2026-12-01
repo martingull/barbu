@@ -1,10 +1,11 @@
 import { writable } from "svelte/store";
 import type { Card } from "../domain/types";
 import type { SaveStorage } from "../persistence/saveStore";
+import type { TableMode } from "../games/tableFactory";
 
 export type FeatureOptions = { storage: () => SaveStorage | undefined; nextSeed: () => number; now?: () => number };
 export type SessionFeatureState<Session, Saved> = {
-  tab: "learn" | "play"; view: "table" | "hand"; session: Session | null;
+  tab: TableMode; view: "table" | "hand"; session: Session | null;
   saved: Saved | null; selectedCardId: string; error: string; dealing: boolean;
 };
 
@@ -21,7 +22,7 @@ export type SessionFeatureOptions<Session, Saved> = {
 export function createSavedSessionFeature<Session, Saved>(options: SessionFeatureOptions<Session, Saved>) {
   const now = options.now ?? Date.now;
   let state: SessionFeatureState<Session, Saved> = {
-    tab: options.defaultTab === "learn" ? "learn" : "play", view: "table", session: null,
+    tab: options.defaultTab === "learn" || options.defaultTab === "guided" ? options.defaultTab : "play", view: "table", session: null,
     saved: options.store.load(), selectedCardId: "", error: "", dealing: false
   };
   const store = writable(state);

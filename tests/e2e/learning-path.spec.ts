@@ -6,8 +6,8 @@ const progressKey = "barbu.courseProgress.v1";
 async function openLearn(page: Page, game = "Hearts") {
   await page.goto("/");
   await page.getByRole("button", { name: `Open ${game}`, exact: true }).click();
-  const learn = page.getByRole("tab", { name: "Learn", exact: true });
-  if (await learn.count()) await learn.click();
+  if (game === "Card Counting I") await expect(page.getByRole("region", { name: "Learn", exact: true })).toBeVisible();
+  else await page.getByRole("tab", { name: "Learn", exact: true }).click();
 }
 async function evidence(page: Page) {
   return page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? "null"), evidenceKey);
@@ -50,12 +50,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     await noOverflow(page);
     await page.screenshot({ path: info.outputPath("learning-path.png"), fullPage: true });
     await expect(page.getByRole("button", { name: "Start lesson", exact: true })).toBeInViewport({ ratio: 1 });
-    const guidedButton = page.getByRole("button", { name: "Start guided hand", exact: true });
-    await guidedButton.scrollIntoViewIfNeeded();
-    await expect(guidedButton).toBeInViewport({ ratio: 1 });
-    const guided = (await page.getByRole("region", { name: "Play with guidance", exact: true }).boundingBox())!;
-    const path = (await page.getByRole("region", { name: "Choose a topic", exact: true }).boundingBox())!;
-    expect(path.y).toBeGreaterThanOrEqual(guided.y + guided.height);
+    await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(0);
     await expect(page.getByLabel("Learning resources")).not.toContainText("Guided hand");
     await expect(page.getByRole("button", { name: "Play Hearts", exact: true })).toHaveCount(0);
     await page.screenshot({ path: info.outputPath("learn-choices.png") });
@@ -111,10 +106,12 @@ test("guided play stays prominent with a saved match and a completed learning pa
     await page.evaluate(({ key, ids }) => localStorage.setItem(key, JSON.stringify(Object.fromEntries(ids.map(id => [id, true])))),
       { key: progressKey, ids: heartsDef.learnSteps.slice(0, count).map(step => step.id) });
     await openLearn(page);
-    await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Continue Hearts", exact: true })).toHaveCount(0);
     if (count === 1) await expect(page.getByRole("button", { name: "Continue lesson", exact: true })).toBeInViewport({ ratio: 1 });
     else await expect(page.getByRole("button", { name: "Reset lessons", exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: "Guided", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: info.outputPath(`learn-with-save-${count}.png`) });
     expect(await page.evaluate(() => localStorage.getItem("barbu.savedHeartsRun.v1"))).toBe(saved);
   }
@@ -134,7 +131,7 @@ test("games share lesson choices and offer guided hands only when supported", as
       await expect(page.getByRole("button", { name: "Start lesson", exact: true })).toBeVisible();
       await expect(page.getByRole("heading", { name: "Learning path", exact: true })).toBeVisible();
     }
-    await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(game === "Card Counting I" ? 0 : 1);
+    await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: new RegExp(`^(Continue|Play) ${game}$`) })).toHaveCount(0);
   }
 });

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { euchreTopics } from "../../src/games/euchre";
 import { euchreLearningSteps, euchreExerciseChoices, continueEuchreLinkedSteps } from "../../src/lessons/euchre/exercises";
 import { euchreRecommendedChoice } from "../../src/domain/euchreLearning";
@@ -147,7 +148,7 @@ test("guided Euchre explains every decision, keeps the board stable and does not
   const saved = await page.evaluate(key => localStorage.getItem(key), euchreSaveKey);
   await page.getByRole("button", { name: "Table", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   await expect(page.getByLabel("Turn guidance", { exact: true })).toContainText("Rule:");
   if (await page.getByRole("button", { name: "Order up", exact: true }).isVisible()) {
     await page.getByRole("button", { name: "Order up", exact: true }).click();

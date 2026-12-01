@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { bridgeChoiceSteps } from "../../src/lessons/bridge/learning";
 import { bridgeCallLabel, bridgeAuctionStatus } from "../../src/domain/bridgeAuction";
 import { createBridgeSession, transitionBridgeSession } from "../../src/domain/bridgeSession";
@@ -85,7 +86,7 @@ test("Acol guided and independent boards use the same selected agreements", asyn
   await page.getByRole("button", { name: "Open Bridge", exact: true }).click();
   await page.getByRole("button", { name: "Acol Foundation", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   await expect(page.getByLabel("Bridge bidding agreement")).toContainText("Acol Foundation");
   await expect(page.getByLabel("Bridge bidding agreement")).toContainText("12-14");
   for (let turns = 0; turns < 40; turns++) {

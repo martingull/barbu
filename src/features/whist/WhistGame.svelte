@@ -35,7 +35,7 @@
 {:else}
   <GameLearning {...services} definition={whistDef} gameName="Whist" tab={$feature.tab}
     reviewAdapter={whistReviewAdapter}
-    onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
+    onTab={feature.openTable} onSurfaceChange={fixed => { learningFixed = fixed; }}
     onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     loadExercise={action => action === whistReturnMiniHand.action ? { seed: 0 } : whistLearningSteps(action as WhistLearnPathAction)}
     exerciseTitle={action => `Whist practice: ${names[action as WhistLearnPathAction]}`} drillTitle={() => "Whist lesson"} drillEyebrow="Whist"

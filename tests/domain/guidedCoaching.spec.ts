@@ -142,6 +142,6 @@ test("shared guided navigation opens lessons once, resets stale entries and neve
   navigation.start();
   expect(get(navigation).seed).toBe(5);
   navigation.play(); navigation.back();
-  expect(routes).toEqual(["learn", "play", "learn"]);
+  expect(routes).toEqual(["learn", "play", "guided"]);
   expect(get(navigation).seed).toBeNull();
 });

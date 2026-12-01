@@ -692,7 +692,7 @@ test("catalog opens Barbu's table", async ({ page }, testInfo) => {
   await expect(page.getByRole("heading", { name: "Barbu's table" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Play" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByLabel("Barbu table actions").getByRole("button", { name: "Play Barbu" })).toBeVisible();
-  await expect(page.getByRole("tab")).toHaveText(["Learn", "Play"]);
+  await expect(page.getByRole("tab")).toHaveText(["Learn", "Guided", "Play"]);
   await expect(page.getByRole("tab", { name: "Pro", exact: true })).toHaveCount(0);
 
   await openBarbuTab(page, "Learn");

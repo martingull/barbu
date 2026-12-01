@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { createGinSession, ginComplete, transitionGinSession, type GinSession } from "../../src/domain/ginRummySession";
 import { advanceGinOpponent, chooseGinAction, ginObservation } from "../../src/domain/ginRummyPolicy";
 import { ginSaveKey, restoreGinSession, saveGinSession } from "../../src/persistence/ginRummySave";
@@ -251,7 +252,7 @@ test("a new Gin player can finish a lesson, try guidance and resume independent 
   }
   await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`1 / ${lessonCount} complete`);
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   const actions = page.getByLabel("Gin turn actions"), hand = page.getByLabel("Your Gin Rummy hand", { exact: true });
   await actions.getByRole("button", { name: "Take upcard", exact: true }).click();
   await expect(page.getByRole("region", { name: "Turn guidance", exact: true })).toContainText("11");

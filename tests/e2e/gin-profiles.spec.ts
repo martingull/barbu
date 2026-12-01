@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { createGinSession, ginComplete, transitionGinSession } from "../../src/domain/ginRummySession";
 import { chooseGinAction, ginObservation } from "../../src/domain/ginRummyPolicy";
 import type { GinSettings } from "../../src/domain/ginRummyRules";
@@ -81,7 +82,7 @@ test("American Gin lessons use 25-point answers and guidance without resetting s
   await expect(page.getByRole("status")).toHaveText("Gin Rummy learning path complete.");
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.courseProgress.v1")!))).toMatchObject({ "gin-settlement": true, "gin-american-settlement": true, "gin-turn": true });
   await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   await expect(page.locator(".table-play-topbar")).toContainText("American 25/25");
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   expect(await page.evaluate(key => localStorage.getItem(key), ginSaveKey)).toBe(saved);

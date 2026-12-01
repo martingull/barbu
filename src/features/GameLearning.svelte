@@ -11,10 +11,10 @@
   import type { CourseContent, CourseStage } from "../lessons/courseTypes";
   import { drillDecision, type DrillStep, type DrillResult } from "../lessons/drillDecision";
   import type { GameDefinition } from "../games/gameRegistry";
-  import { tableTabsFor, type LearnPathStep, type TableTabId } from "../games/tableFactory";
+  import { tableTabsFor, type LearnPathStep, type TableMode } from "../games/tableFactory";
   import type { CustomExerciseContext, FeatureServices, LearningEntry } from "./featureServices";
   import LearningCoach from "../components/LearningCoach.svelte";
-  import GuidedHandEntry from "../components/GuidedHandEntry.svelte";
+  import PlayTabPanel from "../components/PlayTabPanel.svelte";
   import { learningGuide } from "../presentation/learningCharacters";
   import { createLearningSession, checkLearningAnswer, advanceLearningSession, type LearningSession } from "../domain/learningSession";
   import { drillDecisionReview, type DecisionReview } from "../lessons/decisionReview";
@@ -27,7 +27,7 @@
   let { definition, gameName, tab, onTab, play, customExercise, loadExercise, exerciseTitle, drillTitle, drillEyebrow, seatLabels = {}, resultMessage,
     entry, onEntryConsumed, onIntroductionComplete, onGuidedPlay, guidedPractice, introductionRecommendation, resources, lessonEntries = [], customExample: renderExample, drillTableFor, drillTopic, compareCards, courses = defaultCourses, settings,
     completedSteps, learningEvidence = {}, nextSeed, onBack, onReference, onCompleteStep, onResetSteps, onExerciseComplete, onReviewComplete, onSurfaceChange, reviewAdapter }: FeatureServices & {
-    definition: GameDefinition; gameName: string; tab: TableTabId; onTab: (tab: TableTabId) => void;
+    definition: GameDefinition; gameName: string; tab: TableMode; onTab: (tab: TableMode) => void;
     play?: Snippet; customExercise?: Snippet<[CustomExerciseContext]>;
     loadExercise: (action: string, nextSeed: () => number, fromCourse: boolean) => DrillStep[] | { seed: number };
     exerciseTitle: (action: string) => string; drillTitle: (step: DrillStep) => string; drillEyebrow?: string;
@@ -79,7 +79,6 @@
   let completedCount = $derived(definition.learnSteps.filter(step => completedSteps[step.id]).length);
   let nextStep = $derived(definition.learnSteps.find(step => !completedSteps[step.id]));
   let pathComplete = $derived(!!activeStep && exerciseComplete && definition.learnSteps.length > 0 && !nextStep);
-  let guidedHand = $derived(onGuidedPlay ? { gameName, goal: definition.table.learn.guidedHandGoal, onStart: onGuidedPlay } : undefined);
   let actions = $derived(Object.fromEntries(definition.practiceGroups.flatMap(group => group.entries ?? []).map(entry => [entry.action, () => startExercise(entry.action)])));
   let availableTabs = $derived(tableTabsFor(definition.table));
   let activeTab = $derived(availableTabs.some(available => available.id === tab) ? tab : definition.table.defaultTab);
@@ -233,7 +232,6 @@
     {#snippet panel()}
       <p class="result" role="status">{results.length === steps.length ? "Introduction complete." : "Introduction paused."}</p>
       <LearningCoach character="barbu" compact message={`${results.filter(result => result.clean).length} of ${results.length} decisions matched the lesson's goal. ${results.every(result => result.clean) ? "Take a seat for a full game, or continue learning with me." : "Look back at the feedback, then try another hand together."}`} />
-      {#if guidedHand}<GuidedHandEntry {...guidedHand} />{/if}
       <div class="action-row">
         <button class="secondary-action" onclick={table} type="button">Learn {gameName}</button>
         {#if hasPlay}<button class="secondary-action" onclick={openPlay} type="button">Go to Play</button>{/if}
@@ -250,7 +248,6 @@
   <DrillResultScreen title={activeStep?.title ?? exerciseTitle(action)} {results} complete={exerciseComplete}
     {decisionReviews} {compareCards}
     completedPath={pathComplete ? gameName : undefined}
-    {guidedHand}
     coach={learningGuide(definition.table.id)}
     kind={miniHand ? "Mini-hand" : activeStep ? "Topic" : "Exercise"}
     total={steps.length} onBack={table} review={course?.review}
@@ -271,12 +268,16 @@
   <GameTableShell table={definition.table} {activeTab} {onBack} onTabSelect={onTab}>
     {#if settings}{@render settings()}{/if}
     {#if activeTab === "learn"}
-      <LearnPanel table={definition.table} steps={definition.learnSteps} {completedSteps} {learningEvidence} {completedCount} {nextStep} {guidedHand} {guidedPractice}
+      <LearnPanel table={definition.table} steps={definition.learnSteps} {completedSteps} {learningEvidence} {completedCount} {nextStep} {guidedPractice}
         review={suggestedReview.length ? { count: suggestedReview.length, titles: [...new Set(suggestedReview.map(decision => decision.title))], onStart: startReview } : undefined}
         actions={resources ?? [{ id: "reference", title: definition.table.learn.referenceTitle, summary: definition.table.learn.referenceSummary, onClick: onReference }]}
         {lessonEntries}
         onStepSelect={step => startStep(step)} onStepRead={step => startStep(step, true)} onStepPractice={shortcutStep} onReset={() => onResetSteps(definition.learnSteps.map(step => step.id))}
         groups={definition.practiceGroups} exerciseActions={actions} />
+    {:else if activeTab === "guided" && onGuidedPlay}
+      <PlayTabPanel table={definition.table} mode="guided" actionAriaLabel="Guided actions"
+        groupAriaLabel="Guided hand" groupEyebrow="Practice hand" primaryLabel="Start guided hand" onPrimary={onGuidedPlay}
+        footerNote="Your saved game stays separate." />
     {:else if play}{@render play()}{/if}
   </GameTableShell>
 {/if}

@@ -27,7 +27,7 @@
     entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     compareCards={compareCanastaCardsForDisplay}
     onGuidedPlay={guided.start}
-    onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
+    onTab={feature.openTable} onSurfaceChange={fixed => { learningFixed = fixed; }}
     loadExercise={() => ({ seed: 0 })} exerciseTitle={() => "Canasta"} drillTitle={step => step.trick.title}
     resultMessage={(clean, action) => action === canastaPileMiniHand.action ? "Match the top discard with a natural pair. Meet your opening from hand before collecting the pile." : clean ? "Take this skill into a guided hand, or continue learning." : "Review the decisions you missed, then try this topic again."}>
     {#snippet customExercise(context)}

@@ -39,7 +39,7 @@
     compareCards={compareGinCardsForDisplay}
     reviewAdapter={ginReviewAdapter}
     onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
-    onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
+    onTab={feature.openTable} onSurfaceChange={fixed => { learningFixed = fixed; }}
     loadExercise={() => ({ seed: 0 })} exerciseTitle={() => "Gin Rummy"} drillTitle={step => step.trick.title}
     resultMessage={(clean, action) => action === ginRunMiniHand.action
       ? "Two cards aren't a run, but keeping them together can give the next draw more value."

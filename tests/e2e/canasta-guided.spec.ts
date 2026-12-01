@@ -25,13 +25,12 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     }, { key: canastaSaveKey, saved });
     await page.goto("/?preview=canasta");
     await page.getByRole("button", { name: "Open Canasta", exact: true }).click();
-    await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    const entry = page.getByRole("region", { name: "Play with guidance", exact: true });
+    await page.getByRole("tab", { name: "Guided", exact: true }).click();
+    const entry = page.getByRole("tabpanel", { name: "Guided", exact: true });
     await expect(entry).toContainText("Complete two seven-card canastas before going out.");
-    await expect(entry).toContainText("advice before each move and an explanation afterwards");
-    await expect(entry).toContainText("Your saved game is unchanged.");
+    await expect(entry).toContainText("Your saved game stays separate.");
     if (size.width === 360) await page.screenshot({ path: info.outputPath("canasta-guided-entry.png"), fullPage: true });
-    await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+    await entry.getByRole("button", { name: "Start guided hand", exact: true }).click();
     const board = page.locator(".canasta-table"), hand = page.getByLabel("Your Canasta hand", { exact: true });
     const guidance = page.getByRole("region", { name: "Turn guidance", exact: true });
     const actions = page.locator(".table-play-panel > .action-row");
@@ -114,13 +113,13 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     } else if (size.width === 360) {
       await page.getByRole("button", { name: "Play without guidance", exact: true }).click();
       await expect(page.getByRole("button", { name: "Continue Canasta", exact: true })).toBeVisible();
-      await page.getByRole("tab", { name: "Learn", exact: true }).click();
     } else {
       await page.getByRole("button", { name: "Replay", exact: true }).click();
       expect(await hand.getByRole("button").evaluateAll(cards => cards.map(card => card.getAttribute("aria-label")))).toEqual(opening);
       await page.getByRole("button", { name: "Table", exact: true }).first().click();
     }
-    await expect(page.getByLabel("Canasta course progress")).toContainText("0 / 8 complete");
+    await page.getByRole("tab", { name: "Learn", exact: true }).click();
+    await expect(page.getByLabel("Canasta course progress")).toContainText(`0 / ${canastaDef.learnSteps.length} complete`);
     expect(await page.evaluate(key => localStorage.getItem(key), canastaSaveKey)).toBe(saved);
     expect(await page.evaluate(() => (window as any).completions)).toEqual([]);
     expect(errors).toEqual([]);

@@ -3,8 +3,9 @@ import type { Card } from "../domain/types";
 import type { GameAccess } from "./accessPolicy";
 import type { PremiumSnapshot } from "../domain/premiumAccess";
 
-export const tableTabIds = ["learn", "play", "perfect"] as const;
-
+const tableModes = ["learn", "guided", "play"] as const;
+export const tableTabIds = [...tableModes, "perfect"] as const;
+export type TableMode = (typeof tableModes)[number];
 export type TableTabId = (typeof tableTabIds)[number];
 export type CatalogStatus = "Ready" | "Planned";
 
@@ -60,13 +61,13 @@ export type GameTableDefinition = {
   scorecard: TableScorecardDefinition;
   learn: TableLearnDefinition;
   defaultTab: TableTabId;
-  availableTabs?: ReadonlyArray<Exclude<TableTabId, "perfect">>;
+  availableTabs?: readonly TableMode[];
   tabs: Record<TableTabId, TableTabDefinition>;
 };
 
 type CreateGameTableInput = Omit<GameTableDefinition, "tabs" | "learn"> & {
   learn: Omit<TableLearnDefinition, keyof typeof gameRulesCopy>;
-  tabIntros: Record<TableTabId, TableTabIntroDefinition>;
+  tabIntros: Record<Exclude<TableTabId, "guided">, TableTabIntroDefinition>;
   actionsByTab: Partial<Record<TableTabId, TableActionDefinition[]>>;
 };
 
@@ -116,14 +117,15 @@ export type PracticeGroup<Action extends string = string> = {
 
 const tabLabels: Record<TableTabId, string> = {
   learn: "Learn",
+  guided: "Guided",
   play: "Play",
   perfect: "Pro"
 };
 
 export function createGameTableDefinition(config: CreateGameTableInput): GameTableDefinition {
-  const available = config.availableTabs ?? ["learn", "play"];
-  if (!available.length || new Set(available).size !== available.length || available.some(tab => tab !== "learn" && tab !== "play")) {
-    throw Error("Available table tabs must be unique Learn/Play modes.");
+  const available = config.availableTabs ?? tableModes;
+  if (!available.length || new Set(available).size !== available.length || available.some(tab => !tableModes.includes(tab))) {
+    throw Error("Available table tabs must be unique Learn/Guided/Play modes.");
   }
   if (!available.some(tab => tab === config.defaultTab)) {
     throw Error("The default table tab must be available.");
@@ -138,7 +140,9 @@ export function createGameTableDefinition(config: CreateGameTableInput): GameTab
           id: tab,
           label: tabLabels[tab],
           panelId: `${config.id}-${tab}-panel`,
-          intro: config.tabIntros[tab],
+          intro: tab === "guided"
+            ? { eyebrow: "Guided", title: "Guided hand", summary: config.learn.guidedHandGoal ?? "Play a full deal with coaching." }
+            : config.tabIntros[tab],
           actions: config.actionsByTab[tab] ?? []
         }
       ])
@@ -151,8 +155,8 @@ export function tableTabLabel(tab: TableTabId) {
 }
 
 export function tableTabsFor(table: GameTableDefinition) {
-  return tableTabIds.filter(tab => tab !== "perfect" && (!table.availableTabs || table.availableTabs.some(available => available === tab)))
-    .map(tab => table.tabs[tab]);
+  return tableModes.filter(tab => !table.availableTabs || table.availableTabs.includes(tab))
+    .map(id => ({ ...table.tabs[id], id }));
 }
 
 export type CatalogCategory = {

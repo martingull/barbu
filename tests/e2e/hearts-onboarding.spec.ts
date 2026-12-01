@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 
 const saveKey = "barbu.savedHeartsRun.v1";
 async function check(page: Page, card: string) {
@@ -38,10 +39,12 @@ test("the last missed answer adds a bounded follow-up before completing the intr
   await check(page, "A C");
   await page.getByRole("button", { name: "Finish introduction", exact: true }).click();
   await expect(page.getByLabel("Introduction result")).toContainText("4 of 6 decisions");
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await page.getByRole("button", { name: "Learn Hearts", exact: true }).click();
+  await startGuidedHand(page);
   await expect(page.getByLabel("Your Hearts passing hand")).toBeVisible();
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   expect(await page.evaluate(key => localStorage.getItem(key), saveKey)).toBeNull();
+  await page.getByRole("tab", { name: "Learn", exact: true }).click();
   await expect(page.getByLabel("Hearts course progress")).toContainText("0 / 9 complete");
 });
 
@@ -85,7 +88,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     const saved = await page.evaluate(key => localStorage.getItem(key), saveKey);
     await page.getByRole("button", { name: "Table", exact: true }).first().click();
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+    await startGuidedHand(page);
     await expect(page.getByRole("button", { name: "Pass cards", exact: true })).toBeInViewport();
     await expect(page.getByLabel("Your Hearts passing hand").locator('[aria-pressed="true"]')).toHaveCount(0);
     await page.screenshot({ path: info.outputPath("guided-passing.png") });
@@ -199,7 +202,7 @@ test("opening exercise states its objective and explains legal tactical alternat
 
 test("guided board adapts to a resized viewport but not the next explanation", async ({ page }, info) => {
   await learn(page);
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   for (let i = 0; i < 3; i++) await page.getByLabel("Your Hearts passing hand").getByRole("button").nth(i).click();
   await page.getByRole("button", { name: "Pass cards", exact: true }).click();
   const heights: number[] = [];
@@ -222,7 +225,7 @@ test("guided board adapts to a resized viewport but not the next explanation", a
 
 test("replaying a guided hand restores its deal and opening guidance without saving progress", async ({ page }) => {
   await learn(page);
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   for (let i = 0; i < 3; i++) await page.getByLabel("Your Hearts passing hand").getByRole("button").nth(i).click();
   await page.getByRole("button", { name: "Pass cards", exact: true }).click();
   const hand = page.getByLabel("Your Hearts hand");
@@ -232,8 +235,8 @@ test("replaying a guided hand restores its deal and opening guidance without sav
     await page.getByRole("button", { name: "Play card", exact: true }).click();
     if (trick < 12) await page.getByRole("button", { name: "Next trick", exact: true }).click();
   }
-  await page.getByRole("button", { name: "Back to Learn", exact: true }).scrollIntoViewIfNeeded();
-  await expect(page.getByRole("button", { name: "Back to Learn", exact: true })).toBeInViewport();
+  await page.getByRole("button", { name: "Back to table", exact: true }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole("button", { name: "Back to table", exact: true })).toBeInViewport();
   await page.getByRole("button", { name: "Replay", exact: true }).click();
   expect(await hand.getByRole("button").evaluateAll(cards => cards.map(card => card.getAttribute("aria-label")))).toEqual(original);
   await expect(page.getByLabel("Hearts hand decision")).toContainText("Rule:");
@@ -247,5 +250,6 @@ test("replaying a guided hand restores its deal and opening guidance without sav
   await expect(page.getByRole("checkbox")).toHaveCount(0);
   expect(await page.evaluate(key => localStorage.getItem(key), saveKey)).toBeNull();
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
-    await expect(page.getByLabel("Hearts course progress")).toContainText("0 / 9 complete");
+  await page.getByRole("tab", { name: "Learn", exact: true }).click();
+  await expect(page.getByLabel("Hearts course progress")).toContainText("0 / 9 complete");
 });

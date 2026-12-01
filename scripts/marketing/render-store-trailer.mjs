@@ -139,6 +139,7 @@ try {
   await capture("learn-path");
   // Let the real responsive layout use the entire portrait frame for the denser full hand.
   await page.setViewportSize({ width: 360, height: 640 });
+  await page.getByRole("tab", { name: "Guided", exact: true }).click();
   await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
   const pass = page.getByLabel("Your Hearts passing hand");
   for (let index = 0; index < 3; index++) await pass.getByRole("button").nth(index).click();

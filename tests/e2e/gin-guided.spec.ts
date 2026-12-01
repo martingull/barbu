@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { createGinGuidedSession, transitionGinGuidedSession } from "../../src/domain/ginRummyLearning";
 import { chooseGinAction, ginObservation } from "../../src/domain/ginRummyPolicy";
 import { createGinSession } from "../../src/domain/ginRummySession";
@@ -25,7 +26,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       window.addEventListener("barbu:game-completed", event => (window as any).completions.push(event));
     }, { key: ginSaveKey, saved });
     await learn(page);
-    await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+    await startGuidedHand(page);
     const board = page.locator(".gin-table");
     const guidance = page.getByRole("region", { name: "Turn guidance", exact: true });
     const hand = page.getByLabel("Your Gin Rummy hand", { exact: true });
@@ -97,6 +98,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       await expect(guidance).toContainText("Rule:");
       await page.getByRole("button", { name: "Table", exact: true }).first().click();
     }
+    await page.getByRole("tab", { name: "Learn", exact: true }).click();
     await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`0 / ${ginRummyDef.learnSteps.length} complete`);
     expect(await page.evaluate(key => localStorage.getItem(key), ginSaveKey)).toBe(saved);
     expect(await page.evaluate(() => (window as any).completions)).toEqual([]);

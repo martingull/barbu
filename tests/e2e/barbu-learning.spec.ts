@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { guidedLessons } from "../../src/lessons/catalog";
 import { barbuDef } from "../../src/games/barbu";
 import { barbuLearningSteps } from "../../src/lessons/barbu/learning";
@@ -45,7 +46,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 
         await next.click();
       }
       await expect(page.getByLabel("Learning summary")).toContainText("3 of 3 decisions matched the lesson's goal");
-      await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(0);
       await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
       await expect(page.getByLabel("Barbu course progress")).toContainText(`${topic + 1} / 8 complete`);
     }
@@ -91,7 +92,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }
       const saved = await page.evaluate(() => localStorage.getItem("barbu.savedPlayRun.v1"));
       await page.getByRole("button", { name: "Table", exact: true }).first().click();
       await page.getByRole("tab", { name: "Learn", exact: true }).click();
-      await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+      await startGuidedHand(page);
       await page.getByRole("radio", { name: contract, exact: true }).check();
       await expect(page.getByRole("heading", { name: "Choose a contract", exact: true })).toHaveCSS("color", "rgb(247, 250, 243)");
       await expect(page.getByLabel("Guided Barbu setup").locator("label").first()).toHaveCSS("color", "rgb(247, 250, 243)");
@@ -149,12 +150,12 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }
       } else if (viewport.width === 360) {
         await page.getByRole("button", { name: "Play without guidance", exact: true }).click();
         await expect(page.getByRole("button", { name: "Continue Play Barbu", exact: true })).toBeVisible();
-        await page.getByRole("tab", { name: "Learn", exact: true }).click();
       } else if (viewport.width === 820) {
         await suggestion.getByRole("button").click();
         await expect(page.getByRole("button", { name: "See example", exact: true })).toBeVisible();
         await page.getByRole("button", { name: "Table", exact: true }).first().click();
-      } else await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+      } else await page.getByRole("button", { name: "Back to table", exact: true }).click();
+      await page.getByRole("tab", { name: "Learn", exact: true }).click();
       await expect(page.getByLabel("Barbu course progress")).toContainText("0 / 8 complete");
       expect(await page.evaluate(() => localStorage.getItem("barbu.savedPlayRun.v1"))).toBe(saved);
       expect(errors).toEqual([]);
@@ -169,7 +170,7 @@ for (const contract of ["No Hearts", "No Queens", "King of Hearts", "No Tricks",
     page.on("pageerror", error => errors.push(error.message));
     await page.setViewportSize({ width: 360, height: 740 });
     await learn(page);
-    await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+    await startGuidedHand(page);
     await page.getByRole("radio", { name: contract, exact: true }).check();
     await page.getByRole("button", { name: "Deal guided hand", exact: true }).click();
     const board = page.locator(".play-board-region");

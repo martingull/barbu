@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { formatCardText } from "../../src/presentation/cardDisplay";
 import { createWhistSession } from "../../src/domain/whistSession";
 import { saveWhistSession, whistSaveKey } from "../../src/persistence/whistSave";
@@ -85,7 +86,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       localStorage.setItem("barbu.practiceSeed.v1", "8");
     }, { key: whistSaveKey, saved });
     await learn(page);
-    await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+    await startGuidedHand(page);
     const hand = page.getByLabel("Your Whist hand", { exact: true });
     const board = page.locator(".play-board-region");
     const guidance = page.getByRole("region", { name: "Turn guidance", exact: true });
@@ -142,13 +143,13 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     } else if (size.width === 360) {
       await page.getByRole("button", { name: "Play without guidance", exact: true }).click();
       await expect(page.getByRole("button", { name: "Continue Whist", exact: true })).toBeVisible();
-      await page.getByRole("tab", { name: "Learn", exact: true }).click();
     } else {
       await suggested.getByRole("button").click();
       await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
       expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
       await page.getByRole("button", { name: "Table", exact: true }).first().click();
     }
+    await page.getByRole("tab", { name: "Learn", exact: true }).click();
     await expect(page.getByLabel("Whist course progress")).toContainText("0 / 8 complete");
     expect(await page.evaluate(key => localStorage.getItem(key), whistSaveKey)).toBe(saved);
     expect(errors).toEqual([]);
@@ -212,7 +213,7 @@ test("Whist courses and mini-hand retain completion keys and finish at the share
       await page.getByRole("button", { name: index === 2 ? "Finish topic" : "Next decision", exact: true }).click();
     }
     await expect(page.getByRole("status")).toHaveText(step.id === "whist-odd-tricks" ? "Whist learning path complete." : "Topic complete.");
-    await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   }
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.courseProgress.v1")!))).toEqual(Object.fromEntries(whistDef.learnSteps.map(step => [step.id, true])));

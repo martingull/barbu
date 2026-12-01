@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { formatCardText } from "../../src/presentation/cardDisplay";
 import { createSpadesSession } from "../../src/domain/spadesSession";
 import { saveSpadesSession } from "../../src/persistence/spadesSave";
@@ -22,7 +23,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       localStorage.setItem("barbu.practiceSeed.v1", "8");
     }, { key: saveKey, saved });
     await learn(page);
-    await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+    await startGuidedHand(page);
     const hand = page.getByLabel("Your Spades hand", { exact: true });
     const board = page.locator(".play-board-region");
     const panel = page.getByLabel("Spades hand decision", { exact: true });
@@ -99,13 +100,13 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     } else if (size.width === 360) {
       await page.getByRole("button", { name: "Play without guidance", exact: true }).click();
       await expect(page.getByRole("button", { name: "Continue Spades", exact: true })).toBeVisible();
-      await page.getByRole("tab", { name: "Learn", exact: true }).click();
     } else {
       await suggested.getByRole("button").click();
       await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
       expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
       await page.getByRole("button", { name: "Table", exact: true }).first().click();
     }
+    await page.getByRole("tab", { name: "Learn", exact: true }).click();
     await expect(page.getByLabel("Spades course progress")).toContainText("0 / 10 complete");
     expect(await page.evaluate(key => localStorage.getItem(key), saveKey)).toBe(saved);
     expect(errors).toEqual([]);

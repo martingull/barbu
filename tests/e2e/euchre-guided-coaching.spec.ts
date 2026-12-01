@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { createEuchreGuidedSession, transitionEuchreGuidedSession } from "../../src/domain/euchreLearning";
 import { chooseEuchreAction } from "../../src/domain/euchrePolicy";
 import { createEuchreSession, euchrePosition } from "../../src/domain/euchreSession";
@@ -17,7 +18,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     const saved = JSON.stringify(saveEuchreSession(createEuchreSession(9), "2026-11-28"));
     await page.addInitScript(({ key, saved }) => { localStorage.setItem(key, saved); }, { key: euchreSaveKey, saved });
     await page.goto("/?preview=euchre&tab=learn&seed=1");
-    await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+    await startGuidedHand(page);
     const guidance = page.getByRole("region", { name: "Turn guidance", exact: true });
     await expect(guidance).toContainText("North can help");
     await expect(page.getByRole("button", { name: "Order up", exact: true })).toBeInViewport({ ratio: 1 });
@@ -104,7 +105,7 @@ test("a passed-out guided Euchre hand recommends the second-round lesson", async
   }
   expect(seed).toBeGreaterThanOrEqual(0);
   await page.goto(`/?preview=euchre&tab=learn&seed=${seed}`);
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   let state = createEuchreGuidedSession(seed);
   while (state.session.hand.phase === "calling") {
     if (state.session.hand.round === 2) {

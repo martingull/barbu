@@ -16,7 +16,7 @@
   </fieldset>
   <p>{barbuContractGoals[contract]}</p>
   <div class="action-row">
-    <button class="secondary-action" onclick={onBack}>Back to Learn</button>
+    <button class="secondary-action" onclick={onBack}>Back to table</button>
     <button class="primary-action" onclick={() => onStart(contract)}>Deal guided hand</button>
   </div>
 </section>

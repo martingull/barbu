@@ -48,7 +48,7 @@
 {:else}
   {#key $systemChoice}
   <GameLearning {...services} {definition} {courses} {reviewAdapter} gameName="Bridge" tab={$feature.tab}
-    onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
+    onTab={feature.openTable} onSurfaceChange={fixed => { learningFixed = fixed; }}
     loadExercise={action => [bridgeEntryMiniHand.action, "bidding", "responding", "support", "contracts", "rebidding", "stayman", "transfers"].includes(action) ? { seed: 0 }
       : bridgeLearningSteps(action === "dummy" ? "dummy" : action === "defense" ? "defense" : "declarer")}
     exerciseTitle={action => action === bridgeEntryMiniHand.action ? bridgeEntryMiniHand.title : `Bridge practice: ${names[action]}`} drillTitle={() => "Bridge lesson"} drillEyebrow="Bridge" seatLabels={compassSeatLabels}

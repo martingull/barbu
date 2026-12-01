@@ -396,7 +396,7 @@ Whist, Hearts, Spades, Bridge and Barbu have isolated frontends under their resp
   `DominoLessonTable` supplies a shared layout for examples and decisions;
   `BarbuPracticeHand` uses `guidedHandFeature` and the `domain/barbuLearning`
   single-contract adapter, reusing normal hand engines and reviewed transitions.
-  Learn's guided entry offers all seven contracts. Trick contracts automatically
+  The Guided tab offers all seven contracts. Trick contracts automatically
   explain legality, the contract objective, winner and points, then recap actual
   opening, significant and final tricks. Domino keeps its lane layout, explains
   placements and forced passes, and reviews the actual finishing order/scores.
@@ -443,12 +443,9 @@ opponent policy. Full-game avatars and character animation are not implemented.
 
 `LearnPanel` shows an open, numbered path and the next unfinished topic; it never
 locks other lessons. After Game rules, the next lesson and its Start/Continue
-lesson action come first, followed by a separate Play with guidance section when the game supplies
-an unsaved guided hand. Progress and the numbered path follow those choices.
-`GuidedHandEntry` is shared by the menu, introduction result and lesson result;
-it remains available after the path is complete. Its shared description explains
-advice before a move, review afterwards and isolation from saved play. Optional
-game goals belong in `table.learn.guidedHandGoal`, not a new learning shell.
+action come first, followed by progress and the numbered path. The Guided tab
+uses the same panel as Play and is the only entry to the unsaved coached deal.
+Optional game goals belong in `table.learn.guidedHandGoal`, not a new learning shell.
 Saved-match resume belongs to
 Play, not Learn. Results group Try again/Next lesson together and route to the
 Play tab through Go to Play instead of silently starting or resuming a match.
@@ -586,8 +583,8 @@ Hearts, Gin Rummy, Spades, Whist, Bridge, Barbu, Euchre, Belote, Cribbage and th
 Canasta preview use `features/guidedHandFeature.ts` for an isolated session,
 selection, errors and replay. The adapter supplies normal domain transitions;
 the controller has no storage or course-completion dependency. All enter through
-`GuidedHandEntry`, use `TablePlaySurface` with reserved `ExerciseFeedback`, and
-finish with `GuidedHandActions` (Replay, Play without guidance, Back to Learn).
+the Guided tab, use `TablePlaySurface` with reserved `ExerciseFeedback`, and
+finish with `GuidedHandActions` (Replay, Play without guidance, Back to table).
 New guided games should supply game-specific coaching and review facts, not clone
 the lifecycle or add a second rules engine. Do not expose a guided entry for a new
 game until its adapter is implemented. The short topic-review adapter is separate
@@ -739,7 +736,7 @@ the full hand keeps its coaching throughout.
 | **Read lesson** | Read the explanation and see a worked example before trying the cards. | Shortcut on a `decisionFirst` topic, whose main row starts with a decision. |
 | **Try cards** | Go straight to the focused exercise. | Shortcut on an explanation-first topic; it skips the concept and example. |
 | **Mini-hand** | Play a short stretch of one deal. Your choices change what follows. | Non-interactive marker on a numbered `kind: "mini-hand"` step; the row opens the exercise directly, so it has no shortcut. |
-| **Start guided hand** | Play a full deal with coaching through its normal stages. | Separate Learn action, not a numbered step or a saved match. |
+| **Start guided hand** | Play a full deal with coaching through its normal stages. | Only in Guided. Learn contains the course and review, while Play starts or resumes independent matches. |
 
 Use these meanings across games. A mini-hand should teach one concrete skill
 through a few connected tricks or turns, not bundle unrelated quiz positions.

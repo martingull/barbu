@@ -1,12 +1,12 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { tableTabsFor, type GameTableDefinition, type TableTabId } from "../games/tableFactory";
+  import { tableTabsFor, type GameTableDefinition, type TableMode, type TableTabId } from "../games/tableFactory";
 
   type Props = {
     table: GameTableDefinition;
     activeTab: TableTabId;
     onBack: () => void;
-    onTabSelect: (tab: TableTabId) => void;
+    onTabSelect: (tab: TableMode) => void;
     children: Snippet;
   };
 
@@ -32,7 +32,7 @@
   {#if tabs.length > 1}
   <div class="barbu-table-rail">
     <div class="barbu-mode-box">
-      <div class="barbu-table-tabs" aria-label={`${table.title} sections`} role="tablist">
+      <div class="barbu-table-tabs" style:--tab-count={tabs.length} aria-label={`${table.title} sections`} role="tablist">
         {#each tabs as tab}
           <button
             aria-controls={tab.panelId}
@@ -52,9 +52,10 @@
   </div>
   {/if}
 
-  {@render children()}
+  <div class="table-mode-content">{@render children()}</div>
 </section>
 
 <style>
   .table-room.single-mode { grid-template-columns: minmax(0, 1fr); }
+  .table-mode-content { display: grid; gap: inherit; min-width: 0; }
 </style>

@@ -3,11 +3,11 @@
   import { cardCountingDef, cardCountingExercises } from "../../games/cardCounting";
   import type { CountingExercise } from "../../domain/cardCountingQuestions";
   import type { FeatureServices } from "../featureServices";
-  import type { TableTabId } from "../../games/tableFactory";
+  import type { TableMode } from "../../games/tableFactory";
   import CountTrumps from "./CountTrumps.svelte";
   import MemoryHand from "./MemoryHand.svelte";
   let { ...services }: FeatureServices = $props();
-  let tab = $state<TableTabId>(cardCountingDef.table.defaultTab);
+  let tab = $state<TableMode>("learn");
 </script>
 
 <GameLearning {...services} definition={cardCountingDef} gameName="Card Counting" {tab} resources={[]}

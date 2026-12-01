@@ -24,7 +24,7 @@
 {:else}
   <GameLearning {...services} definition={beloteDef} gameName="Belote" tab={$feature.tab} onGuidedPlay={guided.start} reviewAdapter={beloteReviewAdapter}
     entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
-    onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }} loadExercise={() => ({ seed: 0 })}
+    onTab={feature.openTable} onSurfaceChange={fixed => { learningFixed = fixed; }} loadExercise={() => ({ seed: 0 })}
     exerciseTitle={() => "Belote"} drillTitle={step => step.trick.title}
     resultMessage={(clean, action) => action === beloteTensMiniHand.action ? beloteTensTakeaway : clean ? "Bring this skill to a guided deal or continue learning." : "Review the decisions, then try another example."}>
     {#snippet customExercise(context)}

@@ -5,6 +5,7 @@
 
   type Props = {
     table: GameTableDefinition;
+    mode?: "play" | "guided";
     className?: string;
     actionAriaLabel: string;
     groupAriaLabel: string;
@@ -23,6 +24,7 @@
 
   let {
     table,
+    mode = "play",
     className = "play-panel",
     actionAriaLabel,
     groupAriaLabel,
@@ -40,13 +42,14 @@
   }: Props = $props();
 
   let hasResume = $derived(Boolean(resumeLabel && onResume));
+  let tab = $derived(table.tabs[mode]);
 </script>
 
-<div aria-label={table.tabs.play.label} class={`barbu-tab-panel ${className}`} id={table.tabs.play.panelId} role="tabpanel">
+<div aria-label={tab.label} class={`barbu-tab-panel ${className}`} id={tab.panelId} role="tabpanel">
   <div class="barbu-mode-copy">
-    <p class="eyebrow">{table.tabs.play.intro.eyebrow}</p>
-    <h2>{table.tabs.play.intro.title}</h2>
-    <p>{formatCardText(supportingCopy ?? table.tabs.play.intro.summary)}</p>
+    <p class="eyebrow">{tab.intro.eyebrow}</p>
+    <h2>{tab.intro.title}</h2>
+    <p>{formatCardText(supportingCopy ?? tab.intro.summary)}</p>
   </div>
 
   <div class="table-action-groups" aria-label={actionAriaLabel}>

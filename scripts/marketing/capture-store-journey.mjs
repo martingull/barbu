@@ -52,6 +52,7 @@ export async function captureStoreJourney({ page, baseURL, output, background })
   await capture("pass-answer", `.coach-feedback, ${passCrop}`);
 
   await openHearts();
+  await page.getByRole("tab", { name: "Guided", exact: true }).click();
   await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
   const passing = page.getByLabel("Your Hearts passing hand");
   for (let index = 0; index < 3; index++) await passing.getByRole("button").nth(index).click();

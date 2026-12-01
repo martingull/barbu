@@ -35,7 +35,7 @@
   <GameLearning {...services} definition={spadesDef} gameName="Spades" tab={$feature.tab}
     reviewAdapter={spadesReviewAdapter}
     onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
-    onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
+    onTab={feature.openTable} onSurfaceChange={fixed => { learningFixed = fixed; }}
     loadExercise={action => ["object", "bid", "score", "settle", spadesPartnerMiniHand.action].includes(action) ? { seed: 0 } : spadesLearningSteps(action as SpadesLearningTopic)}
     exerciseTitle={action => `Spades practice: ${names[action as SpadesLearnPathAction]}`} drillTitle={() => "Spades lesson"} drillEyebrow="Spades"
     resultMessage={(_clean, action) => action === spadesPartnerMiniHand.action ? spadesMiniHandTakeaway : spadesTakeaway(action)}>

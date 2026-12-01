@@ -45,7 +45,7 @@
   <DominoLessonTable {cards} label="Domino drill layout" />
 {/snippet}
 {#if route === "guided-setup"}
-  <BarbuGuidedSetup onBack={() => leaveGuided("learn")}
+  <BarbuGuidedSetup onBack={table}
     onStart={contract => { practice = { contract, seed: services.nextSeed(), guided: true }; route = "hand"; }} />
 {:else if route === "contracts"}
   <BarbuContracts completedPathSteps={services.completedSteps} onBack={table} onStep={id => learn({ kind: "step", id })} />
@@ -59,7 +59,7 @@
     }} />
 {:else if route === "hand" && practice}
   <BarbuPracticeHand initialContract={practice.contract} initialSeed={practice.seed} nextSeed={services.nextSeed}
-    guided={practice.guided} onBack={practice.guided ? () => leaveGuided("learn") : table}
+    guided={practice.guided} onBack={table}
     onIndependentPlay={() => leaveGuided("play")}
     onLesson={action => {
       const step = barbuDef.learnSteps.find(step => step.lessonId === action);
@@ -71,7 +71,7 @@
   <GameLearning {...services} definition={barbuDef} gameName="Barbu" tab={$feature.tab} {entry} {lessonEntries}
     reviewAdapter={barbuReviewAdapter}
     onEntryConsumed={() => { entry = undefined; }}
-    onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")} onSurfaceChange={fixed => { learningFixed = fixed; }}
+    onTab={feature.openTable} onSurfaceChange={fixed => { learningFixed = fixed; }}
     resources={[
       { id: "review-results", title: "Review results", summary: "Return to your previous contract decisions.", onClick: () => { route = "review"; } },
       { id: "reference", title: barbuDef.table.learn.referenceTitle, summary: barbuDef.table.learn.referenceSummary, onClick: services.onReference },

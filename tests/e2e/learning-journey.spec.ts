@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { heartsDef } from "../../src/games/hearts";
 import { whistDef } from "../../src/games/whist";
 import { spadesDef } from "../../src/games/spades";
@@ -169,7 +170,7 @@ for (const [game, definition, topic, saveKey] of [
     await expect(play).toHaveClass(/\bprimary-action\b/);
     await expect(page.getByRole("group", { name: "Lesson actions", exact: true }).getByRole("button"))
       .toHaveText(["Go to Play", "Try again"]);
-    await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(0);
     for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 820, height: 1180 }]) {
       await page.setViewportSize(viewport);
       await expect(play).toBeInViewport({ ratio: 1 });
@@ -198,7 +199,8 @@ test("replaying a completed path keeps retry and guidance usable without celebra
   await page.getByRole("button", { name: "Try again", exact: true }).click();
   await expect(page.getByLabel("Drill decision")).toBeVisible();
   await finish(page);
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+  await startGuidedHand(page);
   await expect(page.getByLabel("Your Hearts passing hand")).toBeVisible();
   expect(await savedState(page, "barbu.savedHeartsRun.v1")).toBeNull();
 });

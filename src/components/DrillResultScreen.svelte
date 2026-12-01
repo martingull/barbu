@@ -4,21 +4,19 @@
   import { drillOutcomeLabels, type DrillResult } from "../lessons/drillDecision";
   import type { CourseContent } from "../lessons/courseTypes";
   import LearningCoach from "./LearningCoach.svelte";
-  import GuidedHandEntry from "./GuidedHandEntry.svelte";
   import type { LearningCharacterId } from "../presentation/learningCharacters";
   import { formatCardText } from "../presentation/cardDisplay";
   import DecisionReview from "./DecisionReview.svelte";
   import type { DecisionReview as DecisionReviewData } from "../lessons/decisionReview";
   import type { CardDisplayComparator } from "../presentation/cardOrdering";
 
-  let { title, results, message, complete, total, kind, review, decisionReviews = [], onBack, actions, playAction, coach, guidedHand, completedPath, compareCards, summary }: {
+  let { title, results, message, complete, total, kind, review, decisionReviews = [], onBack, actions, playAction, coach, completedPath, compareCards, summary }: {
     title: string; results: DrillResult[]; message: string; complete: boolean; total: number;
     kind: "Topic" | "Exercise" | "Review" | "Mini-hand";
     review?: CourseContent["review"]; onBack: () => void; actions: Snippet;
     playAction?: Snippet;
     summary?: Snippet;
     coach?: LearningCharacterId;
-    guidedHand?: { gameName: string; goal?: string; onStart: () => void };
     completedPath?: string;
     decisionReviews?: DecisionReviewData[];
     compareCards?: CardDisplayComparator;
@@ -37,7 +35,6 @@
     {#if coach}<LearningCoach character={coach} {message} compact />{:else}<p class="result">{formatCardText(message)}</p>{/if}
     {@render summary?.()}
     <div class="learning-actions" role="group" aria-label="Lesson actions">{@render actions()}</div>
-    {#if guidedHand}<GuidedHandEntry {...guidedHand} />{/if}
     {#if results.length || review}
       <details>
         <summary>Review decisions</summary>

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { beloteTopics } from "../../src/games/belote";
 import { beloteLearningSteps, beloteAnswerChoices } from "../../src/lessons/belote/exercises";
 import { beloteRecommendedAnswer } from "../../src/domain/beloteLearning";
@@ -164,7 +165,7 @@ test("a full deal keeps eight-card geometry, resumes and settles once", async ({
 test("guided Belote explains selections and reviews, then links to Learn without changing progress or a save", async ({ page }, info) => {
   test.setTimeout(60000);
   await open(page);
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   let board: number | undefined;
   for (let i = 0; i < 25; i++) {
     if (await page.getByText("Guided deal complete", { exact: true }).count()) break;
@@ -210,7 +211,7 @@ test("guided choices keep a stable board on short phones and tablets without rep
   await page.addInitScript(({ key, saved }) => localStorage.setItem(key, JSON.stringify(saved)), { key: beloteSaveKey, saved });
   for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) {
     await page.setViewportSize(viewport); await open(page);
-    await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+    await startGuidedHand(page);
     const height = (await page.locator(".play-board-region").boundingBox())!.height;
     if (await page.getByRole("button", { name: "Pass", exact: true }).count()) await page.getByRole("button", { name: /^Take / }).first().click();
     await fits(page);

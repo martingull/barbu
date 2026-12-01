@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { cribbageTopics } from "../../src/games/cribbage";
 import { cribbageLearningSteps, cribbageQuestionAnswer, cribbageAnswerLabel } from "../../src/lessons/cribbage/exercises";
 import { cribbageSaveKey, restoreCribbageSession } from "../../src/persistence/cribbageSave";
@@ -189,7 +190,7 @@ test("guided Cribbage reviews actual choices, replays the same deal and links to
   const progress = await page.evaluate(() => localStorage.getItem("barbu.courseProgress.v1"));
   await page.locator("header").getByRole("button", { name: "Table", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   await expect(page.getByLabel("Turn guidance", { exact: true })).toContainText("Suggested discard");
   const board = (await page.locator(".play-board-region").boundingBox())!;
   await fits(page);
@@ -236,13 +237,14 @@ test("guided Cribbage reviews actual choices, replays the same deal and links to
   expect(await page.getByLabel("Your Cribbage hand", { exact: true }).getByRole("img").evaluateAll(images => images.map(image => image.getAttribute("alt")))).toEqual(originalCards);
   await expect(page.getByRole("button", { name: "Lay away two", exact: true })).toBeDisabled();
   await page.locator("header").getByRole("button", { name: "Table", exact: true }).click();
+  await page.getByRole("tab", { name: "Learn", exact: true }).click();
   await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText("0 / 7 complete");
   expect(errors).toEqual([]);
 });
 
 test("guided Cribbage recommendation opens an exercise and independent Play stays separate", async ({ page }) => {
   await page.goto(learn);
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   for (let turn = 0; turn < 24 && !await page.getByText("Guided hand complete", { exact: true }).count(); turn++) {
     if (await page.getByRole("button", { name: "Next turn", exact: true }).count()) await page.getByRole("button", { name: "Next turn", exact: true }).click();
     else if (await page.getByRole("button", { name: /^(Next count|Finish guided hand)$/, exact: true }).count()) await page.getByRole("button", { name: /^(Next count|Finish guided hand)$/, exact: true }).click();
@@ -260,7 +262,7 @@ test("guided Cribbage recommendation opens an exercise and independent Play stay
   expect(await page.evaluate(key => localStorage.getItem(key), cribbageSaveKey)).toBeNull();
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText("0 / 7 complete");
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   // Independent play remains a deliberate route, never an implicit save of the guided deal.
   await page.locator("header").getByRole("button", { name: "Table", exact: true }).click();
   await page.getByRole("tab", { name: "Play", exact: true }).click();
@@ -270,7 +272,7 @@ test("guided Cribbage recommendation opens an exercise and independent Play stay
 test("guided Cribbage keeps selection and move reviews clear on compact and tablet viewports", async ({ page }, info) => {
   for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 820, height: 1180 }]) {
     await page.setViewportSize(viewport); await page.goto(learn);
-    await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+    await startGuidedHand(page);
     const board = (await page.locator(".play-board-region").boundingBox())!;
     await page.getByLabel("Your Cribbage hand", { exact: true }).getByRole("button").nth(0).click();
     await page.getByLabel("Your Cribbage hand", { exact: true }).getByRole("button").nth(1).click();
@@ -293,7 +295,7 @@ test("guided Cribbage keeps selection and move reviews clear on compact and tabl
 
 test("guided Cribbage can route directly to independent Play from its completed recap", async ({ page }) => {
   await page.goto(learn);
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   for (let turn = 0; turn < 24 && !await page.getByText("Guided hand complete", { exact: true }).count(); turn++) {
     const next = page.getByRole("button", { name: /^(Next turn|Next count|Finish guided hand)$/, exact: true });
     if (await next.count()) await next.click();

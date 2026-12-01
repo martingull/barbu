@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { createBridgeSession, transitionBridgeSession } from "../../src/domain/bridgeSession";
 import { bridgeAuctionStatus, bridgeFinalizeContract } from "../../src/domain/bridgeAuction";
 import { saveBridgeSession, bridgeSaveKey } from "../../src/persistence/bridgeSave";
@@ -45,7 +46,7 @@ for (const { width, height, role } of [
       localStorage.setItem("barbu.practiceSeed.v1", String(seed)); localStorage.setItem(key, saved);
     }, { seed: seedFor(role), key: bridgeSaveKey, saved });
     await learn(page);
-    await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+    await startGuidedHand(page);
     const opening = await page.getByLabel("Your Bridge auction hand").getByRole("button").evaluateAll(cards => cards.map(card => card.getAttribute("aria-label")));
     await auction(page);
     await page.screenshot({ path: info.outputPath("bridge-guided-auction.png"), fullPage: true });
@@ -102,6 +103,7 @@ for (const { width, height, role } of [
     await page.getByRole("button", { name: "Replay", exact: true }).click();
     expect(await page.getByLabel("Your Bridge auction hand").getByRole("button").evaluateAll(cards => cards.map(card => card.getAttribute("aria-label")))).toEqual(opening);
     await page.getByRole("button", { name: "Table", exact: true }).first().click();
+    await page.getByRole("tab", { name: "Learn", exact: true }).click();
     await expect(page.getByLabel("Bridge course progress")).toContainText("0 / 8 complete");
     expect(await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey)).toBe(saved);
     expect(errors).toEqual([]);
@@ -111,7 +113,7 @@ for (const { width, height, role } of [
 test("passed-out guided auction has working replay and independent play exits", async ({ page }) => {
   await page.addInitScript(seed => localStorage.setItem("barbu.practiceSeed.v1", String(seed)), seedFor("passed"));
   await learn(page);
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   await auction(page);
   await expect(page.getByLabel("Bridge result summary")).toContainText("All four players passed.");
   await expect(page.getByRole("button", { name: "Make call", exact: true })).toHaveCount(0);
@@ -158,7 +160,7 @@ test("Bridge choice lessons record follow-ups, lock answers and complete all sev
       await expect(page.getByLabel("Bridge decision breakdown")).toBeAttached();
       await page.getByRole("button", { name: index === 2 ? "Finish topic" : "Next decision", exact: true }).click();
     }
-    await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   }
   await expect(page.getByLabel("Bridge course progress")).toContainText("7 / 8 complete");

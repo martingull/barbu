@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { createBridgeSession, transitionBridgeSession } from "../../src/domain/bridgeSession";
 import { bridgeAuctionStatus, bridgeFinalizeContract } from "../../src/domain/bridgeAuction";
 import { saveBridgeSession, bridgeSaveKey } from "../../src/persistence/bridgeSave";
@@ -40,8 +41,9 @@ for (const system of ["acol-foundation", "standard-american"] as const) {
     await page.goto("/");
     await page.getByRole("button", { name: "Open Bridge", exact: true }).click();
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    await expect(page.getByRole("region", { name: "Play with guidance" })).toContainText("auction to scoring");
-    await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+    await page.getByRole("tab", { name: "Guided", exact: true }).click();
+    await expect(page.getByRole("tabpanel", { name: "Guided", exact: true })).toContainText("auction to scoring");
+    await startGuidedHand(page);
     const bidding = page.getByRole("region", { name: "Bridge bidding box", exact: true });
     await expect(bidding).toContainText("Your hand:");
     await page.getByRole("button", { name: "Pass", exact: true }).click();
@@ -87,7 +89,7 @@ for (const system of ["acol-foundation", "standard-american"] as const) {
     await lesson.click();
     await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Table", exact: true }).first().click();
-    await expect(page.getByLabel("Bridge course progress")).toContainText(system === "acol-foundation" ? "0 / 9" : "0 / 10");
+    await expect(page.getByLabel("Bridge course progress")).toContainText(system === "acol-foundation" ? "0 / 10" : "0 / 11");
     expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
     expect(await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey)).toBe(saved);
     expect(errors).toEqual([]);
@@ -102,7 +104,7 @@ test("a passed-out guided auction recommends a system-aware bidding lesson witho
   await page.goto("/");
   await page.getByRole("button", { name: "Open Bridge", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   await finishAuction(page);
   const recommendation = page.getByRole("region", { name: "Suggested next lesson", exact: true });
   await expect(recommendation).toContainText("legitimate result");

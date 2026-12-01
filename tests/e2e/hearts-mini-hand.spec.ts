@@ -93,6 +93,8 @@ test("Hearts mini-hand and its guided hand action fit on a short screen", async 
     await next.click();
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+  await page.getByRole("tab", { name: "Guided", exact: true }).click();
   const guided = page.getByRole("button", { name: "Start guided hand", exact: true });
   await expect(guided).toBeInViewport({ ratio: 1 });
   await guided.click();

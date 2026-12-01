@@ -63,6 +63,7 @@ for (const [game, saveKey] of [
     await expect(page.locator(".catalog-footer").getByRole("button", { name: "Manage Premium", exact: true })).toBeVisible();
     await page.getByRole("button", { name: `Open ${game}`, exact: true }).click();
     await expect(page.getByRole("button", { name: "Start lesson", exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: "Guided", exact: true }).click();
     await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toBeVisible();
     await page.getByRole("tab", { name: "Play", exact: true }).click();
     await page.getByRole("button", { name: `Play ${game}`, exact: true }).click();

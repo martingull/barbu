@@ -175,17 +175,12 @@ button {
 
 .barbu-table-tabs {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(max-content, 1fr);
+  grid-template-columns: repeat(var(--tab-count, 3), minmax(0, 1fr));
   gap: 6px;
 }
 
-.barbu-table-tabs.compact {
-  grid-auto-flow: row;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .barbu-table-tabs button {
+  min-width: 0;
   min-height: 42px;
   padding: 0 8px;
   border: 1px solid rgba(245, 241, 207, 0.68);

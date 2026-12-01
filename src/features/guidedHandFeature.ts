@@ -1,16 +1,17 @@
 import { writable } from "svelte/store";
 import type { LearningEntry } from "./featureServices";
-import type { LearnPathStep } from "../games/tableFactory";
+import type { LearnPathStep, TableMode } from "../games/tableFactory";
 import type { GuidedHandRecommendation, GuidedLessonSuggestion } from "../presentation/guidedLearning";
 
-export function createGuidedLearningNavigation(nextSeed: () => number, onTable: (tab: "learn" | "play") => void) {
+export function createGuidedLearningNavigation(nextSeed: () => number, onTable: (tab: TableMode) => void) {
   const store = writable<{ seed: number | null; entry?: LearningEntry }>({ seed: null });
-  function route(tab: "learn" | "play", entry?: LearningEntry) {
+  function route(tab: TableMode, entry?: LearningEntry) {
     store.set({ seed: null, entry });
     onTable(tab);
   }
   return { subscribe: store.subscribe,
-    start: () => store.set({ seed: nextSeed() }), back: () => route("learn"), play: () => route("play"),
+    start: () => store.set({ seed: nextSeed() }),
+    back: () => route("guided"), play: () => route("play"),
     lesson: (action: string) => route("learn", { kind: "exercise", action }),
     consumeEntry: () => store.update(state => ({ ...state, entry: undefined })) };
 }

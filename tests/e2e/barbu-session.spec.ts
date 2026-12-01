@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 
 const key = "barbu.savedPlayRun.v1";
 async function openPlay(page: Page) {
@@ -23,7 +24,7 @@ test("Barbu resumes an intro and practice cannot overwrite the saved session", a
   const saved = await page.evaluate(key => localStorage.getItem(key), key);
   await returnToTable(page);
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   await page.getByRole("radio", { name: "Domino", exact: true }).check();
   await page.getByRole("button", { name: "Deal guided hand", exact: true }).click();
   const place = page.getByRole("button", { name: "Place card", exact: true });

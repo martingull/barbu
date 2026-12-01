@@ -29,7 +29,7 @@
   <GameLearning {...services} definition={cribbageDef} gameName="Cribbage" tab={$feature.tab}
     reviewAdapter={cribbageReviewAdapter} compareCards={compareCribbageCardsForDisplay}
     entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
-    onGuidedPlay={guided.start} onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")}
+    onGuidedPlay={guided.start} onTab={feature.openTable}
     onSurfaceChange={fixed => { learningFixed = fixed; }} loadExercise={() => ({ seed: 0 })} exerciseTitle={() => "Cribbage"} drillTitle={step => step.trick.title}
     resources={[
       { id: "reference", title: cribbageDef.table.learn.referenceTitle, summary: cribbageDef.table.learn.referenceSummary, onClick: services.onReference },

@@ -22,20 +22,20 @@ test("registry rejects mismatched and duplicate ids without overwriting a regist
   expect(games.getAll()).toEqual([cardCountingDef]);
 });
 
-test("factory validates visible modes while preserving the standard Learn/Play template", () => {
+test("factory validates visible modes while preserving the standard Learn/Guided/Play template", () => {
   const config = tableConfig();
   for (const availableTabs of [[], ["learn", "learn"], ["learn", "perfect"], ["learn", "unknown"]]) {
-    expect(() => createGameTableDefinition({ ...config, availableTabs: availableTabs as Array<"learn" | "play"> })).toThrow("unique Learn/Play");
+    expect(() => createGameTableDefinition({ ...config, availableTabs: availableTabs as Array<"learn" | "play"> })).toThrow("unique Learn/Guided/Play");
   }
   for (const defaultTab of ["perfect", "unknown"] as TableTabId[]) {
     expect(() => createGameTableDefinition({ ...config, availableTabs: undefined, defaultTab })).toThrow("default table tab must be available");
   }
-  for (const mode of ["learn", "play"] as const) {
+  for (const mode of ["learn", "guided", "play"] as const) {
     const single = createGameTableDefinition({ ...config, availableTabs: [mode], defaultTab: mode });
     expect(tableTabsFor(single).map(tab => tab.id)).toEqual([mode]);
   }
   const standard = createGameTableDefinition({ ...config, availableTabs: undefined, defaultTab: "play" });
-  expect(tableTabsFor(standard).map(tab => tab.id)).toEqual(["learn", "play"]);
+  expect(tableTabsFor(standard).map(tab => tab.id)).toEqual(["learn", "guided", "play"]);
 });
 
 test("registered definitions keep unique progress keys and unambiguous activity dispatch", () => {

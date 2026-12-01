@@ -27,7 +27,7 @@
   <GameLearning {...services} definition={euchreDef} gameName="Euchre" tab={$feature.tab}
     reviewAdapter={euchreReviewAdapter}
     entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
-    onGuidedPlay={guided.start} onTab={tab => feature.openTable(tab === "play" ? "play" : "learn")}
+    onGuidedPlay={guided.start} onTab={feature.openTable}
     onSurfaceChange={fixed => { learningFixed = fixed; }} loadExercise={() => ({ seed: 0 })}
     exerciseTitle={() => "Euchre"} drillTitle={step => step.trick.title}
     resultMessage={(clean, action) => action === euchreDrawMiniHand.action ? euchreDrawTakeaway : clean ? "Take this skill into a guided hand, or continue learning." : "Review the choices, then try a different example."}>

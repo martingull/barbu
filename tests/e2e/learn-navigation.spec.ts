@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { bridgeCourses, bridgeCoursesFor } from "../../src/lessons/bridge/courses";
+import { bridgeCourses } from "../../src/lessons/bridge/courses";
+import { bridgeDef, bridgeDefinitionFor } from "../../src/games/bridge";
 import { bridgeBiddingPracticeSteps, bridgeContractSteps } from "../../src/lessons/bridge/exercises";
 import { bridgeCallLabel } from "../../src/domain/bridgeAuction";
 import { newBridgeSystem } from "../../src/domain/bridgeSystems";
@@ -31,7 +32,7 @@ async function expectLearningLayout(page: Page) {
   }
 }
 
-test("games share Learn and Play while skill activities use Learn without duplicate modes", async ({ page }, info) => {
+test("games share Learn, Guided and Play while skill activities use Learn without duplicate modes", async ({ page }, info) => {
   for (const [game, exercise] of [
     ["Barbu", "No Hearts"], ["Hearts", "Pass three"], ["Whist", "Follow suit"],
     ["Spades", "Follow suit"], ["Bridge", "Opening bids"], ["Gin Rummy", "Sets and runs"], ["Card Counting I", "Count trumps"]
@@ -41,15 +42,11 @@ test("games share Learn and Play while skill activities use Learn without duplic
     if (game === "Card Counting I") {
       await expect(page.getByRole("tab")).toHaveCount(0);
     } else {
-      await expect(page.getByRole("tab")).toHaveText(["Learn", "Play"]);
+      await expect(page.getByRole("tab")).toHaveText(["Learn", "Guided", "Play"]);
       await page.getByRole("tab", { name: "Learn", exact: true }).click();
     }
     await expect(page.getByLabel("Continue learning")).toBeVisible();
-    if (game !== "Card Counting I") {
-      const guided = page.getByRole("region", { name: "Play with guidance", exact: true });
-      await expect(guided).toContainText(`Play one ${game} hand with advice before each move and an explanation afterwards.`);
-      await expect(guided).toContainText("Your saved game is unchanged.");
-    }
+    await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(0);
     if (game !== "Card Counting I") {
       const resources = page.getByRole("region", { name: "Learning resources", exact: true });
       await expect(resources).toHaveCount(1);
@@ -69,12 +66,12 @@ test("games share Learn and Play while skill activities use Learn without duplic
     }
     await expect(page.getByRole("button", { name: /Quick drill/ })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Guided lessons", exact: true })).toHaveCount(0);
-    const expectedSkills = game === "Card Counting I" ? 5 : game === "Bridge" ? bridgeCoursesFor(newBridgeSystem).length
+    const expectedSkills = game === "Card Counting I" ? 5 : game === "Bridge" ? bridgeDefinitionFor(newBridgeSystem).learnSteps.length
       : registry.get(game.toLowerCase().replaceAll(" ", "-"))!.learnSteps.length + (game === "Hearts" ? 1 : 0);
     await expect(page.locator(".learn-skill")).toHaveCount(expectedSkills);
     const skillIds = await page.locator(".learn-skill").evaluateAll(rows => rows.map(row => row.getAttribute("data-skill")));
     expect(new Set(skillIds).size).toBe(skillIds.length);
-    if (game === "Bridge") expect([...skillIds].sort()).toEqual(bridgeCoursesFor(newBridgeSystem).map(course => course.id).sort());
+    if (game === "Bridge") expect(skillIds).toEqual(bridgeDefinitionFor(newBridgeSystem).learnSteps.map(step => step.id));
     await page.getByRole("button", { name: game === "Card Counting I" ? new RegExp(`^${exercise}\\b`) : `Try cards: ${exercise}`, exact: game !== "Card Counting I" }).click();
     await expect(page.getByRole("tablist")).toHaveCount(0);
     await expectLearningLayout(page);
@@ -155,8 +152,22 @@ test("Bridge guided topics use the common lesson loop and preserve progress on r
   await page.goto("/");
   await page.getByRole("button", { name: "Open Bridge", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  for (const [index, course] of bridgeCourses.entries()) {
+  const path = bridgeDef.learnSteps;
+  for (const [index, step] of path.entries()) {
     await page.getByLabel("Continue learning").getByRole("button").click();
+    if (step.kind === "mini-hand") {
+      for (const [trick, cards] of [["2 D", "K D"], ["2 C", "Q C"], ["A D", "3 D"], ["K C", "2 H"]].entries()) {
+        for (const card of cards) {
+          await page.getByRole("button", { name: card, exact: true }).click();
+          await page.getByRole("button", { name: "Play card", exact: true }).click();
+        }
+        await page.getByRole("button", { name: trick === 3 ? "Finish mini-hand" : "Next trick", exact: true }).click();
+      }
+      await expect(page.getByRole("status")).toHaveText("Mini-hand complete.");
+      await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+      continue;
+    }
+    const course = bridgeCourses.find(course => course.pathStepId === step.id)!;
     await expect(page.getByRole("heading", { name: course.title, exact: true })).toBeVisible();
     await expectLearningLayout(page);
     await page.getByRole("button", { name: "See example", exact: true }).click();
@@ -183,16 +194,16 @@ test("Bridge guided topics use the common lesson loop and preserve progress on r
       await page.screenshot({ path: info.outputPath(`${course.id}-${decision}-feedback.png`), fullPage: true });
       await page.getByRole("button", { name: /^(Next decision|Finish practice|Finish topic)$/ }).click();
     }
-    await expect(page.getByRole("status")).toHaveText(index === bridgeCourses.length - 1 ? "Bridge learning path complete." : "Topic complete.");
+    await expect(page.getByRole("status")).toHaveText(index === path.length - 1 ? "Bridge learning path complete." : "Topic complete.");
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-    await expect(page.getByLabel("Bridge course progress")).toContainText(`${index + 1} / ${bridgeCourses.length} complete`);
+    await expect(page.getByLabel("Bridge course progress")).toContainText(`${index + 1} / ${path.length} complete`);
   }
   await page.reload();
   await page.getByRole("button", { name: "Open Bridge", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Bridge course progress")).toContainText(`${bridgeCourses.length} / ${bridgeCourses.length} complete`);
+  await expect(page.getByLabel("Bridge course progress")).toContainText(`${path.length} / ${path.length} complete`);
   await page.getByRole("button", { name: "Reset lessons", exact: true }).click();
-  await expect(page.getByLabel("Bridge course progress")).toContainText(`0 / ${bridgeCourses.length} complete`);
+  await expect(page.getByLabel("Bridge course progress")).toContainText(`0 / ${path.length} complete`);
   await page.getByRole("button", { name: "Start lesson", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Read the contract", exact: true })).toBeVisible();
 });

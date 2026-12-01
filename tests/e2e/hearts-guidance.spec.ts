@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { createHeartsSession } from "../../src/domain/heartsSession";
 import { heartsSaveKey, saveHeartsSession } from "../../src/persistence/heartsSave";
 import { createHeartsGuidedSession, transitionHeartsGuidedSession } from "../../src/domain/heartsGuidedSession";
@@ -20,7 +21,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
     const evidenceBefore = await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"));
     const progressBefore = await page.evaluate(() => localStorage.getItem("barbu.courseProgress.v1"));
-    await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+    await startGuidedHand(page);
     const guidance = page.getByRole("region", { name: "Turn guidance", exact: true });
     const passing = page.getByLabel("Your Hearts passing hand", { exact: true });
     const passBox = (await passing.boundingBox())!;
@@ -83,7 +84,7 @@ async function playSeededGuidedHand(page: Page, seed: number, playAvoidablePenal
   await page.goto("/");
   await page.getByRole("button", { name: "Open Hearts", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+  await startGuidedHand(page);
   let state = createHeartsGuidedSession(seed);
   for (const card of state.session.fullHand.playerHand.slice(0, 3)) {
     await page.getByLabel("Your Hearts passing hand", { exact: true }).getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();
@@ -114,7 +115,10 @@ for (const route of ["recap", "Learn"] as const) {
     const recap = page.getByRole("region", { name: "Suggested next lesson", exact: true });
     await expect(recap).toContainText("On trick 11, J♥ took 4 points. Playing 5♥ instead would have lost the trick.");
     await expect(recap.getByRole("button")).toBeInViewport({ ratio: 1 });
-    if (route === "Learn") await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+    if (route === "Learn") {
+      await page.getByRole("button", { name: "Back to table", exact: true }).click();
+      await page.getByRole("tab", { name: "Learn", exact: true }).click();
+    }
     const section = route === "Learn" ? page.getByRole("region", { name: "From your guided hand", exact: true }) : recap;
     const practice = section.getByRole("button", { name: "Practise Avoid hearts", exact: true });
     await practice.scrollIntoViewIfNeeded();

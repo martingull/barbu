@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { dominoHandEngine as engine } from "../../src/domain/dominoHand";
 import { normalizeDominoHand } from "../../src/persistence/dominoSave";
 import { dominoFixtures as fixtures, inflateDominoHand, compactDominoHand } from "../fixtures/dominoHandFixture";
@@ -103,7 +104,7 @@ for (const native of [false, true]) {
     await page.goto("/");
     await page.getByRole("button", { name: "Open Barbu", exact: true }).click();
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
+    await startGuidedHand(page);
     await page.getByRole("radio", { name: "Domino", exact: true }).check();
     await page.getByRole("button", { name: "Deal guided hand", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Guided Domino", exact: true })).toBeVisible();
