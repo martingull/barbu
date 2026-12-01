@@ -42,7 +42,7 @@ button {
 }
 
 .app-shell {
-  width: min(1120px, 100%);
+  width: min(720px, 100%);
   min-height: 100dvh;
   margin: 0 auto;
   padding: 16px;
@@ -129,7 +129,7 @@ button {
 
 .table-room {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(320px, 1.08fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-items: start;
   margin-bottom: 16px;
@@ -474,7 +474,7 @@ button {
 
 .contract-roster-screen {
   display: grid;
-  grid-template-columns: minmax(0, 0.72fr) minmax(320px, 1.28fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
@@ -482,7 +482,6 @@ button {
 .contract-roster-intro {
   display: grid;
   gap: 8px;
-  min-height: 220px;
   padding: 18px;
   border: 1px solid rgba(245, 241, 207, 0.28);
   border-radius: 8px;
@@ -541,7 +540,7 @@ button {
 
 .practice-chooser-screen {
   display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(320px, 1.18fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-items: stretch;
 }
@@ -549,7 +548,6 @@ button {
 .practice-chooser-intro {
   display: grid;
   align-content: center;
-  min-height: 300px;
   padding: 18px;
   border: 1px solid rgba(245, 241, 207, 0.28);
   border-radius: 8px;
@@ -648,7 +646,7 @@ button {
 
 .run-intro-screen {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(320px, 1.08fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-items: stretch;
 }
@@ -656,7 +654,6 @@ button {
 .run-intro-card {
   display: grid;
   align-content: end;
-  min-height: 300px;
   padding: 20px;
   border: 1px solid rgba(245, 241, 207, 0.28);
   border-radius: 8px;
@@ -955,7 +952,7 @@ button {
 .reference-sections,
 .reference-list-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -968,7 +965,6 @@ button {
   display: grid;
   gap: 10px;
   align-content: start;
-  min-height: 224px;
   padding: 14px;
   border: 1px solid rgba(245, 241, 207, 0.22);
   border-radius: 8px;
@@ -976,10 +972,6 @@ button {
     linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(9, 34, 24, 0.16)),
     #182f25;
   color: #f7faf3;
-}
-
-.reference-card.compact {
-  min-height: 178px;
 }
 
 .reference-card p:not(.eyebrow),
@@ -1129,7 +1121,7 @@ h2 {
 
 .lesson-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   margin-bottom: 10px;
 }
@@ -1182,22 +1174,12 @@ h2 {
   color: #21372d;
 }
 
-.learning-surface {
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(330px, 0.92fr);
-  gap: 16px;
-  align-items: stretch;
-}
-
+.learning-surface,
 .table-play-surface {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(330px, 0.92fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
-}
-
-.table-play-surface.table-hidden {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 .table-play-surface.table-hidden .table-play-panel {
@@ -1681,14 +1663,13 @@ strong[aria-label="Whist dealer"] {
 
 .drill-result-screen {
   display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(320px, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
 .drill-score-card {
   display: grid;
   align-content: end;
-  min-height: 230px;
   padding: 18px;
   border: 1px solid rgba(245, 241, 207, 0.28);
   border-radius: 8px;
@@ -2223,35 +2204,6 @@ strong[aria-label="Whist dealer"] {
 }
 
 @media (max-width: 820px) {
-
-  .table-room {
-    grid-template-columns: 1fr;
-  }
-
-  .reference-sections,
-  .reference-list-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .contract-roster-screen,
-  .run-intro-screen {
-    grid-template-columns: 1fr;
-  }
-
-  .lesson-row {
-    grid-template-columns: 1fr;
-  }
-
-  .learning-surface {
-    grid-template-columns: 1fr;
-  }
-
-  .table-play-surface,
-  .practice-chooser-screen,
-  .drill-result-screen {
-    grid-template-columns: 1fr;
-  }
-
   .lesson-panel {
     min-height: auto;
   }
@@ -2521,14 +2473,7 @@ strong[aria-label="Whist dealer"] {
     font-size: 0.9rem;
   }
 
-  .reference-sections,
-  .reference-list-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .reference-card,
-  .reference-card.compact {
-    min-height: 0;
+  .reference-card {
     padding: 12px;
   }
 

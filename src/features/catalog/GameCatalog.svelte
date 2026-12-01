@@ -82,7 +82,7 @@
 </div>
 
 <style>
-  .catalog-home { max-width: 880px; margin: 0 auto; color: #f7faf3; }
+  .catalog-home { color: #f7faf3; }
   .catalog-heading { display: flex; align-items: center; gap: 16px; padding: 10px 4px 22px; }
   .brand-logo {
     display: block; width: 56px; height: 56px; flex: none; object-fit: contain;
@@ -127,10 +127,6 @@
   .table-mark > span:nth-child(1) { left: 5px; top: 14px; transform: rotate(-12deg); }
   .table-mark > span:nth-child(2) { left: 26px; top: 8px; transform: rotate(2deg); }
   .table-mark > span:nth-child(3) { left: 46px; top: 15px; transform: rotate(13deg); }
-  @media (min-width: 640px) {
-    .catalog-games { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-    .catalog-group[data-collection="skill-packs"] .catalog-games { max-width: 434px; }
-  }
   @media (max-width: 340px) {
     .first-game { align-items: start; flex-direction: column; gap: 8px; }
   }

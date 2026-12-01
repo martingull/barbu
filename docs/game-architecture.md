@@ -431,6 +431,9 @@ Each definition owns its catalog title, group, summary and card. `games/catalog.
 Pure decision/review and generated-scenario adapters live under `src/lessons/`.
 Keep shared card layout and CSS in the existing components; do not copy them
 into each feature or add game-specific viewport calculations.
+The catalog, game menus, rules, and play surfaces use one centered content
+column at every viewport width. Keep compact grids inside that column for
+hands, compass tables, bidding, scores, and related controls.
 
 Learning characters are presentation metadata in `presentation/learningCharacters.ts`.
 `CharacterPortrait` displays purpose-made portraits without zooming into playing

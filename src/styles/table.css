@@ -362,9 +362,3 @@
   white-space: nowrap;
   overflow-wrap: normal;
 }
-
-@media (min-width: 821px) {
-  .app-shell.fixed-play-screen:has(.flow-play) {
-    max-width: 720px;
-  }
-}

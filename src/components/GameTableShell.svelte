@@ -28,7 +28,7 @@
   </div>
 </header>
 
-<section class="table-room" class:single-mode={tabs.length === 1} aria-label={`${table.title} modes`}>
+<section class="table-room" aria-label={`${table.title} modes`}>
   {#if tabs.length > 1}
   <div class="barbu-table-rail">
     <div class="barbu-mode-box">
@@ -56,6 +56,5 @@
 </section>
 
 <style>
-  .table-room.single-mode { grid-template-columns: minmax(0, 1fr); }
   .table-mode-content { display: grid; gap: inherit; min-width: 0; }
 </style>
