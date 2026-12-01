@@ -94,6 +94,7 @@ test("Acol guided and independent boards use the same selected agreements", asyn
   for (let turns = 0; turns < 40; turns++) {
     const makeCall = page.getByRole("button", { name: "Make call", exact: true });
     if (!await makeCall.isVisible()) break;
+    await page.getByRole("button", { name: "Use suggestion", exact: true }).click();
     await makeCall.click();
   }
   await page.screenshot({ path: info.outputPath("acol-auction.png"), fullPage: true });

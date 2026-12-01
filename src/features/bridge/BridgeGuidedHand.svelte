@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { createGuidedHandFeature, guidedLessonRecommendation } from "../guidedHandFeature";
-  import { createBridgeSession, transitionBridgeSession } from "../../domain/bridgeSession";
+  import { createBridgeSession, transitionBridgeSession, type BridgeSession, type BridgeSessionEvent } from "../../domain/bridgeSession";
   import { bridgeAuctionStatus } from "../../domain/bridgeAuction";
   import { bridgeDealerIndex } from "./bridgePresentation";
   import BridgeAuction from "./BridgeAuction.svelte";
@@ -15,10 +15,16 @@
     onLesson: (action: string) => void;
   } = $props();
   const feature = untrack(() => {
-    const openingSeed = seed;
     const selectedSystem = system;
-    return createGuidedHandFeature(openingSeed, { create: seed => createBridgeSession(seed, 1, selectedSystem),
-      transition: transitionBridgeSession, replay: () => createBridgeSession(openingSeed, 1, selectedSystem) });
+    const create = (dealSeed: number): BridgeSession => ({
+      ...createBridgeSession(dealSeed, 1, selectedSystem), selectedCall: "Pass"
+    });
+    return createGuidedHandFeature(seed, { create, replay: () => create(seed),
+      transition: (session, event: BridgeSessionEvent) => {
+        const next = transitionBridgeSession(session, event);
+        return event.type === "make-call" && next !== session ? { ...next, selectedCall: "Pass" } : next;
+      }
+    });
   });
   let recommendation = $derived(guidedLessonRecommendation(bridgeDefinitionFor(system).learnSteps,
     bridgeGuidedRecommendation($feature.session.fullHand.completedTricks,

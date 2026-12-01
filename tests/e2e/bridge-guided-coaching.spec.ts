@@ -21,6 +21,12 @@ async function finishAuction(page: Page) {
   for (let index = 0; index < 40; index++) {
     const makeCall = page.getByRole("button", { name: "Make call", exact: true });
     if (!await makeCall.isVisible()) return;
+    const useSuggestion = page.getByRole("button", { name: "Use suggestion", exact: true });
+    if (await useSuggestion.isVisible()) {
+      await expect(page.getByRole("button", { name: "Pass", exact: true })).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByText("Suggested call", { exact: true })).toHaveCount(0);
+      await useSuggestion.click();
+    }
     await makeCall.click();
   }
   throw Error("Auction did not finish");
@@ -46,17 +52,27 @@ for (const system of ["acol-foundation", "standard-american"] as const) {
     await startGuidedHand(page);
     const bidding = page.getByRole("region", { name: "Bridge bidding box", exact: true });
     const notes = bidding.locator("details").filter({ hasText: "Bidding notes" });
-    const history = bidding.locator("details").filter({ hasText: "Auction history" });
+    const history = bidding.getByRole("region", { name: "Bridge auction history", exact: true });
     const bids = bidding.getByLabel("Bridge bids", { exact: true });
     await expect(bidding.getByLabel("Your Bridge auction hand").getByRole("img")).toHaveCount(13);
     await expect(page.getByRole("heading", { name: "Bridge auction", exact: true })).toBeInViewport({ ratio: 1 });
     await expect(bidding.getByText(/\d+ high-card points/, { exact: false }).first()).toBeVisible();
-    await expect(bidding.getByRole("button", { name: "Make call", exact: true })).toBeInViewport({ ratio: 1 });
-    await expect(bidding.getByRole("button", { name: "Use suggestion", exact: true })).toHaveCount(0);
+    await expect(bidding.getByRole("button", { name: "Make call", exact: true })).toBeEnabled();
+    await expect(bidding.getByRole("button", { name: "Use suggestion", exact: true })).toBeEnabled();
+    await expect(bidding.getByRole("button", { name: "Pass", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(bidding.getByText("Suggested call", { exact: true })).toHaveCount(0);
+    await expect(bidding.locator("button.recommended")).toHaveCount(0);
     await expect(notes).not.toHaveAttribute("open");
-    await expect(history).not.toHaveAttribute("open");
-    await expect(bids.getByRole("button")).toHaveCount(10);
-    await page.screenshot({ path: info.outputPath("bridge-auction-compact.png"), scale: "css" });
+    await expect(history).toBeInViewport({ ratio: 1 });
+    await expect(history.getByRole("columnheader")).toHaveText(["North", "East", "South", "West"]);
+    await expect(history.locator("tbody tr").first().getByRole("cell")).toHaveText(
+      [...createBridgeSession(seedFor(system), 1, system).auctionCalls.map(call => call.call), "", ""]
+    );
+    expect((await history.boundingBox())!.y).toBeLessThan((await bids.boundingBox())!.y);
+    await expect(bids.getByRole("button")).toHaveCount(20);
+    await expect(bids.getByRole("button", { name: "4NT", exact: true })).toBeEnabled();
+    await expect(bids.getByRole("button", { name: "5NT", exact: true })).toHaveCount(0);
+    await page.screenshot({ path: info.outputPath("bridge-auction-compact.png"), fullPage: true, scale: "css" });
     await bidding.getByRole("button", { name: "More bids", exact: true }).click();
     await expect(bids.getByRole("button")).toHaveCount(35);
     await bids.getByRole("button", { name: "7NT", exact: true }).click();
@@ -66,15 +82,16 @@ for (const system of ["acol-foundation", "standard-american"] as const) {
     await expect(notes.getByText("Selected Pass:", { exact: false })).not.toBeVisible();
     await notes.locator("summary").click();
     await expect(notes.getByText("Selected Pass:", { exact: false })).toBeVisible();
+    await expect(notes).not.toContainText("The teaching policy suggests");
     await expect(notes.getByText("high-card points (A=4, K=3, Q=2, J=1)", { exact: false })).toBeVisible();
     await page.screenshot({ path: info.outputPath("bridge-auction-coaching.png"), fullPage: true, scale: "css" });
     await notes.locator("summary").click();
-    await history.locator("summary").click();
-    await expect(history.getByLabel("Bridge auction history", { exact: true })).toBeVisible();
-    await history.locator("summary").click();
     await page.getByRole("button", { name: "Use suggestion", exact: true }).click();
+    await expect(bidding.getByText("Suggested call", { exact: true })).toBeVisible();
+    await expect(bidding.locator("button.recommended")).toHaveAttribute("aria-pressed", "true");
     await finishAuction(page);
     await expect(bidding).toContainText("You are South declarer");
+    await expect(history.locator("tbody td:nth-child(3)").first()).not.toHaveText("");
     await expect(bids).toHaveCount(0);
     await expect(bidding.getByRole("button", { name: "Use suggestion", exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Start play", exact: true }).click();

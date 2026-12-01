@@ -24,10 +24,12 @@ async function learn(page: Page) {
   await page.getByRole("button", { name: "Open Bridge", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
 }
-async function auction(page: Page) {
+async function auction(page: Page, useSuggestion = true) {
   for (let i = 0; i < 40; i++) {
     const call = page.getByRole("button", { name: "Make call", exact: true });
     if (!await call.isVisible()) return;
+    await expect(page.getByRole("button", { name: "Pass", exact: true })).toHaveAttribute("aria-pressed", "true");
+    if (useSuggestion) await page.getByRole("button", { name: "Use suggestion", exact: true }).click();
     await call.click();
   }
   throw Error("Auction did not complete");
@@ -116,11 +118,11 @@ test("passed-out guided auction has working replay and independent play exits", 
   await page.addInitScript(seed => localStorage.setItem("barbu.practiceSeed.v1", String(seed)), seedFor("passed"));
   await learn(page);
   await startGuidedHand(page);
-  await auction(page);
+  await auction(page, false);
   await expect(page.getByLabel("Bridge result summary")).toContainText("All four players passed.");
   await expect(page.getByRole("button", { name: "Make call", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Replay", exact: true }).click();
-  await auction(page);
+  await auction(page, false);
   await page.getByRole("button", { name: "Play without guidance", exact: true }).click();
   await expect(page.getByRole("button", { name: "Play Bridge", exact: true })).toBeVisible();
   expect(await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey)).toBeNull();

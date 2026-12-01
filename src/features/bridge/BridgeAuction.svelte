@@ -4,6 +4,7 @@
   import GameResult from "../../components/GameResult.svelte";
   import CharacterPortrait from "../../components/CharacterPortrait.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
+  import BridgeAuctionHistory from "./BridgeAuctionHistory.svelte";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import { bridgeAuctionGuidance, bridgeControlSummary } from "./bridgeGuidance";
   import { bridgeSystemAgreement } from "../../domain/bridgeSystems";
@@ -11,7 +12,7 @@
   import { formatCardText } from "../../presentation/cardDisplay";
   import { explainBridgeCall } from "./bridgeBidExplanation";
   import { bridgeAuctionStatus, bridgeLegalCallOptions, bridgeSuggestedCallForHand, bridgeFinalizeContract,
-    bridgeBidOptions, bridgeCallLabel, bridgeCallLongLabel, type BridgeCallOption } from "../../domain/bridgeAuction";
+    bridgeBidOptions, bridgeCallLongLabel, type BridgeCallOption } from "../../domain/bridgeAuction";
   import type { BridgeSession } from "../../domain/bridgeSession";
   import { bridgeSeatLabel, bridgeDealerSeat, bridgeDealerIndex, bridgeVulnerabilityForHand } from "./bridgePresentation";
   let { session, error, dealing, guided = false, onReplay, onIndependentPlay, onBack, onSelectCall, onConfirm, recommendation }: {
@@ -30,24 +31,35 @@
   let bridgeSuggestedCall = $derived(bridgeSuggestedCallForHand(fullHand, bridgeAuctionCalls, "You", session.biddingSystem));
   let bridgeVisibleContract = $derived(bridgeFinalizeContract(bridgeAuctionCalls, fullHand));
   let bridgeAuctionSelectedCallExplanation = $derived(explainBridgeCall(bridgeAuctionSelectedCall, bridgeAuctionCalls, bridgeAuctionCurrentStatus.currentSeat, session.biddingSystem));
+  let suggestionRevealed = $state(false);
+  let showSuggestion = $derived(!guided || suggestionRevealed);
   let guidance = $derived(guided && !bridgeAuctionCurrentStatus.complete ? bridgeAuctionGuidance({
     playerHand: fullHand.playerHand, calls: bridgeAuctionCalls, dealer: bridgeDealerSeat(fullHand), system: session.biddingSystem
-  }, bridgeAuctionSelectedCall) : null);
+  }, bridgeAuctionSelectedCall, suggestionRevealed) : null);
   let showMoreBids = $state(false);
   let legalBids = $derived(bridgeBidOptions.filter(bid => bridgeAuctionLegalCalls.includes(bid.id)));
   let firstLevel = $derived(legalBids[0]?.level ?? 7);
+  let lastCompactLevel = $derived(Math.max(4, firstLevel));
   let selectedLevel = $derived(legalBids.find(bid => bid.id === bridgeAuctionSelectedCall)?.level);
   let shownBids = $derived(bridgeBidOptions.filter(bid => !guided || bid.level >= firstLevel &&
-    (showMoreBids || bid.level <= firstLevel + 1 || bid.level === selectedLevel)));
-  let hasMoreBids = $derived(legalBids.some(bid => bid.level > firstLevel + 1));
+    (showMoreBids || bid.level <= lastCompactLevel || bid.level === selectedLevel)));
+  let hasMoreBids = $derived(legalBids.some(bid => bid.level > lastCompactLevel));
 
   onMount(() => {
     if (guided) window.scrollTo(0, 0);
   });
 
   function confirm() {
-    if (guided) showMoreBids = false;
+    if (guided) {
+      showMoreBids = false;
+      suggestionRevealed = false;
+    }
     onConfirm();
+  }
+
+  function useSuggestion() {
+    suggestionRevealed = true;
+    onSelectCall(bridgeSuggestedCall);
   }
 </script>
 
@@ -83,6 +95,10 @@
         <p>{bridgeSeatLabel(bridgeVisibleContract.declarer)} needs {bridgeVisibleContract.target} tricks.</p>
         <p>{bridgeControlSummary(bridgeVisibleContract)}</p>
       </div>
+    {/if}
+
+    {#if guided && bridgeAuctionCurrentStatus.complete}
+      {@render guidedHistory()}
     {/if}
 
     {#if !guided || !bridgeAuctionCurrentStatus.complete}
@@ -124,10 +140,11 @@
     />
 
     {#if guided}
+      {@render guidedHistory()}
       <div class="auction-coach">
         <CharacterPortrait size={28} />
         <p aria-live="polite">
-          {#if bridgeAuctionSelectedCall === bridgeSuggestedCall}
+          {#if showSuggestion && bridgeAuctionSelectedCall === bridgeSuggestedCall}
             <span>Suggested call</span> <strong>{bridgeCallLongLabel(bridgeSuggestedCall)}</strong>
           {:else}
             <span>Selected call</span> <strong>{bridgeCallLongLabel(bridgeAuctionSelectedCall)}</strong>
@@ -138,7 +155,7 @@
     <div class="bridge-call-grid" aria-label="Bridge calls">
       <button
         aria-pressed={bridgeAuctionSelectedCall === "Pass"}
-        class:recommended={bridgeSuggestedCall === "Pass"}
+        class:recommended={showSuggestion && bridgeSuggestedCall === "Pass"}
         class:selected={bridgeAuctionSelectedCall === "Pass"}
         class="secondary-action"
         disabled={bridgeAuctionCurrentStatus.currentSeat !== "You" || !bridgeAuctionLegalCalls.includes("Pass")}
@@ -150,7 +167,7 @@
       <button
         aria-label="Double"
         aria-pressed={bridgeAuctionSelectedCall === "Double"}
-        class:recommended={bridgeSuggestedCall === "Double"}
+        class:recommended={showSuggestion && bridgeSuggestedCall === "Double"}
         class:selected={bridgeAuctionSelectedCall === "Double"}
         class="secondary-action"
         disabled={bridgeAuctionCurrentStatus.currentSeat !== "You" || !bridgeAuctionLegalCalls.includes("Double")}
@@ -162,7 +179,7 @@
       <button
         aria-label="Redouble"
         aria-pressed={bridgeAuctionSelectedCall === "Redouble"}
-        class:recommended={bridgeSuggestedCall === "Redouble"}
+        class:recommended={showSuggestion && bridgeSuggestedCall === "Redouble"}
         class:selected={bridgeAuctionSelectedCall === "Redouble"}
         class="secondary-action"
         disabled={bridgeAuctionCurrentStatus.currentSeat !== "You" || !bridgeAuctionLegalCalls.includes("Redouble")}
@@ -178,7 +195,7 @@
         <button
           aria-pressed={bridgeAuctionSelectedCall === bid.id}
           class:selected={bridgeAuctionSelectedCall === bid.id}
-          class:recommended={bridgeSuggestedCall === bid.id}
+          class:recommended={showSuggestion && bridgeSuggestedCall === bid.id}
           disabled={bridgeAuctionCurrentStatus.currentSeat !== "You" || !bridgeAuctionLegalCalls.includes(bid.id)}
           onclick={() => onSelectCall(bid.id)}
           type="button"
@@ -226,11 +243,11 @@
     {#if !guided || !bridgeAuctionCurrentStatus.passedOut}
     <div class="action-row">
       {#if !guided}<button class="secondary-action" onclick={onBack} type="button">Table</button>{/if}
-      {#if !guided || (!bridgeAuctionCurrentStatus.complete && bridgeAuctionSelectedCall !== bridgeSuggestedCall)}
+      {#if !guided || (!bridgeAuctionCurrentStatus.complete && (!suggestionRevealed || bridgeAuctionSelectedCall !== bridgeSuggestedCall))}
       <button
         class="secondary-action"
         disabled={bridgeAuctionCurrentStatus.currentSeat !== "You" || !bridgeAuctionLegalCalls.includes(bridgeSuggestedCall)}
-        onclick={() => onSelectCall(bridgeSuggestedCall)}
+        onclick={useSuggestion}
         type="button"
       >
         Use suggestion
@@ -248,36 +265,24 @@
     {:else if onReplay && onIndependentPlay}
       <GuidedHandActions {onReplay} {onBack} {onIndependentPlay} {recommendation} />
     {/if}
-    {#if guided && !bridgeAuctionCurrentStatus.passedOut}
-      <div class="auction-details">
-        {#if guidance}
-          <details>
-            <summary>Bidding notes</summary>
-            <div class="auction-notes">
-              <p><strong>{formatCardText(guidance.explanation)}</strong></p>
-              <p>{formatCardText(guidance.result)}</p>
-              <p aria-label="Bridge bidding agreement">{formatCardText(bridgeSystemAgreement(session.biddingSystem))}</p>
-              <p>{guidance.rule}</p>
-              {#if guidance.lastCall}<p>{formatCardText(guidance.lastCall)}</p>{/if}
-            </div>
-          </details>
-        {/if}
-        <details>
-          <summary>
-            Auction history
-            {#if guidance && bridgeAuctionCurrentStatus.lastBid}
-              <span>{bridgeCallLabel(bridgeAuctionCurrentStatus.lastBid.call)}{bridgeAuctionCurrentStatus.redoubled ? " XX" : bridgeAuctionCurrentStatus.doubled ? " X" : ""}</span>
-            {/if}
-          </summary>
-          <div class="bridge-auction-history" aria-label="Bridge auction history">
-            <p>Vulnerability: {bridgeVulnerabilityForHand(fullHand)}</p>
-            {@render calls()}
-          </div>
-        </details>
-      </div>
+    {#if guidance}
+      <details class="auction-details">
+        <summary>Bidding notes</summary>
+        <div class="auction-notes">
+          <p><strong>{formatCardText(guidance.explanation)}</strong></p>
+          <p>{formatCardText(guidance.result)}</p>
+          <p aria-label="Bridge bidding agreement">{formatCardText(bridgeSystemAgreement(session.biddingSystem))}</p>
+          <p>{guidance.rule}</p>
+          {#if guidance.lastCall}<p>{formatCardText(guidance.lastCall)}</p>{/if}
+        </div>
+      </details>
     {/if}
   </section>
 </section>
+
+{#snippet guidedHistory()}
+  <BridgeAuctionHistory calls={bridgeAuctionCalls} dealerIndex={bridgeDealerIndex(fullHand)} vulnerability={bridgeVulnerabilityForHand(fullHand)} />
+{/snippet}
 
 {#snippet calls()}
   <div>
@@ -285,7 +290,7 @@
       <p><strong>{bridgeSeatLabel(bridgeAuctionCurrentStatus.currentSeat)}</strong><span>to call</span></p>
     {/if}
     {#each bridgeAuctionCalls as call}
-      <p><strong>{bridgeSeatLabel(call.seat)}</strong><span>{guided ? bridgeCallLabel(call.call) : call.call}</span></p>
+      <p><strong>{bridgeSeatLabel(call.seat)}</strong><span>{call.call}</span></p>
     {/each}
   </div>
 {/snippet}
@@ -302,10 +307,8 @@
   .guided-auction .action-row { display: flex; }
   .guided-auction .action-row button { flex: 1; }
   .more-bids { justify-self: end; min-height: 32px; padding: 2px 8px; background: transparent; border: 0; color: #f5f1cf; font-size: 0.8rem; font-weight: 800; }
-  .auction-details details { border-top: 1px solid #f5f1cf30; }
+  .auction-details { border-top: 1px solid #f5f1cf30; }
   .auction-details summary { min-height: 38px; padding: 10px 0; cursor: pointer; color: #dbe7d1; font-size: 0.85rem; font-weight: 800; }
-  .auction-details summary span { float: right; color: #f5f1cf; }
-  .auction-details .bridge-auction-history { border: 0; padding: 4px 0 10px; }
   .auction-notes { display: grid; gap: 8px; padding: 4px 0 12px; font-size: 0.85rem; color: #dbe7d1; }
   .auction-notes p, .guided-contract p { margin: 0; line-height: 1.4; }
   .guided-contract { display: grid; gap: 8px; padding: 4px 0 8px; }
