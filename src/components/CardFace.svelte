@@ -1,6 +1,7 @@
 <script lang="ts">
   import { formatCardLabel } from "../presentation/cardDisplay";
-  import type { Card, Suit } from "../domain/types";
+  import { cardImagePath } from "../presentation/cardArt";
+  import type { Card } from "../domain/types";
 
   type Props = {
     card: Card;
@@ -8,38 +9,6 @@
   };
 
   let { card, decorative = false }: Props = $props();
-
-  const suitFileNames: Record<Suit, string> = {
-    C: "clubs",
-    D: "diamonds",
-    H: "hearts",
-    S: "spades"
-  };
-
-  function rankFileName(rank: string) {
-    if (rank === "A") {
-      return "ace";
-    }
-
-    if (rank === "J") {
-      return "jack";
-    }
-
-    if (rank === "Q") {
-      return "queen";
-    }
-
-    if (rank === "K") {
-      return "king";
-    }
-
-    return rank;
-  }
-
-  function cardImagePath(card: Card) {
-    if (card.rank === "Joker") return `/cards/PNG-cards-1.3/${card.suit === "H" ? "red" : "black"}_joker.png`;
-    return `/cards/cards/${rankFileName(card.rank)}_of_${suitFileNames[card.suit]}.png`;
-  }
 
   const imagePath = $derived(cardImagePath(card));
 </script>
