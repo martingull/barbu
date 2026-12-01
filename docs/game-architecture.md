@@ -419,7 +419,7 @@ introductions lead from home to Learn instead of restarting. Leaving early does
 not mark completion, and the introduction never replaces a saved match. The final Play action resumes Hearts
 when a match exists. An optional next-game suggestion opens Barbu Learn without
 starting or replacing a match; its copy belongs to Hearts introduction metadata.
-Catalog metadata stays in `games/tableFactory.ts`.
+Each definition owns its catalog title, group, summary and card. `games/catalog.ts` groups the registered definitions and applies the shared visibility policy; it does not maintain a second game list.
 
 `DrillScreen.svelte` and `DrillResultScreen.svelte` are shared across games.
 Pure decision/review and generated-scenario adapters live under `src/lessons/`.
@@ -786,11 +786,15 @@ completion and compact-screen play before migrating the next game.
    ending conditions, selected variant, and remaining club-play limitations.
 2. Identify the game family and existing mechanics to reuse. State which domain
    runtime owns it; keep browser and native behavior consistent and testable.
-3. Add a definition under `src/games/`, register it, and add catalog metadata.
-   Keep incomplete games marked as planned rather than exposing unfinished play.
+3. Define the table and its catalog card together under `src/games/`. Register the definition in
+   `games/index.ts` in display order within its group. Assign access in `games/accessPolicy.ts`;
+   unassigned games stay hidden. Keep planned-only games in the roadmap.
 4. Implement or adapt the hand and session boundaries. Keep rules and settlement
    in the domain, game-local interaction under `src/features/<game>/`, and only
-   catalog-wide routing/services in `App.svelte`.
+   catalog-wide routing/services in `App.svelte`. Add one entry in `features/gameRoutes.ts` pairing
+   the controller with its lazy-loaded game screen and saved-hand summary (see Belote).
+   Learn-only activities can omit the controller and resume action (see Card Counting).
+   Do not add another view branch, per-game surface flag or save subscription to the root shell.
 5. Add save validation, resume, replay, and compatibility tests. Ensure advancing
    a completed hand cannot score it twice, and practice cannot overwrite a match.
 6. Add guided lessons and topic exercises to the shared Learn panel. Use

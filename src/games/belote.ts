@@ -17,6 +17,8 @@ export const beloteTensMiniHand = {
 } satisfies LearnPathStep;
 const intro = { eyebrow: "Classic Belote", title: "Win points together.", summary: "South and North play together. Choose trump, capture valuable cards and race to 1,000. No sequence or four-of-a-kind announcements." };
 export const beloteDef: GameDefinition = {
+  catalog: { group: "partners-tricks", title: "Belote", card: { rank: "J", suit: "H" },
+    summary: "Take trump, capture valuable cards and help your partner." },
   table: createGameTableDefinition({ id: "belote", title: "Belote", family: "Jass", referenceId: "belote", defaultTab: "learn",
     scorecard: { label: "Belote score", unitLabel: "Points", objective: "First partnership to 1,000", leaderRule: "high-score" },
     learn: { pathAriaLabel: "Belote lesson path", pathEyebrow: "Learn", pathTitle: "Learn Belote", progressAriaLabel: "Belote progress",

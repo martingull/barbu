@@ -1,3 +1,5 @@
+import { euchreSaveKey } from "../../src/persistence/euchreSave";
+import { savedShortcuts } from "./catalogFixture";
 import { expect, test } from "@playwright/test";
 import { createEuchreGuidedSession, transitionEuchreGuidedSession, replayEuchreGuidedSession,
   evaluateEuchreAnswer, euchreRecommendedChoice } from "../../src/domain/euchreLearning";
@@ -9,7 +11,7 @@ import { euchreCards, euchreExercises, euchreLearningSteps, euchreExerciseChoice
 import { euchreCourses } from "../../src/lessons/euchre/courses";
 import { euchreDef } from "../../src/games/euchre";
 import { gameAccess } from "../../src/games/accessPolicy";
-import { getCatalogCategories, isCatalogGameAvailable } from "../../src/games/tableFactory";
+import { getCatalogCategories, isCatalogGameAvailable } from "../../src/games/catalog";
 import { createEuchreSaveStore, saveEuchreSession } from "../../src/persistence/euchreSave";
 import { continueGames } from "../../src/features/catalog/catalogPresentation";
 import { euchreRecap, euchreTrickFeedback } from "../../src/features/euchre/euchrePresentation";
@@ -121,7 +123,7 @@ test("Euchre uses the existing Premium entitlement and hides saved resume when a
   expect(isCatalogGameAvailable("euchre", context, now)).toBe(true);
   expect(isCatalogGameAvailable("euchre", context, now + 60001)).toBe(false);
   const saved = saveEuchreSession(createEuchreSession(1), new Date(now).toISOString());
-  const saves = { barbu: null, hearts: null, whist: null, spades: null, bridge: null, euchre: saved };
+  const saves = savedShortcuts({ [euchreSaveKey]: saved });
   expect(continueGames(saves, context).map(game => game.id)).toContain("euchre");
   expect(continueGames(saves, { premiumAvailable: true, customer: { ...customer, active: false } })).toEqual([]);
   expect(createEuchreSaveStore(() => undefined).load()).toBeNull();

@@ -17,6 +17,8 @@ export const heartsMiniHands: LearnPathStep<HeartsMiniHandId>[] = [
 ];
 
 export const heartsDef: GameDefinition<HeartsLearnPathAction | HeartsPracticeAction> = {
+  catalog: { group: "hearts-contracts", title: "Hearts", card: { rank: "Q", suit: "S" },
+    summary: "Keep hearts and the queen of spades out of your tricks." },
   table: createGameTableDefinition({
     id: "hearts",
     title: "Hearts table",

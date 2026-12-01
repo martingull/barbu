@@ -1,18 +1,19 @@
+import { savedShortcuts } from "./catalogFixture";
 import { expect, test } from "@playwright/test";
 import { continueGames } from "../../src/features/catalog/catalogPresentation";
-import { getCatalogCategories } from "../../src/games/tableFactory";
+import { getCatalogCategories } from "../../src/games/catalog";
 import { createHeartsSession } from "../../src/domain/heartsSession";
 import { createWhistSession } from "../../src/domain/whistSession";
 import { createSpadesSession } from "../../src/domain/spadesSession";
 import { createBridgeSession } from "../../src/domain/bridgeSession";
 import { createBarbuSession } from "../../src/domain/barbuSession";
-import { saveHeartsSession } from "../../src/persistence/heartsSave";
-import { saveWhistSession } from "../../src/persistence/whistSave";
-import { saveSpadesSession } from "../../src/persistence/spadesSave";
-import { saveBridgeSession } from "../../src/persistence/bridgeSave";
-import { saveBarbuSession } from "../../src/persistence/barbuSave";
+import { saveHeartsSession, heartsSaveKey } from "../../src/persistence/heartsSave";
+import { saveWhistSession, whistSaveKey } from "../../src/persistence/whistSave";
+import { saveSpadesSession, spadesSaveKey } from "../../src/persistence/spadesSave";
+import { saveBridgeSession, bridgeSaveKey } from "../../src/persistence/bridgeSave";
+import { saveBarbuSession, barbuSaveKey } from "../../src/persistence/barbuSave";
 import { createCanastaSession } from "../../src/domain/canastaSession";
-import { saveCanastaSession } from "../../src/persistence/canastaSave";
+import { saveCanastaSession, canastaSaveKey } from "../../src/persistence/canastaSave";
 
 test("learning collections contain each ready game once without changing its family", () => {
   const categories = getCatalogCategories();
@@ -32,27 +33,26 @@ test("learning collections contain each ready game once without changing its fam
 
 test("unavailable games do not appear in resume shortcuts or lose their saves", () => {
   const saved = {
-    hearts: null, whist: null, spades: null, bridge: null, barbu: null,
-    canasta: saveCanastaSession(createCanastaSession(3), "2026-09-29T10:00:00Z")
+    [canastaSaveKey]: saveCanastaSession(createCanastaSession(3), "2026-09-29T10:00:00Z")
   };
   const before = structuredClone(saved);
-  expect(continueGames(saved)).toEqual([]);
+  expect(continueGames(savedShortcuts(saved))).toEqual([]);
   expect(saved).toEqual(before);
 });
 
 test("home orders validated saves by recency without changing them", () => {
   const saved = {
-    hearts: saveHeartsSession(createHeartsSession(1), "2026-09-25T10:00:00Z"),
-    whist: saveWhistSession(createWhistSession(1), "2026-09-25T11:00:00Z"),
-    spades: saveSpadesSession(createSpadesSession(1), "legacy"),
-    bridge: saveBridgeSession(createBridgeSession(1), "2026-09-25T12:00:00Z"),
-    barbu: saveBarbuSession(createBarbuSession(1), "")
+    [heartsSaveKey]: saveHeartsSession(createHeartsSession(1), "2026-09-25T10:00:00Z"),
+    [whistSaveKey]: saveWhistSession(createWhistSession(1), "2026-09-25T11:00:00Z"),
+    [spadesSaveKey]: saveSpadesSession(createSpadesSession(1), "legacy"),
+    [bridgeSaveKey]: saveBridgeSession(createBridgeSession(1), "2026-09-25T12:00:00Z"),
+    [barbuSaveKey]: saveBarbuSession(createBarbuSession(1), "")
   };
   const before = structuredClone(saved);
-  const entries = continueGames(saved);
-  expect(entries.map(entry => entry.id)).toEqual(["bridge", "whist", "hearts", "spades", "barbu"]);
+  const entries = continueGames(savedShortcuts(saved));
+  expect(entries.map(entry => entry.id)).toEqual(["bridge", "whist", "hearts", "barbu", "spades"]);
   expect(entries.every(entry => entry.title && entry.summary)).toBe(true);
   expect(saved).toEqual(before);
-  expect(continueGames({ ...saved, bridge: null }).map(entry => entry.id)).not.toContain("bridge");
-  expect(continueGames({ hearts: null, whist: null, spades: null, bridge: null, barbu: null })).toEqual([]);
+  expect(continueGames(savedShortcuts({ ...saved, [bridgeSaveKey]: null })).map(entry => entry.id)).not.toContain("bridge");
+  expect(continueGames(savedShortcuts({}))).toEqual([]);
 });

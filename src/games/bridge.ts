@@ -16,6 +16,8 @@ export const bridgeEntryMiniHand = {
 } satisfies LearnPathStep;
 
 export const bridgeDef: GameDefinition<BridgeLearnPathAction | BridgePracticeAction | typeof bridgeEntryMiniHand.action> = {
+  catalog: { group: "partners-tricks", title: "Bridge", card: { rank: "K", suit: "D" },
+    summary: "Bid a contract, then play as declarer or defend." },
   table: createGameTableDefinition({
     id: "bridge",
     title: "Bridge table",

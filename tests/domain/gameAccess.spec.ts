@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { freeGameIds, gameAccess, hasReleasedGameAccess, monetizationPolicy } from "../../src/games/accessPolicy";
-import { createGameTableDefinition, getCatalogCategories, isCatalogGameAvailable, tableTabsFor } from "../../src/games/tableFactory";
+import { getCatalogCategories, isCatalogGameAvailable } from "../../src/games/catalog";
+import { createGameTableDefinition, tableTabsFor } from "../../src/games/tableFactory";
 import { registry } from "../../src/games/gameRegistry";
 import "../../src/games";
 

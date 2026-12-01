@@ -17,6 +17,8 @@ export const canastaPileMiniHand = {
 } satisfies LearnPathStep;
 const steps = canastaTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: topic.action !== "values" }));
 export const canastaDef: GameDefinition = {
+  catalog: { group: "rummy", title: "Canasta", card: { rank: "2", suit: "H" },
+    summary: "Build canastas with your partner. Take the pile at the right moment." },
   table: createGameTableDefinition({ id: "canasta", title: "Canasta table", family: "Rummy", referenceId: "canasta", defaultTab: "play",
     scorecard: { label: "Canasta score", unitLabel: "Points", objective: "First to 8500", leaderRule: "high-score" },
     learn: { pathAriaLabel: "Canasta lessons", pathEyebrow: "Learn", pathTitle: "Learn Canasta", progressAriaLabel: "Canasta course progress",

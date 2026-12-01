@@ -3,61 +3,35 @@
   import PremiumScreen from "./features/premium/PremiumScreen.svelte";
   import { createPremiumFeature } from "./features/premium/premiumFeature";
   import { nativeBilling } from "./features/premium/nativeBilling";
-  import BarbuGame from "./features/barbu/BarbuGame.svelte";
-  import BridgeGame from "./features/bridge/BridgeGame.svelte";
-  import SpadesGame from "./features/spades/SpadesGame.svelte";
-  import HeartsGame from "./features/hearts/HeartsGame.svelte";
-  import WhistGame from "./features/whist/WhistGame.svelte";
-  import GinRummyGame from "./features/gin-rummy/GinRummyGame.svelte";
-  import CanastaGame from "./features/canasta/CanastaGame.svelte";
-  import EuchreGame from "./features/euchre/EuchreGame.svelte";
-  import { createEuchreFeature } from "./features/euchre/euchreFeature";
-  import CribbageGame from "./features/cribbage/CribbageGame.svelte";
-  import { createCribbageFeature } from "./features/cribbage/cribbageFeature";
-  import BeloteGame from "./features/belote/BeloteGame.svelte";
-  import { createBeloteFeature } from "./features/belote/beloteFeature";
-  import { isCatalogGameAvailable, isGamePreview } from "./games/tableFactory";
-  import { createCanastaFeature } from "./features/canasta/canastaFeature";
-  import { createGinRummyFeature } from "./features/gin-rummy/ginRummyFeature";
-  import CardCountingGame from "./features/card-counting/CardCountingGame.svelte";
-  import { createBarbuFeature } from "./features/barbu/barbuFeature";
-  import { createBridgeFeature } from "./features/bridge/bridgeFeature";
-  import { createSpadesFeature } from "./features/spades/spadesFeature";
-  import { createHeartsFeature } from "./features/hearts/heartsFeature";
-  import { createWhistFeature } from "./features/whist/whistFeature";
+  import { createGameRoutes } from "./features/gameRoutes";
+  import { registry } from "./games";
+  import { getCatalogCategories, isCatalogGameAvailable, isGamePreview } from "./games/catalog";
+  import { normalizePlayBarbuHistory } from "./lessons/storedDrillHistory";
   import type { LearningEntry } from "./features/featureServices";
   import type { PlayBarbuAttempt } from "./lessons/drillReview";
   import { invoke, isTauri } from "@tauri-apps/api/core";
   import GameCatalog from "./features/catalog/GameCatalog.svelte";
-  import { continueGames, type SavedGameId } from "./features/catalog/catalogPresentation";
+  import { continueGames } from "./features/catalog/catalogPresentation";
   import { heartsIntroduction } from "./games/hearts";
-  import "./games";
   import { referenceCatalog, type GameReference } from "./games/referenceCatalog";
-  import { getCatalogCategories, type ActiveGameTable, type CatalogGameId } from "./games/tableFactory";
-  import type { GuidedCardOutcome } from "./domain/types";
   import { createLearningEvidenceStore } from "./persistence/learningEvidence";
   import { recordLearningAttempt } from "./domain/learningEvidence";
   import { recordLearningReview, type ReviewResult } from "./domain/learningReview";
   import type { DrillResult } from "./lessons/drillDecision";
   import { formatCardText } from "./presentation/cardDisplay";
 
-  type AppView = "catalog" | "premium" | "barbuFeature" | "heartsFeature" | "whistFeature" | "spadesFeature" | "bridgeFeature" | "ginFeature" | "canastaFeature" | "euchreFeature" | "cribbageFeature" | "beloteFeature" | "cardCountingFeature" | "reference";
+  type AppView = "catalog" | "premium" | "game" | "reference";
   const premium = createPremiumFeature(nativeBilling);
   onMount(() => {
     void premium.initialize();
     const params = new URL(location.href).searchParams;
     const preview = params.get("preview");
-    const previews = { euchre: euchreFeature, cribbage: cribbageFeature };
-    if (preview && Object.hasOwn(previews, preview) && isGamePreview(preview)) {
-      const feature = previews[preview as keyof typeof previews];
+    const previewRoute = preview ? routes.get(preview) : undefined;
+    if (preview && previewRoute?.previewPlay && isGamePreview(preview)) {
       const seed = Number(params.get("seed"));
       if (params.has("seed") && Number.isSafeInteger(seed) && seed >= 0) practiceSeed = seed;
       openGame(preview);
-      if (params.get("tab") !== "learn") {
-        feature.resume();
-        // start() is explicit when no persisted session exists.
-        if (preview === "euchre" ? !$euchreFeature.saved : !$cribbageFeature.saved) void feature.start();
-      }
+      if (params.get("tab") !== "learn") previewRoute.previewPlay();
     }
     const refresh = () => { if (document.visibilityState === "visible") void premium.refresh(); };
     const timer = window.setInterval(refresh, 60_000);
@@ -80,45 +54,22 @@
   const practiceSeedStorageKey = "barbu.practiceSeed.v1";
   const playBarbuHistoryStorageKey = "barbu.playHistory.v1";
   const maxStoredPlayBarbuAttempts = 8;
-  const cleanDrillOutcomes: Array<GuidedCardOutcome | "illegal"> = ["good"];
 
   let appView: AppView = "catalog";
-  let activeGameTable: ActiveGameTable = "barbu";
   let activeReferenceId = referenceCatalog[0].id;
   let practiceSeed = loadPracticeSeed();
   let completedPathSteps = loadCourseProgress();
   const evidenceStore = createLearningEvidenceStore(() => typeof localStorage === "undefined" ? undefined : localStorage);
   let learningEvidence = evidenceStore.load()?.skills ?? {};
   let playBarbuHistory = loadPlayBarbuHistory();
-  let barbuEntry: LearningEntry | undefined;
-  let heartsEntry: LearningEntry | undefined;
-  let barbuFixedSurface = false;
-  let whistFixedSurface = false;
-  let heartsFixedSurface = false;
-  let spadesFixedSurface = false;
-  let bridgeFixedSurface = false;
-  let cardCountingFixedSurface = false;
-  let ginFixedSurface = false;
-  let canastaFixedSurface = false;
-  let euchreFixedSurface = false;
-  let cribbageFixedSurface = false;
-  let beloteFixedSurface = false;
-  const services = { storage: () => typeof localStorage === "undefined" ? undefined : localStorage, nextSeed: usePracticeSeed };
-  const barbuFeature = createBarbuFeature(services);
-  const whistFeature = createWhistFeature(services);
-  const heartsFeature = createHeartsFeature(services);
-  const spadesFeature = createSpadesFeature(services);
-  const bridgeFeature = createBridgeFeature(services);
-  const ginFeature = createGinRummyFeature(services);
-  const canastaFeature = createCanastaFeature(services);
-  const euchreFeature = createEuchreFeature(services);
-  const cribbageFeature = createCribbageFeature(services);
-  const beloteFeature = createBeloteFeature(services);
-  const playFeatures = { barbu: barbuFeature, hearts: heartsFeature, whist: whistFeature, spades: spadesFeature, bridge: bridgeFeature, "gin-rummy": ginFeature, canasta: canastaFeature, euchre: euchreFeature, cribbage: cribbageFeature, belote: beloteFeature };
-  $: savedGames = continueGames({ barbu: $barbuFeature.saved, hearts: $heartsFeature.saved,
-    whist: $whistFeature.saved, spades: $spadesFeature.saved, bridge: $bridgeFeature.saved, "gin-rummy": $ginFeature.saved, canasta: $canastaFeature.saved, euchre: $euchreFeature.saved, cribbage: $cribbageFeature.saved, belote: $beloteFeature.saved }, accessContext);
-  $: gameAccessBlocked = appView !== "catalog" && appView !== "premium" && appView !== "reference"
-    && !isCatalogGameAvailable(activeGameTable, accessContext);
+  let initialEntry: LearningEntry | undefined;
+  let fixedSurface = false;
+  const routes = createGameRoutes({ storage: () => typeof localStorage === "undefined" ? undefined : localStorage, nextSeed: usePracticeSeed });
+  const { saves } = routes;
+  let route: ReturnType<typeof routes.get>;
+  let screen: ReturnType<NonNullable<typeof route>["load"]>;
+  $: savedGames = continueGames($saves, accessContext);
+  $: gameAccessBlocked = appView === "game" && !!route && !isCatalogGameAvailable(route.id, accessContext);
   $: activeReference = referenceCatalog.find(reference => reference.id === activeReferenceId) ?? referenceCatalog[0];
   $: activeReferenceIsBarbu = activeReference.id === "barbu";
   $: heartsIntroductionComplete = completedPathSteps[heartsIntroduction.id] === true;
@@ -175,61 +126,6 @@
     } catch {
       return [];
     }
-  }
-
-
-  function normalizePlayBarbuHistory(history: PlayBarbuAttempt[]) {
-    return history.map((attempt) => ({
-      ...attempt,
-      results: attempt.results.map((result) => {
-        const outcome = normalizeStoredOutcome(result.outcome);
-
-        return {
-          ...result,
-          outcome,
-          reason: normalizeStoredReason(result.reason, outcome),
-          clean: cleanDrillOutcomes.includes(outcome)
-        };
-      })
-    }));
-  }
-
-
-  function normalizeStoredOutcome(outcome: string): GuidedCardOutcome | "illegal" {
-    if (outcome === "best" || outcome === "safe" || outcome === "forced" || outcome === "good") {
-      return "good";
-    }
-
-    if (outcome === "risky" || outcome === "penalty" || outcome === "illegal") {
-      return outcome;
-    }
-
-    return "risky";
-  }
-
-
-  function normalizeStoredReason(reason: string | undefined, outcome: GuidedCardOutcome | "illegal"): DrillResult["reason"] {
-    if (
-      reason === "followed_suit" ||
-      reason === "void_discard" ||
-      reason === "avoided_penalty" ||
-      reason === "captured_penalty" ||
-      reason === "won_clean_trick" ||
-      reason === "off_suit" || reason === "trick_winner" || reason === "meld_count" ||
-      reason === "contract_target" || reason === "bid_selection" || reason === "pass_selection"
-    ) {
-      return reason;
-    }
-
-    if (outcome === "illegal") {
-      return "off_suit";
-    }
-
-    if (outcome === "penalty") {
-      return "captured_penalty";
-    }
-
-    return outcome === "risky" ? "won_clean_trick" : "followed_suit";
   }
 
 
@@ -296,74 +192,12 @@
   }
 
 
-  function openBarbuTable() {
-    activeGameTable = "barbu";
-    barbuFeature.openTable();
-    barbuEntry = undefined;
-    appView = "barbuFeature";
-  }
-
-
-  function openHeartsTable() {
-    activeGameTable = "hearts";
-    heartsEntry = undefined;
-    heartsFeature.openTable();
-    appView = "heartsFeature";
-  }
-
-
-  function openWhistTable() {
-    activeGameTable = "whist";
-    whistFeature.openTable();
-    appView = "whistFeature";
-  }
-
-
-  function openSpadesTable() {
-    activeGameTable = "spades";
-    spadesFeature.openTable();
-    appView = "spadesFeature";
-  }
-
-
-  function openBridgeTable() {
-    activeGameTable = "bridge";
-    bridgeFeature.openTable();
-    appView = "bridgeFeature";
-  }
-
-
   function openActiveGameTable() {
-    if (activeGameTable === "belote") { openGame("belote"); return; }
-    if (activeGameTable === "cribbage") { openGame("cribbage"); return; }
-    if (activeGameTable === "euchre") { openGame("euchre"); return; }
-    if (activeGameTable === "canasta") { openGame("canasta"); return; }
-    if (activeGameTable === "gin-rummy") { openGame("gin-rummy"); return; }
-    if (activeGameTable === "hearts") {
-      openHeartsTable();
-      return;
-    }
-
-    if (activeGameTable === "whist") {
-      openWhistTable();
-      return;
-    }
-
-    if (activeGameTable === "spades") {
-      openSpadesTable();
-      return;
-    }
-
-    if (activeGameTable === "bridge") {
-      openBridgeTable();
-      return;
-    }
-
-    openBarbuTable();
+    if (route) openGame(route.id);
   }
 
-
-  function openReference(referenceId = "barbu") {
+  function openReference() {
+    const referenceId = route && registry.get(route.id)?.table.referenceId;
     const reference = referenceCatalog.find((item) => item.id === referenceId);
 
     if (!reference) {
@@ -375,95 +209,34 @@
   }
 
 
-  function openGame(gameId: CatalogGameId) {
+  function openGame(gameId: string, tab?: "learn" | "play", entry?: LearningEntry) {
     if (!isCatalogGameAvailable(gameId, accessContext)) {
-      if ($premium.available && catalogCategories.some(category => category.entries.some(entry => entry.id === gameId))) openPremium();
+      if ($premium.available && catalogCategories.some(category => category.entries.some(item => item.id === gameId))) openPremium();
       return;
     }
-    if (gameId === "belote") {
-      activeGameTable = "belote";
-      beloteFeature.openTable();
-      appView = "beloteFeature";
-      return;
-    }
-    if (gameId === "cribbage") {
-      activeGameTable = "cribbage";
-      cribbageFeature.openTable();
-      appView = "cribbageFeature";
-      return;
-    }
-    if (gameId === "euchre") {
-      activeGameTable = "euchre";
-      euchreFeature.openTable();
-      appView = "euchreFeature";
-      return;
-    }
-    if (gameId === "canasta") {
-      activeGameTable = "canasta";
-      canastaFeature.openTable();
-      appView = "canastaFeature";
-      return;
-    }
-    if (gameId === "gin-rummy") {
-      activeGameTable = "gin-rummy";
-      ginFeature.openTable();
-      appView = "ginFeature";
-      return;
-    }
-    if (gameId === "hearts") {
-      openHeartsTable();
-      return;
-    }
-
-    if (gameId === "whist") {
-      openWhistTable();
-      return;
-    }
-
-    if (gameId === "spades") {
-      openSpadesTable();
-      return;
-    }
-
-    if (gameId === "bridge") {
-      openBridgeTable();
-      return;
-    }
-
-    if (gameId === "card-counting") {
-      appView = "cardCountingFeature";
-      return;
-    }
-
-    if (gameId !== "barbu") {
-      return;
-    }
-
-    barbuFeature.openTable("play");
-    openBarbuTable();
+    const next = routes.get(gameId);
+    if (!next) return;
+    initialEntry = entry;
+    fixedSurface = false;
+    next.open(tab);
+    route = next;
+    screen = next.load();
+    appView = "game";
+    return next;
   }
 
-
-  function continueBarbuLearning() {
-    openBarbuTable();
-    barbuFeature.openTable("learn");
-    barbuEntry = { kind: "continue" };
-  }
-
-  function continueGame(id: SavedGameId) {
-    if (!isCatalogGameAvailable(id, accessContext)) { openGame(id); return; }
-    openGame(id);
-    playFeatures[id].resume();
+  function continueGame(id: string) {
+    openGame(id)?.resume?.();
   }
 
   function tryHearts() {
-    openHeartsTable();
-    heartsFeature.openTable("learn");
-    if (!heartsIntroductionComplete) {
-      heartsEntry = { kind: "introduction", action: heartsIntroduction.action, title: heartsIntroduction.title };
-    }
+    openGame("hearts", "learn", heartsIntroductionComplete ? undefined
+      : { kind: "introduction", action: heartsIntroduction.action, title: heartsIntroduction.title });
   }
 
+  function recordExercise(results: DrillResult[]) {
+    savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory]);
+  }
 
   function factsForSection(section: GameReference["sections"][number]) {
     return section.facts ?? [];
@@ -471,9 +244,9 @@
 
 </script>
 
-<main class:fixed-play-screen={!gameAccessBlocked && ((appView === "whistFeature" && whistFixedSurface) || (appView === "heartsFeature" && heartsFixedSurface) || (appView === "spadesFeature" && spadesFixedSurface) || (appView === "bridgeFeature" && bridgeFixedSurface) || (appView === "barbuFeature" && barbuFixedSurface) || (appView === "cardCountingFeature" && cardCountingFixedSurface) || (appView === "ginFeature" && ginFixedSurface) || (appView === "canastaFeature" && canastaFixedSurface) || (appView === "euchreFeature" && euchreFixedSurface) || (appView === "cribbageFeature" && cribbageFixedSurface) || (appView === "beloteFeature" && beloteFixedSurface))} class="app-shell">
+<main class:fixed-play-screen={!gameAccessBlocked && appView === "game" && fixedSurface} class="app-shell">
   {#if appView === "catalog"}
-    <GameCatalog categories={catalogCategories} {savedGames} introduction={heartsIntroductionComplete ? heartsIntroduction.completed : heartsIntroduction} onOpen={openGame} onContinue={continueGame} onIntroduction={tryHearts} />
+    <GameCatalog categories={catalogCategories} {savedGames} introduction={heartsIntroductionComplete ? heartsIntroduction.completed : heartsIntroduction} onOpen={id => openGame(id, registry.get(id)?.catalog.entryTab)} onContinue={continueGame} onIntroduction={tryHearts} />
 
     <footer class="catalog-footer">
       {#if $premium.available}
@@ -489,74 +262,19 @@
     </footer>
   {:else if appView === "premium" || gameAccessBlocked}
     <PremiumScreen feature={premium} onBack={openCatalog} />
-  {:else if appView === "barbuFeature"}
-    <BarbuGame feature={barbuFeature} initialEntry={barbuEntry} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
-      onBack={openCatalog} onReference={() => openReference("barbu")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
-      onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
-      onSurfaceChange={fixed => { barbuFixedSurface = fixed; }} />
-  {:else if appView === "bridgeFeature"}
-    <BridgeGame feature={bridgeFeature} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
-      onBack={openCatalog} onReference={() => openReference("bridge")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
-      onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
-      onSurfaceChange={fixed => { bridgeFixedSurface = fixed; }} />
-  {:else if appView === "spadesFeature"}
-    <SpadesGame feature={spadesFeature} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
-      onBack={openCatalog} onReference={() => openReference("spades")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
-      onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
-      onSurfaceChange={fixed => { spadesFixedSurface = fixed; }} />
-  {:else if appView === "heartsFeature"}
-    <HeartsGame feature={heartsFeature} initialEntry={heartsEntry} onEntryConsumed={() => { heartsEntry = undefined; }} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
-      onExploreBarbu={() => { openBarbuTable(); barbuFeature.openTable("learn"); }}
-      onBack={openCatalog} onReference={() => openReference("hearts")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
-      onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
-      onSurfaceChange={fixed => { heartsFixedSurface = fixed; }} />
-  {:else if appView === "whistFeature"}
-    <WhistGame feature={whistFeature} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
-      onBack={openCatalog} onReference={() => openReference("whist")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
-      onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
-      onSurfaceChange={fixed => { whistFixedSurface = fixed; }} />
-  {:else if appView === "ginFeature"}
-    <GinRummyGame feature={ginFeature} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
-      onBack={openCatalog} onReference={() => openReference("gin-rummy")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
-      onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
-      onSurfaceChange={fixed => { ginFixedSurface = fixed; }} />
-  {:else if appView === "beloteFeature"}
-    <BeloteGame feature={beloteFeature} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
-      onBack={openCatalog} onReference={() => openReference("belote")}
-      onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
-      {learningEvidence}
-      onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
-      onSurfaceChange={fixed => { beloteFixedSurface = fixed; }} />
-  {:else if appView === "cribbageFeature"}
-    <CribbageGame feature={cribbageFeature} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
-      onBack={openCatalog} onReference={() => openReference("cribbage")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
-      onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
-      onSurfaceChange={fixed => { cribbageFixedSurface = fixed; }} />
-  {:else if appView === "euchreFeature"}
-    <EuchreGame feature={euchreFeature} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
-      onBack={openCatalog} onReference={() => openReference("euchre")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
-      onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
-      onSurfaceChange={fixed => { euchreFixedSurface = fixed; }} />
-  {:else if appView === "canastaFeature"}
-    <CanastaGame feature={canastaFeature} completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
-      onBack={openCatalog} onReference={() => openReference("canasta")}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
-      onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
-      onSurfaceChange={fixed => { canastaFixedSurface = fixed; }} />
-  {:else if appView === "cardCountingFeature"}
-    <CardCountingGame completedSteps={completedPathSteps} history={playBarbuHistory} nextSeed={usePracticeSeed}
-      onBack={openCatalog} onReference={() => {}}
-      {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps}
-      onExerciseComplete={results => savePlayBarbuHistory([{ id: `${Date.now()}-${results.length}`, completedAt: new Date().toISOString(), results }, ...playBarbuHistory])}
-      onSurfaceChange={fixed => { cardCountingFixedSurface = fixed; }} />
+  {:else if appView === "game" && route}
+    {#await screen}
+      <p role="status">Opening table...</p>
+    {:then module}
+      <svelte:component this={module.default} {...route.props} {initialEntry} onEntryConsumed={() => { initialEntry = undefined; }}
+        onExploreBarbu={() => openGame("barbu", "learn")} completedSteps={completedPathSteps} history={playBarbuHistory}
+        nextSeed={usePracticeSeed} onBack={openCatalog} onReference={openReference}
+        {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
+        onExerciseComplete={recordExercise} onSurfaceChange={(fixed: boolean) => { fixedSurface = fixed; }} />
+    {:catch}
+      <p role="alert">Could not open this table.</p>
+      <button class="secondary-action" onclick={openCatalog} type="button">Back to games</button>
+    {/await}
   {:else if appView === "reference"}
     <header class="topbar" aria-label={`${activeReference.title} rules`}>
       <button class="back-button" onclick={openActiveGameTable} type="button">Table</button>
@@ -633,7 +351,7 @@
       <div class="course-actions">
         <button class="secondary-action" onclick={openActiveGameTable} type="button">Table</button>
         {#if activeReferenceIsBarbu}
-          <button class="primary-action" onclick={continueBarbuLearning} type="button">Continue path</button>
+          <button class="primary-action" onclick={() => openGame("barbu", "learn", { kind: "continue" })} type="button">Continue path</button>
         {:else}
           <button class="primary-action" onclick={openActiveGameTable} type="button">Back to {activeReference.title} table</button>
         {/if}

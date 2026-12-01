@@ -1,6 +1,7 @@
-import type { GameTableDefinition, LearnPathStep, PracticeGroup } from "./tableFactory";
+import type { CatalogMetadata, GameTableDefinition, LearnPathStep, PracticeGroup } from "./tableFactory";
 
 export interface GameDefinition<TAction extends string = string> {
+  catalog: CatalogMetadata;
   table: GameTableDefinition;
   learnSteps: LearnPathStep<TAction>[];
   practiceGroups: PracticeGroup<TAction>[];
@@ -20,7 +21,7 @@ export interface GameDefinition<TAction extends string = string> {
 }
 
 export class GameRegistry {
-  private games = new Map<string, GameDefinition<any>>();
+  private games = new Map<string, GameDefinition>();
 
   register<TAction extends string>(gameId: string, def: GameDefinition<TAction>) {
     if (!gameId || gameId !== def.table.id) throw Error("The registry key must match the table id.");
@@ -28,11 +29,11 @@ export class GameRegistry {
     this.games.set(gameId, def);
   }
 
-  get<TAction extends string = string>(gameId: string): GameDefinition<TAction> | undefined {
+  get(gameId: string): GameDefinition | undefined {
     return this.games.get(gameId);
   }
 
-  getAll(): GameDefinition<any>[] {
+  getAll(): GameDefinition[] {
     return Array.from(this.games.values());
   }
 }

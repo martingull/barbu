@@ -1,3 +1,5 @@
+import { beloteSaveKey } from "../../src/persistence/beloteSave";
+import { savedShortcuts } from "./catalogFixture";
 import { expect, test } from "@playwright/test";
 import { get } from "svelte/store";
 import { beloteDeck, beloteCardPoints, beloteCardRank, beloteTrickWinner, legalBeloteCards, nextBeloteSeat, scoreBeloteHand, type BeloteSeat } from "../../src/domain/beloteRules";
@@ -10,7 +12,7 @@ import { beloteCards, beloteLearningSteps, beloteAnswerChoices } from "../../src
 import { beloteCourses } from "../../src/lessons/belote/courses";
 import { beloteDef, beloteTopics } from "../../src/games/belote";
 import { gameAccess } from "../../src/games/accessPolicy";
-import { getCatalogCategories } from "../../src/games/tableFactory";
+import { getCatalogCategories } from "../../src/games/catalog";
 import { normalizeBeloteSave, saveBeloteSession, restoreBeloteSession, createBeloteSaveStore } from "../../src/persistence/beloteSave";
 import { createBeloteFeature } from "../../src/features/belote/beloteFeature";
 import { continueGames } from "../../src/features/catalog/catalogPresentation";
@@ -252,5 +254,5 @@ test("guided deals use the normal engine and stop without modifying saved matche
   await feature.start();
   expect(get(feature).session).toBeTruthy();
   const saved = saveBeloteSession(get(feature).session!, "2026-11-25T12:00:00Z");
-  expect(continueGames({ barbu: null, hearts: null, whist: null, spades: null, bridge: null, belote: saved }).map(g => g.id)).toContain("belote");
+  expect(continueGames(savedShortcuts({ [beloteSaveKey]: saved })).map(g => g.id)).toContain("belote");
 });

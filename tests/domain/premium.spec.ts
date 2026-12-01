@@ -3,7 +3,7 @@ import { get } from "svelte/store";
 import { hasPremiumAccess, premiumOfflineWindowMs, readPremiumSnapshot, type PremiumSnapshot } from "../../src/domain/premiumAccess";
 import { createPremiumFeature, type BillingAdapter, type BillingOperation } from "../../src/features/premium/premiumFeature";
 import { hasReleasedGameAccess } from "../../src/games/accessPolicy";
-import { isCatalogGameAvailable } from "../../src/games/tableFactory";
+import { isCatalogGameAvailable } from "../../src/games/catalog";
 
 const now = 1_800_000_000_000;
 const active: PremiumSnapshot = { verification: "verified", entitlement: "premium", active: true,

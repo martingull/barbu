@@ -11,15 +11,10 @@ import { euchreDef } from "./euchre";
 import { cribbageDef } from "./cribbage";
 import { beloteDef } from "./belote";
 
-// Register all core games
-registry.register("barbu", barbuDef);
-registry.register("hearts", heartsDef);
-registry.register("whist", whistDef);
-registry.register("spades", spadesDef);
-registry.register("bridge", bridgeDef);
-registry.register("card-counting", cardCountingDef);
-registry.register("gin-rummy", ginRummyDef);
-registry.register("canasta", canastaDef);
-registry.register("euchre", euchreDef);
-registry.register("cribbage", cribbageDef);
-registry.register("belote", beloteDef);
+// Order within each catalog group follows registration order.
+for (const definition of [heartsDef, barbuDef, whistDef, spadesDef, bridgeDef, beloteDef, euchreDef,
+  ginRummyDef, canastaDef, cribbageDef, cardCountingDef]) {
+  registry.register(definition.table.id, definition);
+}
+
+export { registry };

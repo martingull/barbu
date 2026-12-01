@@ -10,6 +10,8 @@ export const barbuExitMiniHand = {
 } as const satisfies LearnPathStep;
 
 export const barbuDef: GameDefinition<BarbuLearnPathAction | BarbuPracticeAction | typeof barbuExitMiniHand.action> = {
+  catalog: { group: "hearts-contracts", entryTab: "play", title: "Barbu", card: { rank: "K", suit: "H" },
+    summary: "Seven contracts, with a new objective each hand." },
   table: createGameTableDefinition({
     id: "barbu",
     title: "Barbu's table",

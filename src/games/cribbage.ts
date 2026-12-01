@@ -17,6 +17,8 @@ const steps = cribbageTopics.map((topic, index) => ({ ...topic, step: String(ind
 const intro = { eyebrow: "Cribbage", title: "Make combinations. Race to 121.",
   summary: "Play against Barbu. Keep four of your six cards, peg combinations, then count both hands and the dealer's crib." };
 export const cribbageDef: GameDefinition = {
+  catalog: { group: "adding-games", title: "Cribbage", card: { rank: "5", suit: "H" },
+    summary: "Keep four, build the crib and race Barbu to 121." },
   table: createGameTableDefinition({ id: "cribbage", title: "Cribbage", family: "Adding games", referenceId: "cribbage", defaultTab: "learn",
     scorecard: { label: "Cribbage score", unitLabel: "Points", objective: "First to 121", leaderRule: "high-score" },
     learn: { pathAriaLabel: "Cribbage lesson path", pathEyebrow: "Learn", pathTitle: "Learn Cribbage", progressAriaLabel: "Cribbage progress",

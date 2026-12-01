@@ -1,0 +1,85 @@
+import type { Component } from "svelte";
+import { derived, get, readable, type Readable } from "svelte/store";
+import { registry } from "../games";
+import type { FeatureOptions } from "./savedSessionFeature";
+import type { FeatureServices } from "./featureServices";
+import type { ContinueGame } from "./catalog/catalogPresentation";
+import { createBarbuFeature } from "./barbu/barbuFeature";
+import { createHeartsFeature } from "./hearts/heartsFeature";
+import { createWhistFeature } from "./whist/whistFeature";
+import { createSpadesFeature } from "./spades/spadesFeature";
+import { createBridgeFeature } from "./bridge/bridgeFeature";
+import { createGinRummyFeature } from "./gin-rummy/ginRummyFeature";
+import { createCanastaFeature } from "./canasta/canastaFeature";
+import { createEuchreFeature } from "./euchre/euchreFeature";
+import { createCribbageFeature } from "./cribbage/cribbageFeature";
+import { createBeloteFeature } from "./belote/beloteFeature";
+import { savedPlayBarbuRunSummary } from "../persistence/barbuSave";
+import { savedHeartsRunSummary } from "../persistence/heartsSave";
+import { savedWhistRunSummary } from "../persistence/whistSave";
+import { savedSpadesRunSummary } from "./spades/spadesPresentation";
+import { savedBridgeRunSummary } from "./bridge/bridgePresentation";
+
+type Tab = "learn" | "play";
+type Controller<S> = Readable<{ saved: S | null }> & {
+  openTable(tab?: Tab): void;
+  resume(): void;
+  start(): Promise<void>;
+};
+
+// The concrete controller and screen are paired by match() before the router erases their types.
+type Screen = { default: Component<any> };
+type Route = {
+  id: string;
+  load: () => Promise<Screen>;
+  props: object;
+  saved: Readable<ContinueGame | null>;
+  open: (tab?: Tab) => void;
+  resume?: () => void;
+  previewPlay?: () => void;
+};
+
+function match<S extends { savedAt: string }, F extends Controller<S>>(
+  id: string, feature: F & Readable<{ saved: S | null }>,
+  load: () => Promise<{ default: Component<FeatureServices & { feature: F }> }>,
+  summary: (save: NoInfer<S>) => string, options: { previewPlay?: boolean } = {}
+): Route {
+  const definition = registry.get(id);
+  if (!definition) throw Error("Missing table definition: " + id);
+  const { title } = definition.catalog;
+  return { id, load, props: { feature }, open: feature.openTable, resume: feature.resume,
+    saved: derived<Readable<{ saved: S | null }>, ContinueGame | null>(feature, ({ saved }) => saved ? { id, title, savedAt: saved.savedAt, summary: summary(saved) } : null),
+    previewPlay: options.previewPlay ? () => { if (get(feature).saved) feature.resume(); else void feature.start(); } : undefined };
+}
+
+export function createGameRoutes(options: FeatureOptions) {
+  const routes: Route[] = [
+    match("barbu", createBarbuFeature(options), () => import("./barbu/BarbuGame.svelte"),
+      savedPlayBarbuRunSummary),
+    match("hearts", createHeartsFeature(options), () => import("./hearts/HeartsGame.svelte"),
+      savedHeartsRunSummary),
+    match("whist", createWhistFeature(options), () => import("./whist/WhistGame.svelte"),
+      savedWhistRunSummary),
+    match("spades", createSpadesFeature(options), () => import("./spades/SpadesGame.svelte"),
+      savedSpadesRunSummary),
+    match("bridge", createBridgeFeature(options), () => import("./bridge/BridgeGame.svelte"),
+      savedBridgeRunSummary),
+    match("gin-rummy", createGinRummyFeature(options), () => import("./gin-rummy/GinRummyGame.svelte"),
+      s => `Hand ${s.handNumber}, You ${s.scores[0]} - Barbu ${s.scores[1]}`),
+    match("canasta", createCanastaFeature(options), () => import("./canasta/CanastaGame.svelte"),
+      s => `Hand ${s.handNumber}, Us ${s.scores[0]} - Them ${s.scores[1]}`),
+    match("euchre", createEuchreFeature(options), () => import("./euchre/EuchreGame.svelte"),
+      s => `Hand ${s.handNumber}, Your side ${s.scores[0]} - Opponents ${s.scores[1]}`, { previewPlay: true }),
+    match("cribbage", createCribbageFeature(options), () => import("./cribbage/CribbageGame.svelte"),
+      s => `Hand ${s.handNumber}, You ${s.scores[0]} - Barbu ${s.scores[1]}`, { previewPlay: true }),
+    match("belote", createBeloteFeature(options), () => import("./belote/BeloteGame.svelte"),
+      s => `Deal ${s.handNumber}, Your side ${s.scores[0]} - Opponents ${s.scores[1]}`),
+    { id: "card-counting", load: () => import("./card-counting/CardCountingGame.svelte"),
+      props: {}, saved: readable(null), open: () => {} }
+  ];
+  const byId = new Map(routes.map(route => [route.id, route]));
+  if (byId.size !== routes.length || byId.size !== registry.getAll().length || registry.getAll().some(def => !byId.has(def.table.id))) {
+    throw Error("Every registered table must have exactly one screen.");
+  }
+  return { get: (id: string) => byId.get(id), saves: derived(routes.map(route => route.saved), values => values) };
+}

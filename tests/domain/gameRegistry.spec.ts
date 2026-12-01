@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { GameRegistry, registry } from "../../src/games/gameRegistry";
-import { createGameTableDefinition, getCatalogCategories, tableTabsFor, type TableTabId } from "../../src/games/tableFactory";
+import { getCatalogCategories } from "../../src/games/catalog";
+import { createGameTableDefinition, tableTabsFor, type TableTabId } from "../../src/games/tableFactory";
 import { cardCountingDef } from "../../src/games/cardCounting";
 import "../../src/games";
 

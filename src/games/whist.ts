@@ -10,6 +10,8 @@ export const whistReturnMiniHand = {
 } satisfies LearnPathStep;
 
 export const whistDef: GameDefinition<WhistLearnPathAction | typeof whistReturnMiniHand.action> = {
+  catalog: { group: "partners-tricks", title: "Whist", card: { rank: "A", suit: "C" },
+    summary: "Win tricks together with a partner." },
   table: createGameTableDefinition({
     id: "whist",
     title: "Whist table",

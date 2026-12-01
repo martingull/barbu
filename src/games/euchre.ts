@@ -28,6 +28,8 @@ export const euchreTable = createGameTableDefinition({
   tabIntros: { learn: intro, play: intro, perfect: intro }, actionsByTab: {}
 });
 export const euchreDef: GameDefinition = {
+  catalog: { group: "partners-tricks", title: "Euchre", card: { rank: "J", suit: "D" },
+    summary: "Call trump. Win three of five tricks with your partner." },
   table: euchreTable,
   learnSteps: [...euchreTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: topic.action !== "first-trick" })), euchreDrawMiniHand],
   practiceGroups: [{ id: "euchre-skills", ariaLabel: "Euchre exercises", eyebrow: "Cards", title: "Try cards", layout: "action-list",

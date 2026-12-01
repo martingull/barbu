@@ -10,6 +10,8 @@ export const spadesPartnerMiniHand = {
 } satisfies LearnPathStep<SpadesLearnPathAction>;
 
 export const spadesDef: GameDefinition<SpadesLearnPathAction | SpadesPracticeAction> = {
+  catalog: { group: "partners-tricks", title: "Spades", card: { rank: "A", suit: "S" },
+    summary: "Bid your tricks. Spades are always trump." },
   table: createGameTableDefinition({
     id: "spades",
     title: "Spades table",

@@ -28,6 +28,8 @@ export const ginRunMiniHand = {
 const ginSteps = ginTopics.map((topic, index) => ({ ...topic, step: String(index + 1) }));
 
 export const ginRummyDef: GameDefinition = {
+  catalog: { group: "rummy", title: "Gin Rummy", card: { rank: "7", suit: "D" },
+    summary: "Build sets and runs. Knock before your opponent." },
   table: createGameTableDefinition({
     id: "gin-rummy", title: "Gin Rummy table", family: "Rummy", referenceId: "gin-rummy", defaultTab: "play",
     scorecard: { label: "Gin score", unitLabel: "Points", objective: "First to 100", leaderRule: "high-score" },

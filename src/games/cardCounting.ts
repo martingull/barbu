@@ -53,6 +53,8 @@ export const cardCountingExercises: { eyebrow: string; title: string; summary: s
 ];
 
 export const cardCountingDef: GameDefinition<CountingExercise> = {
+  catalog: { group: "skill-packs", title: "Card Counting I", card: { rank: "J", suit: "C" },
+    summary: "Remember trumps, high cards and danger cards." },
   table: cardCountingTable,
   learnSteps: [],
   practiceGroups: [

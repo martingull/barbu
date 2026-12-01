@@ -2,8 +2,8 @@
   import CardFace from "../../components/CardFace.svelte";
   import CommunityActions from "./CommunityActions.svelte";
   import barbuLogo from "../../../src-tauri/icons/128x128@2x.png";
-  import type { CatalogCategory, CatalogGameId } from "../../games/tableFactory";
-  import type { ContinueGame, SavedGameId } from "./catalogPresentation";
+  import type { CatalogCategory } from "../../games/tableFactory";
+  import type { ContinueGame } from "./catalogPresentation";
   import type { Card } from "../../domain/types";
 
   const tableMarkCards: Card[] = [
@@ -16,8 +16,8 @@
     categories: CatalogCategory[];
     savedGames: ContinueGame[];
     introduction: { title: string; summary: string; label: string };
-    onOpen: (id: CatalogGameId) => void;
-    onContinue: (id: SavedGameId) => void;
+    onOpen: (id: string) => void;
+    onContinue: (id: string) => void;
     onIntroduction: () => void;
   } = $props();
   let latest = $derived(savedGames[0]);

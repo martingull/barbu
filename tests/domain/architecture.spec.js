@@ -47,6 +47,13 @@ test("domain, storage and shared UI retain one-way dependency boundaries", () =>
   expect(violations).toEqual([]);
 });
 
+test("the root shell routes through the registry, not individual game views or controllers", () => {
+  const source = readFileSync("src/App.svelte", "utf8");
+  const ids = new Set(registry.getAll().map(def => def.table.id));
+  const imports = ts.preProcessFile(source, true, true).importedFiles;
+  expect(imports.map(i => i.fileName).filter(path => path.startsWith("./features/") && ids.has(path.split("/")[2]))).toEqual([]);
+});
+
 test("shared table and learning templates do not select behavior by game id or import game definitions", () => {
   const gameIds = new Set(registry.getAll().map(definition => definition.table.id));
   const violations = [];
