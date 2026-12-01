@@ -1,0 +1,29 @@
+{
+  "guided-avoid": {
+    "id": "hearts-guided-avoid",
+    "title": "Avoid hearts",
+    "prompt": "You play last. Follow suit without taking the points.",
+    "ledSuit": "D",
+    "hand": ["4D", "KD", "8S"],
+    "before": [["Left", "7D"], ["Tutor", "JD"], ["Right", "3H"]],
+    "after": []
+  },
+  "guided-queen": {
+    "id": "hearts-guided-queen",
+    "title": "Queen danger",
+    "prompt": "You play last. Follow suit without taking the queen's points.",
+    "ledSuit": "S",
+    "hand": ["8S", "KS", "4C"],
+    "before": [["Left", "9S"], ["Tutor", "QS"], ["Right", "10S"]],
+    "after": []
+  },
+  "guided-own-queen": {
+    "id": "hearts-guided-own-queen",
+    "title": "Queen danger",
+    "prompt": "You play last. Can you follow suit without taking your own queen's points?",
+    "ledSuit": "S",
+    "hand": ["5S", "QS", "9C"],
+    "before": [["Left", "2S"], ["Tutor", "JS"], ["Right", "7S"]],
+    "after": []
+  }
+}

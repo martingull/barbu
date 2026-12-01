@@ -3,8 +3,13 @@ import { formatCardLabel, formatCardList } from "../../presentation/cardDisplay"
 import { scoreSeatLabel } from "../../presentation/scorePresentation";
 import { heartsHaveBeenBroken, heartsPoints } from "../../domain/heartsRules";
 import { heartsLearningPass, heartsLearningSelection, heartsLearningTrick, heartsLearningRecommendation, type heartsAvoidanceExample, type HeartsLearningPosition } from "../../domain/heartsLearning";
+import type { HeartsGuidedFollowUpAction } from "../../domain/heartsPractice";
+import type { LearnPathStep } from "../../games/tableFactory";
+import { guidedLessonRecommendation } from "../guidedHandFeature";
+import type { GuidedLessonSuggestion } from "../../presentation/guidedLearning";
 
 const suits = { C: "clubs", D: "diamonds", H: "hearts", S: "spades" };
+export type HeartsGuidedSuggestion = GuidedLessonSuggestion & { followUp?: HeartsGuidedFollowUpAction };
 
 function heartsTurnGuidance(hand: HeartsLearningPosition) {
   const lead = hand.currentTrick[0]?.card;
@@ -69,8 +74,12 @@ export function heartsPassGuidance(hand: readonly Card[], selectedIds: readonly 
   return { selection, explanation: details.join(" "), reminder: "Incoming cards can change this plan. There is no single forced pass." };
 }
 
-export function heartsGuidedRecommendation(tricks: readonly CompletedHandTrick[], example?: ReturnType<typeof heartsAvoidanceExample>) {
-  if (example) return { action: example.action, summary: `On trick ${example.trickNumber}, ${formatCardLabel(example.played)} took ${example.points} ${example.points === 1 ? "point" : "points"}. Playing ${formatCardLabel(example.alternative)} instead would have lost the trick.` };
+export function heartsGuidedRecommendation(tricks: readonly CompletedHandTrick[], example?: ReturnType<typeof heartsAvoidanceExample>): HeartsGuidedSuggestion | undefined {
+  if (example) return {
+    action: example.action,
+    followUp: example.action === "avoid" ? "guided-avoid" : example.played.id === "QS" ? "guided-own-queen" : "guided-queen",
+    summary: `On trick ${example.trickNumber}, ${formatCardLabel(example.played)} took ${example.points} ${example.points === 1 ? "point" : "points"}. Playing ${formatCardLabel(example.alternative)} instead would have lost the trick.`
+  };
   const action = heartsLearningRecommendation(tricks);
   if (!action) return undefined;
   const summaries = {
@@ -79,6 +88,11 @@ export function heartsGuidedRecommendation(tricks: readonly CompletedHandTrick[]
     avoid: "You collected heart points in this hand. Try comparing a winning card with a lower legal card, when one is available."
   };
   return { action, summary: summaries[action] };
+}
+
+export function heartsGuidedLessonLink(steps: readonly LearnPathStep[], suggestion: HeartsGuidedSuggestion, onLesson: (action: string) => void) {
+  const link = guidedLessonRecommendation(steps, suggestion, action => onLesson(suggestion.followUp ?? action));
+  return link && suggestion.followUp ? { ...link, label: "Try a fresh trick" } : link;
 }
 
 export function heartsGuidedReview(trick: CompletedHandTrick, final = false) {

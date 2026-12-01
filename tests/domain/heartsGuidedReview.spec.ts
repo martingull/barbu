@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import { heartsAvoidanceExample, heartsLearningPass, heartsLearningRecap, heartsLearningTrick, heartsLearningSelection, heartsLearningRecommendation, type HeartsLearningPosition } from "../../src/domain/heartsLearning";
 import { createHeartsGuidedSession, transitionHeartsGuidedSession } from "../../src/domain/heartsGuidedSession";
 import { heartsGuidance, heartsGuidedReview, heartsPassGuidance, heartsGuidedRecommendation } from "../../src/features/hearts/heartsGuidance";
+import { generateHeartsGuidedFollowUp } from "../../src/domain/heartsPractice";
+import { heartsGuidedFollowUpStep } from "../../src/lessons/hearts/exercises";
 import { heartsHandEngine } from "../../src/domain/handEngine";
 import { heartsLessonTakeaway } from "../../src/lessons/hearts/takeaways";
 import { trickWinner } from "../../src/domain/trickTakingRules";
@@ -47,8 +49,13 @@ test("a guided revisit names a legal losing alternative only for a settled trick
   const example = heartsAvoidanceExample(position, "KC");
   expect(example).toMatchObject({ action: "queen", trickNumber: 7, points: 13, played: { id: "KC" }, alternative: { id: "2C" } });
   expect(heartsGuidedRecommendation([completed], example)).toEqual({
-    action: "queen", summary: "On trick 7, K♣ took 13 points. Playing 2♣ instead would have lost the trick."
+    action: "queen", followUp: "guided-queen", summary: "On trick 7, K♣ took 13 points. Playing 2♣ instead would have lost the trick."
   });
+  const selfQueen = trick(["9S", "10S", "4S", "QS"], ["Left", "Tutor", "Right", "You"]);
+  const selfExample = heartsAvoidanceExample({ ...position, currentTrick: selfQueen.cards.slice(0, 3),
+    playerHand: [selfQueen.cards[3].card, trick(["5S"]).cards[0].card], legalCardIds: ["QS", "5S"] }, "QS");
+  expect(selfExample).not.toBeNull();
+  expect(heartsGuidedRecommendation([selfQueen], selfExample)?.followUp).toBe("guided-own-queen");
   const heartTrick = trick(["9H", "7H", "8H", "AH"], ["Tutor", "Right", "Left", "You"]);
   expect(heartsAvoidanceExample({ ...position, currentTrick: heartTrick.cards.slice(0, 3),
     playerHand: [heartTrick.cards[3].card, hand[2]], legalCardIds: ["AH", "5H"] }, "AH"))
@@ -61,6 +68,29 @@ test("a guided revisit names a legal losing alternative only for a settled trick
   ]) expect(heartsAvoidanceExample(incomplete, "KC")).toBeNull();
   expect(heartsAvoidanceExample(position, "5H")).toBeNull();
   expect(heartsAvoidanceExample(position, "2C")).toBeNull();
+});
+
+test("guided follow-ups test a new last-seat decision without showing the answer", () => {
+  for (const [action, duck, collect, offSuit, points] of [
+    ["guided-avoid", "4D", "KD", "8S", 1],
+    ["guided-queen", "8S", "KS", "4C", 13],
+    ["guided-own-queen", "5S", "QS", "9C", 13]
+  ] as const) {
+    const scenario = generateHeartsGuidedFollowUp(action);
+    const ids = [...scenario.playerHand, ...scenario.tableBeforeChoice.map(play => play.card)].map(card => card.id);
+    expect(new Set(ids).size).toBe(6);
+    expect(scenario.tableBeforeChoice.map(play => play.seat)).toEqual(["Left", "Tutor", "Right"]);
+    expect(scenario.tableAfterChoice).toEqual([]);
+    expect(scenario.legalCardIds).toEqual([duck, collect]);
+    expect(scenario.outcomes.find(outcome => outcome.cardId === duck)).toMatchObject({ outcomeKind: "good", winner: "Tutor" });
+    expect(scenario.outcomes.find(outcome => outcome.cardId === collect))
+      .toMatchObject({ outcomeKind: "penalty", winner: "You", penalty: points });
+    expect(scenario.outcomes.find(outcome => outcome.cardId === offSuit)).toMatchObject({ outcomeKind: "illegal" });
+    const step = heartsGuidedFollowUpStep(action);
+    expect(step.teaching).toBeUndefined();
+    expect(step.followUp).toBeUndefined();
+    expect(scenario.prompt).not.toContain(duck);
+  }
 });
 
 test("guided sessions record only a played comparison and replay the same deal without it", () => {

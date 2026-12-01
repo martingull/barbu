@@ -1,4 +1,4 @@
-import { generateHeartsPracticeSet, generateHeartsPracticeFollowUp, generateHeartsPassPractice, generateHeartsPassFollowUp, heartsPassPracticeCount, type HeartsPracticeFocus } from "../../domain/heartsPractice";
+import { generateHeartsPracticeSet, generateHeartsPracticeFollowUp, generateHeartsPassPractice, generateHeartsPassFollowUp, generateHeartsGuidedFollowUp, heartsPassPracticeCount, type HeartsGuidedFollowUpAction, type HeartsPracticeFocus } from "../../domain/heartsPractice";
 import type { HeartsPassScenario, GeneratedPracticeScenario } from "../../domain/types";
 import type { DrillStep } from "../drillDecision";
 import { drillStepFromGeneratedScenario } from "../generatedDrill";
@@ -73,4 +73,19 @@ export function heartsPracticeSteps(seed: number, focus: HeartsPracticeFocus): D
       followUp: { ...followUp, title: topicTitles[focus], teaching: { stage: "reinforcement" } } };
   });
   return steps;
+}
+
+export function heartsGuidedFollowUpStep(action: HeartsGuidedFollowUpAction): DrillStep {
+  const scenario = generateHeartsGuidedFollowUp(action);
+  const outcomes = scenario.outcomes.map(outcome => {
+    const winner = outcome.completedTrick?.find(play => play.seat === outcome.winner);
+    if (!winner || outcome.penalty === null) return outcome;
+    const played = scenario.playerHand.find(card => card.id === outcome.cardId)!;
+    const label = formatCardLabel(played);
+    const points = `${outcome.penalty} penalty point${outcome.penalty === 1 ? "" : "s"}`;
+    const explanation = winner.seat === "You" ? `${label} is the highest card of the led suit. You win and take ${points}.`
+      : `${label} stays below ${formatCardLabel(winner.card)}. ${scoreSeatLabel(winner.seat)} wins and takes ${points}.${action === "guided-own-queen" ? " You keep Q♠." : ""}`;
+    return { ...outcome, explanation };
+  });
+  return drillStepFromGeneratedScenario({ ...scenario, outcomes });
 }

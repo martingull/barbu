@@ -96,7 +96,11 @@ not a forced answer. The hand recap offers one related lesson through the shared
 Learn exercise; the guided hand itself awards no lesson credit, records no review
 evidence, and never changes the saved match. Hearts can prefer a concrete
 last-seat card comparison and surface the same link in Learn during the current
-table visit. It does not add evidence to **Practise what you missed**.
+table visit. **Try a fresh trick** opens one new, unhinted last-seat position
+through the normal drill screen. It uses the shared Hearts grader, distinguishing
+a heart penalty, an exposed queen and playing your own queen. This standalone
+exercise does not award course credit or add evidence to **Practise what you missed**.
+Whole-hand Replay and ordinary lesson links are unchanged.
 Gin Rummy, Whist and Spades use that same recommendation slot and
 `createGuidedLearningNavigation` to open a registered Learn exercise without
 awarding credit for the guided hand. Hearts also uses this navigation helper;

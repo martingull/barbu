@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { createGuidedLearningNavigation, guidedLessonRecommendation } from "../guidedHandFeature";
-  import type { GuidedLessonSuggestion } from "../../presentation/guidedLearning";
+  import { createGuidedLearningNavigation } from "../guidedHandFeature";
+  import { heartsGuidedLessonLink, type HeartsGuidedSuggestion } from "./heartsGuidance";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
   import HeartsPassing from "./HeartsPassing.svelte";
@@ -12,8 +12,8 @@
   import { heartsDef, heartsIntroduction, heartsMiniHands, type HeartsPracticeAction } from "../../games/hearts";
   import { heartsIntroductionSteps } from "../../lessons/hearts/introduction";
   import { heartsLessonTakeaway } from "../../lessons/hearts/takeaways";
-  import type { HeartsPracticeFocus } from "../../domain/heartsPractice";
-  import { heartsPracticeSteps } from "../../lessons/hearts/exercises";
+  import { isHeartsGuidedFollowUp, type HeartsPracticeFocus } from "../../domain/heartsPractice";
+  import { heartsGuidedFollowUpStep, heartsPracticeSteps } from "../../lessons/hearts/exercises";
   import { heartsReviewAdapter } from "../../lessons/hearts/review";
   import { savedHeartsRunSummary } from "../../persistence/heartsSave";
   import type { FeatureServices, LearningEntry } from "../featureServices";
@@ -26,15 +26,15 @@
   const guided = untrack(() => createGuidedLearningNavigation(() => services.nextSeed(), tab => {
     learningFixed = false; feature.openTable(tab);
   }));
-  let practice = $state<GuidedLessonSuggestion>();
-  let guidedPractice = $derived(practice ? guidedLessonRecommendation(heartsDef.learnSteps, practice, openGuidedLesson) : undefined);
-  function leaveGuided(destination: "learn" | "play", suggestion?: GuidedLessonSuggestion) {
+  let practice = $state<HeartsGuidedSuggestion>();
+  let guidedPractice = $derived(practice ? heartsGuidedLessonLink(heartsDef.learnSteps, practice, openGuidedLesson) : undefined);
+  function leaveGuided(destination: "learn" | "play", suggestion?: HeartsGuidedSuggestion) {
     if (suggestion) practice = suggestion;
     if (destination === "learn") guided.back();
     else guided.play();
   }
   function openGuidedLesson(action: string) {
-    if (practice?.action === action) practice = undefined;
+    if ((practice?.followUp ?? practice?.action) === action) practice = undefined;
     guided.lesson(action);
   }
   $effect(() => { services.onSurfaceChange($guided.seed !== null || $feature.view === "hand" || learningFixed); });
@@ -51,6 +51,7 @@
   };
   function loadExercise(action: string, nextSeed: () => number) {
     if (heartsMiniHands.some(hand => hand.action === action)) return { seed: 0 };
+    if (isHeartsGuidedFollowUp(action)) return [heartsGuidedFollowUpStep(action)];
     const seed = nextSeed();
     if (action === "introduction" || action === "object") return heartsIntroductionSteps(seed);
     if (action === "pass") return { seed };
@@ -79,9 +80,10 @@
     onIntroductionComplete={() => services.onCompleteStep(heartsIntroduction.id)}
     introductionRecommendation={onExploreBarbu ? { ...heartsIntroduction.recommendation, onOpen: onExploreBarbu } : undefined}
     onTab={feature.openTable} onSurfaceChange={fixed => { learningFixed = fixed; }}
-    {loadExercise} exerciseTitle={action => action === "object" ? "Hearts basics" : `Hearts practice: ${names[action as HeartsPracticeAction]}`}
+    {loadExercise} exerciseTitle={action => isHeartsGuidedFollowUp(action) ? "From your guided hand"
+      : action === "object" ? "Hearts basics" : `Hearts practice: ${names[action as HeartsPracticeAction]}`}
     drillTitle={step => step.title}
-    resultMessage={(clean, action) => heartsLessonTakeaway(action, clean)}>
+    resultMessage={(clean, action) => heartsLessonTakeaway(isHeartsGuidedFollowUp(action) ? action === "guided-avoid" ? "avoid" : "queen" : action, clean)}>
     {#snippet customExercise(context)}
       {@const miniHand = heartsMiniHands.find(hand => hand.action === context.action)}
       {#if miniHand}

@@ -120,15 +120,26 @@ for (const route of ["recap", "Learn"] as const) {
       await page.getByRole("tab", { name: "Learn", exact: true }).click();
     }
     const section = route === "Learn" ? page.getByRole("region", { name: "From your guided hand", exact: true }) : recap;
-    const practice = section.getByRole("button", { name: "Practise Avoid hearts", exact: true });
+    const practice = section.getByRole("button", { name: "Try a fresh trick", exact: true });
     await practice.scrollIntoViewIfNeeded();
     await expect(practice).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath("guided-practice-link.png") });
     await practice.click();
-    await expect(page.getByRole("heading", { name: "Avoid hearts", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Table", exact: true }).first().click();
+    await expect(page.getByRole("heading", { name: "Avoid hearts", exact: true, level: 1 })).toBeVisible();
+    await expect(page.locator(".contract-status")).toContainText("Decision 1 of 1");
+    await expect(page.getByText("You play last. Follow suit without taking the points.", { exact: true })).toBeVisible();
+    const drill = page.getByLabel("Your drill hand", { exact: true });
+    await expect(drill.getByRole("button", { name: "J H", exact: true })).toHaveCount(0);
+    await drill.getByRole("button", { name: route === "recap" ? "4 D" : "K D", exact: true }).click();
+    await page.getByRole("button", { name: "Check answer", exact: true }).click();
+    await expect(page.getByText(route === "recap" ? "4♦ stays below J♦. Barbu wins and takes 1 penalty point."
+      : "K♦ is the highest card of the led suit. You win and take 1 penalty point.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Finish topic", exact: true })).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: info.outputPath("guided-fresh-trick-feedback.png") });
+    await page.getByRole("button", { name: "Finish topic", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "From your guided hand", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
     await expect(page.getByRole("region", { name: "From your guided hand", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toHaveCount(0);
     expect(await page.evaluate(key => localStorage.getItem(key), heartsSaveKey)).toBe(saved);

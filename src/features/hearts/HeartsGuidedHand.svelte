@@ -1,15 +1,14 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { createHeartsGuidedSession, transitionHeartsGuidedSession } from "../../domain/heartsGuidedSession";
-  import type { GuidedLessonSuggestion } from "../../presentation/guidedLearning";
   import HeartsPassing from "./HeartsPassing.svelte";
   import HeartsHandView from "./HeartsHandView.svelte";
-  import { createGuidedHandFeature, guidedLessonRecommendation } from "../guidedHandFeature";
-  import { heartsGuidedRecommendation } from "./heartsGuidance";
+  import { createGuidedHandFeature } from "../guidedHandFeature";
+  import { heartsGuidedLessonLink, heartsGuidedRecommendation, type HeartsGuidedSuggestion } from "./heartsGuidance";
   import { heartsDef } from "../../games/hearts";
 
   let { seed, onBack, onIndependentPlay, onLesson }: {
-    seed: number; onBack: (practice?: GuidedLessonSuggestion) => void; onIndependentPlay: (practice?: GuidedLessonSuggestion) => void; onLesson: (action: string) => void;
+    seed: number; onBack: (practice?: HeartsGuidedSuggestion) => void; onIndependentPlay: (practice?: HeartsGuidedSuggestion) => void; onLesson: (action: string) => void;
   } = $props();
   const feature = untrack(() => createGuidedHandFeature(seed, {
     create: createHeartsGuidedSession,
@@ -20,7 +19,7 @@
   let example = $derived($feature.session.example);
   let suggestion = $derived(session.fullHand.status === "complete" ? heartsGuidedRecommendation(session.fullHand.completedTricks, example) : undefined);
   let practice = $derived(example ? suggestion : undefined);
-  let recommendation = $derived(suggestion ? guidedLessonRecommendation(heartsDef.learnSteps, suggestion, onLesson) : undefined);
+  let recommendation = $derived(suggestion ? heartsGuidedLessonLink(heartsDef.learnSteps, suggestion, onLesson) : undefined);
 </script>
 
 {#if session.phase === "passing"}

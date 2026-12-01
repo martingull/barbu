@@ -1,11 +1,13 @@
 import content from "../../content/hearts-practice.json" with { type: "json" };
 import followUps from "../../content/hearts-follow-ups.json" with { type: "json" };
+import guidedFollowUps from "../../content/hearts-guided-follow-ups.json" with { type: "json" };
 import type { Card, GeneratedDrillSet, GeneratedPracticeOutcome, GeneratedPracticeScenario, HeartsPassScenario, Seat, Suit, TableCard } from "./types";
 import { heartsPoints, legalHeartsCards } from "./heartsRules";
 import { cardRank, trickWinner } from "./trickTakingRules";
 
 export const heartsPracticeTopics = ["first-trick", "avoid-hearts", "queen-danger", "break-hearts", "stop-moon", "score-hand"] as const;
 export type HeartsPracticeFocus = typeof heartsPracticeTopics[number];
+export type HeartsGuidedFollowUpAction = keyof typeof guidedFollowUps;
 type Template = {
   id: string; title: string; prompt: string; ledSuit: string;
   hand: string[]; before: string[][]; after: string[][];
@@ -62,6 +64,14 @@ export function generateHeartsPracticeFollowUp(parentId: string, focus: HeartsPr
     throw Error("Unknown Hearts follow-up.");
   }
   return createScenario(template, focus, 0n);
+}
+
+export function isHeartsGuidedFollowUp(action: string): action is HeartsGuidedFollowUpAction {
+  return Object.hasOwn(guidedFollowUps, action);
+}
+
+export function generateHeartsGuidedFollowUp(action: HeartsGuidedFollowUpAction): GeneratedPracticeScenario {
+  return createScenario(guidedFollowUps[action], action === "guided-avoid" ? "avoid-hearts" : "queen-danger", 0n);
 }
 
 function evaluateChoice(s: GeneratedPracticeScenario, template: Template, topic: HeartsPracticeFocus, card: Card): GeneratedPracticeOutcome {
