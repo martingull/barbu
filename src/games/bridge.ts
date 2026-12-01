@@ -84,7 +84,7 @@ export const bridgeDef: GameDefinition<BridgeLearnPathAction | BridgePracticeAct
       id: "bridge-bidding",
       step: "System",
       title: "Opening bids",
-      summary: "Use basic natural bidding: 15-17 balanced opens 1NT, five-card majors open first, and weak hands pass.",
+      summary: "Know when to pass, when to open 1NT, and when to show a five-card major.",
       action: "bidding"
     },
     {

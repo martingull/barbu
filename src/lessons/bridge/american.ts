@@ -2,7 +2,7 @@ import type { BridgeAuctionCall } from "../../domain/types";
 import { biddingLesson, type BiddingExample } from "./biddingLesson";
 
 export const americanPrinciples = {
-  bidding: "Open five-card majors or the better minor with opening strength. Balanced 15-17 opens 1NT; 20-21 opens 2NT. These are Standard American foundations based on SAYC, not 2/1 game forcing.",
+  bidding: "At this table, open 1NT with 15-17 points and a balanced hand, even with a five-card major. With 20-21 balanced, open 2NT. For an ordinary suit opening, show a five-card major or bid the better minor. Ask your partner which bid takes priority at your club.",
   responding: "Opposite a 15-17 1NT, these balanced hands without a four-card major pass with 0-7, invite with 8-9, and bid 3NT with 10+. Shape may suggest Stayman or a transfer instead.",
   support: "A five-card major plus three-card support makes eight trumps. In these balanced examples, raise with 6-10, invite with 11-12, or bid game with 13+ HCP. Four-card support and 13+ uses Jacoby 2NT.",
   rebidding: "A 1NT opening shows 15-17. After opening a suit and hearing a one-level response, a 1NT rebid shows 12-14 and a jump to 2NT shows 18-19, unless a major fit can be shown.",

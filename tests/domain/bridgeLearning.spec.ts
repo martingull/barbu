@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { bridgeDef } from "../../src/games/bridge";
 import { bridgeCourses } from "../../src/lessons/bridge/courses";
+import { bridgeChoiceSteps } from "../../src/lessons/bridge/learning";
+import { bridgeHighCardPoints, bridgeIsBalanced, bridgeOpeningCall, bridgeSuitCount } from "../../src/domain/bridgeBidding";
 import { bridgeContractSteps, bridgeDummyDrillPool, bridgeDeclarerDrillPool, bridgeDefenseDrillPool, bridgeBiddingPracticeSteps } from "../../src/lessons/bridge/exercises";
 import { legalCards, trickWinner } from "../../src/domain/trickTakingRules";
 import { drillDecision, drillTableCards } from "../../src/lessons/drillDecision";
@@ -110,6 +112,25 @@ test("Bridge topics fade hints before the independent decision", () => {
     expect(pool[2].trick.emptyExplanation).toBe("");
   }
   expect(bridgeBiddingPracticeSteps.map(step => !!step.hint)).toEqual([true, true, false]);
+});
+
+test("opening practice distinguishes a legal major bid from the table's preferred notrump bid", () => {
+  for (const system of ["barbu-natural", "standard-american"] as const) {
+    const [, overlap, suitOpening] = bridgeChoiceSteps("bidding", system);
+    for (const [step, suit] of [[overlap, "H"], [overlap.followUp!, "S"]] as const) {
+      expect(bridgeHighCardPoints(step.hand)).toBe(16);
+      expect(bridgeIsBalanced(step.hand)).toBe(true);
+      expect(bridgeSuitCount(step.hand, suit)).toBe(5);
+      expect(step.options.map(option => option.id)).toContain(`1${suit}`);
+      expect(step.correct).toBe("1NT");
+      expect(bridgeOpeningCall(step.hand, system)).toBe(step.correct);
+      expect(step.explanations[`1${suit}`]).toMatch(/partnership.*major first/i);
+    }
+    expect(bridgeOpeningCall(overlap.hand, "acol-foundation")).toBe("1H");
+    expect(bridgeHighCardPoints(suitOpening.hand)).toBe(13);
+    expect(suitOpening.correct).toBe("1S");
+    expect(bridgeOpeningCall(suitOpening.hand, system)).toBe(suitOpening.correct);
+  }
 });
 
 test("declarer exercises expose dummy's relevant cards without duplicating South's hand", () => {

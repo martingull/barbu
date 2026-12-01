@@ -27,7 +27,9 @@ const examples: Record<AcolTopic, BiddingExample[]> = {
       positions: [{ hand: low, call: "Pass" }, { hand: "QS 8S 3S KH 9H 2H JD 8D 4D 10C 7C 5C 2C", call: "Pass" }] },
     { title: "The weak notrump", prompt: "South deals. Which opening shows this balanced hand?", why: "A balanced 12-14 opens 1NT in this system. It does not promise 15-17.", options: ["Pass", "1C", "1NT"],
       positions: [{ hand: thirteen, call: "1NT" }, { hand: fourteen, call: "1NT" }] },
-    { title: "Four cards can be enough", prompt: "South deals with a singleton club. Choose an opening with a four-card major.", why: "With 4-4-4-1 shape and a singleton club, open 1♥ in this Acol agreement. The shape is not balanced, and a major need not contain five cards.", options: ["Pass", "1C", "1H", "1NT"],
+    { title: "Four hearts or four spades?", prompt: "You have four cards in each suit except clubs, where you have one. Which major do you show first in Acol Foundation?",
+      why: "With 4-4-4-1 and a singleton club, this Acol agreement opens 1♥. Your spades have better honors, but 1♥ leaves room for partner to bid 1♠. Opening 1♠ would skip 1♥.",
+      options: ["Pass", "1H", "1S", "1NT"],
       positions: [{ hand: "AS KS 8S 3S QH 7H 5H 2H JD 9D 6D 4D QC", call: "1H" }, { hand: "AS QS 7S 2S KH 9H 5H 3H KD 8D 6D 4D JC", call: "1H" }] }
   ],
   responding: [

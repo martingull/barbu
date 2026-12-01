@@ -1414,9 +1414,17 @@ test("Bridge bidding practice teaches the basic natural openings", async ({ page
   for (const [expected, points] of [["Pass", 8], ["1NT", 16], ["1♠", 13]] as const) {
     await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeDisabled();
     await expect(page.getByLabel("Bridge bidding estimate")).toContainText(`HCP: ${points}.`);
+    if (expected === "1NT") {
+      await expect(page.getByLabel("Bridge bidding estimate")).toContainText("3-5-3-2");
+      await expect(page.getByLabel("Bridge bidding choices").getByRole("button", { name: "1♥", exact: true })).toBeEnabled();
+    }
     await page.getByLabel("Bridge bidding choices").getByRole("button", { name: expected }).click();
     await page.getByRole("button", { name: "Check answer" }).click();
     await expect(page.getByLabel("Bridge bidding exercise")).toContainText("Good");
+    if (expected === "1NT") {
+      await expect(page.getByLabel("Bridge bidding exercise")).toContainText("even with five hearts");
+      await expect(page.getByLabel("Bridge bidding exercise")).toContainText("show the major first");
+    }
     await page.getByRole("button", { name: /Next decision|Finish topic/ }).click();
   }
 

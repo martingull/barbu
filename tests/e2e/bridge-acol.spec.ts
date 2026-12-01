@@ -32,16 +32,23 @@ test("Acol lessons use shared learning, separate bidding progress, and retain ol
     await expect(page.getByLabel("Acol bidding example hand excerpt").locator("img")).toHaveCount(4);
     await page.getByRole("button", { name: "Try cards", exact: true }).click();
     const base = bridgeChoiceSteps(topic, "acol-foundation");
-    const steps = topic === "stayman" ? [base[0], base[0].followUp!, base[1], base[2]] : base;
+    const steps = topic === "stayman" ? [base[0], base[0].followUp!, base[1], base[2]]
+      : topic === "bidding" ? [...base, base[2].followUp!] : base;
     for (const [index, step] of steps.entries()) {
       await expect(page.getByLabel("Bridge bidding estimate")).toContainText(step.context);
       const hand = page.getByLabel("Your Bridge bidding practice hand");
       await expect(hand.locator("img")).toHaveCount(13);
       await expect.poll(() => hand.locator("img").evaluateAll(images => images.every(image => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
-      const answer = topic === "stayman" && index === 0 ? "Pass" : step.correct;
+      const prefersSpades = topic === "bidding" && index === 2;
+      const answer = topic === "stayman" && index === 0 ? "Pass" : prefersSpades ? "1S" : step.correct;
       await page.getByLabel("Bridge bidding choices").getByRole("button", { name: bridgeCallLabel(answer), exact: true }).click();
       await page.getByRole("button", { name: "Check answer", exact: true }).click();
-      const next = page.getByRole("button", { name: topic === "stayman" && index === 0 ? "Try another example" : index === steps.length - 1 ? "Finish topic" : "Next decision", exact: true });
+      if (prefersSpades) {
+        await expect(page.getByLabel("Bridge bidding exercise")).toContainText("Your spades have better honors");
+        await expect(page.getByLabel("Bridge bidding exercise")).toContainText("1♥ leaves room for partner to bid 1♠");
+        await page.screenshot({ path: info.outputPath("acol-four-card-majors-feedback.png"), fullPage: true });
+      }
+      const next = page.getByRole("button", { name: answer !== step.correct ? "Try another example" : index === steps.length - 1 ? "Finish topic" : "Next decision", exact: true });
       await expect(next).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       if (index === 0) await page.screenshot({ path: info.outputPath(`acol-${topic}-feedback.png`), fullPage: true });

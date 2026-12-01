@@ -280,33 +280,32 @@ export const bridgeBiddingPracticeSteps: BridgeBiddingPracticeStep[] = [
   },
   {
     id: "bridge-bid-one-notrump",
-    title: "Describe strength and shape",
-    prompt: "You are South, the dealer. Which opening describes this hand's strength and shape?",
-    hint: "A 4-3-3-3 hand is balanced. Compare the point total with the 15-17 range for 1NT.",
+    title: "Five hearts or 1NT?",
+    prompt: "You deal. With five hearts and 16 points, which opening does this table prefer?",
+    hint: "5-3-3-2 is balanced even with a five-card suit. Check the 1NT range before choosing a suit.",
     hand: [
-      card("A", "C"),
-      card("Q", "C"),
-      card("4", "C"),
+      card("K", "C"),
+      card("3", "C"),
       card("K", "D"),
-      card("8", "D"),
-      card("3", "D"),
+      card("6", "D"),
+      card("2", "D"),
+      card("A", "H"),
       card("Q", "H"),
-      card("9", "H"),
+      card("J", "H"),
+      card("8", "H"),
       card("5", "H"),
-      card("A", "S"),
-      card("J", "S"),
-      card("6", "S"),
-      card("2", "S")
+      card("K", "S"),
+      card("7", "S"),
+      card("4", "S")
     ],
     dealer: "You",
     vulnerability: "None",
-    options: ["Pass", "1C", "1S", "1NT"],
+    options: ["Pass", "1H", "1NT"],
     correctCall: "1NT",
     explanations: {
-      Pass: "Too cautious. 16 HCP balanced is a normal opening hand.",
-      "1C": "Legal shape, but 1NT describes 15-17 balanced much better.",
-      "1S": "Do not open a four-card major in this system.",
-      "1NT": "Good. 15-17 balanced opens 1NT."
+      Pass: "16 points are enough to open. This table prefers 1NT to show 15-17 points and a balanced hand.",
+      "1H": "1♥ is legal and shows five hearts. A partnership can agree to show the major first. Here, 1NT takes priority because you have 16 points and a balanced hand.",
+      "1NT": "Good. With 16 points and a balanced hand, open 1NT here even with five hearts. A partnership that agrees to show the major first can open 1♥ instead."
     }
   },
   {
@@ -335,8 +334,8 @@ export const bridgeBiddingPracticeSteps: BridgeBiddingPracticeStep[] = [
     correctCall: "1S",
     explanations: {
       Pass: "Too cautious. 13 HCP with a five-card major opens.",
-      "1C": "The club suit is not the message. Show the five-card major first.",
-      "1NT": "1NT needs a balanced 15-17 HCP hand.",
+      "1C": "With 13 points you are below the 1NT range. Show your five spades, not your clubs.",
+      "1NT": "13 points are below the 15-17 range for 1NT. Open 1♠ to show your five spades.",
       "1S": "Good. A-K-Q of spades and the heart ace total 13 HCP. With opening strength and five spades, open 1S."
     }
   }

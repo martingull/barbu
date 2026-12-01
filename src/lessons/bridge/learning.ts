@@ -16,7 +16,7 @@ const pools = { dummy: bridgeDummyDrillPool, declarer: bridgeDeclarerDrillPool, 
 type CardTopic = keyof typeof pools;
 const principles = {
   contracts: "Read the level and strain: six base tricks plus the level is the partnership target. NT means no trump suit.",
-  bidding: "Describe your own strength and shape: weak balanced hands pass, 15-17 balanced opens 1NT, opening strength with a five-card major shows that major.",
+  bidding: "With 15-17 points and a balanced hand, this table opens 1NT even with a five-card major. If 1NT does not fit and you have an ordinary opening hand with a five-card major, show the major.",
   responding: "After partner's 15-17 1NT, balanced hands without a four-card major pass with 0-7 HCP, invite with 2NT on 8-9, and bid 3NT on 10-15. Points guide the target; they do not guarantee tricks.",
   support: "After partner opens a five-card major, three-card support makes an eight-card fit. In Barbu Natural, raise to two with 6-9 HCP, invite at three with 10-12, and bid game at four with 13+ on these balanced hands.",
   dummy: "Declarer directs two separate hands. Follow suit from the hand whose turn it is, not from the partnership's combined cards.",
@@ -226,20 +226,20 @@ function baseChoiceSteps(topic: "contracts" | "bidding" | "responding" | "suppor
     followUp: targetChoice(["2C", "2NT", "5D"][index], "Read another contract", [["2", "8", "10"], ["2", "6", "8"], ["5", "10", "11"]][index], { stage: "reinforcement", guidance: principles.contracts })
   }));
   // New hands test the same bid principles without repeating the original deal.
-  const followHands = ["AC 2C 5C QD 3D 6D JH 4H 7H 2S 8S 9S 10S", "AC KC 4C AD 8D 3D QH JH 5H QS 6S 2S 3S", "AH KH QH 3H 2H AS 4S 7D 6D 5D 8C 6C 2C"];
+  const followHands = ["AC 2C 5C QD 3D 6D JH 4H 7H 2S 8S 9S 10S", "AC KC AD 8D 3D QH JH 5H QS 6S 2S 3S 4S", "AH KH QH 3H 2H AS 4S 7D 6D 5D 8C 6C 2C"];
   return bridgeBiddingPracticeSteps.map((step, index) => {
     const make = (id: string, hand: Card[], correct: string, options: string[], explanations: Record<string, string>, teaching: Teaching): BridgeChoiceStep => ({
-      id, title: step.title, prompt: "You are South, the dealer. Which opening describes your hand in basic natural bidding?",
+      id, title: step.title, prompt: "You deal. Which opening does this table prefer?",
       context: `HCP: ${bridgeHighCardPoints(hand)}. Dealer: South. Vulnerability: ${step.vulnerability}.`, hand,
       correct, options: options.map(id => ({ id, label: bridgeCallLabel(id) })), explanations, teaching
     });
     const correct = ["Pass", "1NT", "1H"][index];
-    const options = index === 2 ? ["Pass", "1C", "1NT", "1H"] : step.options;
-    const why = ["7 HCP and a balanced hand are below opening strength. Pass.", "16 HCP with a balanced hand fits the 15-17 1NT opening.", "13 HCP with five hearts: open 1♥ to show your major."][index];
+    const options = [["Pass", "1C", "1D", "1NT"], ["Pass", "1S", "1NT"], ["Pass", "1C", "1NT", "1H"]][index];
+    const why = ["7 HCP and a balanced hand are below opening strength. Pass.", "With 16 points and a balanced hand, open 1NT here even with five spades. A partnership that shows the major first can open 1♠ instead.", "With 13 points you are below the 1NT range. Open 1♥ to show your five hearts."][index];
     return { ...make(step.id, step.hand, step.correctCall, step.options, step.explanations as Record<string, string>,
       { stage: teachingStages[index], guidance: step.hint || undefined }), prompt: step.prompt,
-      followUp: make(`${step.id}-follow-up`, cards(followHands[index]), correct, options,
+      followUp: { ...make(`${step.id}-follow-up`, cards(followHands[index]), correct, options,
         Object.fromEntries(options.map(call => [call, `${call === correct ? "Good." : "Compare again."} ${why}`])),
-        { stage: "reinforcement", guidance: principles.bidding }) };
+        { stage: "reinforcement", guidance: principles.bidding }), title: index === 1 ? "Five spades or 1NT?" : step.title } };
   });
 }

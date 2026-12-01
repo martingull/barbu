@@ -41,8 +41,8 @@ const courses: CourseContent[] = [
       body: "An opening bid describes strength and shape, not a promise to win that many tricks alone. Barbu Natural uses five-card majors and a 15-17 1NT opening, not Acol. Check your club's partnership agreements before applying these ranges.",
       points: [
         { marker: "Count", text: "Ace = 4, king = 3, queen = 2, jack = 1 high-card points." },
-        { marker: "Shape", text: "Open 1NT with 15-17 points and a balanced hand." },
-        { marker: "Suit", text: "With opening strength, prefer a five-card major. Weak hands can pass." }
+        { marker: "Shape", text: "Open 1NT with 15-17 points and a balanced hand, even with a five-card major. A 5-3-3-2 hand is balanced." },
+        { marker: "Suit", text: "On an ordinary opening hand outside the 1NT range, show a five-card major. Weak hands can pass." }
       ]
     },
     example: {
@@ -66,7 +66,7 @@ const courses: CourseContent[] = [
       body: "The opening bid starts a conversation through legal calls. It does not reveal your cards or guarantee the final contract.",
       points: [
         { marker: "Points", text: "Count your honors before choosing an opening." },
-        { marker: "Shape", text: "Distinguish a balanced hand from a long-suit hand." },
+        { marker: "Agreement", text: "Here 1NT takes priority when both bids fit. Some partnerships agree to show the major first." },
         { marker: "Pass", text: "Passing a weak hand is a useful, legal call." }
       ]
     }

@@ -602,7 +602,7 @@ export const referenceCatalog: GameReference[] = [
         id: "bidding-agreements",
         title: "Earlier Saved Boards: Barbu Natural",
         body:
-          "Open a five-card major with 13+ high-card points; otherwise choose the better minor, preferring clubs with three cards in each minor. Balanced hands open 1NT with 15-17 or 2NT with 20-21. Strong 2 clubs shows 22+ and asks for 2 diamonds waiting. A subsequent 2NT rebid shows 22-24 and may be passed; a suit rebid keeps the partnership moving toward game. Weak two openings in diamonds, hearts, or spades show 5-11 points and six cards.",
+          "Balanced hands open 1NT with 15-17 or 2NT with 20-21, even with a five-card major. For an ordinary suit opening with 13+ high-card points, show a five-card major or choose the better minor, preferring clubs with three cards in each minor. Strong 2 clubs shows 22+ and asks for 2 diamonds waiting. A subsequent 2NT rebid shows 22-24 and may be passed; a suit rebid keeps the partnership moving toward game. Weak two openings in diamonds, hearts, or spades show 5-11 points and six cards.",
         facts: [
           { label: "Over 1NT", value: "2NT invites with 8-9; 3NT shows 10+. Two of a major is a natural sign-off, not a transfer." },
           { label: "Major raises", value: "Three-card support: raise to two with 6-9, three with 10-12, or game with 13+." },
@@ -615,7 +615,7 @@ export const referenceCatalog: GameReference[] = [
         id: "american-agreements",
         title: "Standard American Foundation Agreements",
         body:
-          "SAYC-based beginner agreements, not full SAYC or 2/1 Game Forcing. Open five-card majors or the better minor with opening strength; balanced notrump openings are 15-17 at 1NT, 20-21 at 2NT and 25-27 at 3NT. Stayman and Jacoby major-suit transfers are used after 1NT and 2NT, including the balanced 2NT rebid after strong 2 clubs. All four seats use the same profile. Check your club's system card before playing with a real partner.",
+          "SAYC-based beginner agreements, not full SAYC or 2/1 Game Forcing. Here a balanced hand in range opens 1NT (15-17), 2NT (20-21) or 3NT (25-27) even with a five-card major. For an ordinary suit opening, show a five-card major or the better minor. Stayman and Jacoby major-suit transfers are used after 1NT and 2NT, including the balanced 2NT rebid after strong 2 clubs. All four seats use the same profile. Check your club's system card: your partnership may agree to show the major first.",
         facts: [
           { label: "Stayman", value: "2♣ over 1NT asks for a four-card major, here with 8+ HCP. Reply 2♦ without a major, 2♥ with hearts (possibly spades too), otherwise 2♠." },
           { label: "Transfers", value: "2♦ asks for hearts; 2♥ asks for spades. Shows five cards, not strength. After acceptance, pass weak hands, invite with 8-9, choose game with 10+. With exactly five trumps use notrump to describe strength; opener judges the fit." },
