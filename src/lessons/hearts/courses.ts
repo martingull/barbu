@@ -11,11 +11,11 @@ export const heartsCourses: CourseContent[] = [
     concept: {
       heading: "Take as few penalty points as possible.",
       body:
-        "Hearts is a trick-avoidance game in the Black Lady style. Each heart is one penalty point, the queen of spades is thirteen, and the low score wins.",
+        "Four players play for themselves, with 13 cards each. Each heart you capture is one penalty point; the queen of spades is thirteen. When anyone reaches 100 points, the lowest score wins.",
       points: [
         { marker: "1", text: "A trick is one card from each player. Play the same suit as the first card if you have it." },
-        { marker: "2", text: "The highest card of that suit wins all four cards. Ace is highest, then king, queen, jack, 10 down to 2." },
-        { marker: "3", text: "The winner takes the points: 1 for each heart and 13 for the queen of spades. Lowest score wins." }
+        { marker: "2", text: "The highest card of that suit wins all four cards and leads next. Ace is highest, then king, queen, jack, 10 down to 2." },
+        { marker: "3", text: "Only the winner takes the penalty points in the trick. Taking a trick with no heart or queen of spades costs nothing." }
       ]
     },
     example: {

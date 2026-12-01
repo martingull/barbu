@@ -29,13 +29,13 @@ export const cardCountingExercises: { eyebrow: string; title: string; summary: s
   {
     eyebrow: "Black Lady",
     title: "Heart memory hand",
-    summary: "Play a full Black Lady hand and answer heart-memory checks as the hand develops.",
+    summary: "Play Hearts and remember which hearts have appeared. Avoid taking hearts (1 point each) and the queen of spades (13).",
     action: "heart-memory"
   },
   {
     eyebrow: "Three amigos",
     title: "Three amigos memory",
-    summary: "Play a real Whist hand while remembering kings, queens, and jacks that have left the table.",
+    summary: "Win tricks with Barbu as your partner. Remember the kings, queens and jacks that have already been played.",
     action: "high-card-memory"
   },
   {
@@ -47,7 +47,7 @@ export const cardCountingExercises: { eyebrow: string; title: string; summary: s
   {
     eyebrow: "Whist mechanics",
     title: "Whist memory hand",
-    summary: "Play a Whist hand while tracking trumps, boss cards, and suit voids.",
+    summary: "Win tricks with Barbu. Remember which trumps have appeared, the highest card still unplayed in a suit, and who has run out of a suit.",
     action: "whist-memory"
   }
 ];

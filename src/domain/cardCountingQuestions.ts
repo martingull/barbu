@@ -132,7 +132,7 @@ export function buildWhistMemoryQuestion(tricks: TableCard[][], trumpSuit: Suit,
 
     return {
       kind: "boss_card",
-      prompt: `Is this now the boss card in ${suitNames[boss.suit]}?`,
+      prompt: `Is this the highest ${suitNames[boss.suit].toLowerCase()} card that has not been played yet?`,
       answer: targetCard.id === boss.id,
       targetCard
     };

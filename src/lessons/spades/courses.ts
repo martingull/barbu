@@ -11,11 +11,11 @@ export const spadesCourses: CourseContent[] = [
     concept: {
       heading: "Spades is partnership trick-taking with a promised target.",
       body:
-        "You and Barbu bid as partners, Left and Right bid as partners, and each side tries to win at least the number of books it promised. Every trick is one book.",
+        "You and Barbu sit opposite each other, against Left and Right. Everyone gets 13 cards. Before playing, each player bids how many tricks they expect to win. Add the partners' bids to get their target. The two sides' bids do not have to add up to 13.",
       points: [
-        { marker: "1", text: "Read the table as You + Barbu against Left + Right." },
-        { marker: "2", text: "Count books against the partnership bid, not just your own cards." },
-        { marker: "3", text: "Nil is a separate promise: the nil bidder must win zero tricks." }
+        { marker: "Trick", text: "One card from each player makes a trick, also called a book. Follow the suit of the first card when you can." },
+        { marker: "Winner", text: "Ace is high. Spades are always trump: the highest spade wins. With no spades played, the highest card of the first suit wins. The winner plays first next." },
+        { marker: "Target", text: "Both partners can win tricks toward the same bid. Nil is different: the player who bids zero must not win any tricks." }
       ]
     },
     example: {
@@ -24,8 +24,8 @@ export const spadesCourses: CourseContent[] = [
         "Left led clubs and Barbu's king is highest. No spade was played. Barbu takes one book for your partnership and leads next. If your side bid five and this is its first bid book, four more are needed.",
       sequence: [
         { label: "Sides", text: "You and Barbu share one score." },
-        { label: "Bid", text: "Five books means your side needs at least five tricks." },
-        { label: "Plan", text: "Win needed tricks, then stop feeding extras when you can." }
+        { label: "Bid", text: "If you bid two and Barbu bids three, your side needs at least five tricks." },
+        { label: "Next", text: "Barbu won, so Barbu leads the next trick." }
       ],
       ariaLabel: "Spades object example table",
       tableCards: [
@@ -177,11 +177,11 @@ export const spadesCourses: CourseContent[] = [
     concept: {
       heading: "Bid from likely winners, then check whether nil is realistic.",
       body:
-        "A simple card-club estimate starts with high cards and spade length: aces, protected kings, high spades, and long spade control. Nil needs the opposite: few forced winners and enough low cards to duck.",
+        "Estimate from your own cards, then check whether nil (zero tricks) looks realistic. These counts are a starting point, not guaranteed winners.",
       points: [
-        { marker: "A", text: "Count most aces as likely books." },
-        { marker: "K", text: "Count protected kings more than lonely kings." },
-        { marker: "S", text: "Add strength for high spades and long spade suits." }
+        { marker: "A", text: "Count one for each ace outside spades." },
+        { marker: "K", text: "Count one for each king outside spades if you also hold another card in that suit. The small card can be played first if the ace is led." },
+        { marker: "S", text: "Count one each for A♠, K♠ and Q♠. Add one for each spade beyond your first three." }
       ]
     },
     example: {

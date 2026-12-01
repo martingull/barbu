@@ -6,7 +6,7 @@ import { defaultGinSettings, ginRulesFor, type GinSettings } from "../../domain/
 export function ginCoursesFor(settings: GinSettings = defaultGinSettings): CourseContent[] {
   const rules = ginRulesFor(settings);
   const content = {
-    melds: { heading: "Match cards, not tricks.", body: "Build sets of equal ranks and runs within a suit. Cards outside those combinations are deadwood.",
+    melds: { heading: "Build combinations in your hand.", body: "You and Barbu get ten cards each. Take turns drawing one card and discarding one. A complete set or run is a meld; unmatched cards are deadwood. Aim for low deadwood so you can end the hand.",
       points: ["A set contains three or four cards of the same rank.", "A run has three or more consecutive cards of one suit. Aces are low.", "Each card belongs to one meld. Aces count 1; pictures count 10."],
       example: "The club sequence is a run. Keep it together when choosing your discard.", cards: "3C 4C 5C", review: "Keep complete melds and reduce the value of unmatched cards." },
     deadwood: { heading: "Only unmatched cards count.", body: "First set aside complete sets and runs. Add the values of the cards left over: that total is your deadwood.",

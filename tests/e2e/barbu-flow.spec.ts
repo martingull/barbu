@@ -3179,7 +3179,7 @@ test("finishing a lesson advances course progress", async ({ page }, testInfo) =
   await page.getByRole("button", { name: /^1 Meet the contract/ }).click();
 
   await expect(page.getByRole("heading", { name: "Meet the contract" })).toBeVisible();
-  await expect(page.getByText("hearts are cargo you do not want to collect")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Each Barbu deal has its own goal." })).toBeVisible();
   await page.getByRole("button", { name: "See example" }).click();
 
   await expect(page.getByRole("heading", { name: /Barbu leads clubs/ })).toBeVisible();
@@ -3187,6 +3187,7 @@ test("finishing a lesson advances course progress", async ({ page }, testInfo) =
   await expect(page.getByLabel("No Hearts trick sequence")).toContainText("Right has no club");
   await expect(page.getByLabel("No Hearts trick sequence")).toContainText("You still have clubs");
   await expect(page.getByLabel("No Hearts example table")).toBeVisible();
+  await expect(page.getByLabel("No Hearts example table").getByRole("img")).toHaveCount(2);
   await page.screenshot({ path: testInfo.outputPath("no-hearts-example.png"), fullPage: true });
   await page.getByRole("button", { name: "Try cards" }).click();
 

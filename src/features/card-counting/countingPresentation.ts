@@ -32,7 +32,7 @@ export function memoryQuestionHeading(
     return "Who is void?";
   }
   if (question.kind === "boss_card") {
-    return "Is this the boss card?";
+    return "Find the highest unplayed card";
   }
 
   return "Did this trump appear?";
@@ -73,8 +73,8 @@ export function memoryAnswerText(
   }
   if (question.kind === "boss_card") {
     return question.answer
-      ? `Yes. ${formatCardLabel(question.targetCard)} is the boss card.`
-      : `No. ${formatCardLabel(question.targetCard)} is not the boss card.`;
+      ? `Yes. ${formatCardLabel(question.targetCard)} is the highest unplayed card in that suit.`
+      : `No. ${formatCardLabel(question.targetCard)} is not the highest unplayed card in that suit.`;
   }
 
   return question.answer

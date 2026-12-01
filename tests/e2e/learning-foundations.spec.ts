@@ -4,9 +4,39 @@ import { legacyBridgePreference } from "../fixtures/legacyBridgePreference";
 test.beforeEach(async ({ page }) => legacyBridgePreference(page));
 
 async function openLearn(page: Page, game: string) {
-  await page.goto("/");
+  await page.goto(game === "Canasta" ? "/?preview=canasta" : "/");
   await page.getByRole("button", { name: `Open ${game}`, exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
+}
+
+for (const [game, setup, rule] of [
+  ["Hearts", "Four players play for themselves", "wins all four cards and leads next"],
+  ["Spades", "The two sides' bids do not have to add up to 13", "One card from each player makes a trick, also called a book"],
+  ["Whist", "thirteen cards each, no bidding", "If you don't, you may play a trump or discard"],
+  ["Bridge", "This is the auction", "One card from each player makes a trick"],
+  ["Barbu", "a contract tells you what earns or costs points", "except the ace of hearts, which costs 6"],
+  ["Gin Rummy", "Take turns drawing one card and discarding one", "unmatched cards are deadwood"],
+  ["Canasta", "You and North share a score", "discard one card to end your turn"]
+]) {
+  test(`${game} offers a self-contained first lesson`, async ({ page }) => {
+    await openLearn(page, game);
+    await expect(page.getByRole("progressbar", { name: "Lessons completed" })).toHaveAttribute("aria-valuenow", "0");
+    if (game === "Hearts") {
+      await page.getByRole("button", { name: "Start lesson", exact: true }).click();
+      await expect(page.getByLabel("Turn guidance")).toContainText("A trick is one card from each player");
+      await page.getByRole("button", { name: "Table", exact: true }).first().click();
+      await page.getByRole("button", { name: "Read lesson: Object of Hearts", exact: true }).click();
+    } else {
+      await page.getByRole("button", { name: "Start lesson", exact: true }).click();
+    }
+    const concept = page.locator(".learning-copy-surface");
+    await expect(concept).toContainText(setup);
+    await expect(concept).toContainText(rule);
+    await page.getByRole("button", { name: "See example", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Try cards", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Try cards", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeDisabled();
+  });
 }
 async function checkLayout(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

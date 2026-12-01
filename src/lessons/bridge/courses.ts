@@ -12,16 +12,16 @@ const courses: CourseContent[] = [
     contract: "Bridge", title: "Read the contract",
     concept: {
       heading: "A target for two partners.",
-      body: "Four players form two partnerships: North-South and East-West. The auction sets a contract for one partnership: a trick target and a trump suit, or no trump.",
+      body: "You sit South, opposite your partner North. You each get 13 cards, as do East and West. Before playing, the players take turns bidding or passing. This is the auction. The winning bid sets a contract: a trick target and a trump suit, or no trump.",
       points: [
-        { marker: "Target", text: "Add six to the contract level. 1H needs seven tricks; 4S needs ten." },
-        { marker: "Trump", text: "A trump beats a card in another suit, but you must still follow the led suit when you can." },
-        { marker: "NT", text: "In no trump, the highest card of the led suit wins." }
+        { marker: "Trick", text: "One card from each player makes a trick. Follow the suit of the first card if you have it. The winner leads next." },
+        { marker: "Trump", text: "The highest trump played wins. Without a trump, the highest card of the suit played first wins. Ace is high." },
+        { marker: "Target", text: "Add six to the contract level. 1♥ needs seven tricks; 4♠ needs ten. NT means there is no trump suit." }
       ]
     },
     example: {
       heading: "4S means ten tricks with spades as trump.",
-      body: "The target belongs to declarer and dummy together, not ten tricks from one hand. The defenders try to stop them reaching it.",
+      body: "Declarer is the player trying to make the contract. Dummy is declarer's partner. Their tricks count together; the other two players defend.",
       ariaLabel: "Bridge contract example", pendingBySeat: {},
       tableCards: [{ seat: "You", card: { id: "AS", rank: "A", suit: "S", label: "AS" } }],
       sequence: [

@@ -13,9 +13,9 @@ export const whistCourses: CourseContent[] = [
       body:
         "You and Barbu sit opposite each other, against Left and Right. One card from each player makes a trick. The winner takes all four cards for their partnership and leads next. This is classic Whist: thirteen cards each, no bidding, and trump set by the dealer's last card.",
       points: [
-        { marker: "1", text: "Read the table as two sides: You + Barbu against Left + Right." },
-        { marker: "2", text: "Follow suit first. The highest trump wins; otherwise the highest card of the led suit wins." },
-        { marker: "3", text: "The player left of the dealer opens. After that, the trick winner leads next, not the next seat clockwise." }
+        { marker: "Lead", text: "The player left of the dealer plays first. Follow the suit of the first card if you have it. If you don't, you may play a trump or discard another suit." },
+        { marker: "Trump", text: "Trump is the suit that beats other suits. The highest trump played wins; if none is played, the highest card of the led suit wins. Ace is high." },
+        { marker: "Score", text: "Partners count their tricks together. Six tricks earn no points; each trick above six earns one point." }
       ]
     },
     example: {
@@ -56,7 +56,7 @@ export const whistCourses: CourseContent[] = [
     concept: {
       heading: "The led suit controls the trick until trump appears.",
       body:
-        "Whist begins like most trick-taking games: if you have the led suit, you must follow it. You can only trump or discard after you are void in that suit.",
+        "If you have a card of the first suit played, you must play one of that suit. If you have none, you are void in that suit and may play a trump or discard another suit.",
       points: [
         { marker: "1", text: "Identify the first card led." },
         { marker: "2", text: "Check whether your hand contains that suit." },

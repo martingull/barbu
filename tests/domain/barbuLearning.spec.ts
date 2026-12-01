@@ -8,12 +8,21 @@ import { isLegalDominoPlacement } from "../../src/domain/dominoRules";
 import { barbuTrickPoints, isBarbuTrickContract } from "../../src/domain/barbuRules";
 import { barbuGuidedResult } from "../../src/lessons/barbu/guidedFeedback";
 import { barbuLearningSteps } from "../../src/lessons/barbu/learning";
+import { barbuCourses } from "../../src/lessons/barbu/courses";
 import { drillDecision } from "../../src/lessons/drillDecision";
 import { createLearningSession, checkLearningAnswer, advanceLearningSession } from "../../src/domain/learningSession";
 import { createBarbuLearningHand, transitionBarbuLearningHand, barbuLearningPosition, dominoLearningPosition, barbuLearningRecap } from "../../src/domain/barbuLearning";
 import { barbuGuidance, barbuGuidedReview, dominoGuidance } from "../../src/features/barbu/barbuGuidance";
 import { createGuidedHandFeature } from "../../src/features/guidedHandFeature";
 import { get } from "svelte/store";
+
+test("Barbu worked tricks only display cards already played when it is your turn", () => {
+  for (const course of barbuCourses.filter(course => course.contract !== "Domino")) {
+    const seats = course.example.tableCards.map(play => play.seat);
+    expect(seats, course.title).toEqual(seats[0] === "Tutor" ? ["Tutor", "Right"] : ["Left", "Tutor", "Right"]);
+    expect(course.example.pendingBySeat.You).toBeTruthy();
+  }
+});
 
 test("all seven Barbu topics have three valid positions with fading guidance", () => {
   expect(guidedLessons).toHaveLength(7);

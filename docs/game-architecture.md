@@ -21,6 +21,12 @@ previous Hearts, Whist or other course. Keep first explanations brief and follow
 them with card decisions. A complete rules reference does not replace missing
 foundations in the interactive path.
 
+Check the first concept, worked position and first decision with no saved game
+or lesson credit. Define a trick, lead, trump, meld or other prerequisite before
+asking for a decision that depends on it. Keep turn order and visible cards
+consistent between the example and the exercises. Name the player's role and
+objective in that game, even when a shared engine handles the same moves.
+
 ## Implementation Pattern
 
 ### Source Map

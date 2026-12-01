@@ -9,19 +9,19 @@ export const barbuCourses: CourseContent[] = [
     contract: "No Hearts",
     title: "Meet the contract",
     concept: {
-      heading: "In No Hearts, hearts are cargo you do not want to collect.",
+      heading: "Each Barbu deal has its own goal.",
       body:
-        "A heart only hurts the player who wins the trick containing it. Your first job is to follow suit legally while steering heart tricks toward someone else.",
+        "Four players play for themselves. Before each deal, a contract tells you what earns or costs points. Start with No Hearts: avoid winning tricks that contain hearts.",
       points: [
-        { marker: "1", text: "Follow the led suit when you can." },
-        { marker: "2", text: "Do not panic when someone else throws a heart." },
-        { marker: "3", text: "Ask who is winning before choosing your card." }
+        { marker: "Trick", text: "Each player plays one card in turn. The first card sets the suit. If you hold that suit, you must follow it." },
+        { marker: "Winner", text: "In No Hearts there is no trump. The highest card of the first suit wins all four cards and leads next. Ace is high." },
+        { marker: "Penalty", text: "A captured heart costs 2 points, except the ace of hearts, which costs 6. The winner takes the penalty, not the person who played the heart." }
       ]
     },
     example: {
       heading: "Barbu leads clubs. Right discards a heart into that trick.",
       body:
-        "The first card in a trick sets the suit everyone must follow when they can. Right did not open hearts here; Right failed to follow clubs and threw a heart away.",
+        "Right had no clubs, so discarding a heart was legal. The heart cannot win a club trick, but whoever wins takes its penalty.",
       sequence: [
         { label: "Lead", text: "Barbu plays 9C, so clubs are the led suit." },
         { label: "Then", text: "Right has no club and discards 4H." },
@@ -30,10 +30,9 @@ export const barbuCourses: CourseContent[] = [
       ariaLabel: "No Hearts example table",
       tableCards: [
         { seat: "Tutor", card: { id: "9C", rank: "9", suit: "C", label: "9C" } },
-        { seat: "Right", card: { id: "4H", rank: "4", suit: "H", label: "4H" } },
-        { seat: "Left", card: { id: "AC", rank: "A", suit: "C", label: "AC" } }
+        { seat: "Right", card: { id: "4H", rank: "4", suit: "H", label: "4H" } }
       ],
-      pendingBySeat: { You: "follow clubs" }
+      pendingBySeat: { You: "follow clubs", Left: "plays after you" }
     },
     review: {
       heading: "No Hearts starts with one habit: locate the trick winner before worrying about the heart.",
@@ -75,10 +74,9 @@ export const barbuCourses: CourseContent[] = [
       ariaLabel: "No Queens example table",
       tableCards: [
         { seat: "Tutor", card: { id: "8D", rank: "8", suit: "D", label: "8D" } },
-        { seat: "Right", card: { id: "QD", rank: "Q", suit: "D", label: "QD" } },
-        { seat: "Left", card: { id: "AD", rank: "A", suit: "D", label: "AD" } }
+        { seat: "Right", card: { id: "QD", rank: "Q", suit: "D", label: "QD" } }
       ],
-      pendingBySeat: { You: "follow diamonds" }
+      pendingBySeat: { You: "follow diamonds", Left: "plays after you" }
     },
     review: {
       heading: "No Queens rewards patience: do not overtake a queen trick unless the rules force you.",
@@ -115,15 +113,14 @@ export const barbuCourses: CourseContent[] = [
       sequence: [
         { label: "Lead", text: "Barbu plays 10H, so hearts are the led suit." },
         { label: "Then", text: "Right follows with KH, the contract card." },
-        { label: "Your turn", text: "You can follow low and leave KH with Right." }
+        { label: "Your turn", text: "Follow low to avoid overtaking Right. Left still has a turn." }
       ],
       ariaLabel: "King of Hearts example table",
       tableCards: [
         { seat: "Tutor", card: { id: "10H", rank: "10", suit: "H", label: "10H" } },
-        { seat: "Right", card: { id: "KH", rank: "K", suit: "H", label: "KH" } },
-        { seat: "Left", card: { id: "QH", rank: "Q", suit: "H", label: "QH" } }
+        { seat: "Right", card: { id: "KH", rank: "K", suit: "H", label: "KH" } }
       ],
-      pendingBySeat: { You: "follow hearts" }
+      pendingBySeat: { You: "follow hearts", Left: "plays after you" }
     },
     review: {
       heading: "King of Hearts is about one dangerous capture, not every heart.",
@@ -210,10 +207,9 @@ export const barbuCourses: CourseContent[] = [
       ariaLabel: "No Tricks example table",
       tableCards: [
         { seat: "Tutor", card: { id: "9C", rank: "9", suit: "C", label: "9C" } },
-        { seat: "Right", card: { id: "KC", rank: "K", suit: "C", label: "KC" } },
-        { seat: "Left", card: { id: "5C", rank: "5", suit: "C", label: "5C" } }
+        { seat: "Right", card: { id: "KC", rank: "K", suit: "C", label: "KC" } }
       ],
-      pendingBySeat: { You: "duck" }
+      pendingBySeat: { You: "duck", Left: "plays after you" }
     },
     review: {
       heading: "No Tricks turns every win into a cost.",
@@ -246,7 +242,7 @@ export const barbuCourses: CourseContent[] = [
     example: {
       heading: "Barbu leads clubs. You have no clubs, but you have hearts.",
       body:
-        "Because clubs were led and you are void in clubs, you may play any card. A heart is trump, so it beats the club trick.",
+        "You have no clubs, so you may play any card. A heart is trump and takes the lead over the clubs. Left could still play a higher heart.",
       sequence: [
         { label: "Lead", text: "Barbu plays 9C, so clubs are the led suit." },
         { label: "Then", text: "Right follows with AC and is winning for now." },
@@ -255,10 +251,9 @@ export const barbuCourses: CourseContent[] = [
       ariaLabel: "Hearts Trumps example table",
       tableCards: [
         { seat: "Tutor", card: { id: "9C", rank: "9", suit: "C", label: "9C" } },
-        { seat: "Right", card: { id: "AC", rank: "A", suit: "C", label: "AC" } },
-        { seat: "Left", card: { id: "4D", rank: "4", suit: "D", label: "4D" } }
+        { seat: "Right", card: { id: "AC", rank: "A", suit: "C", label: "AC" } }
       ],
-      pendingBySeat: { You: "trump" }
+      pendingBySeat: { You: "trump", Left: "plays after you" }
     },
     review: {
       heading: "Hearts Trumps flips the usual Barbu habit.",
