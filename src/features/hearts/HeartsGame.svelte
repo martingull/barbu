@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { createGuidedLearningNavigation } from "../guidedHandFeature";
-  import { heartsGuidedLessonLink, type HeartsGuidedSuggestion } from "./heartsGuidance";
+  import { createGuidedLearningNavigation, guidedLessonRecommendation } from "../guidedHandFeature";
+  import type { HeartsGuidedSuggestion } from "./heartsGuidance";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
   import HeartsPassing from "./HeartsPassing.svelte";
@@ -27,7 +27,7 @@
     learningFixed = false; feature.openTable(tab);
   }));
   let practice = $state<HeartsGuidedSuggestion>();
-  let guidedPractice = $derived(practice ? heartsGuidedLessonLink(heartsDef.learnSteps, practice, openGuidedLesson) : undefined);
+  let guidedPractice = $derived(practice ? guidedLessonRecommendation(heartsDef.learnSteps, practice, openGuidedLesson) : undefined);
   function leaveGuided(destination: "learn" | "play", suggestion?: HeartsGuidedSuggestion) {
     if (suggestion) practice = suggestion;
     if (destination === "learn") guided.back();

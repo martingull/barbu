@@ -187,6 +187,46 @@ test("Whist opening lead shares stages, bounded reinforcement and selection-only
   await expect(page.getByLabel("Drill progress")).toContainText("0 / 3");
 });
 
+test("a missed last-seat win in Guided Whist opens one fresh trick without changing progress or saves", async ({ page }, info) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const saved = JSON.stringify(saveWhistSession(createWhistSession(8, "rubber"), "2026-11-19"));
+  await page.addInitScript(({ key, saved }) => {
+    localStorage.setItem(key, saved);
+    localStorage.setItem("barbu.practiceSeed.v1", "2");
+  }, { key: whistSaveKey, saved });
+  await learn(page);
+  await startGuidedHand(page);
+  const cards = ["7 S", "6 H", "Q H", "A H", "4 C", "6 C", "10 C", "J C", "A C", "3 D", "4 D", "9 D", "K D"];
+  const hand = page.getByLabel("Your Whist hand", { exact: true });
+  for (const [index, card] of cards.entries()) {
+    await hand.getByRole("button", { name: card, exact: true }).click();
+    await page.getByRole("button", { name: "Play card", exact: true }).click();
+    if (index < cards.length - 1) await page.getByRole("button", { name: "Next trick", exact: true }).click();
+  }
+  const link = page.getByRole("region", { name: "Suggested next lesson", exact: true });
+  await expect(link).toContainText("On trick 2, your 6♥ left Right winning. Q♥ would have won this trick for your side.");
+  await expect(page.getByRole("button", { name: "Replay", exact: true })).toBeVisible();
+  await link.getByRole("button", { name: "Try a fresh trick", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Win for your side", exact: true })).toBeVisible();
+  await expect(page.locator(".contract-status")).toContainText("Decision 1 of 1");
+  const table = page.getByLabel("Drill card table", { exact: true });
+  await expect(table.locator("img")).toHaveCount(3);
+  await page.getByLabel("Your drill hand", { exact: true }).getByRole("button", { name: "K H", exact: true }).click();
+  await page.getByRole("button", { name: "Check answer", exact: true }).click();
+  await expect(table.locator("img")).toHaveCount(4);
+  await expect(page.getByText("K♥ beats Right's Q♥. Your side wins the trick, and you lead next.", { exact: true })).toBeVisible();
+  const finish = page.getByRole("button", { name: "Finish topic", exact: true });
+  await expect(finish).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath("whist-fresh-trick.png") });
+  await finish.click();
+  await expect(page.getByRole("status")).toHaveText("Exercise complete.");
+  await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+  await expect(page.getByLabel("Whist course progress")).toContainText("0 / 8 complete");
+  expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
+  expect(await page.evaluate(key => localStorage.getItem(key), whistSaveKey)).toBe(saved);
+});
+
 test("Whist courses and mini-hand retain completion keys and finish at the shared guided-play entry", async ({ page }) => {
   test.setTimeout(60_000);
   await learn(page);

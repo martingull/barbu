@@ -116,3 +116,21 @@ export function whistLearningSteps(topic: WhistLearnPathAction): DrillStep[] {
       followUp: { ...present(companionStep(companions[topic][index], topic, index), topic), teaching: { stage: "reinforcement" } } };
   });
 }
+
+export const whistGuidedFollowUpAction = "guided-win-for-your-side";
+
+export function whistGuidedFollowUpStep(): DrillStep {
+  const step = companionStep(companions.follow[2], "follow", 2);
+  return {
+    ...step,
+    scenarioId: whistGuidedFollowUpAction,
+    title: "Win for your side",
+    trick: { ...step.trick, title: "Play last", beforeResult: `Clubs are trumps. ${step.trick.beforeResult}`,
+      playedExplanations: {
+        KH: "K♥ beats Right's Q♥. Your side wins the trick, and you lead next.",
+        "3H": "3♥ follows suit but stays below Right's Q♥. Right wins and leads next.",
+        "9D": "9♦ is not legal because hearts were led and you still have hearts."
+      }
+    }
+  };
+}

@@ -1,5 +1,6 @@
 import type { CompletedHandTrick, FullHandState, Suit } from "./types";
-import { trickWinner } from "./trickTakingRules";
+import { cardRank, trickWinner } from "./trickTakingRules";
+import { trickLearningSelection } from "./trickTakingLearning";
 import { partnershipTrickCounts } from "./trickTakingScore";
 import { whistOddTricksForSide } from "./whistScoring";
 
@@ -12,6 +13,17 @@ export function whistLearningPosition(hand: FullHandState): WhistLearningPositio
     ?? (suffix === "C" || suffix === "D" || suffix === "H" ? suffix : "S");
   return { playerHand: hand.playerHand, legalCardIds: hand.legalCardIds, currentTrick: hand.currentTrick,
     completedTricks: hand.completedTricks, whistDealer: hand.whistDealer, whistTurnedTrump: hand.whistTurnedTrump, trump };
+}
+
+export function whistMissedLastSeatWin(position: WhistLearningPosition, selectedId: string) {
+  if (position.currentTrick.length !== 3 || position.currentTrick.some(play => play.seat === "You")) return null;
+  const selected = trickLearningSelection(position, selectedId, position.trump);
+  if (!selected?.followedSuit || selected.winner.seat === "You" || selected.winner.seat === "Tutor") return null;
+  const alternative = position.playerHand.filter(card => card.suit === selected.card.suit && position.legalCardIds.includes(card.id))
+    .sort((a, b) => cardRank(a) - cardRank(b))
+    .find(card => trickLearningSelection(position, card.id, position.trump)?.winner.seat === "You");
+  if (!alternative) return null;
+  return { trickNumber: position.completedTricks.length + 1, played: selected.card, winner: selected.winner, alternative };
 }
 
 export function whistLearningScore(tricks: CompletedHandTrick[]) {

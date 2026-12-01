@@ -3,8 +3,8 @@
   import { createHeartsGuidedSession, transitionHeartsGuidedSession } from "../../domain/heartsGuidedSession";
   import HeartsPassing from "./HeartsPassing.svelte";
   import HeartsHandView from "./HeartsHandView.svelte";
-  import { createGuidedHandFeature } from "../guidedHandFeature";
-  import { heartsGuidedLessonLink, heartsGuidedRecommendation, type HeartsGuidedSuggestion } from "./heartsGuidance";
+  import { createGuidedHandFeature, guidedLessonRecommendation } from "../guidedHandFeature";
+  import { heartsGuidedRecommendation, type HeartsGuidedSuggestion } from "./heartsGuidance";
   import { heartsDef } from "../../games/hearts";
 
   let { seed, onBack, onIndependentPlay, onLesson }: {
@@ -19,7 +19,7 @@
   let example = $derived($feature.session.example);
   let suggestion = $derived(session.fullHand.status === "complete" ? heartsGuidedRecommendation(session.fullHand.completedTricks, example) : undefined);
   let practice = $derived(example ? suggestion : undefined);
-  let recommendation = $derived(suggestion ? heartsGuidedLessonLink(heartsDef.learnSteps, suggestion, onLesson) : undefined);
+  let recommendation = $derived(suggestion ? guidedLessonRecommendation(heartsDef.learnSteps, suggestion, onLesson) : undefined);
 </script>
 
 {#if session.phase === "passing"}

@@ -1,14 +1,15 @@
 import { test, expect } from "@playwright/test";
 import { get } from "svelte/store";
 import { createWhistSession, transitionWhistSession, whistSessionSettlement } from "../../src/domain/whistSession";
-import { whistLearningPosition, whistLearningScore, whistLearningRecap, whistLearningTrick } from "../../src/domain/whistLearning";
-import { whistGuidance, whistGuidedReview } from "../../src/features/whist/whistGuidance";
-import { whistLearningSteps } from "../../src/lessons/whist/learning";
+import { createWhistGuidedSession, transitionWhistGuidedSession } from "../../src/domain/whistGuidedSession";
+import { whistLearningPosition, whistLearningScore, whistLearningRecap, whistLearningTrick, whistMissedLastSeatWin, type WhistLearningPosition } from "../../src/domain/whistLearning";
+import { whistGuidance, whistGuidedRecommendation, whistGuidedReview } from "../../src/features/whist/whistGuidance";
+import { whistGuidedFollowUpAction, whistGuidedFollowUpStep, whistLearningSteps } from "../../src/lessons/whist/learning";
 import { drillDecision, drillTableCards } from "../../src/lessons/drillDecision";
 import { legalCards, trickWinner } from "../../src/domain/trickTakingRules";
 import { standardDeck } from "../../src/domain/deck";
 import type { Card, CompletedHandTrick, Suit } from "../../src/domain/types";
-import { createGuidedHandFeature } from "../../src/features/guidedHandFeature";
+import { createGuidedHandFeature, guidedLessonRecommendation } from "../../src/features/guidedHandFeature";
 import { whistCourses } from "../../src/lessons/whist/courses";
 import { whistDef } from "../../src/games/whist";
 import { drillDecisionReview } from "../../src/lessons/decisionReview";
@@ -110,25 +111,26 @@ test("guided Whist plays normal hands, reviews actual results and replays even a
   const trumps = new Set<Suit>();
   for (let seed = 0; seed < 32; seed++) {
     const initial = createWhistSession(seed);
-    const guided = createGuidedHandFeature(seed, { create: createWhistSession, transition: transitionWhistSession, replay: () => createWhistSession(seed) });
-    const other = createGuidedHandFeature(seed, { create: createWhistSession, transition: transitionWhistSession, replay: () => createWhistSession(seed) });
+    const guided = createGuidedHandFeature(seed, {
+      create: createWhistGuidedSession, transition: transitionWhistGuidedSession, replay: () => createWhistGuidedSession(seed)
+    });
     const trump = whistLearningPosition(initial.fullHand).trump;
     trumps.add(trump);
     expect(trump).toBe(initial.fullHand.whistTurnedTrump!.suit);
     for (let i = 0; i < 13; i++) {
-      const session = get(guided).session;
+      const session = get(guided).session.session;
       const event = { type: "play-card" as const, cardId: session.fullHand.legalCardIds[0] };
       guided.dispatch(event);
-      expect(get(guided).session).toEqual(transitionWhistSession(session, event));
-      const reviewed = get(guided).session;
+      expect(get(guided).session.session).toEqual(transitionWhistSession(session, event));
+      const reviewed = get(guided).session.session;
       const facts = whistLearningTrick(reviewed.fullHand.completedTricks.at(-1)!, trump)!;
       expect(facts.winner.seat).toBe(reviewed.fullHand.completedTricks.at(-1)!.winner);
       expect(whistGuidedReview(reviewed.fullHand.completedTricks, trump)?.winning).toContain("highest");
       guided.dispatch(event);
-      expect(get(guided).session).toEqual(reviewed);
+      expect(get(guided).session.session).toEqual(reviewed);
       guided.dispatch({ type: "next-trick" });
     }
-    const final = get(guided).session;
+    const { session: final, example } = get(guided).session;
     expect(final.fullHand.status).toBe("complete");
     expect(final.results).toEqual([]);
     const score = whistLearningScore(final.fullHand.completedTricks);
@@ -139,12 +141,54 @@ test("guided Whist plays normal hands, reviews actual results and replays even a
     expect(new Set(recap.map(moment => moment.number)).size).toBe(recap.length);
     expect(recap.some(moment => moment.kind === "first-point")).toBe(true);
     expect(recap.at(-1)!.number).toBe(13);
-    expect(get(other).session).toEqual(initial);
+    if (seed === 2) expect(example).toMatchObject({ trickNumber: 2, played: { id: "6H" }, alternative: { id: "QH" } });
+    if (seed === 8) expect(example).toBeNull();
     guided.replay();
-    expect(get(guided).session).toEqual(initial);
+    expect(get(guided).session).toEqual({ session: initial, example: null });
   }
   expect(trumps.size).toBe(4);
   expect(sawGameWin).toBe(true);
+});
+
+test("Whist suggests a fresh trick only for a legal last-seat winner against an opponent", () => {
+  const position: WhistLearningPosition = {
+    playerHand: ["3D", "QD", "AD", "9H"].map(card), legalCardIds: ["3D", "QD", "AD"], completedTricks: [],
+    currentTrick: [{ seat: "Left", card: card("7D") }, { seat: "Tutor", card: card("4D") }, { seat: "Right", card: card("JD") }],
+    trump: "H"
+  };
+  const example = whistMissedLastSeatWin(position, "3D");
+  expect(example).toMatchObject({ trickNumber: 1, played: { id: "3D" }, winner: { seat: "Right" }, alternative: { id: "QD" } });
+  for (const blocked of [
+    { ...position, currentTrick: position.currentTrick.slice(0, 2) },
+    { ...position, legalCardIds: ["3D"] },
+    { ...position, currentTrick: [position.currentTrick[0], { seat: "Tutor", card: card("KD") }, position.currentTrick[2]] },
+    { ...position, currentTrick: [position.currentTrick[0], position.currentTrick[1], { seat: "Right", card: card("5H") }] }
+  ] satisfies WhistLearningPosition[]) expect(whistMissedLastSeatWin(blocked, "3D")).toBeNull();
+  expect(whistMissedLastSeatWin(position, "QD")).toBeNull();
+  expect(whistMissedLastSeatWin(position, "9H")).toBeNull();
+  expect(whistGuidedRecommendation([], "H").followUp).toBeUndefined();
+  const opened: string[] = [];
+  const link = guidedLessonRecommendation(whistDef.learnSteps, whistGuidedRecommendation([], "H", example), action => opened.push(action))!;
+  expect(link.label).toBe("Try a fresh trick");
+  expect(link.summary).toContain("Q♦ would have won this trick for your side.");
+  link.onOpen();
+  expect(opened).toEqual([whistGuidedFollowUpAction]);
+  expect(whistDef.learnSteps.some(step => step.action === whistGuidedFollowUpAction)).toBe(false);
+});
+
+test("Whist's fresh trick is a single unhinted position graded against the actual winner and follow-suit rule", () => {
+  const step = whistGuidedFollowUpStep();
+  const { hand, tableBeforeChoice, tableAfterChoice, legalCardIds } = step.trick;
+  expect(step.teaching).toBeUndefined();
+  expect(step.followUp).toBeUndefined();
+  expect(tableBeforeChoice).toHaveLength(3);
+  expect(tableAfterChoice).toEqual([]);
+  expect(legalCards(hand, tableBeforeChoice[0].card.suit).map(card => card.id)).toEqual(legalCardIds);
+  for (const [id, outcome, winner] of [["KH", "good", "You"], ["3H", "risky", "Right"], ["9D", "illegal", "Right"]]) {
+    const choice = hand.find(card => card.id === id)!;
+    expect(drillDecision(step, choice).result.outcome).toBe(outcome);
+    expect(trickWinner(drillTableCards(step, choice), "C")?.seat).toBe(winner);
+  }
 });
 
 test("Whist coaching only sees public cards and distinguishes legality from partnership advice", () => {

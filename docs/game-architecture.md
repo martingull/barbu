@@ -639,6 +639,11 @@ Every trick is explained automatically in the reserved coaching region.
 `domain/whistLearning.ts` supplies actual winners, normal odd-trick points and up
 to three distinct recap tricks: trump, the first scoring trick, and the last trick.
 `GuidedTrickRecap` renders the cards and `GuidedHandActions` handles exits.
+Whist records the first last-seat follow-suit play that lost to an opponent
+despite a legal winning card. Its recap names the immediate alternative and
+uses the same **Try a fresh trick** link as Hearts to open one independent
+practice position. It does not treat a forced loss, an earlier-seat choice or
+an optional trump as a mistake, and the practice does not award course credit.
 Replay recreates the same deal even if that hand would win a normal game; this
 activity ends after thirteen tricks and neither settles a saved match nor awards
 lesson completion. Normal single-game/rubber Play and version-1 saves are unchanged.

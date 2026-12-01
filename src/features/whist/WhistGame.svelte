@@ -7,7 +7,7 @@
   import WhistGuidedHand from "./WhistGuidedHand.svelte";
   import WhistMiniHand from "./WhistMiniHand.svelte";
   import { whistDef, whistReturnMiniHand, type WhistLearnPathAction } from "../../games/whist";
-  import { whistLearningSteps, whistTakeaway } from "../../lessons/whist/learning";
+  import { whistGuidedFollowUpAction, whistGuidedFollowUpStep, whistLearningSteps, whistTakeaway } from "../../lessons/whist/learning";
   import { whistReviewAdapter } from "../../lessons/whist/review";
   import { whistMiniHandTakeaway } from "../../lessons/whist/miniHand";
   import { savedWhistRunSummary } from "../../persistence/whistSave";
@@ -37,9 +37,12 @@
     reviewAdapter={whistReviewAdapter}
     onTab={feature.openTable} onSurfaceChange={fixed => { learningFixed = fixed; }}
     onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
-    loadExercise={action => action === whistReturnMiniHand.action ? { seed: 0 } : whistLearningSteps(action as WhistLearnPathAction)}
-    exerciseTitle={action => `Whist practice: ${names[action as WhistLearnPathAction]}`} drillTitle={() => "Whist lesson"} drillEyebrow="Whist"
-    resultMessage={(_clean, action) => action === whistReturnMiniHand.action ? whistMiniHandTakeaway : whistTakeaway(action)}>
+    loadExercise={action => action === whistReturnMiniHand.action ? { seed: 0 }
+      : action === whistGuidedFollowUpAction ? [whistGuidedFollowUpStep()] : whistLearningSteps(action as WhistLearnPathAction)}
+    exerciseTitle={action => action === whistGuidedFollowUpAction ? "From your guided hand" : `Whist practice: ${names[action as WhistLearnPathAction]}`}
+    drillTitle={step => step.scenarioId === whistGuidedFollowUpAction ? step.title : "Whist lesson"} drillEyebrow="Whist"
+    resultMessage={(_clean, action) => action === whistReturnMiniHand.action ? whistMiniHandTakeaway
+      : action === whistGuidedFollowUpAction ? "When you play last, check whether a legal card can win the trick for your partnership." : whistTakeaway(action)}>
     {#snippet customExercise(context)}<WhistMiniHand {context} />{/snippet}
     {#snippet play()}
       <PlayTabPanel table={whistDef.table} {...whistDef.playTabConfig}

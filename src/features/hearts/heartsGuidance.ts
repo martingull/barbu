@@ -4,8 +4,6 @@ import { scoreSeatLabel } from "../../presentation/scorePresentation";
 import { heartsHaveBeenBroken, heartsPoints } from "../../domain/heartsRules";
 import { heartsLearningPass, heartsLearningSelection, heartsLearningTrick, heartsLearningRecommendation, type heartsAvoidanceExample, type HeartsLearningPosition } from "../../domain/heartsLearning";
 import type { HeartsGuidedFollowUpAction } from "../../domain/heartsPractice";
-import type { LearnPathStep } from "../../games/tableFactory";
-import { guidedLessonRecommendation } from "../guidedHandFeature";
 import type { GuidedLessonSuggestion } from "../../presentation/guidedLearning";
 
 const suits = { C: "clubs", D: "diamonds", H: "hearts", S: "spades" };
@@ -88,11 +86,6 @@ export function heartsGuidedRecommendation(tricks: readonly CompletedHandTrick[]
     avoid: "You collected heart points in this hand. Try comparing a winning card with a lower legal card, when one is available."
   };
   return { action, summary: summaries[action] };
-}
-
-export function heartsGuidedLessonLink(steps: readonly LearnPathStep[], suggestion: HeartsGuidedSuggestion, onLesson: (action: string) => void) {
-  const link = guidedLessonRecommendation(steps, suggestion, action => onLesson(suggestion.followUp ?? action));
-  return link && suggestion.followUp ? { ...link, label: "Try a fresh trick" } : link;
 }
 
 export function heartsGuidedReview(trick: CompletedHandTrick, final = false) {

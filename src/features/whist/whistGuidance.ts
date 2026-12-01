@@ -1,9 +1,11 @@
 import { trickWinner } from "../../domain/trickTakingRules";
-import { whistLearningScore, whistLearningTrick, whistLearningRecommendation, type WhistLearningPosition } from "../../domain/whistLearning";
+import { whistLearningScore, whistLearningTrick, whistLearningRecommendation, type WhistLearningPosition, type whistMissedLastSeatWin } from "../../domain/whistLearning";
 import { trickLearningSelection } from "../../domain/trickTakingLearning";
 import type { CompletedHandTrick, Suit } from "../../domain/types";
 import { formatCardLabel } from "../../presentation/cardDisplay";
 import { scoreSeatLabel } from "../../presentation/scorePresentation";
+import type { GuidedLessonSuggestion } from "../../presentation/guidedLearning";
+import { whistGuidedFollowUpAction } from "../../lessons/whist/learning";
 
 const suitName = (suit: Suit) => ({ C: "clubs", D: "diamonds", H: "hearts", S: "spades" })[suit];
 const pointsLabel = (points: number) => `${points} ${points === 1 ? "point" : "points"}`;
@@ -63,7 +65,12 @@ export function whistGuidedReview(tricks: CompletedHandTrick[], trump: Suit) {
   };
 }
 
-export function whistGuidedRecommendation(tricks: CompletedHandTrick[], trump: Suit) {
+export function whistGuidedRecommendation(tricks: CompletedHandTrick[], trump: Suit, example?: ReturnType<typeof whistMissedLastSeatWin>): GuidedLessonSuggestion {
+  if (example) return {
+    action: "follow",
+    followUp: whistGuidedFollowUpAction,
+    summary: `On trick ${example.trickNumber}, your ${formatCardLabel(example.played)} left ${scoreSeatLabel(example.winner.seat)} winning. ${formatCardLabel(example.alternative)} would have won this trick for your side.`
+  };
   const action = whistLearningRecommendation(tricks, trump);
   const summary = action === "follow" ? "You overtook a card Barbu was winning with. Explore following suit while supporting partner; overtaking can be useful, so it is not automatically an error."
     : action === "trump" ? "Trump decided a trick in this hand. Compare following suit, trumping and discarding in a short exercise."

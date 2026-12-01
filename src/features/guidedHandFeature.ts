@@ -19,8 +19,8 @@ export function createGuidedLearningNavigation(nextSeed: () => number, onTable: 
 export function guidedLessonRecommendation(steps: readonly LearnPathStep[], suggestion: GuidedLessonSuggestion,
   onLesson?: (action: string) => void): GuidedHandRecommendation | undefined {
   const step = steps.find(step => (step.exerciseAction ?? step.action) === suggestion.action || step.lessonId === suggestion.action);
-  return step && onLesson ? { label: `Practise ${step.title}`, summary: suggestion.summary,
-    onOpen: () => onLesson(suggestion.action) } : undefined;
+  return step && onLesson ? { label: suggestion.followUp ? "Try a fresh trick" : `Practise ${step.title}`, summary: suggestion.summary,
+    onOpen: () => onLesson(suggestion.followUp ?? suggestion.action) } : undefined;
 }
 
 // Guided hands deliberately have no persistence or course-completion callbacks.
