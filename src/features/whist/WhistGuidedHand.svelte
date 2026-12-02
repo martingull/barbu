@@ -5,6 +5,7 @@
   import WhistHandView from "./WhistHandView.svelte";
   import { whistDef } from "../../games/whist";
   import { whistLearningPosition } from "../../domain/whistLearning";
+  import { whistCompletedDecisions } from "../../domain/whistDecisionReview";
   import { whistGuidedRecommendation } from "./whistGuidance";
   let { seed, onBack, onIndependentPlay, onLesson }: {
     seed: number; onBack: () => void; onIndependentPlay: () => void; onLesson: (action: string) => void;
@@ -15,11 +16,12 @@
       transition: transitionWhistGuidedSession, replay: () => createWhistGuidedSession(openingSeed) });
   });
   let { session, example } = $derived($feature.session);
+  let decisions = $derived(whistCompletedDecisions(session));
   let recommendation = $derived(guidedLessonRecommendation(whistDef.learnSteps,
-    whistGuidedRecommendation(session.fullHand.completedTricks, whistLearningPosition(session.fullHand).trump, example), onLesson));
+    whistGuidedRecommendation(session.fullHand.completedTricks, whistLearningPosition(session.fullHand).trump, example, decisions), onLesson));
 </script>
 
 <WhistHandView {session} selectedCardId={$feature.selectedCardId} error={$feature.error}
-  guided {onBack} {recommendation} onSelect={feature.select}
+  guided {onBack} {recommendation} {decisions} onSelect={feature.select}
   onPlay={() => feature.dispatch({ type: "play-card", cardId: $feature.selectedCardId })}
   onNextTrick={() => feature.dispatch({ type: "next-trick" })} onNextHand={onIndependentPlay} onReplay={feature.replay} />

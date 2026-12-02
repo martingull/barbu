@@ -173,7 +173,7 @@ test("Spades review rejects unavailable topics and invalid positions before rend
   expect(() => spadesChoiceReviewStep("nil", 0)).toThrow();
 });
 
-test("Whist review covers all seven topics with independent companions and the existing graders", () => {
+test("Whist review covers every authored topic with independent companions and the existing graders", () => {
   const topics = whistDef.learnSteps.filter(step => step.kind !== "mini-hand");
   expect(Object.keys(whistReviewAdapter.positions).sort()).toEqual(topics.map(step => step.action).sort());
   for (const entry of topics) {
@@ -225,5 +225,5 @@ test("Whist review rejects unknown topics and invalid companion positions before
   for (const action of ["unknown", "constructor", "__proto__", "return-the-suit"])
     expect(() => whistReviewAdapter.load({ ...decision, action }, 0)).toThrow();
   for (const action of Object.keys(whistReviewAdapter.positions))
-    for (const position of [-1, 3, 1.5, NaN]) expect(() => whistReviewAdapter.load({ ...decision, action, position }, 0)).toThrow();
+    for (const position of [-1, whistReviewAdapter.positions[action], 1.5, NaN]) expect(() => whistReviewAdapter.load({ ...decision, action, position }, 0)).toThrow();
 });

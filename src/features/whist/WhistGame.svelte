@@ -20,11 +20,8 @@
   const guided = untrack(() => createGuidedLearningNavigation(() => services.nextSeed(), tab => {
     learningFixed = false; feature.openTable(tab);
   }));
-  $effect(() => { services.onSurfaceChange($guided.seed !== null || $feature.view === "hand" || learningFixed); });
-  const names: Record<WhistLearnPathAction, string> = {
-    object: "win tricks together", lead: "opening leads", follow: "follow suit", trump: "trump or discard", third: "third hand high",
-    return: "return partner's suit", odd: "count odd tricks"
-  };
+  $effect(() => { services.onSurfaceChange($guided.seed !== null || $feature.view === "hand" && $feature.session?.fullHand.status !== "complete" || learningFixed); });
+  const names = Object.fromEntries(whistDef.learnSteps.map(step => [step.action, step.title.toLowerCase()]));
 </script>
 
 {#if $guided.seed !== null}
@@ -34,7 +31,7 @@
 {:else if $feature.view === "hand" && $feature.session}
   <WhistHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error}
     dealing={$feature.dealing} onBack={() => feature.openTable()} onSelect={feature.select} onPlay={() => feature.play()}
-    onNextTrick={feature.nextTrick} onNextHand={() => void feature.start(true)} onReplay={feature.replay} />
+    onNextTrick={feature.nextTrick} onNextHand={() => void feature.start(true)} onReplay={feature.replay} onReviewLesson={guided.lesson} />
 {:else}
   <GameLearning {...services} definition={whistDef} gameName="Whist" tab={$feature.tab}
     reviewAdapter={whistReviewAdapter}

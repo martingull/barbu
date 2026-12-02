@@ -6,6 +6,8 @@
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import WhistGuidedRecap from "./WhistGuidedRecap.svelte";
+  import WhistIndependentReview from "./WhistIndependentReview.svelte";
+  import type { WhistDecisionMoment } from "../../domain/whistDecisionReview";
   import { whistLearningPosition } from "../../domain/whistLearning";
   import { whistGuidance, whistGuidedReview } from "./whistGuidance";
   import { formatCardLabel } from "../../presentation/cardDisplay";
@@ -14,11 +16,12 @@
   import { partnershipTrickCounts } from "../../domain/trickTakingScore";
 
   let { session, selectedCardId, error = "", dealing = false, guided = false,
-    onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, recommendation }: {
+    onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, recommendation, decisions = [], onReviewLesson }: {
     session: WhistSession; selectedCardId: string; error?: string; dealing?: boolean; guided?: boolean;
     onBack: () => void; onSelect: (cardId: string) => void; onPlay: () => void;
     onNextTrick: () => void; onNextHand: () => void; onReplay: () => void;
     recommendation?: GuidedHandRecommendation;
+    decisions?: WhistDecisionMoment[]; onReviewLesson?: (action: string) => void;
   } = $props();
   let hand = $derived(session.fullHand);
   let complete = $derived(hand.status === "complete");
@@ -72,7 +75,7 @@
     {#if complete}
       <GameResult game="Whist" completion={guided ? null : completion} title={guided ? "Guided hand complete" : result.heading}
         summary={guided ? "All 13 tricks are played. You and Barbu score together; only tricks above six earn points." : result.summary} />
-      {#if guided}<WhistGuidedRecap {hand} />{:else}
+      {#if guided}<WhistGuidedRecap {hand} {decisions} />{:else}
       <div class="hearts-result-stack" aria-label="Whist hand score">
         <div class="hearts-hand-breakdown" aria-label="Whist partnership breakdown">
           <div class="hearts-hand-breakdown-row whist-score-row header"><span>Partnership</span><span>Game</span><span>Tricks</span><span>Odd</span></div>
@@ -80,6 +83,7 @@
           <div class="hearts-hand-breakdown-row whist-score-row"><span>Left + Right</span><strong>{settlement.points.opponentSide}</strong><strong>{tricks.opponentSide}</strong><strong>{odd.opponentSideOddTricks}</strong></div>
         </div>
       </div>
+      {#key hand.id}<WhistIndependentReview {session} onLesson={onReviewLesson} />{/key}
       {/if}
     {:else if review}
       {#if guided}

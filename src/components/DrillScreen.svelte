@@ -36,6 +36,12 @@
         <CardChoiceHand cards={step.referenceHand.cards.filter(card => !tableCards.some(play => play.card.id === card.id))}
           readonly onSelect={() => {}} ariaLabel="Reference cards" />
       </div>
+    {:else if step.contextSummary}
+      <div class="full-hand-summary grouped-play-summary" aria-label="Decision context">
+        <div class="full-hand-summary-row current-hand" style:grid-template-columns={`repeat(${step.contextSummary.length}, minmax(0, 1fr))`}>
+          {#each step.contextSummary as item}<div><span>{item.label}</span><strong>{item.value}</strong></div>{/each}
+        </div>
+      </div>
     {:else}
     <div class="full-hand-summary grouped-play-summary" aria-label="Drill progress">
       <div class="full-hand-summary-row learning-drill-summary">

@@ -49,12 +49,13 @@ test("Whist Learn and Play stay reachable on small screens and complete each les
     await page.screenshot({ path: info.outputPath(`${course.id}-example-320.png`), fullPage: true });
     await page.getByRole("button", { name: "Try cards" }).click();
     const action = course.practiceTarget.kind === "practice" ? course.practiceTarget.action as WhistLearnPathAction : "follow";
-    for (const [decision, step] of whistLearningSteps(action).entries()) {
+    const steps = whistLearningSteps(action);
+    for (const [decision, step] of steps.entries()) {
       const card = step.trick.hand.find(card => step.trick.cardOutcomes?.[card.id] === "good")!;
       await page.getByLabel(step.handLabel ?? "Your drill hand", { exact: true }).getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();
       await page.getByRole("button", { name: "Check answer", exact: true }).click();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      await page.getByRole("button", { name: decision === 2 ? "Finish topic" : "Next decision", exact: true }).click();
+      await page.getByRole("button", { name: decision === steps.length - 1 ? "Finish topic" : "Next decision", exact: true }).click();
     }
     await expect(page.getByLabel("Learning summary")).toBeVisible();
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();

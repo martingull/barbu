@@ -2,12 +2,13 @@ import { standardDeck } from "../../domain/deck";
 import { legalCards, trickWinner } from "../../domain/trickTakingRules";
 import { whistOddTricksForSide } from "../../domain/whistScoring";
 import type { Seat, Suit } from "../../domain/types";
-import type { WhistLearnPathAction, WhistPracticeAction } from "../../games/whist";
+import type { WhistLearnPathAction, WhistBasicPracticeAction, WhistStrategyAction, WhistPracticeAction } from "../../games/whist";
 import { formatCardLabel, formatCardList } from "../../presentation/cardDisplay";
 import { scoreSeatLabel } from "../../presentation/scorePresentation";
 import { drillTableCards, type DrillStep } from "../drillDecision";
 import { teachingStages } from "../learningPresentation";
 import { whistFoundationSteps } from "./foundations";
+import { whistStrategyPrinciples, whistStrategySteps } from "./strategy";
 import { whistFollowSuitDrillPool, whistTrumpOrDiscardDrillPool, whistThirdHandHighDrillPool,
   whistReturnPartnerSuitDrillPool, whistOpeningLeadLessonPool, whistOddTrickDrillPool } from "./exercises";
 
@@ -24,10 +25,10 @@ const principles = {
 };
 export const whistTakeaway = (action: string) => action === "object"
   ? "The winner takes the trick for their partnership and leads next. Trump wins first; without trump, compare only the suit led."
-  : principles[action as WhistPracticeAction] ?? principles.follow;
+  : principles[action as WhistBasicPracticeAction] ?? whistStrategyPrinciples[action as WhistStrategyAction] ?? principles.follow;
 
 type Companion = { hand: string; table: string; after?: string; good: string; trump: Suit; prompt: string; explanation: string; playerTricksBefore?: number };
-const companions: Record<WhistPracticeAction, Companion[]> = {
+const companions: Record<WhistBasicPracticeAction, Companion[]> = {
   follow: [
     { hand: "2D AD 8S", table: "9D QD", after: "5D", good: "AD", trump: "S", prompt: "Barbu led diamonds and Right covered with the queen. You play third. Follow suit and support your side.", explanation: "A♦ follows suit and beats Q♦. 2♦ leaves Right ahead; 8♠ is illegal while you have diamonds. Left still had a turn when you chose." },
     { hand: "3C KC 7S", table: "8C", after: "AC QC", good: "3C", trump: "H", prompt: "Right led clubs. You play second, before Left and Barbu. Keep strength while following suit.", explanation: "3♣ follows low, preserving K♣ for later. K♣ spends strength before partner acts; 7♠ is illegal. Second hand low is a guideline, not a guarantee." },
@@ -65,7 +66,7 @@ const cards = (ids: string) => ids ? ids.split(" ").map(id => {
   if (!card) throw Error(`Unknown teaching card ${id}`);
   return card;
 }) : [];
-function companionStep(spec: Companion, topic: WhistPracticeAction, index: number): WhistStep {
+function companionStep(spec: Companion, topic: WhistBasicPracticeAction, index: number): WhistStep {
   const hand = cards(spec.hand);
   const before = cards(spec.table);
   const seats: Seat[] = ["Tutor", "Right", "You", "Left"];
@@ -107,13 +108,15 @@ function present(step: WhistStep, topic: WhistPracticeAction): WhistStep {
 }
 export function whistLearningSteps(topic: WhistLearnPathAction): DrillStep[] {
   if (topic === "object") return whistFoundationSteps();
-  return pools[topic].map((original, index) => {
-    const step = present(original, topic);
+  if (Object.prototype.hasOwnProperty.call(whistStrategyPrinciples, topic)) return whistStrategySteps(topic as WhistStrategyAction);
+  const basic = topic as WhistBasicPracticeAction;
+  return pools[basic].map((original, index) => {
+    const step = present(original, basic);
     const answer = step.trick.hand.find(card => step.trick.cardOutcomes?.[card.id] === "good")!;
     return { ...step, trick: { ...step.trick, emptyExplanation: index === 2 ? "Choose your card, then check the result." : step.trick.emptyExplanation },
       teaching: { stage: teachingStages[index], guidance: index === 0
-      ? `Try ${formatCardLabel(answer)}. ${step.trick.playedExplanations[answer.id]}` : index === 1 ? principles[topic] : undefined },
-      followUp: { ...present(companionStep(companions[topic][index], topic, index), topic), teaching: { stage: "reinforcement" } } };
+      ? `Try ${formatCardLabel(answer)}. ${step.trick.playedExplanations[answer.id]}` : index === 1 ? principles[basic] : undefined },
+      followUp: { ...present(companionStep(companions[basic][index], basic, index), basic), teaching: { stage: "reinforcement" } } };
   });
 }
 

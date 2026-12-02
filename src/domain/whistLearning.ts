@@ -1,4 +1,5 @@
-import type { CompletedHandTrick, FullHandState, Suit } from "./types";
+import type { Card, CompletedHandTrick, FullHandState, Suit } from "./types";
+import { standardDeck } from "./deck";
 import { cardRank, trickWinner } from "./trickTakingRules";
 import { trickLearningSelection } from "./trickTakingLearning";
 import { partnershipTrickCounts } from "./trickTakingScore";
@@ -13,6 +14,11 @@ export function whistLearningPosition(hand: FullHandState): WhistLearningPositio
     ?? (suffix === "C" || suffix === "D" || suffix === "H" ? suffix : "S");
   return { playerHand: hand.playerHand, legalCardIds: hand.legalCardIds, currentTrick: hand.currentTrick,
     completedTricks: hand.completedTricks, whistDealer: hand.whistDealer, whistTurnedTrump: hand.whistTurnedTrump, trump };
+}
+
+export function whistOutsideSuit(hand: Card[], played: Card[], suit: Suit) {
+  const known = new Set([...hand, ...played].map(card => card.id));
+  return standardDeck().filter(card => card.suit === suit && !known.has(card.id));
 }
 
 export function whistMissedLastSeatWin(position: WhistLearningPosition, selectedId: string) {

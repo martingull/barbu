@@ -1,4 +1,5 @@
 import type { CourseContent } from "../courseTypes";
+import { whistStrategyCourses } from "./strategyCourses";
 
 export const whistCourses: CourseContent[] = [
   {
@@ -313,5 +314,6 @@ export const whistCourses: CourseContent[] = [
         { marker: "OK", text: "Deal moves clockwise; five points wins a game, two games wins a rubber." }
       ]
     }
-  }
+  },
+  ...whistStrategyCourses
 ];

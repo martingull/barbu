@@ -284,10 +284,11 @@ Whist, Hearts, Spades, Bridge and Barbu have isolated frontends under their resp
 `src/features/<game>/` directories:
 
 - `WhistGame.svelte` composes the existing table metadata, Learn/Play panels,
-  courses and exercises. Its six topic pools use the shared worked/supported/
-  independent sequence through `lessons/whist/learning.ts`, with eighteen distinct
-  bounded follow-ups and engine-derived legality, winner and odd-trick breakdowns.
-  The seven progress keys remain. `lessons/whist/foundations.ts` supplies three
+  courses and exercises. Its topics use the shared worked/supported/
+  independent sequence through `lessons/whist/learning.ts`, with 37 decisions
+  and distinct bounded companions. New strategy positions use public card
+  memory, shared legality/winner rules and minimum odd-trick score breakdowns.
+  The original seven progress keys remain. `lessons/whist/foundations.ts` supplies three
   distinct winner/partnership/next-leader questions plus three bounded companions
   for the introductory course. They reuse `trickWinner` and shared identification
   mode, never append a fifth card, and leave the other six topic pools unchanged.
@@ -649,9 +650,14 @@ Coaching explains the dealer's last card setting trump, compulsory follow suit,
 optional trumping/overtrumping, partnership habits and the six-trick scoring
 baseline. Advice is a guideline, not an expert grade or guaranteed winner.
 Every trick is explained automatically in the reserved coaching region.
-`domain/whistLearning.ts` supplies actual winners, normal odd-trick points and up
-to three distinct recap tricks: trump, the first scoring trick, and the last trick.
-`GuidedTrickRecap` renders the cards and `GuidedHandActions` handles exits.
+`domain/whistLearning.ts` supplies actual winners and normal odd-trick points.
+`domain/whistDecisionReview.ts` reconstructs the player's own decision-time hand
+and public trick prefix from the completed hand, uses the pre-deal game score,
+and selects up to three moments. Both Guided and independent result reviews use
+the same analysis and `WhistDecisionRecap` with `GuidedTrickRecap`; older factual
+recaps serve as a fallback. Independent review is optional, uses registered
+lesson actions through `createGuidedLearningNavigation`, and writes neither
+match state nor automatic learning evidence. `GuidedHandActions` handles exits.
 Whist records the first last-seat follow-suit play that lost to an opponent
 despite a legal winning card. Its recap names the immediate alternative and
 uses the same **Try a fresh trick** link as Hearts to open one independent

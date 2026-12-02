@@ -2,15 +2,73 @@ import { expect, test, type Page } from "@playwright/test";
 import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { formatCardText } from "../../src/presentation/cardDisplay";
 import { createWhistSession } from "../../src/domain/whistSession";
+import { whistCompletedDecisions, whistPreferredDecision } from "../../src/domain/whistDecisionReview";
+import { whistDecisionCopy } from "../../src/features/whist/whistGuidance";
 import { saveWhistSession, whistSaveKey } from "../../src/persistence/whistSave";
 import { whistLearningSteps } from "../../src/lessons/whist/learning";
 import { whistCourses } from "../../src/lessons/whist/courses";
-import { whistDef, type WhistLearnPathAction } from "../../src/games/whist";
+import { whistDef, whistStrategyTopics, type WhistLearnPathAction } from "../../src/games/whist";
 
 async function learn(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Open Whist", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
+}
+
+for (const size of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) {
+  test(`Whist independent review connects a completed hand to Learn without editing the match at ${size.width}px`, async ({ page }, info) => {
+    await page.setViewportSize(size);
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    const saved = JSON.stringify(saveWhistSession(createWhistSession(2, "rubber"), "2026-12-02"));
+    await page.addInitScript(({ key, saved }) => {
+      if (!localStorage.getItem(key)) localStorage.setItem(key, saved);
+    }, { key: whistSaveKey, saved });
+    await learn(page);
+    await page.getByRole("tab", { name: "Play", exact: true }).click();
+    await page.getByRole("button", { name: "Continue Whist", exact: true }).click();
+    const hand = page.getByLabel("Your Whist hand", { exact: true });
+    const reviewButton = page.getByRole("button", { name: "Review your decisions", exact: true });
+    await expect(reviewButton).toHaveCount(0);
+    await expect(page.getByLabel("Whist hand decision", { exact: true })).not.toContainText("Tactic:");
+    const cards = ["7 S", "6 H", "Q H", "A H", "4 C", "6 C", "10 C", "J C", "A C", "3 D", "4 D", "9 D", "K D"];
+    for (const [index, card] of cards.entries()) {
+      await hand.getByRole("button", { name: card, exact: true }).click();
+      await page.getByRole("button", { name: "Play card", exact: true }).click();
+      if (index < 12) await page.getByRole("button", { name: "Next trick", exact: true }).click();
+    }
+    const before = await page.evaluate(key => localStorage.getItem(key)!, whistSaveKey);
+    const session = JSON.parse(before);
+    const preferred = whistPreferredDecision(whistCompletedDecisions(session))!;
+    const lesson = whistDef.learnSteps.find(step => step.action === whistDecisionCopy(preferred).action)!;
+    await expect(page.getByRole("region", { name: "Your hand in review" })).toHaveCount(0);
+    await reviewButton.click();
+    const recap = page.getByRole("region", { name: "Your hand in review" });
+    await expect(recap).toBeVisible();
+    await expect(recap).toContainText(whistDecisionCopy(preferred).summary);
+    await recap.locator("summary").first().click();
+    await expect(recap.locator("details[open] img")).toHaveCount(4);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: info.outputPath("whist-independent-review.png"), fullPage: true });
+    await page.getByRole("button", { name: "Hide decision review", exact: true }).click();
+    await expect(recap).toHaveCount(0);
+    await reviewButton.click();
+    await page.getByRole("button", { name: `Practise ${lesson.title}`, exact: true }).click();
+    await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
+    expect(await page.evaluate(key => localStorage.getItem(key), whistSaveKey)).toBe(before);
+    expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem("barbu.courseProgress.v1"))).toBeNull();
+    await page.getByRole("button", { name: "Table", exact: true }).first().click();
+    await page.getByRole("tab", { name: "Play", exact: true }).click();
+    await page.getByRole("button", { name: "Continue Whist", exact: true }).click();
+    await expect(reviewButton).toBeVisible();
+    await reviewButton.click();
+    await expect(recap).toContainText(whistDecisionCopy(preferred).summary);
+    await page.getByRole("button", { name: /Next hand|Next game/, exact: true }).click();
+    await expect(hand).toBeVisible();
+    await expect(reviewButton).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
 }
 
 for (const width of [320, 360]) {
@@ -152,7 +210,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       await page.getByRole("button", { name: "Table", exact: true }).first().click();
     }
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    await expect(page.getByLabel("Whist course progress")).toContainText("0 / 8 complete");
+    await expect(page.getByLabel("Whist course progress")).toContainText(`0 / ${whistDef.learnSteps.length} complete`);
     expect(await page.evaluate(key => localStorage.getItem(key), whistSaveKey)).toBe(saved);
     expect(errors).toEqual([]);
   });
@@ -224,13 +282,49 @@ test("a missed last-seat win in Guided Whist opens one fresh trick without chang
   await finish.click();
   await expect(page.getByRole("status")).toHaveText("Exercise complete.");
   await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-  await expect(page.getByLabel("Whist course progress")).toContainText("0 / 8 complete");
+  await expect(page.getByLabel("Whist course progress")).toContainText(`0 / ${whistDef.learnSteps.length} complete`);
   expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
   expect(await page.evaluate(key => localStorage.getItem(key), whistSaveKey)).toBe(saved);
 });
 
+for (const size of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) {
+  test(`Whist strategy decisions retain context and stable controls at ${size.width}x${size.height}`, async ({ page }, info) => {
+    await page.setViewportSize(size);
+    await learn(page);
+    for (const topic of whistStrategyTopics) {
+      await page.locator(`[data-skill="${topic.id}"] .exercise-shortcut`).click();
+      const base = whistLearningSteps(topic.action)[0];
+      const hand = page.getByLabel("Your drill hand", { exact: true });
+      const actions = page.locator(".action-row");
+      const table = page.getByLabel("Drill card table", { exact: true });
+      for (const [index, step] of [base, base.followUp!].entries()) {
+        const card = step.trick.hand.find(card => step.trick.legalCardIds.includes(card.id)
+          && (step.trick.cardOutcomes[card.id] === "good") === Boolean(index))!;
+        if (step.contextSummary) await expect(page.getByLabel("Decision context")).toContainText("Your points");
+        const before = await hand.boundingBox();
+        const tableCount = await table.locator("img").count();
+        await hand.getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();
+        await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeInViewport();
+        await page.getByRole("button", { name: "Check answer", exact: true }).click();
+        await expect(page.locator(".outcome")).toHaveText(index ? "Good" : "Risky");
+        await expect(page.getByLabel("Whist decision breakdown")).toBeVisible();
+        expect(await hand.boundingBox()).toEqual(before);
+        if (step.choiceMode) expect(await table.locator("img").count()).toBe(tableCount);
+        else await expect(table.locator("img")).toHaveCount(4);
+        await expect(actions).toBeInViewport();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        if (index === 0) await page.screenshot({ path: info.outputPath(`whist-${topic.action}.png`), scale: "css" });
+        await page.getByRole("button", { name: index ? "Next decision" : "Try another example", exact: true }).click();
+      }
+      await page.getByRole("button", { name: "Table", exact: true }).first().click();
+    }
+    await expect(page.getByLabel("Whist course progress")).toContainText(`0 / ${whistDef.learnSteps.length} complete`);
+    expect(await page.evaluate(key => localStorage.getItem(key), whistSaveKey)).toBeNull();
+  });
+}
+
 test("Whist courses and mini-hand retain completion keys and finish at the shared guided-play entry", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   await learn(page);
   for (const step of whistDef.learnSteps) {
     await page.locator(`[data-skill="${step.id}"] .lesson-topic`).click();
@@ -248,13 +342,14 @@ test("Whist courses and mini-hand retain completion keys and finish at the share
     await page.getByRole("button", { name: "See example", exact: true }).click();
     await page.getByRole("button", { name: "Try cards", exact: true }).click();
     const action = course.practiceTarget.kind === "practice" ? course.practiceTarget.action as WhistLearnPathAction : "follow";
-    for (const [index, step] of whistLearningSteps(action).entries()) {
+    const decisions = whistLearningSteps(action);
+    for (const [index, step] of decisions.entries()) {
       const card = step.trick.hand.find(card => step.trick.cardOutcomes?.[card.id] === "good")!;
       await page.getByLabel(step.handLabel ?? "Your drill hand", { exact: true }).getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();
       await page.getByRole("button", { name: "Check answer", exact: true }).click();
-      await page.getByRole("button", { name: index === 2 ? "Finish topic" : "Next decision", exact: true }).click();
+      await page.getByRole("button", { name: index === decisions.length - 1 ? "Finish topic" : "Next decision", exact: true }).click();
     }
-    await expect(page.getByRole("status")).toHaveText(step.id === "whist-odd-tricks" ? "Whist learning path complete." : "Topic complete.");
+    await expect(page.getByRole("status")).toHaveText(step.id === whistDef.learnSteps.at(-1)?.id ? "Whist learning path complete." : "Topic complete.");
     await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   }

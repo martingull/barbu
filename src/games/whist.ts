@@ -2,7 +2,16 @@ import type { GameDefinition } from "./gameRegistry";
 import { createGameTableDefinition, gameRulesCopy, type LearnPathStep } from "./tableFactory";
 
 export type WhistLearnPathAction = "object" | WhistPracticeAction;
-export type WhistPracticeAction = "lead" | "follow" | "trump" | "third" | "return" | "odd";
+export type WhistBasicPracticeAction = "lead" | "follow" | "trump" | "third" | "return" | "odd";
+export const whistStrategyTopics = [
+  { id: "whist-seat-order", action: "seat-order", title: "Play second and last", summary: "Save strength when others can help; win cheaply when you play last." },
+  { id: "whist-promoted-winners", action: "winners", title: "Recognise promoted winners", summary: "Remember higher cards already played and identify the new masters." },
+  { id: "whist-trump-control", action: "trump-control", title: "Control the trumps", summary: "Draw opposing trumps when it protects your partnership's winners." },
+  { id: "whist-discard-plan", action: "discard", title: "Preserve useful cards", summary: "Discard weak cards, keep winners and create useful voids." },
+  { id: "whist-game-pressure", action: "game-pressure", title: "Play to the game score", summary: "Secure the odd tricks your partnership needs to reach five points." }
+] as const;
+export type WhistStrategyAction = typeof whistStrategyTopics[number]["action"];
+export type WhistPracticeAction = WhistBasicPracticeAction | WhistStrategyAction;
 
 export const whistReturnMiniHand = {
   id: "whist-return-the-suit", step: "Mini-hand", kind: "mini-hand", action: "return-the-suit",
@@ -33,7 +42,7 @@ export const whistDef: GameDefinition<WhistLearnPathAction | typeof whistReturnM
       pathTitle: "Learn the Whist table",
       progressAriaLabel: "Whist course progress",
       nextSummary: "Open a compact Whist decision, then repeat the same habit in practice.",
-      completeSummary: "You have tried the first Whist habits: partnerships, trumps, suit invites, and odd tricks.",
+      completeSummary: "Put partnership play, card memory, trump control and scoring into practice.",
     },
     tabIntros: {
       learn: {
@@ -115,7 +124,8 @@ export const whistDef: GameDefinition<WhistLearnPathAction | typeof whistReturnM
       title: "Count odd tricks",
       summary: "Score tricks above six. Five points wins a game; win two games to take the rubber.",
       action: "odd"
-    }
+    },
+    ...whistStrategyTopics.map((topic, index) => ({ ...topic, step: `Strategy ${index + 1}` }))
   ],
   practiceGroups: [
     {
@@ -172,7 +182,8 @@ export const whistDef: GameDefinition<WhistLearnPathAction | typeof whistReturnM
           summary: "Translate tricks above six into partnership points.",
           action: "odd",
           group: "fixed-drills"
-        }
+        },
+        ...whistStrategyTopics.map(topic => ({ ...topic, label: topic.title, group: "fixed-drills" }))
       ]
     }
   ],

@@ -18,7 +18,7 @@ test("Whist mini-hand lets the first trick determine whether the learner can ret
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
   const step = page.locator(`[data-skill="${whistReturnMiniHand.id}"]`);
   await expect(step.getByText("Mini-hand", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Whist course progress")).toContainText("7 / 8 complete");
+  await expect(page.getByLabel("Whist course progress")).toContainText(`${whistDef.learnSteps.length - 1} / ${whistDef.learnSteps.length} complete`);
   await expect(page.getByLabel("Continue learning")).toContainText(whistReturnMiniHand.title);
   await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
   const hand = page.getByLabel("Your mini-hand");
@@ -77,7 +77,7 @@ test("Whist mini-hand lets the first trick determine whether the learner can ret
     }
   }
   await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-  await expect(page.getByLabel("Whist course progress")).toContainText("8 / 8 complete");
+  await expect(page.getByLabel("Whist course progress")).toContainText(`${whistDef.learnSteps.length} / ${whistDef.learnSteps.length} complete`);
   expect(await page.evaluate(key => localStorage.getItem(key), whistSaveKey)).toBe(saved);
   expect(await page.evaluate(key => localStorage.getItem(key), learningEvidenceKey)).toBeNull();
 });

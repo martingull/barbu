@@ -62,7 +62,7 @@ test("Whist foundations identify real winners, partnerships and next leaders wit
   const foundations = whistLearningSteps("object");
   expect(whistCourses[0].practiceTarget).toEqual({ kind: "practice", game: "whist", action: "object" });
   expect(whistDef.learnSteps.filter(step => step.kind !== "mini-hand").map(step => step.id)).toEqual(whistCourses.map(course => course.pathStepId));
-  expect(whistDef.learnSteps.slice(-2).map(step => step.id)).toEqual(["whist-return-the-suit", "whist-odd-tricks"]);
+  expect(whistDef.learnSteps.slice(6, 8).map(step => step.id)).toEqual(["whist-return-the-suit", "whist-odd-tricks"]);
   expect(foundations.map(step => step.teaching?.stage)).toEqual(["worked", "supported", "independent"]);
   expect(foundations[2].teaching?.guidance).toBeUndefined();
   const winners = new Set<string>();

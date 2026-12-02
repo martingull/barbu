@@ -33,8 +33,8 @@ remain necessary before making claims about opponent strength.
 - Table metadata and learning path: `src/games/whist.ts` and the shared table factory.
 - Authored decisions: `src/lessons/whist/exercises.ts`; concepts and examples: `src/lessons/whist/courses.ts`.
   Learn covers the same clockwise deal/play, exposed trump, five-point games,
-  honours-off scoring and optional rubber as Play. Tests check all 18 tactical
-  decisions against the public-information policy and complete the learning path.
+  honours-off scoring and optional rubber as Play. The original 18 basic tactical
+  decisions retain their existing identifiers and policy checks.
 - Foundations: `src/lessons/whist/foundations.ts` gives the first lesson three
   distinct winner-identification positions, not a repeat of Follow suit. Learners
   identify the winning card, its partnership and the next leader, including a
@@ -42,10 +42,10 @@ remain necessary before making claims about opponent strength.
   grades each answer; it never plays the chosen answer as a fifth card. One fresh
   companion per question covers a missed goal, and decision review shows only the
   original four-card trick. The existing `whist-object` progress key is preserved.
-- Shared learning adapter: `src/lessons/whist/learning.ts`. Each three-decision
-  topic follows worked, supported and independent stages, with one fresh
-  reinforcement per missed decision (21 base positions plus 21 follow-ups across
-  seven topics, including the foundations).
+- Shared learning adapter: `src/lessons/whist/learning.ts`. Topics follow worked,
+  supported and independent stages, with one fresh reinforcement per missed
+  decision (37 base positions and 37 companions across twelve topics, plus one
+  mini-hand). The original seven progress keys are unchanged.
   Opening leads and suit returns identify a plan rather than showing fabricated
   responses to a different lead. The old standalone opening-lead controller is
   removed; both Learn entry points now use the same feedback and attempt evidence.
@@ -57,7 +57,7 @@ remain necessary before making claims about opponent strength.
   credit requires winning the first lead and returning the opening suit, not
   a particular score. Missing that goal offers the same deal again without
   recording scored review evidence or changing a saved match.
-- Personalised review: `src/lessons/whist/review.ts` connects all seven topics to
+- Personalised review: `src/lessons/whist/review.ts` connects every authored topic to
   **Practise what you missed**. The shared planner mixes three to five independent
   questions from completed topics with recorded missed goals. Existing companion
   positions retain their trump context, scoring breakdowns and normal graders;
@@ -71,6 +71,16 @@ remain necessary before making claims about opponent strength.
   play automatically. A recap shows actual tricks and points above six, including
   the honours-off and single-game/rubber distinction. Replay repeats the same deal;
   exiting never replaces a match save or completes a lesson.
+- Intermediate curriculum: `lessons/whist/strategy.ts` and `strategyCourses.ts`
+  cover second/last-hand economy, promoted winners, trump control, defensive
+  discards and game-score pressure. Lead and second-hand questions choose a
+  stated plan without inventing opponents' later plays. Fourth-hand decisions
+  use the actual shared winner rule. Score-pressure positions use odd-trick
+  arithmetic to show the minimum eventual game score, without settling an
+  unfinished hand. Guided lead advice shares the public-card memory helper
+  `whistOutsideSuit`; last-hand advice identifies cheaper winning alternatives.
+  These are teaching conventions and conditional goals, not optimal-play
+  claims or new house rules.
 - Club preparation: Game rules names classic partnership Whist explicitly and
   explains what to ask an organiser about trumps, deals, scoring and movement.
   Whist-drive arrangements and Bid/Solo Whist are distinguished from this table,
@@ -80,6 +90,31 @@ remain necessary before making claims about opponent strength.
 - Domain tests cover golden policy/scoring fixtures, seeded full deals,
   hidden-hand independence, dealer metadata, native-save compatibility and replay.
   Browser tests cover resume, game boundaries, lessons, and responsive layouts.
+
+## Learning-to-play transfer
+
+| Skill | Guided | Independent hand review |
+| --- | --- | --- |
+| Card economy and partnership | Compare last-seat winning alternatives | Show a cheaper winner, missed immediate trick, or a way to leave partner ahead |
+| Promoted cards | Recognise high cards against public card memory | Explain an actual lead of an established card, including possible ruffs |
+| Trump control | Count outside trumps before the selected lead | Explain the actual trump lead and whether outside trumps remained |
+| Discard planning | Compare a discard of a master with a weaker discard | Identify a preserved or unnecessarily spent resource without claiming it would win later |
+| Game pressure | Explain odd tricks and a secured five-point target in the single guided hand | Compare minimum game points using the match score before the deal |
+
+Both modes use `domain/whistDecisionReview.ts`. After a complete hand, reconstruct
+each decision from the player's own recorded cards and the preceding trick
+history. Do not consult later opponent cards to evaluate a choice or rerun the
+opponent policy. The recap selects up to three actual decisions and links to
+an existing lesson. Guided retains the concrete fresh-trick link when available.
+Independent Play offers **Review your decisions** only on the result screen.
+Alternative wins are factual only when the player acts last; leads and discards
+are conditional tactical advice. A lost trick alone is not an error. If no
+specific comparison exists, the recap explains the actual scoring/trump facts.
+No new match save fields, mastery credit or automatic review evidence are added.
+Opening a lesson does not modify the saved match; completing the lesson follows
+the normal Learn workflow. As with Gin, learning transfer should be assessed
+by comparing similar unassisted opportunities before and after instruction,
+not by win rate or the number of recap suggestions.
 
 The deal seed and dealer are independent on subsequent hands. Existing native
 hand IDs retain dealer information; saves with explicit turned-card metadata
@@ -119,3 +154,7 @@ of Card Games*. Online cross-checks for this pass:
   trump, five-point game, and format distinctions.
 - [Brian Furniss: Whist tips](https://www.simonlucasbridgesupplies.co.uk/blog/how-to-play-whist-complete-guide-with-tips-and-tricks/),
   practical partnership conventions. These are guidelines, not legal-play rules.
+- [Cavendish: The Laws and Principles of Whist](https://www.gutenberg.org/ebooks/51039),
+  historical teaching reference for second-hand play, trump management and
+  established suits. Intermediate positions are original and retain our
+  honours-off scoring agreement, not the historical game's honours rules.
