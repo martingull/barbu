@@ -5,6 +5,7 @@ import type { BelotePosition } from "../../domain/beloteSession";
 import { trickTakingSeats } from "../../domain/trickTakingScore";
 import { formatCardLabel } from "../../presentation/cardDisplay";
 import { beloteSeatNames, beloteSuitNames } from "../../presentation/beloteDisplay";
+import { beloteDecisionMoment, belotePreferredDecision, type BeloteDecisionMoment } from "../../domain/beloteDecisionReview";
 
 export function beloteGuidance(position: BelotePosition, selectedId = "") {
   if (position.phase === "calling") {
@@ -37,7 +38,15 @@ export function beloteGuidance(position: BelotePosition, selectedId = "") {
   const partner = selected.partnerWinning && selected.last && selected.winner !== position.viewer
     ? ` North is secure: your ${selected.cardPoints} points go to your partnership.`
     : selected.partnerWinning && selected.winner === position.viewer ? " Overtaking North still earns only one partnership trick." : "";
-  return { rule, tip: `${formatCardLabel(selected.card)} adds ${selected.cardPoints} card points; ${selected.points} are on this trick. ${result}${partner}` };
+  const comparison = beloteDecisionMoment(position.hand, trick, trump, selectedId, position.completedTricks.length + 1);
+  return { rule, tip: `${formatCardLabel(selected.card)} adds ${selected.cardPoints} card points; ${selected.points} are on this trick. ${result}${partner}${comparison ? ` ${beloteDecisionCopy(comparison).summary}` : ""}` };
+}
+
+export function beloteDecisionCopy(moment: BeloteDecisionMoment) {
+  const played = formatCardLabel(moment.actual.card), other = formatCardLabel(moment.alternative.card);
+  const summary = `${played}: ${beloteSeatNames[moment.actual.winner]} wins ${moment.actual.points} card points. ${other}: ${beloteSeatNames[moment.alternative.winner]} would win ${moment.alternative.points}.`;
+  return { action: moment.kind, title: moment.kind === "win-enough" ? "Win with enough" : moment.kind === "protect-points" ? "Protect valuable cards" : "Play with North",
+    summary: `${summary} ${moment.kind === "protect-points" ? "The alternative gives away fewer points." : moment.kind === "partner" ? moment.actual.winner === 2 ? "The alternative preserves a trump while North wins." : "The alternative feeds more points to North." : beloteSide(moment.actual.winner) !== 0 ? "The alternative wins for your side." : "The lower card keeps the higher rank for later."}` };
 }
 
 export function beloteGuidedReview(position: BelotePosition, number = position.completedTricks.length) {
@@ -55,17 +64,28 @@ export function beloteGuidedReview(position: BelotePosition, number = position.c
       : `${beloteSeatNames[trick.winner]} leads next. These are captured card points, not the final contract award.` };
 }
 
-export function beloteGuidedRecap(position: BelotePosition) {
+export function beloteGuidedRecap(position: BelotePosition, decisions: BeloteDecisionMoment[] = []) {
   const valuable = position.completedTricks.reduce((best, trick, index, all) => trick.points > all[best].points ? index : best, 0);
-  return [...new Set([0, valuable, position.completedTricks.length - 1])].filter(index => index >= 0 && position.completedTricks[index]).map(index => {
+  const preferred = belotePreferredDecision(decisions);
+  return [...new Set([preferred ? preferred.number - 1 : 0, valuable, position.completedTricks.length - 1])].filter(index => index >= 0 && position.completedTricks[index]).sort((a,b) => a-b).map(index => {
     const trick = position.completedTricks[index], review = beloteGuidedReview(position, index + 1)!;
+    if (preferred?.number === index + 1) {
+      const copy = beloteDecisionCopy(preferred);
+      return { number: index + 1, title: copy.title, summary: copy.summary, explanation: `${review.winning} ${review.choice} ${review.next}`,
+        cards: trick.cards.map(play => ({ seat: trickTakingSeats[play.seat], card: play.card })) };
+    }
     return { number: index + 1, title: index === 0 ? "Opening trick" : index === 7 ? "Last-trick bonus" : "Valuable cards",
       summary: review.winning, explanation: `${review.choice} ${review.next}`,
       cards: trick.cards.map(play => ({ seat: trickTakingSeats[play.seat], card: play.card })) };
   });
 }
 
-export function beloteGuidedRecommendation(position: BelotePosition) {
+export function beloteGuidedRecommendation(position: BelotePosition, decisions: BeloteDecisionMoment[] = []) {
+  const preferred = belotePreferredDecision(decisions);
+  if (preferred) {
+    const copy = beloteDecisionCopy(preferred);
+    return { action: copy.action, summary: `Trick ${preferred.number}: ${copy.title}. Compare a fresh position.` };
+  }
   if (!position.contract) return { action: "taking", summary: "Everyone passed. Practise judging trump strength from five known cards and an upcard." };
   const trump = position.contract.trump;
   if (position.completedTricks.some(trick => {

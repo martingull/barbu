@@ -3,6 +3,7 @@
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
+  import GuidedPracticeLink from "../../components/GuidedPracticeLink.svelte";
   import FeedbackBreakdown from "../../components/FeedbackBreakdown.svelte";
   import { dominoLearningPosition, dominoLearningRecap, type DominoLearningMove } from "../../domain/barbuLearning";
   import { dominoGuidance, dominoGuidedMove } from "./barbuGuidance";
@@ -168,6 +169,7 @@
                 ] }} />
               {/if}
             {/if}
+            {#if !guided && recommendation}<GuidedPracticeLink {recommendation} />{/if}
           {:else}
             <ExerciseFeedback
               coach={guided ? "barbu" : undefined}

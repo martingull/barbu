@@ -9,7 +9,19 @@ export const barbuExitMiniHand = {
   title: "Keep a low exit", summary: "Use the last safe trick to prepare for the first penalty in No Last Two."
 } as const satisfies LearnPathStep;
 
-export const barbuDef: GameDefinition<BarbuLearnPathAction | BarbuPracticeAction | typeof barbuExitMiniHand.action> = {
+export const barbuStrategyTopics = [
+  { id: "barbu-shed-danger", step: "Tactics", action: "barbu-shed-danger", title: "Shed the danger cards",
+    summary: "Check which cards cost points in this contract, then unload them under another winner." },
+  { id: "barbu-lose-tricks", step: "Tactics", action: "barbu-lose-tricks", title: "Lose without wasting low cards",
+    summary: "In No Tricks, shed high cards under a winner and keep low exits." },
+  { id: "barbu-late-exits", step: "Tactics", action: "barbu-late-exits", title: "Prepare for the final two",
+    summary: "Use the free tricks to remove high cards, then avoid the late penalties." },
+  { id: "barbu-win-enough", step: "Tactics", action: "barbu-win-enough", title: "Win with enough",
+    summary: "In Hearts Trumps, take rewards without spending a higher card than necessary." }
+] as const satisfies readonly LearnPathStep[];
+export type BarbuStrategyAction = typeof barbuStrategyTopics[number]["action"];
+
+export const barbuDef: GameDefinition<BarbuLearnPathAction | BarbuPracticeAction | typeof barbuExitMiniHand.action | BarbuStrategyAction> = {
   catalog: { group: "hearts-contracts", entryTab: "play", title: "Barbu", card: { rank: "K", suit: "H" },
     summary: "Seven contracts, with a new objective each hand." },
   table: createGameTableDefinition({
@@ -129,7 +141,8 @@ export const barbuDef: GameDefinition<BarbuLearnPathAction | BarbuPracticeAction
       lessonId: "barbu-domino",
       exerciseAction: "domino"
     },
-    barbuExitMiniHand
+    barbuExitMiniHand,
+    ...barbuStrategyTopics
   ],
   practiceGroups: [
     {

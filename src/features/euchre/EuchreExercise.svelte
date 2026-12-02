@@ -22,7 +22,7 @@
     ? [euchreReviewStep(context.action, context.review.position)] : euchreLearningSteps(context.action))));
   let step = $derived(session.steps[session.index]);
   let checked = $derived(session.phase !== "answer");
-  let selectsCard = $derived(["bower", "follow", "discard", "partner"].includes(step.kind));
+  let selectsCard = $derived(["bower", "follow", "discard", "partner", "win-enough"].includes(step.kind));
   let answer = $derived(checked ? evaluateEuchreAnswer(step, selected) : null);
   let playedCard = $derived(checked && step.linked?.stage === "play" && answer && !answer.illegal
     ? step.hand.find(card => card.id === selected) : undefined);

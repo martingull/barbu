@@ -10,7 +10,7 @@ export type BeloteQuestion =
   | { kind: "rank"; hand: Card[]; trump: Suit }
   | { kind: "belote"; hand: Card[]; trump: Suit }
   | { kind: "take"; hand: Card[]; trump: Suit; upcard: Card; round: 1 | 2 }
-  | { kind: "play"; hand: Card[]; trump: Suit; trick: BelotePlay[]; goal: "legal" | "support" }
+  | { kind: "play"; hand: Card[]; trump: Suit; trick: BelotePlay[]; goal: "legal" | "support" | "win-enough" | "protect-points" }
   | { kind: "score"; hand: Card[]; trump: Suit; points: [number, number]; tricks: [number, number]; last: BeloteSide; taker: BeloteSide; bonus: BeloteSide | null };
 export function beloteRecommendedAnswer(q: BeloteQuestion): string {
   if (q.kind === "trick") return String(q.goal === "winner" ? beloteTrickWinner(q.trick, q.trump) : q.trick.reduce((sum, play) => sum + beloteCardPoints(play.card, q.trump), 0));
@@ -22,13 +22,18 @@ export function beloteRecommendedAnswer(q: BeloteQuestion): string {
     const best = beloteTakeChoices(q)[0]; return best.strength >= 5 ? best.trump : "pass";
   }
   const legal = legalBeloteCards(q.hand, q.trick, q.trump, 2);
+  if (q.goal === "win-enough") return [...legal].filter(card => beloteTrickWinner([...q.trick, { seat: 2, card }], q.trump) === 2)
+    .sort((a,b) => beloteCardRank(a, q.trump) - beloteCardRank(b, q.trump))[0].id;
+  if (q.goal === "protect-points") return [...legal].sort((a,b) => beloteCardPoints(a, q.trump) - beloteCardPoints(b, q.trump))[0].id;
   return q.goal === "support" ? [...legal].sort((a, b) => beloteCardPoints(b, q.trump) - beloteCardPoints(a, q.trump))[0].id : legal[0].id;
 }
 export function evaluateBeloteAnswer(q: BeloteQuestion, answer: string) {
   let illegal = false;
   if (q.kind === "take") illegal = answer !== "pass" && !beloteTakeChoices(q).some(choice => choice.trump === answer);
   if (q.kind === "play") illegal = !legalBeloteCards(q.hand, q.trick, q.trump, 2).some(card => card.id === answer);
-  const good = !illegal && (q.kind === "play" && q.goal === "legal" ? true : answer === beloteRecommendedAnswer(q));
+  const good = !illegal && (q.kind === "play" && q.goal === "legal" ? true
+    : q.kind === "play" && q.goal === "protect-points" ? beloteCardPoints(q.hand.find(card => card.id === answer)!, q.trump) === beloteCardPoints(q.hand.find(card => card.id === beloteRecommendedAnswer(q))!, q.trump)
+    : answer === beloteRecommendedAnswer(q));
   const card = q.hand.find(card => card.id === answer);
   const reason = illegal ? "illegal_play" : q.kind === "play"
     ? card?.suit === q.trick[0]?.card.suit ? "followed_suit" : card?.suit === q.trump ? "trumped" : "void_discard"

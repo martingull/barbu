@@ -190,7 +190,9 @@ for (const size of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) 
     const button = page.getByRole("button", { name: "Review your decisions", exact: true });
     const recap = page.getByRole("region", { name: "Your hand in review", exact: true });
     await expect(recap).toHaveCount(0);
+    await expect(button).toHaveAttribute("aria-expanded", "false");
     await button.click();
+    await expect(page.getByRole("button", { name: "Hide decision review", exact: true })).toHaveAttribute("aria-expanded", "true");
     await expect(recap).toBeVisible();
     await expect(recap).toContainText("Q♠ (13)");
     await recap.locator("summary").first().click();
@@ -199,6 +201,8 @@ for (const size of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) 
     await page.screenshot({ path: info.outputPath("hearts-independent-review.png"), fullPage: true, scale: "css" });
     await page.getByRole("button", { name: "Hide decision review", exact: true }).click();
     await expect(recap).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Suggested next lesson", exact: true })).toHaveCount(0);
+    await expect(button).toHaveAttribute("aria-expanded", "false");
     await button.click();
     await page.getByRole("button", { name: `Practise ${lesson.title}`, exact: true }).click();
     await expect(page.getByRole("button", { name: suggestion.action === "use-void" ? "Play card" : "Check answer", exact: true })).toBeVisible();
@@ -216,3 +220,34 @@ for (const size of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) 
     expect(next.results).toHaveLength(1);
   });
 }
+
+test("independent Hearts review remains useful without a lesson recommendation", async ({ page }) => {
+  let session = createHeartsSession(235);
+  for (const card of session.fullHand.playerHand.slice(0, 3)) session = transitionHeartsSession(session, { type: "select-pass", cardId: card.id });
+  session = transitionHeartsSession(session, { type: "pass" });
+  while (session.fullHand.status !== "complete") {
+    session = transitionHeartsSession(session, { type: "play-card", cardId: session.fullHand.legalCardIds[0] });
+    session = transitionHeartsSession(session, { type: "next-trick" });
+  }
+  expect(heartsHandRecommendation(session.fullHand.completedTricks, heartsCompletedDecisions(session))).toBeUndefined();
+  await page.addInitScript(({ key, saved }) => localStorage.setItem(key, saved),
+    { key: heartsSaveKey, saved: JSON.stringify(saveHeartsSession(session, "2026-12-02")) });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open Hearts", exact: true }).click();
+  await page.getByRole("tab", { name: "Play", exact: true }).click();
+  await page.getByRole("button", { name: "Continue Hearts", exact: true }).click();
+  const before = await page.evaluate(key => localStorage.getItem(key), heartsSaveKey);
+  const toggle = page.getByRole("button", { name: "Review your decisions", exact: true });
+  const recap = page.getByRole("region", { name: "Your hand in review", exact: true });
+  await toggle.click();
+  await expect(recap).toBeVisible();
+  const copy = await recap.textContent();
+  await expect(page.getByRole("region", { name: "Suggested next lesson", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Hide decision review", exact: true }).click();
+  await expect(recap).toHaveCount(0);
+  await toggle.click();
+  await expect(recap).toHaveText(copy!);
+  expect(await page.evaluate(key => localStorage.getItem(key), heartsSaveKey)).toBe(before);
+  expect(await page.evaluate(() => localStorage.getItem("barbu.courseProgress.v1"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
+});

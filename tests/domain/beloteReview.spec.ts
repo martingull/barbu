@@ -8,7 +8,7 @@ import { planLearningReview, recordLearningReview } from "../../src/domain/learn
 import { compareBeloteCards } from "../../src/presentation/beloteDisplay";
 
 const weak = { attempts: 2, correct: 1, total: 3 };
-test("Belote review reuses all 24 companions and their grades without worked answers or follow-ups", () => {
+test("Belote review reuses all companions and their grades without worked answers or follow-ups", () => {
   expect(Object.keys(beloteReviewAdapter.positions)).toEqual(beloteTopics.map(topic => topic.action));
   for (const topic of beloteTopics) {
     const originals = beloteLearningSteps(topic.action), before = structuredClone(originals);

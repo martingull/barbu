@@ -9,7 +9,7 @@ import { compareEuchreCards } from "../../src/presentation/euchreDisplay";
 import { sortCardsForDisplay } from "../../src/presentation/cardOrdering";
 
 const weak = { attempts: 2, correct: 1, total: 3 };
-test("Euchre review reuses all 27 companions and existing grades without worked hints or linked states", () => {
+test("Euchre review reuses all companions and existing grades without worked hints or linked states", () => {
   expect(Object.keys(euchreReviewAdapter.positions)).toEqual(euchreTopics.map(topic => topic.action));
   for (const topic of euchreTopics) {
     const originals = euchreLearningSteps(topic.action), before = structuredClone(originals);

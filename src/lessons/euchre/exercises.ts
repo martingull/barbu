@@ -78,6 +78,11 @@ export const euchreExercises: Record<string, EuchreExerciseStep[]> = {
     step("p2", "Win the trick cheaply", "partner", "S", "QS AS 9H JC KD", { trick: trick("KC 10C 10S") }),
     step("p3", "Keep a secure bower", "partner", "D", "9D AD AC KS 10S", { trick: trick("KD JD QD") })
   ],
+  "win-enough": [
+    step("w1", "Win without the ace", "win-enough", "H", "KC AC 9H 10D QS", { trick: trick("9C 10C QC") }),
+    step("w2", "Keep both bowers", "win-enough", "H", "AH JH JD 9C KS", { trick: trick("9H 10H QH") }),
+    step("w3", "Trump without wasting a bower", "win-enough", "D", "10D JD JH AC KC", { trick: trick("KS 9S 9D") })
+  ],
   alone: [
     step("a1", "Try a sweep", "alone", "H", "JH JD AH KH QH", { round: 2, upcard: euchreCards("9C")[0] }),
     step("a2", "Keep North", "alone", "H", "JH AH 9H AC 9S", { round: 2, upcard: euchreCards("9C")[0] }),
@@ -121,6 +126,11 @@ const followUps: Record<string, EuchreExerciseStep[]> = {
     step("p2r", "The left bower can win", "partner", "H", "10H QH KD 9C JD", { trick: trick("KS 10S AH") }),
     step("p3r", "North's right bower holds", "partner", "S", "9S AS AD KH 10H", { trick: trick("KS JS QS") })
   ],
+  "win-enough": [
+    step("w1r", "Keep the stronger diamond", "win-enough", "S", "KD AD 9S 10C QH", { trick: trick("9D 10D QD") }),
+    step("w2r", "Keep the black bowers", "win-enough", "C", "AC JC JS 9D KH", { trick: trick("9C 10C QC") }),
+    step("w3r", "Trump with enough", "win-enough", "S", "10S JS JC AD KD", { trick: trick("KH 9H 9S") })
+  ],
   alone: [
     step("a1r", "Red-suit sweep", "alone", "D", "JD JH AD KD QD", { round: 2, upcard: euchreCards("9S")[0] }),
     step("a2r", "Cover a gap", "alone", "C", "JC AC 9C AD 9H", { round: 2, upcard: euchreCards("9S")[0] }),
@@ -155,6 +165,7 @@ export function euchreExercisePrompt(question: EuchreQuestion): string {
       : `${suitSymbol(question.upcard!.suit)} was turned down. Which call, or pass, is the stronger plan?`
     : question.kind === "discard" ? `You are dealer. Trump is ${suitSymbol(question.trump)}. Which discard keeps the strongest control?`
     : question.kind === "partner" ? `Trump is ${suitSymbol(question.trump)}. South plays last. Support your side without wasting a winner.`
+    : question.kind === "win-enough" ? `Trump is ${suitSymbol(question.trump)}. You play last. Choose the lowest legal card that wins for you.`
     : `${euchreSeatNames[question.contract!.maker]} called ${suitSymbol(question.trump)}${question.contract!.alone ? " alone" : " with partner"}. Makers took ${question.makerTricks} of 5 tricks. Who scores?`;
 }
 export function euchreExerciseFeedback(question: EuchreQuestion, selected: string): string {
@@ -223,6 +234,7 @@ export function euchreLearningSteps(action: string): EuchreExerciseStep[] {
     call: "Compare bowers, trump length and outside aces against the three-trick target. Passing is legal; the rejected suit is unavailable in round two.",
     discard: "Keep five after pickup. Preserve trump control and outside aces; consider discarding a singleton to make a void.",
     partner: "Follow suit first, then read the current winner. You play last: can your partner keep this trick without spending another winner?",
+    "win-enough": "Follow the effective suit and compare legal winners. Use the lowest winner to retain your higher card.",
     score: "Identify the makers and count their tricks. A lone-hand bonus needs all five; fewer than three gives two points to the defenders."
   };
   return pool.map((question, index) => ({ ...question, teaching: { stage: teachingStages[index],

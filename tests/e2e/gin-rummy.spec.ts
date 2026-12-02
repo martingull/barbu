@@ -131,7 +131,10 @@ test("Gin completes a played hand and advances once without stale points", async
   const review = page.getByRole("region", { name: "Your hand in review", exact: true });
   await expect(review).toHaveCount(0);
   const unchanged = await page.evaluate(key => localStorage.getItem(key), ginSaveKey);
-  await page.getByRole("button", { name: "Review your decisions", exact: true }).click();
+  const reviewButton = page.getByRole("button", { name: "Review your decisions", exact: true });
+  await expect(reviewButton).toHaveAttribute("aria-expanded", "false");
+  await reviewButton.click();
+  await expect(page.getByRole("button", { name: "Hide decision review", exact: true })).toHaveAttribute("aria-expanded", "true");
   await expect(review).toBeVisible();
   const decisions = await review.getByRole("heading", { level: 3 }).allTextContents();
   expect(decisions.length).toBeGreaterThan(0);
@@ -142,6 +145,8 @@ test("Gin completes a played hand and advances once without stale points", async
   await page.screenshot({ path: info.outputPath("gin-independent-review.png"), fullPage: true });
   await page.getByRole("button", { name: "Hide decision review", exact: true }).click();
   await expect(review).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Suggested next lesson", exact: true })).toHaveCount(0);
+  await expect(reviewButton).toHaveAttribute("aria-expanded", "false");
   await page.reload();
   await page.getByRole("button", { name: "Continue Gin Rummy", exact: true }).click();
   await page.getByRole("button", { name: "Review your decisions", exact: true }).click();

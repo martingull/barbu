@@ -5,6 +5,8 @@ import { barbuLearningSelection, dominoLearningSelection, type BarbuLearningPosi
 import type { FullHandContract, Suit } from "../../domain/types";
 import { formatCardLabel } from "../../presentation/cardDisplay";
 import { scoreSeatLabel } from "../../presentation/scorePresentation";
+import { barbuDecisionMoment, barbuPreferredDecision, type BarbuDecisionMoment } from "../../domain/barbuDecisionReview";
+import { guidedLessons } from "../../lessons/catalog";
 
 export const barbuContractGoals: Partial<Record<FullHandContract, string>> = {
   "No Hearts": "Avoid hearts: each costs 2 points, except the ace, which costs 6.",
@@ -47,10 +49,37 @@ export function barbuGuidance(position: BarbuLearningPosition, selectedId = "") 
       : points && !playerLed && next.seat === "You" ? `${last ? "Your card takes this penalty." : "Your card would take this penalty if it remains the winner."} A forced winner is not a mistake.`
       : points ? "Your aim is to leave the penalty with another player."
       : contract === "No Last Two" ? "" : "Consider who will lead next.";
-    tip = `${result} ${stake} ${goal}`;
+    const comparison = isBarbuTrickContract(contract) ? barbuDecisionMoment(contract, hand, trick, selectedId, trickNumber) : undefined;
+    tip = `${result} ${stake} ${goal}${comparison ? ` ${barbuDecisionCopy(comparison).summary}` : ""}`;
   }
   return { rule: `${barbuContractGoals[contract]} ${rule}${trickNumber === 1 ? ` ${winningRule}` : ""}`, tip: selected ? tip
     : `${tip}${winner ? ` ${scoreSeatLabel(winner.seat)} currently leads with ${formatCardLabel(winner.card)}${trick.length < 3 ? "; players still to act can change that" : ""}.` : ""}` };
+}
+
+export function barbuDecisionCopy(moment: BarbuDecisionMoment) {
+  const actual = formatCardLabel(moment.actual.card), alternative = formatCardLabel(moment.alternative.card);
+  const score = (choice: BarbuDecisionMoment["actual"]) => `${scoreSeatLabel(choice.winner)}: ${choice.points} ${moment.contract === "Hearts Trumps" ? "reward" : "penalty"} points`;
+  const action = moment.contract === "Hearts Trumps" ? "barbu-win-enough"
+    : moment.contract === "No Last Two" ? "barbu-late-exits"
+    : moment.contract === "No Tricks" ? "barbu-lose-tricks"
+    : moment.kind === "score" ? guidedLessons.find(lesson => lesson.contract === moment.contract)!.id : "barbu-shed-danger";
+  const title = moment.kind === "score" ? "Compare the points" : moment.kind === "discard" ? "Shed the danger"
+    : moment.kind === "economy" ? "Win with enough" : "Keep a low exit";
+  return { action, title, summary: `${actual} (${score(moment.actual)}). ${alternative} would give ${score(moment.alternative)}. ${moment.kind === "score"
+    ? "The alternative improves your score on this trick." : moment.kind === "discard" ? "The alternative safely removes more penalty points from your hand."
+      : moment.kind === "economy" ? "The lower winner preserves the higher card." : "The higher card leaves a lower exit for later."}` };
+}
+
+export function barbuHandSuggestion(contract: FullHandContract, decisions: BarbuDecisionMoment[]) {
+  const preferred = barbuPreferredDecision(decisions);
+  if (preferred) {
+    const copy = barbuDecisionCopy(preferred);
+    return { action: copy.action, summary: `Trick ${preferred.number}: ${copy.title}. Practise a fresh position with the same goal.` };
+  }
+  const lesson = guidedLessons.find(lesson => lesson.contract === contract);
+  return lesson ? { action: lesson.id, summary: contract === "Domino"
+    ? "Revisit opening a lane and unblocking your own cards. Finishing place alone does not grade each placement."
+    : `Revisit ${contract}. The hand score alone does not show whether a better legal play was available.` } : undefined;
 }
 
 export function barbuGuidedReview(position: BarbuLearningPosition, number: number) {

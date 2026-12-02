@@ -5,6 +5,7 @@ import { chooseEuchreAction } from "../../src/domain/euchrePolicy";
 import { createEuchreSession, euchrePosition } from "../../src/domain/euchreSession";
 import { euchreSaveKey, saveEuchreSession } from "../../src/persistence/euchreSave";
 import { euchreGuidedRecommendation } from "../../src/features/euchre/euchreGuidance";
+import { euchreCompletedDecisions } from "../../src/domain/euchreDecisionReview";
 import { euchreDef } from "../../src/games/euchre";
 import { formatCardLabel } from "../../src/presentation/cardDisplay";
 import { euchreSuitNames } from "../../src/presentation/euchreDisplay";
@@ -71,7 +72,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       state = transitionEuchreGuidedSession(state, action);
     }
     await expect(page.getByRole("heading", { name: "Guided hand complete", exact: true })).toBeVisible();
-    const recommendation = euchreGuidedRecommendation(euchrePosition(state.session.hand, 2));
+    const recommendation = euchreGuidedRecommendation(euchrePosition(state.session.hand, 2), euchreCompletedDecisions(state.session));
     const topic = euchreDef.learnSteps.find(step => step.action === recommendation.action)!;
     const suggestion = page.getByRole("region", { name: "Suggested next lesson", exact: true });
     await expect(suggestion.getByRole("button", { name: `Practise ${topic.title}`, exact: true })).toBeVisible();
@@ -91,7 +92,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       await page.getByRole("button", { name: "Table", exact: true }).first().click();
     }
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("0 / 10 complete");
+    await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText(`0 / ${euchreDef.learnSteps.length} complete`);
     expect(await page.evaluate(key => localStorage.getItem(key), euchreSaveKey)).toBe(saved);
     expect(errors).toEqual([]);
   });
@@ -124,5 +125,5 @@ test("a passed-out guided Euchre hand recommends the second-round lesson", async
   await page.getByRole("button", { name: "Practise Choose another trump", exact: true }).click();
   await expect(page.getByLabel("Euchre exercise", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
-  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("0 / 10 complete");
+  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText(`0 / ${euchreDef.learnSteps.length} complete`);
 });

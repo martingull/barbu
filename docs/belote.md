@@ -54,8 +54,8 @@ or Pagat's alternative treatment of a lost Belote bonus.
 - `src/domain/belotePolicy.ts`: taking and play heuristics from an explicit
   public-information projection. No hidden hands, stock, seed or unannounced
   pair is available to opponents/coaching. This is not expert-strength AI.
-- `src/domain/beloteLearning.ts` and `src/lessons/belote/`: eight topics,
-  24 worked/supported/independent decisions and 24 distinct bounded companions;
+- `src/domain/beloteLearning.ts` and `src/lessons/belote/`: ten topics,
+  30 worked/supported/independent decisions and 30 distinct bounded companions;
   concepts/examples, decision review and one unsaved guided deal. Legal but
   tactically weaker taking choices are risky, not illegal.
   The first-trick introduction covers partners, the 32-card pack, eight-card
@@ -75,6 +75,14 @@ or Pagat's alternative treatment of a lost Belote bonus.
   the shared recommendation slot opens a registered lesson without awarding
   completion or touching saved matches. Coaching copy lives in
   `beloteGuidance.ts`; selected-play facts and legality remain in the domain.
+  `domain/beloteDecisionReview.ts` reconstructs legal last-seat alternatives
+  from recorded own cards and public tricks. **Review your decisions** uses
+  the same recap in independent Play and offers an existing lesson. **Win
+  with enough** and **Protect valuable cards** teach the new comparisons;
+  partner-feeding uses the existing topic. Point differences describe this
+  trick, not a predicted change to the final contract. Passed-out deals
+  show the actual calls and recommend the taking lesson. No save fields or
+  previous progress ids change.
   Card rows stay four-by-two; feedback and hand height are reserved during play.
 - `src/persistence/beloteSave.ts`: version-1 action-log saves under
   `barbu.savedBeloteRun.v1`. Restore replays legal transitions and recomputes

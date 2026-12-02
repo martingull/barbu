@@ -6,20 +6,25 @@
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GameResult from "../../components/GameResult.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
-  import GuidedTrickRecap from "../../components/GuidedTrickRecap.svelte";
+  import IndependentHandReview from "../../components/IndependentHandReview.svelte";
+  import BeloteHandRecap from "./BeloteHandRecap.svelte";
+  import { beloteCompletedDecisions } from "../../domain/beloteDecisionReview";
+  import { beloteDef } from "../../games/belote";
+  import { guidedLessonRecommendation } from "../guidedHandFeature";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import { beloteComplete, belotePosition, type BeloteSession, type BeloteAction } from "../../domain/beloteSession";
   import { beloteSide, beloteSuits, legalBeloteCards, type BeloteSeat } from "../../domain/beloteRules";
-  import { beloteGuidance, beloteGuidedReview, beloteGuidedRecap } from "./beloteGuidance";
+  import { beloteGuidance, beloteGuidedReview, beloteGuidedRecommendation } from "./beloteGuidance";
   import { trickTakingSeats } from "../../domain/trickTakingScore";
   import { compareBeloteCards, beloteSeatNames, beloteSuitNames } from "../../presentation/beloteDisplay";
   import { compassSeatLabels, suitSymbol, formatCardText } from "../../presentation/cardDisplay";
   import { beloteTrickFeedback, beloteResultText, beloteLivePoints } from "./belotePresentation";
 
-  let { session, selectedCardId, error, guided = false, recommendation, onSelect, onAction, onBack, onNext, onReplay, onNew }: {
+  let { session, selectedCardId, error, guided = false, recommendation, onSelect, onAction, onBack, onNext, onReplay, onNew, onReviewLesson }: {
     session: BeloteSession; selectedCardId: string; error: string; guided?: boolean; recommendation?: GuidedHandRecommendation;
     onSelect: (id: string) => void; onAction: (action: BeloteAction) => void; onBack: () => void;
     onNext: () => void; onReplay: () => void; onNew: () => void;
+    onReviewLesson?: (action: string) => void;
   } = $props();
   let hand = $derived(session.hand);
   let trump = $derived(hand.contract?.trump ?? hand.upcard.suit);
@@ -81,9 +86,15 @@
         </div>
       {/if}
       {#if guided}
-        {#if hand.completedTricks.length}<GuidedTrickRecap moments={beloteGuidedRecap(position)} seatLabels={compassSeatLabels} />{/if}
+        <BeloteHandRecap {session} decisions={beloteCompletedDecisions(session)} />
         <GuidedHandActions {onBack} {onReplay} onIndependentPlay={onNext} {recommendation} />
       {:else}
+        {#if onReviewLesson}{#key hand}
+          <IndependentHandReview loadReview={() => beloteCompletedDecisions(session)}
+            recommendationFor={decisions => guidedLessonRecommendation(beloteDef.learnSteps, beloteGuidedRecommendation(position, decisions), onReviewLesson)}>
+            {#snippet recap(decisions)}<BeloteHandRecap {session} {decisions} />{/snippet}
+          </IndependentHandReview>
+        {/key}{/if}
         <div class="action-row">{#if !gameOver}<button class="secondary-action" type="button" onclick={onReplay}>Replay deal</button>{/if}
           <button class="primary-action" type="button" onclick={gameOver ? onNew : onNext}>{gameOver ? "New game" : "Next deal"}</button></div>
       {/if}

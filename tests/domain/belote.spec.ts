@@ -143,8 +143,7 @@ test("opponents and coaching cannot read the seed, concealed cards or unannounce
   expect(state.hand.hands[2]).toHaveLength(5);
 });
 
-test("eight shared free topics contain 24 decisions and 24 distinct bounded follow-ups", () => {
-  expect(beloteTopics).toHaveLength(8);
+test("Belote topics contain staged decisions and distinct bounded follow-ups", () => {
   expect(beloteDef.learnSteps[0]).toMatchObject({ id: "belote-first-trick", decisionFirst: false });
   expect(gameAccess("belote")).toBe("Free");
   expect(getCatalogCategories().flatMap(c => c.entries).find(c => c.id === "belote")?.access).toBe("Free");
@@ -182,7 +181,7 @@ test("first tricks introduce partnership wins, trump and captured points without
   expect(beloteLearningSteps("first-trick").map(step => beloteRecommendedAnswer(step.question))).toEqual(["0", "2", "25"]);
   expect(beloteCourses[0].concept.body).toContain("32 cards");
   expect(beloteCourses[0].concept.body).toContain("South");
-  expect(beloteTopics.slice(1).map(topic => topic.id)).toEqual(["belote-values", "belote-taking", "belote-follow", "belote-trumping", "belote-partner", "belote-bonus", "belote-scoring"]);
+  expect(beloteTopics.slice(1, 8).map(topic => topic.id)).toEqual(["belote-values", "belote-taking", "belote-follow", "belote-trumping", "belote-partner", "belote-bonus", "belote-scoring"]);
 });
 
 test("guided selected cards obey trump obligations and explain points without predicting hidden cards", () => {

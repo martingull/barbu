@@ -10,7 +10,8 @@ export const euchreTopics = [
   { id: "euchre-hand", action: "hand", title: "From call to first trick", summary: "Follow an order-up, make your own dealer discard, then play the resulting opening trick." },
   { id: "euchre-partner", action: "partner", title: "Play with your partner", summary: "Win the needed trick without wasting a secure winner." },
   { id: "euchre-alone", action: "alone", title: "Partner or alone?", summary: "Weigh a five-trick attempt against keeping North's help." },
-  { id: "euchre-score", action: "score", title: "Score a hand", summary: "Count made calls, sweeps, lone hands and euchres on the way to 10." }
+  { id: "euchre-score", action: "score", title: "Score a hand", summary: "Count made calls, sweeps, lone hands and euchres on the way to 10." },
+  { id: "euchre-win-enough", action: "win-enough", title: "Win with enough", summary: "Use the lowest legal winner, including the correct order of the bowers." }
 ] as const;
 export const euchreDrawMiniHand = {
   id: "euchre-draw-trump", action: "draw-trump", step: "Mini-hand", kind: "mini-hand",

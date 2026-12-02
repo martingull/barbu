@@ -5,6 +5,8 @@ import type { Suit } from "../../domain/types";
 import { formatCardLabel, suitSymbol } from "../../presentation/cardDisplay";
 import { euchreSeatNames, euchreSuitNames } from "../../presentation/euchreDisplay";
 import { euchreRecap, euchreTrickFeedback } from "./euchrePresentation";
+import { euchreDecisionMoment, euchrePreferredDecision, type EuchreDecisionMoment } from "../../domain/euchreDecisionReview";
+import { trickTakingSeats } from "../../domain/trickTakingScore";
 
 function partnershipGoal(position: EuchrePosition) {
   const makerSide = euchreSide(position.contract!.maker);
@@ -52,7 +54,9 @@ export function euchreGuidance(position: EuchrePosition, selectedId = "", select
     const name = euchreSeatNames[euchrePartner(position.viewer)];
     const partner = selection.partnerWinning ? ` ${name} ${selection.last ? "has secured this trick" : "is currently ahead"}; you do not have to win personally.`
       : selection.previousWinner === euchrePartner(position.viewer) && selection.winner === position.viewer ? ` You overtake ${name}; this is still one partnership trick, not two.` : "";
-    tip = `${bower}${result}${partner} ${partnershipGoal(position)}`;
+    const makers = position.completedTricks.filter(trick => euchreSide(trick.winner) === euchreSide(position.contract!.maker)).length;
+    const moment = euchreDecisionMoment(position.hand, position.currentTrick, position.contract!, position.inactiveSeat, selectedId, position.completedTricks.length + 1, makers);
+    tip = `${bower}${result}${partner} ${partnershipGoal(position)}${moment ? ` ${euchreDecisionCopy(moment).summary}` : ""}`;
   }
   return { rule, tip };
 }
@@ -71,12 +75,33 @@ export function euchreGuidedReview(position: EuchrePosition, number = position.c
     next: number === 5 ? "All five tricks are complete." : `${euchreSeatNames[trick.winner]} leads next.` };
 }
 
-export function euchreGuidedRecap(position: EuchrePosition) {
-  return euchreRecap(position).map(moment => ({ ...moment,
-    explanation: `${moment.explanation} ${euchreGuidedReview(position, moment.number)!.choice}` }));
+export function euchreDecisionCopy(moment: EuchreDecisionMoment) {
+  const actual = formatCardLabel(moment.actual.card), alternative = formatCardLabel(moment.alternative.card);
+  const counts = (winner: number) => moment.makerTricksBefore + Number(winner % 2 === moment.makerSide);
+  const detail = moment.kind === "score" ? `Makers would have ${counts(moment.actual.winner)} tricks with your play or ${counts(moment.alternative.winner)} with the alternative. Three makes the call; five is a sweep.`
+    : moment.kind === "partner" ? "The alternative leaves North winning and keeps a trump."
+    : euchreSide(moment.actual.winner) !== 0 ? "The alternative wins for your side." : "The lower winner keeps a stronger card for later.";
+  return { action: moment.kind, title: moment.kind === "score" ? "Play to the contract" : moment.kind === "partner" ? "Save North's winner" : "Win with enough",
+    summary: `${actual}: ${euchreSeatNames[moment.actual.winner]} wins. ${alternative}: ${euchreSeatNames[moment.alternative.winner]} would win. ${detail}` };
 }
 
-export function euchreGuidedRecommendation(position: EuchrePosition) {
+export function euchreGuidedRecap(position: EuchrePosition, decisions: EuchreDecisionMoment[] = []) {
+  const factual = euchreRecap(position).map(moment => ({ ...moment,
+    explanation: `${moment.explanation} ${euchreGuidedReview(position, moment.number)!.choice}` }));
+  const preferred = euchrePreferredDecision(decisions);
+  if (!preferred) return factual;
+  const copy = euchreDecisionCopy(preferred), review = euchreGuidedReview(position, preferred.number)!;
+  const actual = { number: preferred.number, title: copy.title, summary: copy.summary, explanation: `${review.winning} ${review.choice}`,
+    cards: preferred.cards.map(play => ({ seat: trickTakingSeats[play.seat], card: play.card })) };
+  return [actual, ...factual.filter(moment => moment.number !== actual.number).slice(-2)].sort((a,b) => a.number - b.number);
+}
+
+export function euchreGuidedRecommendation(position: EuchrePosition, decisions: EuchreDecisionMoment[] = []) {
+  const preferred = euchrePreferredDecision(decisions);
+  if (preferred) {
+    const copy = euchreDecisionCopy(preferred);
+    return { action: copy.action, summary: `Trick ${preferred.number}: ${copy.title}. Compare a fresh position.` };
+  }
   const action = euchreLearningRecommendation(position);
   const summaries = {
     follow: "The left bower appeared in this hand. Revisit following its effective suit, not the suit printed on the card.",

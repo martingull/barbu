@@ -57,7 +57,7 @@ test("the root shell routes through the registry, not individual game views or c
 test("shared table and learning templates do not select behavior by game id or import game definitions", () => {
   const gameIds = new Set(registry.getAll().map(definition => definition.table.id));
   const violations = [];
-  for (const file of ["src/components/GameTableShell.svelte", "src/components/LearnPanel.svelte", "src/features/GameLearning.svelte"]) {
+  for (const file of ["src/components/GameTableShell.svelte", "src/components/LearnPanel.svelte", "src/components/IndependentHandReview.svelte", "src/features/GameLearning.svelte"]) {
     const text = readFileSync(file, "utf8");
     const component = parse(text);
     // Inspect branching expressions, not prose or the shared "barbu" coach id.

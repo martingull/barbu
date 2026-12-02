@@ -42,7 +42,9 @@ for (const size of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) 
     const preferred = whistPreferredDecision(whistCompletedDecisions(session))!;
     const lesson = whistDef.learnSteps.find(step => step.action === whistDecisionCopy(preferred).action)!;
     await expect(page.getByRole("region", { name: "Your hand in review" })).toHaveCount(0);
+    await expect(reviewButton).toHaveAttribute("aria-expanded", "false");
     await reviewButton.click();
+    await expect(page.getByRole("button", { name: "Hide decision review", exact: true })).toHaveAttribute("aria-expanded", "true");
     const recap = page.getByRole("region", { name: "Your hand in review" });
     await expect(recap).toBeVisible();
     await expect(recap).toContainText(whistDecisionCopy(preferred).summary);
@@ -52,6 +54,8 @@ for (const size of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) 
     await page.screenshot({ path: info.outputPath("whist-independent-review.png"), fullPage: true });
     await page.getByRole("button", { name: "Hide decision review", exact: true }).click();
     await expect(recap).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Suggested next lesson", exact: true })).toHaveCount(0);
+    await expect(reviewButton).toHaveAttribute("aria-expanded", "false");
     await reviewButton.click();
     await page.getByRole("button", { name: `Practise ${lesson.title}`, exact: true }).click();
     await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();

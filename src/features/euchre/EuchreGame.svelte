@@ -25,7 +25,7 @@
 {:else if $feature.view === "hand" && $feature.session}
   <EuchreHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error}
     onSelect={feature.select} onAction={feature.act} onBack={() => feature.openTable()}
-    onNext={() => void feature.start(true)} onReplay={feature.replay} onNew={() => void feature.start()} />
+    onNext={() => void feature.start(true)} onReplay={feature.replay} onNew={() => void feature.start()} onReviewLesson={guided.lesson} />
 {:else}
   <GameLearning {...services} definition={euchreDef} gameName="Euchre" tab={$feature.tab}
     reviewAdapter={euchreReviewAdapter}

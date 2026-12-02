@@ -3,7 +3,8 @@
   import { createGuidedHandFeature, guidedLessonRecommendation } from "../guidedHandFeature";
   import { createBarbuLearningHand, transitionBarbuLearningHand } from "../../domain/barbuLearning";
   import { barbuDef } from "../../games/barbu";
-  import { guidedLessons } from "../../lessons/catalog";
+  import { barbuCompletedDecisions } from "../../domain/barbuDecisionReview";
+  import { barbuHandSuggestion } from "./barbuGuidance";
   import { fullHandContracts } from "../../domain/contractRegistry";
   import type { FullHandContract } from "../../domain/types";
   import { dominoMoveExplanation } from "./barbuPresentation";
@@ -25,12 +26,8 @@
   let domino = $derived($feature.session.kind === "domino" ? $feature.session.hand : null);
   let hand = $derived(reviewed?.fullHand ?? domino!);
   let moves = $derived($feature.session.kind === "domino" ? $feature.session.moves : []);
-  let lesson = $derived(guidedLessons.find(lesson => lesson.contract === hand.contract));
-  let recommendation = $derived(lesson ? guidedLessonRecommendation(barbuDef.learnSteps, {
-    action: lesson.id, summary: hand.contract === "Domino"
-      ? "Revisit opening a lane and unblocking your own cards. Your finishing place is a result, not a grade for every placement."
-      : `Practise ${hand.contract} in three short decisions. The contract changes the goal; your hand score alone does not show whether a better legal play was available.`
-  }, onLesson) : undefined);
+  let suggestion = $derived(hand.status === "complete" ? barbuHandSuggestion(hand.contract, reviewed ? barbuCompletedDecisions(reviewed.fullHand) : []) : undefined);
+  let recommendation = $derived(suggestion ? guidedLessonRecommendation(barbuDef.learnSteps, suggestion, onLesson) : undefined);
   function play(id = $feature.selectedCardId) {
     if (hand.status !== "in_progress" || reviewed?.fullHandReviewTrickCount || !hand.legalCardIds.includes(id)) return;
     reason = domino ? dominoMoveExplanation(domino, domino.playerHand.find(card => card.id === id)) : "";

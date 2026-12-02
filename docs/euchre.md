@@ -39,7 +39,7 @@ the standard trick winner. Its calling and inactive-seat state belong in a
 separate session. Existing game saves and native commands are unchanged.
 
 The registered definition in `games/euchre.ts` supplies Learn/Play metadata,
-nine topics, the guided-hand entry and the rules reference. `features/euchre`
+ten topics, the guided-hand entry and the rules reference. `features/euchre`
 composes `GameLearning`, `learningSession`, `PlayTabPanel`, `TablePlaySurface`,
 shared card/feedback/review components and the saved-session controller.
 `App.svelte` only launches the feature and supplies shared services.
@@ -99,7 +99,7 @@ They define one US-style table, not universal club rules.
 ## Learning Journey
 
 Completed topics with recorded mistakes offer **Practise what you missed** through
-the shared review planner. `lessons/euchre/review.ts` reuses the 27 companions as
+the shared review planner. `lessons/euchre/review.ts` reuses the 30 companions as
 independent decisions, without worked hints or extra reinforcement after an error.
 All answers use `evaluateEuchreAnswer`; legal risky calls, illegal effective-suit
 plays and scoring retain their existing meanings. The three hand-topic checkpoints
@@ -128,8 +128,9 @@ after completing the topic, not after opening or abandoning it.
 | Play with partner | Follow, duck or trump using only visible information and the three-trick target. |
 | Partner or alone? | Choose a conservative format from visible control, distinguishing a sweep attempt from making three. |
 | Score a hand | Explain made calls, sweeps, lone hands and euchres on the way to 10 match points. |
+| Win with enough | Choose a lower legal winner while preserving a stronger trump or plain-suit card. |
 
-That is 27 base decisions plus 27 reinforcement positions, and an optional guided
+That is 30 base decisions plus 30 reinforcement positions, and an optional guided
 five-trick hand. Its seed-derived dealer varies across all four seats; replay
 preserves the same deal and role. Distinguish forced legality
 from tactical advice: more than one call or discard can be reasonable. Shared
@@ -143,13 +144,24 @@ and tactics. Display suits as symbols where useful; name the actual suit accessi
 
 The first topic opens with a brief concept and example before its card decisions;
 it assumes no previous Hearts or Whist course. Other topics remain decision-first.
-The six original progress ids are retained, with three new ids added rather than
+The six original progress ids are retained, with later ids added rather than
 resetting earlier completions. `domain/euchreTurnLesson.ts` uses normal session
 transitions for the linked dealer turn. A learner's chosen discard changes the
 following hand and public opening trick; a bounded reinforcement example never
 replaces that original position. Winner questions show the four-card trick only,
 not a duplicate hand. Partner/Alone questions treat both formats as legal and
 explain the conservative recommendation rather than promising unseen winners.
+
+Completed hands now use the shared independent-review component. The domain
+reconstructs South's remaining cards and visible trick prefix from recorded
+plays, respecting effective suits and the inactive seat in a lone hand.
+Guided selection and the end-of-hand recap compare legal last-seat choices:
+winning more cheaply, preserving North's winner, or changing the makers'
+trick count. No card decision is inferred when South sits out. Passed-out
+hands show the actual calls. The new **Win with enough** topic has three
+decisions and three independent companions, with no change to save keys or
+existing progress. The recommendation opens a registered lesson rather than
+awarding mastery for a hand result.
 
 ## Shared Architecture
 
@@ -181,7 +193,7 @@ Inactive partners are clearly marked during loners. No new two-column layout.
 - [x] Domain tests: unique 24-card deal, both calling rounds, private dealer discard, two-pass redeal, bowers and effective-suit legality, loner seat skipping, all scoring cases and match completion.
 - [x] Policy tests: no concealed-card access; deterministic seeds and legal decisions.
 - [x] Save tests: restore in calling, discard, trick/review and result phases; reject malformed history; preserve the actual deal on replay.
-- [x] Learning tests: 27 distinct base decisions and 27 reinforcement positions; consistent rules, linked choices, preserved progress, decision review and guided-to-independent handoff.
+- [x] Learning tests: 30 distinct base decisions and 30 reinforcement positions; consistent rules, linked choices, preserved progress, decision review and guided-to-independent handoff.
 - [x] Browser phone checks: readable bowers, stable board, legal-card indication and no action overlap on small and modern screens.
 - [x] Automated Premium access/expiry/recovery checks use the existing entitlement and preserve the saved match; free games remain unaffected.
 - [ ] Native phone journey and reviewed opponent behavior before any store claim.

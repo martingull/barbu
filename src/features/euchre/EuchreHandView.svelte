@@ -6,11 +6,15 @@
   import GameResult from "../../components/GameResult.svelte";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
-  import GuidedTrickRecap from "../../components/GuidedTrickRecap.svelte";
+  import IndependentHandReview from "../../components/IndependentHandReview.svelte";
+  import EuchreHandRecap from "./EuchreHandRecap.svelte";
+  import { euchreCompletedDecisions } from "../../domain/euchreDecisionReview";
+  import { euchreDef } from "../../games/euchre";
+  import { guidedLessonRecommendation } from "../guidedHandFeature";
   import Users from "@lucide/svelte/icons/users";
   import UserRound from "@lucide/svelte/icons/user-round";
   import { euchreComplete, euchrePosition, type EuchreAction, type EuchreSession } from "../../domain/euchreSession";
-  import { euchreGuidance, euchreGuidedReview, euchreGuidedRecap } from "./euchreGuidance";
+  import { euchreGuidance, euchreGuidedReview, euchreGuidedRecommendation } from "./euchreGuidance";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import { euchreSuits, euchreRules, legalEuchreCards, type EuchreSeat } from "../../domain/euchreRules";
   import { trickTakingSeats } from "../../domain/trickTakingScore";
@@ -18,11 +22,12 @@
   import { compareEuchreCards, euchreRole, euchreSeatNames, euchreSuitNames, euchreTurnPrompt, euchreTrickFeedback } from "./euchrePresentation";
   import type { Suit } from "../../domain/types";
 
-  let { session, selectedCardId, error, guided = false, onSelect, onAction, onBack, onNext, onReplay, onNew, recommendation }: {
+  let { session, selectedCardId, error, guided = false, onSelect, onAction, onBack, onNext, onReplay, onNew, recommendation, onReviewLesson }: {
     guided?: boolean;
     session: EuchreSession; selectedCardId: string; error: string; onSelect: (id: string) => void;
     onAction: (action: EuchreAction) => void; onBack: () => void; onNext: () => void; onReplay: () => void; onNew: () => void;
     recommendation?: GuidedHandRecommendation;
+    onReviewLesson?: (action: string) => void;
   } = $props();
   let selectedTrump = $state<Suit | null>(null);
   let alone = $state(false);
@@ -90,9 +95,16 @@
         </div>
       {/if}
       {#if guided}
-        <GuidedTrickRecap moments={euchreGuidedRecap(position)} seatLabels={compassSeatLabels} />
+        <EuchreHandRecap {session} decisions={euchreCompletedDecisions(session)} />
         <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNext} />
-      {:else}<div class="action-row">
+      {:else}
+        {#if onReviewLesson}{#key hand}
+          <IndependentHandReview loadReview={() => euchreCompletedDecisions(session)}
+            recommendationFor={decisions => guidedLessonRecommendation(euchreDef.learnSteps, euchreGuidedRecommendation(position, decisions), onReviewLesson)}>
+            {#snippet recap(decisions)}<EuchreHandRecap {session} {decisions} />{/snippet}
+          </IndependentHandReview>
+        {/key}{/if}
+      <div class="action-row">
         {#if !gameOver}<button class="secondary-action" onclick={onReplay} type="button">Replay hand</button>{/if}
         <button class="primary-action" onclick={gameOver ? onNew : onNext} type="button">{gameOver ? "New game" : "Next hand"}</button>
       </div>{/if}

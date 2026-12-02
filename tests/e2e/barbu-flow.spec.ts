@@ -3414,6 +3414,10 @@ test("Domino course uses a layout example and guided placement", async ({ page }
 test("completed course does not loop back to the first lesson", async ({ page }) => {
   await gotoWithCourseProgress(page, {
     "barbu-keep-a-low-exit": true,
+    "barbu-shed-danger": true,
+    "barbu-lose-tricks": true,
+    "barbu-late-exits": true,
+    "barbu-win-enough": true,
     "meet-contract": true,
     "spot-danger": true,
     "play-trick": true,
@@ -3428,7 +3432,7 @@ test("completed course does not loop back to the first lesson", async ({ page })
   await page.getByRole("button", { name: "Open Barbu", exact: true }).click();
   await openBarbuTab(page, "Learn");
 
-  await expect(page.getByText("8 / 8 complete")).toBeVisible();
+  await expect(page.getByText("12 / 12 complete")).toBeVisible();
   await expect(page.getByRole("button", { name: "Reset lessons", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /^1 Meet the contract/ })).toContainText("Complete");
 

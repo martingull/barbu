@@ -23,7 +23,7 @@
   </GuidedHandRun>
 {:else if $feature.view === "hand" && $feature.session}
   <BeloteHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error} onSelect={feature.select} onAction={feature.act}
-    onBack={() => feature.openTable()} onNext={() => void feature.start(true)} onReplay={feature.replay} onNew={() => void feature.start()} />
+    onBack={() => feature.openTable()} onNext={() => void feature.start(true)} onReplay={feature.replay} onNew={() => void feature.start()} onReviewLesson={guided.lesson} />
 {:else}
   <GameLearning {...services} definition={beloteDef} gameName="Belote" tab={$feature.tab} onGuidedPlay={guided.start} reviewAdapter={beloteReviewAdapter}
     entry={$guided.entry} onEntryConsumed={guided.consumeEntry}

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { barbuDef } from "../../src/games/barbu";
+import { barbuDef, barbuStrategyTopics } from "../../src/games/barbu";
 import { barbuReviewAdapter } from "../../src/lessons/barbu/review";
 import { barbuLearningSteps } from "../../src/lessons/barbu/learning";
 import { drillDecision } from "../../src/lessons/drillDecision";
@@ -8,7 +8,8 @@ import { createLearningSession, checkLearningAnswer, advanceLearningSession } fr
 
 const weak = { attempts: 2, correct: 1, total: 3 };
 test("Barbu review retains all 21 companions, contract grades and forced-penalty acceptance without hints", () => {
-  expect(barbuReviewAdapter.positions).toEqual({ lesson: 3, domino: 3 });
+  expect(barbuReviewAdapter.positions).toEqual({ lesson: 3, domino: 3,
+    ...Object.fromEntries(barbuStrategyTopics.map(topic => [topic.action, 3])) });
   let forcedPenalties = 0;
   for (const topic of barbuDef.learnSteps.filter(step => step.lessonId)) {
     const originals = barbuLearningSteps(topic.lessonId!), before = structuredClone(originals);

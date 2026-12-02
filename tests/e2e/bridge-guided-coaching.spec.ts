@@ -187,7 +187,9 @@ for (const system of ["acol-foundation", "standard-american"] as const) {
     const auction = page.getByRole("region", { name: "Your auction in review", exact: true });
     const recap = page.getByRole("region", { name: "Your hand in review", exact: true });
     await expect(recap).toHaveCount(0);
+    await expect(reviewButton).toHaveAttribute("aria-expanded", "false");
     await reviewButton.click();
+    await expect(page.getByRole("button", { name: "Hide decision review", exact: true })).toHaveAttribute("aria-expanded", "true");
     await expect(auction).toBeVisible();
     await expect(recap).toBeVisible();
     await auction.getByText("See bidding decision", { exact: true }).click();
@@ -198,6 +200,9 @@ for (const system of ["acol-foundation", "standard-american"] as const) {
     await page.screenshot({ path: info.outputPath("bridge-independent-review.png"), fullPage: true, scale: "css" });
     await page.getByRole("button", { name: "Hide decision review", exact: true }).click();
     await expect(recap).toHaveCount(0);
+    await expect(auction).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Suggested next lesson", exact: true })).toHaveCount(0);
+    await expect(reviewButton).toHaveAttribute("aria-expanded", "false");
     await reviewButton.click();
     await page.getByRole("button", { name: `Practise ${title}`, exact: true }).click();
     await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();

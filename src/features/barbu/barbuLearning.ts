@@ -5,18 +5,21 @@ import { orderPracticePool, type DrillStep } from "../../lessons/drillDecision";
 import type { PlayBarbuAttempt } from "../../lessons/drillReview";
 import type { SaveStorage } from "../../persistence/saveStore";
 import { guidedLessons } from "../../lessons/catalog";
-import { barbuLearningSteps } from "../../lessons/barbu/learning";
+import { barbuLearningSteps, barbuStrategySteps, isBarbuStrategyAction } from "../../lessons/barbu/learning";
+import { barbuStrategyTopics } from "../../games/barbu";
 
 export function isBarbuAttempt(attempt: PlayBarbuAttempt) {
   return attempt.results.length > 0 && attempt.results.every(result => fullHandContracts.some(contract => contract === result.contract));
 }
 
 export function exerciseContract(action: string) {
+  if (isBarbuStrategyAction(action)) return "Barbu";
   return guidedLessons.find(lesson => lesson.id === action)?.contract
     ?? fullHandContracts.find(contract => contract === action) ?? "";
 }
 
 export function barbuExerciseTitle(action: string) {
+  if (isBarbuStrategyAction(action)) return barbuStrategyTopics.find(topic => topic.action === action)!.title;
   const contract = exerciseContract(action);
   return action === "mixed" ? "Mixed contract review" : action.startsWith("barbu-")
     ? `Fixed drill: ${contract}` : `Replay ${contract}`;
@@ -111,6 +114,7 @@ export function createBarbuPracticeLoader(storage: () => SaveStorage | undefined
 
   return {
     load(action: string, fromCourse = false) {
+      if (isBarbuStrategyAction(action)) return barbuStrategySteps(action);
       if (fromCourse) return barbuLearningSteps(action);
       if (action === "domino") return { seed: usePracticeSeed() };
       const contract = exerciseContract(action);

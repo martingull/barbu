@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { beloteTopics } from "../../src/games/belote";
+import { beloteDef, beloteTopics } from "../../src/games/belote";
 import { beloteReviewAdapter, beloteReviewStep } from "../../src/lessons/belote/review";
 import { beloteLearningSteps, beloteAnswerChoices } from "../../src/lessons/belote/exercises";
 import { evaluateBeloteAnswer } from "../../src/domain/beloteLearning";
@@ -154,7 +154,7 @@ test("Belote review respects clean and legacy results, abandonment, reload and s
   await page.getByRole("button", { name: "Practise what you missed", exact: true }).click();
   for (const [index, decision] of plan.entries()) { await answer(page, decision); await next(page, index === 2); }
   await open(page);
-  await expect(page.getByLabel("Belote progress", { exact: true })).toContainText("9 / 9 complete");
+  await expect(page.getByLabel("Belote progress", { exact: true })).toContainText(`${beloteDef.learnSteps.length} / ${beloteDef.learnSteps.length} complete`);
   await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Reset lessons", exact: true }).click();
   const after = await stored(page);

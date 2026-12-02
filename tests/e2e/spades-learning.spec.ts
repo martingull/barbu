@@ -145,7 +145,9 @@ for (const size of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) 
     const recap = page.getByRole("region", { name: "Your hand in review", exact: true });
     const bid = page.getByRole("region", { name: "Your bid in review", exact: true });
     await expect(recap).toHaveCount(0);
+    await expect(button).toHaveAttribute("aria-expanded", "false");
     await button.click();
+    await expect(page.getByRole("button", { name: "Hide decision review", exact: true })).toHaveAttribute("aria-expanded", "true");
     await expect(bid).toContainText(`Locked bid: ${session.bids.You === 0 ? "Nil" : session.bids.You}`);
     await bid.getByText("See your starting cards", { exact: true }).click();
     await expect(bid.getByLabel("Spades bid estimate")).toContainText("Supported kings");
@@ -159,6 +161,9 @@ for (const size of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) 
     await page.screenshot({ path: info.outputPath("spades-independent-review.png"), fullPage: true, scale: "css" });
     await page.getByRole("button", { name: "Hide decision review", exact: true }).click();
     await expect(recap).toHaveCount(0);
+    await expect(bid).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Suggested next lesson", exact: true })).toHaveCount(0);
+    await expect(button).toHaveAttribute("aria-expanded", "false");
     await button.click();
     await page.getByRole("button", { name: `Practise ${lesson.title}`, exact: true }).click();
     await expect(page.getByRole("button", { name: topic === "save-trump" ? "Play card" : "Check answer", exact: true })).toBeVisible();

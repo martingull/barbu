@@ -115,6 +115,15 @@ companions reuse the shared drill, legality, scoring and review mechanisms.
 Recap comparisons resolve to the registered spade, exit, moon or match-score
 lesson; public master-card checks use the domain learning helper. The existing
 progress and saved-session schema are unchanged.
+Independent Play reviews in Hearts, Whist, Spades, Bridge, Gin Rummy, Belote and Euchre compose
+`components/IndependentHandReview.svelte`. Each game supplies a completed-hand
+loader, a recap snippet and a recommendation resolver using its registered
+lesson steps. The shared component owns the accessible expand/collapse control,
+loads the read-only review once on demand, and renders the optional lesson link.
+Keep it keyed to the completed hand in the caller so a new deal discards the
+cached review. Bid, auction, trick and discard evaluations stay in each game's
+domain; recap layouts and explanatory copy stay in its feature. Guided play
+reuses the same recap content without the independent-review toggle.
 Gin Rummy, Whist and Spades use that same recommendation slot and
 `createGuidedLearningNavigation` to open a registered Learn exercise without
 awarding credit for the guided hand. Hearts also uses this navigation helper;
@@ -159,7 +168,7 @@ format; dealer advice counts retained trumps and effective-suit voids without
 claiming unknown winners. Trick reviews distinguish personal wins from partnership
 tricks and recommend a registered topic. Its coaching copy lives in
 `features/euchre`, outside the domain.
-Euchre's nine-topic path includes a first-trick introduction, a linked dealer turn
+Euchre's ten-topic path includes a first-trick introduction, a linked dealer turn
 and explicit Partner/Alone choices. The linked lesson reuses normal session
 transitions and carries the actual selected discard into the next question,
 including across a bounded reinforcement. Its guided deals vary the dealer seat;
@@ -168,10 +177,16 @@ Belote also uses shared guided navigation, recap and lesson recommendations.
 Its own selected-play helper respects compulsory trumping/overtrumping and the
 winning-partner exception; standard follow-suit rules alone are insufficient.
 Guidance shows card-point contributions and provisional winners, with public
-trick review separating captured points from contract settlement. Its eight-topic
+trick review separating captured points from contract settlement. Its ten-topic
 path starts with a self-contained first-trick introduction, preserving all seven
 older progress keys and independent saves. Coaching copy lives in
 `features/belote`, not the domain.
+Both shorter-deck games reuse `completedOwnTrickPositions` to recover the
+player's decision-time hand from completed tricks. Belote compares captured
+card points under its trump obligations; Euchre compares partnership trick
+ownership and maker pressure under its bower and lone-hand rules. Only legal
+last-seat alternatives are compared. Their new tactics enter the existing
+lesson and review registries, and passed-out deals retain their public calls.
 Cribbage uses the same unsaved guided-hand controller, navigation and registered
 lesson recommendations. Its public learning projection excludes concealed crib,
 starter and opponent cards. Discard estimates use only the six known cards;
@@ -534,17 +549,27 @@ including Domino through the same optional table renderer as normal lessons.
 Its reinforcement tips appear only after selection, and forced legal penalties
 retain their accepted-decision grading. The separate four-pattern generated
 practice pools and their pattern memory are unchanged.
+Barbu adds four tactical topics with three decisions and three fresh companions
+each: shedding contract-specific danger cards, losing without wasting low cards,
+preparing for the final two tricks, and winning economically in Hearts Trumps.
+Guided and independent trick-contract recap use the same last-seat comparisons
+from `domain/barbuDecisionReview.ts` and link to the relevant lesson. Completed
+hands reconstruct only the player's original decision-time cards and exposed
+trick prefix; comparisons are not predictions about the remainder of the hand.
+Review is read-only and does not award progress. Domino retains its actual guided
+placement recap and a lesson link from independent results; old saved layouts
+do not record placement order, so no move history is invented.
 Canasta loads independent companions for all eight topics into its existing
 choice/card exercise. Legality, points and meld-risk grading use the normal
 exercise evaluators, not a second rules engine. The shared result screen receives
 the game's card comparator, preserving rank-first order in Canasta recaps.
-Euchre reuses three independent companions for each of its nine topics. Its
+Euchre reuses three independent companions for each of its ten topics. Its
 call-to-first-trick review checkpoints are unlinked: a review discard does not
 change a later independent question. Complete-trick questions retain four cards,
 and legal-card questions do not invent subsequent plays. Recap groups can declare
 `preserveOrder` for position-specific ordering; Euchre supplies the active trump's
 effective suits and bower order without putting game logic in the shared renderer.
-Belote reuses the three companions for each of its eight topics through its
+Belote reuses the three companions for each of its ten topics through its
 existing exercise renderer and domain grader. Complete-trick questions keep four
 cards; legality questions retain only the public partial trick. Recaps preserve
 anticlockwise compass labels and the active trump's jack/nine ranking.

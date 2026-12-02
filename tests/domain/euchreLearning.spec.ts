@@ -16,12 +16,13 @@ import { createEuchreSaveStore, saveEuchreSession } from "../../src/persistence/
 import { continueGames } from "../../src/features/catalog/catalogPresentation";
 import { euchreRecap, euchreTrickFeedback } from "../../src/features/euchre/euchrePresentation";
 
-test("nine Euchre topics contain 27 staged decisions and 27 distinct bounded companions", () => {
+test("Euchre topics contain staged decisions and distinct bounded companions", () => {
   const expected: Record<string, string[]> = { "first-trick": ["1", "3", "1"], bowers: ["JH", "JC", "JD"], follow: ["JD", "10D", "9S"],
     order: ["H", "pass", "9D"], second: ["H", "S", "pass"], partner: ["9C", "QS", "9D"], score: ["0:1", "0:4", "0:2"] };
   expected.hand = euchreLearningSteps("hand").map(euchreRecommendedChoice);
   expected.alone = ["alone", "partner", "partner"];
-  expect(euchreDef.learnSteps).toHaveLength(10);
+  expected["win-enough"] = ["KC", "AH", "10D"];
+  expect(Object.keys(expected).sort()).toEqual(Object.keys(euchreExercises).sort());
   expect(euchreCourses.map(course => course.pathStepId)).toEqual(euchreDef.learnSteps.filter(step => step.kind !== "mini-hand").map(step => step.id));
   const ids = new Set<string>();
   for (const [action, answers] of Object.entries(expected)) {
@@ -42,7 +43,7 @@ test("nine Euchre topics contain 27 staged decisions and 27 distinct bounded com
         ...(step.upcard ? [step.upcard] : []), ...(step.trick ?? []).map(play => play.card), ...step.hand]);
     }
   }
-  expect(ids.size).toBe(54);
+  expect(ids.size).toBe(Object.keys(expected).length * 6);
 });
 
 test("Euchre advice distinguishes a legal risky call from a forbidden second-round suit", () => {

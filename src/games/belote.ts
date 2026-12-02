@@ -9,7 +9,9 @@ export const beloteTopics = [
   { id: "belote-trumping", action: "trumping", title: "Trump and overtrump", summary: "When void, check who is winning before spending a trump." },
   { id: "belote-partner", action: "partner", title: "Feed your partner", summary: "Put valuable cards on a secure partnership trick." },
   { id: "belote-bonus", action: "bonus", title: "Belote and rebelote", summary: "The king and queen of trump together earn a protected 20." },
-  { id: "belote-scoring", action: "scoring", title: "Settle the contract", summary: "Count card points, the last trick, failed contracts and capot." }
+  { id: "belote-scoring", action: "scoring", title: "Settle the contract", summary: "Count card points, the last trick, failed contracts and capot." },
+  { id: "belote-win-enough", action: "win-enough", title: "Win with enough", summary: "Take the trick with the lowest winning legal card to keep your stronger cards." },
+  { id: "belote-protect-points", action: "protect-points", title: "Protect valuable cards", summary: "When you cannot win, give opponents fewer card points and retain your valuable cards." }
 ] as const;
 export const beloteTensMiniHand = {
   id: "belote-two-tens", action: "two-tens", step: "Mini-hand", kind: "mini-hand",

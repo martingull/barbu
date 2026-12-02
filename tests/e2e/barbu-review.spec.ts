@@ -103,7 +103,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
   });
 }
 
-for (const topic of barbuDef.learnSteps.filter(step => step.lessonId)) {
+for (const topic of barbuDef.learnSteps.filter(step => barbuReviewAdapter.positions[step.exerciseAction ?? step.action])) {
   test(`${topic.title} review completes cleanly without awarding a new lesson attempt`, async ({ page }) => {
     const evidence = { [topic.id]: weak };
     await seed(page, evidence);

@@ -1,3 +1,4 @@
+import { euchreDef } from "../../src/games/euchre";
 import { expect, test, type Page } from "@playwright/test";
 import { euchreLearningSteps, euchreExerciseChoices, continueEuchreLinkedSteps, type EuchreExerciseStep } from "../../src/lessons/euchre/exercises";
 import { euchreRecommendedChoice } from "../../src/domain/euchreLearning";
@@ -5,7 +6,7 @@ import { createEuchreSession } from "../../src/domain/euchreSession";
 import { euchreSaveKey, saveEuchreSession } from "../../src/persistence/euchreSave";
 
 async function answer(page: Page, step: EuchreExerciseStep, id = euchreRecommendedChoice(step)) {
-  if (["bower", "follow", "discard", "partner"].includes(step.kind)) {
+  if (["bower", "follow", "discard", "partner", "win-enough"].includes(step.kind)) {
     const card = step.hand.find(card => card.id === id)!;
     await page.getByLabel("Your Euchre exercise hand", { exact: true }).getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();
   } else {
@@ -28,7 +29,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       localStorage.setItem(key, saved);
     }, { progress, saved, key: euchreSaveKey });
     await page.goto("/?preview=euchre&tab=learn");
-    await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("6 / 10 complete");
+    await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText(`6 / ${euchreDef.learnSteps.length} complete`);
     await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
     await expect(page.getByLabel("Euchre course content", { exact: true })).toContainText("24-card pack");
     await expect(page.getByLabel("Euchre course content", { exact: true })).toContainText("four cards are one trick");
@@ -47,7 +48,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       await next.click();
     }
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-    await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("7 / 10 complete");
+    await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText(`7 / ${euchreDef.learnSteps.length} complete`);
     await page.locator('[data-skill="euchre-hand"] .lesson-topic').click();
     let steps = euchreLearningSteps("hand");
     await answer(page, steps[0]);
@@ -69,7 +70,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     await page.getByRole("button", { name: "Finish topic", exact: true }).click();
     await expect(page.getByText("3 of 4 decisions matched the lesson's goal.", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-    await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("8 / 10 complete");
+    await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText(`8 / ${euchreDef.learnSteps.length} complete`);
     await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toBeVisible();
     await page.locator('[data-skill="euchre-alone"] .lesson-topic').click();
     for (const [index, step] of euchreLearningSteps("alone").entries()) {
@@ -80,7 +81,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       await next.click();
     }
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-    await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("9 / 10 complete");
+    await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText(`9 / ${euchreDef.learnSteps.length} complete`);
     const after = await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.courseProgress.v1")!));
     for (const key of Object.keys(progress)) expect(after[key]).toBe(true);
     expect(await page.evaluate(key => localStorage.getItem(key), euchreSaveKey)).toBe(saved);

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { guidedLessons } from "../../src/lessons/catalog";
 import { barbuDef } from "../../src/games/barbu";
+import { barbuStrategySteps, isBarbuStrategyAction } from "../../src/lessons/barbu/learning";
 
 test("Barbu review survives learning hands and other games without sharing their state", async ({ page }, info) => {
   const errors: string[] = [];
@@ -70,40 +71,42 @@ test("Barbu courses retain progress through reference navigation and compact-scr
         await page.getByRole("button", { name: "Play card", exact: true }).click();
         await page.getByRole("button", { name: card === "7 D" ? "Finish mini-hand" : "Next trick", exact: true }).click();
       }
-      await expect(page.getByRole("status")).toHaveText("Barbu learning path complete.");
+      await expect(page.getByRole("status")).not.toHaveText("Barbu learning path complete.");
       await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
       continue;
     }
-    await page.getByRole("button", { name: "See example", exact: true }).click();
+    if (!isBarbuStrategyAction(step.action)) {
+      await page.getByRole("button", { name: "See example", exact: true }).click();
     if (index === 6) {
       await page.screenshot({ path: info.outputPath("barbu-domino-example.png"), fullPage: true });
       const panel = await page.locator(".table-play-panel").boundingBox();
       const laneBottom = await page.locator(".domino-layout > div").evaluateAll(lanes => Math.max(...lanes.map(lane => lane.getBoundingClientRect().bottom)));
       expect(laneBottom + 4).toBeLessThanOrEqual(panel!.y);
     }
-    await page.getByRole("button", { name: "Try cards", exact: true }).click();
-    const lesson = guidedLessons.find(lesson => lesson.id === step.lessonId)!;
-    for (const [decision, trick] of lesson.tricks.entries()) {
+      await page.getByRole("button", { name: "Try cards", exact: true }).click();
+    }
+    const tricks = isBarbuStrategyAction(step.action) ? barbuStrategySteps(step.action).map(step => step.trick) : guidedLessons.find(lesson => lesson.id === step.lessonId)!.tricks;
+    for (const [decision, trick] of tricks.entries()) {
       await expect(page.locator(".contract-status")).toContainText(`${decision + 1} of 3`);
       await expect(page.locator(".full-hand-card.selected")).toHaveCount(0);
       const card = trick.hand.find(card => trick.cardOutcomes[card.id] === "good") ?? trick.hand.find(card => trick.legalCardIds.includes(card.id))!;
       await page.getByLabel("Your drill hand", { exact: true }).getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();
       await page.getByRole("button", { name: "Check answer", exact: true }).click();
-      const next = page.getByRole("button", { name: decision === lesson.tricks.length - 1 ? "Finish topic" : "Next decision", exact: true });
+      const next = page.getByRole("button", { name: decision === tricks.length - 1 ? "Finish topic" : "Next decision", exact: true });
       await expect(next).toBeInViewport();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       if (decision === 0) await page.screenshot({ path: info.outputPath(`${step.id}-guided.png`), fullPage: true });
       await next.click();
     }
-    await expect(page.getByRole("status")).toHaveText("Topic complete.");
+    await expect(page.getByRole("status")).toHaveText(index === barbuDef.learnSteps.length - 1 ? "Barbu learning path complete." : "Topic complete.");
     await expect(page.getByLabel("Learning summary")).toContainText("of 3 decisions matched the lesson's goal");
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-    await expect(page.getByLabel("Barbu course progress")).toContainText(`${index + 1} / 8 complete`);
+    await expect(page.getByLabel("Barbu course progress")).toContainText(`${index + 1} / ${barbuDef.learnSteps.length} complete`);
   }
   await page.reload();
   await page.getByRole("button", { name: "Open Barbu", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Barbu course progress")).toContainText("8 / 8 complete");
+  await expect(page.getByLabel("Barbu course progress")).toContainText(`${barbuDef.learnSteps.length} / ${barbuDef.learnSteps.length} complete`);
   await page.evaluate(() => { Storage.prototype.setItem = () => { throw Error("Storage blocked"); }; });
   await page.getByRole("button", { name: /^Review results/ }).click();
   await page.getByRole("button", { name: "Finish review", exact: true }).click();

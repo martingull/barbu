@@ -5,8 +5,12 @@
   import GameResult from "../../components/GameResult.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
   import BarbuGuidedRecap from "./BarbuGuidedRecap.svelte";
+  import IndependentHandReview from "../../components/IndependentHandReview.svelte";
+  import { barbuCompletedDecisions } from "../../domain/barbuDecisionReview";
+  import { guidedLessonRecommendation } from "../guidedHandFeature";
+  import { barbuDef } from "../../games/barbu";
   import { barbuLearningPosition } from "../../domain/barbuLearning";
-  import { barbuGuidance, barbuGuidedReview } from "./barbuGuidance";
+  import { barbuGuidance, barbuGuidedReview, barbuHandSuggestion } from "./barbuGuidance";
   import BarbuSessionResult from "./BarbuSessionResult.svelte";
   import type { FullHandState } from "../../domain/types";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
@@ -18,13 +22,15 @@
     fullHandResultText, fullHandBestTrickLabel, fullHandWorstTrickLabel, formatHandValue } from "./barbuPresentation";
 
   let { hand, session, reviewCount = 0, selectedCardId = "", error = "", dealing = false, guided = false,
-    onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, onReplayWeakest, onNewGame, recommendation }: {
+    onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, onReplayWeakest, onNewGame, recommendation, onReviewLesson }: {
     hand: FullHandState; session?: BarbuSession; reviewCount?: number; selectedCardId?: string; error?: string; dealing?: boolean; guided?: boolean;
     onBack: () => void; onSelect: (cardId: string) => void; onPlay: () => void; onNextTrick: () => void;
     onNextHand: () => void; onReplay: () => void; onReplayWeakest?: () => void; onNewGame?: () => void;
     recommendation?: GuidedHandRecommendation;
+    onReviewLesson?: (action: string) => void;
   } = $props();
   let complete = $derived(hand.status === "complete");
+  let decisions = $derived(guided && complete ? barbuCompletedDecisions(hand) : []);
   let runComplete = $derived(session ? barbuSessionComplete(session) : false);
   let scores = $derived(barbuSeatTotals(session?.results ?? []));
   let meta = $derived(contractScoreMeta(hand.contract));
@@ -77,12 +83,23 @@
         <BarbuSessionResult {session} />
       {:else}
         <GameResult game={hand.contract} completion={null} title={guided ? "Guided hand complete" : fullHandResultHeading(hand)} summary={fullHandResultText(hand)} />
-        {#if guided}<BarbuGuidedRecap {hand} />{:else}
+        {#if guided}<BarbuGuidedRecap {hand} {decisions} />{:else}
         <div class="full-hand-result-tricks" aria-label={`${hand.contract} key tricks`}>
           <div><span>{meta.bestLabel}</span><strong>{fullHandBestTrickLabel(hand)}</strong></div>
           <div><span>{meta.weakestLabel}</span><strong>{fullHandWorstTrickLabel(hand)}</strong></div>
         </div>
         {/if}
+      {/if}
+      {#if !guided && onReviewLesson}
+        {#key hand.id}
+          <IndependentHandReview loadReview={() => barbuCompletedDecisions(hand)}
+            recommendationFor={review => {
+              const suggestion = barbuHandSuggestion(hand.contract, review);
+              return suggestion ? guidedLessonRecommendation(barbuDef.learnSteps, suggestion, onReviewLesson) : undefined;
+            }}>
+            {#snippet recap(review)}<BarbuGuidedRecap {hand} decisions={review} showScore={false} />{/snippet}
+          </IndependentHandReview>
+        {/key}
       {/if}
     {:else if review}
       {#if guided}

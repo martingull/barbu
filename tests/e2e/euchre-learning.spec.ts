@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { startGuidedHand } from "../fixtures/startGuidedHand";
-import { euchreTopics } from "../../src/games/euchre";
+import { euchreDef, euchreTopics } from "../../src/games/euchre";
 import { euchreLearningSteps, euchreExerciseChoices, continueEuchreLinkedSteps } from "../../src/lessons/euchre/exercises";
 import { euchreRecommendedChoice } from "../../src/domain/euchreLearning";
 import { euchreSaveKey, restoreEuchreSession } from "../../src/persistence/euchreSave";
@@ -12,7 +12,7 @@ import { suitSymbol } from "../../src/presentation/cardDisplay";
 const learn = "/?preview=euchre&tab=learn&seed=1";
 async function choose(page: Page, step: ReturnType<typeof euchreLearningSteps>[number], answer = euchreRecommendedChoice(step)) {
   const choices = euchreExerciseChoices(step), label = choices.find(choice => choice.id === answer)!.label;
-  if (!["bower", "follow", "discard", "partner"].includes(step.kind)) await page.getByLabel("Euchre answer choices", { exact: true }).getByRole("button", { name: label, exact: true }).click();
+  if (!["bower", "follow", "discard", "partner", "win-enough"].includes(step.kind)) await page.getByLabel("Euchre answer choices", { exact: true }).getByRole("button", { name: label, exact: true }).click();
   else {
     const card = step.hand.find(card => card.id === answer)!;
     await page.getByLabel("Your Euchre exercise hand", { exact: true }).getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();
@@ -30,7 +30,7 @@ async function expectFits(page: Page) {
   }
 }
 
-test("Euchre completes all nine topics, records review and hands off to Play", async ({ page }) => {
+test("Euchre completes all topics, records review and hands off to Play", async ({ page }) => {
   test.setTimeout(60000);
   await page.setViewportSize({ width: 320, height: 568 });
   const errors: string[] = [];
@@ -80,7 +80,7 @@ test("Euchre completes all nine topics, records review and hands off to Play", a
   await btn("Finish mini-hand").click();
   await btn("Back to Learn").click();
   await expect(page.getByText("Learning path complete", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("10 / 10 complete");
+  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText(`${euchreDef.learnSteps.length} / ${euchreDef.learnSteps.length} complete`);
   await page.getByRole("tab", { name: "Play", exact: true }).click();
   await page.getByRole("button", { name: "Play Euchre", exact: true }).click();
   await expect(page.getByLabel("Your Euchre hand", { exact: true }).locator(".hand-card")).toHaveCount(5);
@@ -125,7 +125,7 @@ test("a wrong Euchre decision adds a different companion and leaves progress inc
   await choose(page, first.followUp!);
   await page.getByRole("button", { name: "Next decision", exact: true }).click();
   await page.locator("header").getByRole("button", { name: "Table", exact: true }).click();
-  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("0 / 10 complete");
+  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText(`0 / ${euchreDef.learnSteps.length} complete`);
 });
 
 test("Euchre rules and lesson explanation use the common reference and course surfaces", async ({ page }) => {

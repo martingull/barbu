@@ -10,7 +10,7 @@ import type { DecisionReview } from "../decisionReview";
 export const beloteCards = (ids: string): Card[] => ids ? ids.split(" ").map(id => {
   const card = beloteDeck().find(card => card.id === id); if (!card) throw Error(`Unknown Belote card: ${id}`); return card;
 }) : [];
-const play = (hand: string, cards: string, seats: (0 | 1 | 2 | 3)[], goal: "legal" | "support" = "legal"): BeloteQuestion => ({
+const play = (hand: string, cards: string, seats: (0 | 1 | 2 | 3)[], goal: "legal" | "support" | "win-enough" | "protect-points" = "legal"): BeloteQuestion => ({
   kind: "play", hand: beloteCards(hand), trump: "H", trick: beloteCards(cards).map((card, index) => ({ card, seat: seats[index] })), goal
 });
 function questions(action: string): BeloteQuestion[] {
@@ -36,6 +36,16 @@ function questions(action: string): BeloteQuestion[] {
       play("AC 7D 7S", "7H JH 8H", [1, 0, 3], "support"),
       play("7C 10D 8S", "8H 9H 7H", [1, 0, 3], "support"),
       play("KC QD 7S", "8H AH 7H", [1, 0, 3], "support")
+    ];
+    case "win-enough": return [
+      play("10C AC 8C", "QC 7C 9C", [1, 0, 3], "win-enough"),
+      play("AH JH 9H", "7H KH QH", [1, 0, 3], "win-enough"),
+      play("9H JH 10H", "AD 7D 8H", [1, 0, 3], "win-enough")
+    ];
+    case "protect-points": return [
+      play("10C KC 8C", "AC 7C 9C", [1, 0, 3], "protect-points"),
+      play("9D JD QD", "AD 7D 10D", [1, 0, 3], "protect-points"),
+      play("KS 10S QS", "AS 8S 9S", [1, 0, 3], "protect-points")
     ];
     case "bonus": return [
       { kind: "belote", hand: beloteCards("KH QH 7C"), trump: "H" },
@@ -75,7 +85,9 @@ export function belotePrompt(q: BeloteQuestion): string {
   if (q.kind === "trick") return q.goal === "winner" ? "All four cards are played. Who wins this trick?" : "North wins. How many card points does your partnership collect in this trick?";
   return q.kind === "value" ? "How many card points is this card worth?" : q.kind === "rank" ? "Choose the highest-ranking card shown."
     : q.kind === "take" ? "Which taking plan does the visible hand support?" : q.kind === "belote" ? "How many belote/rebelote bonus points can this hand earn?"
-    : q.kind === "score" ? "How many points are added to You + North for this deal?" : q.goal === "support" ? "You play last and North is winning. Feed the most valuable legal card." : "Choose a legal card for South.";
+    : q.kind === "score" ? "How many points are added to You + North for this deal?" : q.goal === "support" ? "You play last and North is winning. Feed the most valuable legal card."
+    : q.goal === "win-enough" ? "You play last. Choose the lowest-ranking legal card that wins the trick for you."
+    : q.goal === "protect-points" ? "An opponent will win. Play the legal card worth the fewest points." : "Choose a legal card for South.";
 }
 export function beloteExplanation(q: BeloteQuestion): string {
   const answer = beloteRecommendedAnswer(q);
@@ -90,6 +102,8 @@ export function beloteExplanation(q: BeloteQuestion): string {
     const result = scoreBeloteHand(q.taker, q.points, q.tricks, q.last, q.bonus);
     return `${result.kind === "set" ? "Takers failed: defenders receive the deal's card points; Belote stays with its owner." : result.capot !== null ? "All eight tricks: replace the last-trick 10 with 100, making 252." : "Contract made: each side keeps its card points and bonus."} You + North add ${answer}. Card points include the final-trick bonus; tricks alone do not determine the contract.`;
   }
+  if (q.goal === "win-enough") return `${formatCardLabel(q.hand.find(card => card.id === answer)!)} is the lowest winning legal card. Keep the higher rank for a later trick. When trump is led, you must overtrump if possible.`;
+  if (q.goal === "protect-points") return `${formatCardLabel(q.hand.find(card => card.id === answer)!)} gives the opponents only ${beloteCardPoints(q.hand.find(card => card.id === answer)!, q.trump)} card points from your hand. Follow suit and trump obligations still apply.`;
   return q.goal === "support" ? "North's winning trump is secure because South plays last. Follow suit if possible; otherwise feed the highest-value card shown rather than wasting points."
     : "Follow suit first. On a trump lead, overtake when possible. If void and an opponent is winning, trump and overtrump if possible; undertrump if necessary. A winning partner permits a discard.";
 }

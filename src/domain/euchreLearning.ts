@@ -5,7 +5,7 @@ import { createEuchreSession, euchrePosition, transitionEuchreSession, type Euch
 import type { Card, Suit } from "./types";
 
 export type EuchreQuestion = {
-  kind: "winner" | "pickup" | "alone" | "bower" | "follow" | "call" | "discard" | "partner" | "score";
+  kind: "winner" | "pickup" | "alone" | "bower" | "follow" | "call" | "discard" | "partner" | "score" | "win-enough";
   hand: Card[]; trump: Suit; upcard?: Card; round?: 1 | 2; dealer?: 0 | 1 | 2 | 3;
   trick?: EuchrePlay[]; contract?: EuchreContract; makerTricks?: number;
 };
@@ -33,6 +33,9 @@ export function euchreRecommendedChoice(question: EuchreQuestion): string {
     return [...trumps].sort((a, b) => euchreCardRank(b, question.trump) - euchreCardRank(a, question.trump))[0].id;
   }
   if (question.kind === "follow") return legalEuchreCards(question.hand, question.trick ?? [], question.trump)[0].id;
+  if (question.kind === "win-enough") return [...legalEuchreCards(question.hand, question.trick!, question.trump)]
+    .filter(card => euchreTrickWinner([...question.trick!, { seat: 2, card }], question.trump) === 2)
+    .sort((a,b) => euchreCardRank(a, question.trump) - euchreCardRank(b, question.trump))[0].id;
   if (question.kind === "discard") return euchreDiscardOrder(question.hand, question.trump)[0].id;
   if (question.kind === "score") {
     if (!question.contract || question.makerTricks === undefined) throw Error("A score question needs the full contract and trick total.");
@@ -47,7 +50,7 @@ export function evaluateEuchreAnswer(question: EuchreQuestion, selected: string)
   const legal = question.kind === "call" ? selected === "pass" || euchreCallChoices(euchreQuestionPosition(question)).some(choice => choice.trump === selected)
     : question.kind === "winner" || question.kind === "pickup" ? ["0", "1", "2", "3"].includes(selected)
     : question.kind === "alone" ? ["partner", "alone"].includes(selected)
-    : question.kind === "follow" || question.kind === "partner" ? legalEuchreCards(question.hand, question.trick ?? [], question.trump).some(card => card.id === selected)
+    : question.kind === "follow" || question.kind === "partner" || question.kind === "win-enough" ? legalEuchreCards(question.hand, question.trick ?? [], question.trump).some(card => card.id === selected)
     : question.kind === "score" ? /^[01]:[124]$/.test(selected) : question.hand.some(card => card.id === selected);
   const reason = question.kind === "call" || question.kind === "discard" || question.kind === "alone" || question.kind === "pickup" ? "bid_selection"
     : question.kind === "score" ? "contract_target" : question.kind === "bower" || question.kind === "winner" ? "trick_winner" : legal ? "followed_suit" : "off_suit";

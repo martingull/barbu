@@ -45,7 +45,7 @@ async function answer(page: Page, decision: ReviewDecision, good = true) {
   await expect(page.locator(".explanation")).toHaveCount(0);
   const hand = page.getByLabel("Your Euchre exercise hand", { exact: true });
   const cards = sortCardsForDisplay(step.hand, compareEuchreCards(step.trump));
-  if (["bower", "follow", "discard", "partner"].includes(step.kind)) {
+  if (["bower", "follow", "discard", "partner", "win-enough"].includes(step.kind)) {
     expect(await hand.getByRole("button").evaluateAll(buttons => buttons.map(button => button.getAttribute("aria-label"))))
       .toEqual(cards.map(card => `${card.rank} ${card.suit}`));
     const card = step.hand.find(card => card.id === choice.id)!;
@@ -158,7 +158,7 @@ test("Euchre review respects legacy flags, clean results, abandonment, reload an
   await page.getByRole("button", { name: "Practise what you missed", exact: true }).click();
   for (const [index, decision] of plan.entries()) { await answer(page, decision); await next(page, index === 2); }
   await page.reload();
-  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText("10 / 10 complete");
+  await expect(page.getByLabel("Euchre progress", { exact: true })).toContainText(`${euchreDef.learnSteps.length} / ${euchreDef.learnSteps.length} complete`);
   await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Reset lessons", exact: true }).click();
   const after = await stored(page);

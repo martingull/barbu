@@ -6,6 +6,8 @@ import type { GuidedTrick, TableCard } from "../../domain/types";
 import type { DrillStep } from "../drillDecision";
 import { teachingStages } from "../learningPresentation";
 import { lessonCards, barbuGuidedResult } from "./guidedFeedback";
+import { barbuStrategyTopics, type BarbuStrategyAction } from "../../games/barbu";
+import type { BarbuTrickContract } from "../../domain/barbuRules";
 
 type Companion = { hand: string[]; table: string[]; good: string[]; tip: string; number?: number };
 // Each companion revisits the same decision with a different position, not the answer just memorised.
@@ -90,4 +92,63 @@ export function barbuLearningSteps(lessonId: string): DrillStep[] {
     followUp: { ...stepFor(lesson.contract, companionTrick(lesson.contract, companions[lesson.contract][index])),
       teaching: { stage: "reinforcement" } }
   }));
+}
+
+type StrategyPosition = Companion & { contract: BarbuTrickContract; prompt: string };
+const strategyPositions: Record<BarbuStrategyAction, [StrategyPosition[], StrategyPosition[]]> = {
+  "barbu-shed-danger": [[
+    { contract: "No Hearts", hand: ["AH", "2D", "KD"], table: ["5C", "KC", "9C"], good: ["AH"], prompt: "You have no clubs. Shed the heart worth the most penalty points while someone else wins.", tip: "A♥ sends 6 penalty points to Barbu. Keeping it risks capturing hearts later." },
+    { contract: "No Queens", hand: ["QS", "2S", "8D"], table: ["5S", "AS", "9S"], good: ["QS"], prompt: "The ace is winning. Remove your queen without taking its penalty.", tip: "Q♠ loses to the ace and sends 6 points to Barbu. The low spade can be kept." },
+    { contract: "King of Hearts", hand: ["KH", "3H", "8D"], table: ["5H", "AH", "9H"], good: ["KH"], prompt: "Only the king of hearts costs points. Shed it underneath the winning ace.", tip: "K♥ loses to A♥, sending all 20 contract penalties to Barbu." }
+  ], [
+    { contract: "No Hearts", hand: ["AH", "4H", "KS"], table: ["6D", "AD", "9D"], good: ["AH"], prompt: "You are void in diamonds. Discard the most expensive heart into another winner's trick.", tip: "A♥ costs 6, while 4♥ costs 2. Neither can win a diamond trick." },
+    { contract: "No Queens", hand: ["QH", "3H", "AC"], table: ["7D", "KD", "10D"], good: ["QH"], prompt: "No diamonds remain in your hand. Send the queen to another winner.", tip: "Q♥ cannot win off suit, so the king of diamonds collects the queen penalty." },
+    { contract: "King of Hearts", hand: ["KH", "2S", "AD"], table: ["6C", "AC", "JC"], good: ["KH"], prompt: "You are void in clubs. Remove the only penalty card.", tip: "K♥ cannot win this club trick; the ace takes all 20 points." }
+  ]],
+  "barbu-lose-tricks": [[
+    { contract: "No Tricks", hand: ["2C", "8C", "AC"], table: ["5C", "KC", "9C"], good: ["8C"], prompt: "Every win costs 2 points. Play the highest club that loses, retaining your lowest club.", tip: "8♣ loses to K♣ and keeps 2♣. A♣ would win the penalty." },
+    { contract: "No Tricks", hand: ["3D", "10D", "AD"], table: ["5D", "QD", "7D"], good: ["10D"], prompt: "Shed the highest safe loser instead of spending your lowest diamond.", tip: "10♦ stays below Q♦. Keep 3♦ as a possible exit; A♦ would win." },
+    { contract: "No Tricks", hand: ["3S", "KS", "AH"], table: ["5S", "QS", "9S"], good: ["3S"], prompt: "The queen is winning. Avoid taking this trick, even if that means keeping a high card.", tip: "3♠ loses. K♠ would win, and A♥ is illegal while you hold spades." }
+  ], [
+    { contract: "No Tricks", hand: ["3H", "9H", "AH"], table: ["5H", "KH", "7H"], good: ["9H"], prompt: "Keep your lowest heart by playing the highest heart that loses.", tip: "9♥ loses to K♥. A♥ would cost 2 points." },
+    { contract: "No Tricks", hand: ["2S", "10S", "AS"], table: ["6S", "JS", "8S"], good: ["10S"], prompt: "Remove your highest safe spade without taking control.", tip: "10♠ stays below J♠. You retain 2♠ for later." },
+    { contract: "No Tricks", hand: ["3C", "KC", "AD"], table: ["6C", "QC", "8C"], good: ["3C"], prompt: "Choose the legal card that leaves someone else winning.", tip: "3♣ loses to Q♣. K♣ wins; A♦ cannot be played." }
+  ]],
+  "barbu-late-exits": [[
+    { contract: "No Last Two", number: 11, hand: ["AC", "KC", "2C"], table: ["5C", "QC", "9C"], good: ["AC"], prompt: "Trick 11 is free. Of the two winning clubs, remove the higher one to retain the lower cards.", tip: "A♣ wins a point-free trick and removes the highest club. The next two tricks cost 10 and 20." },
+    { contract: "No Last Two", number: 11, hand: ["2D", "9D", "KD"], table: ["5D", "AD", "7D"], good: ["KD"], prompt: "The ace is winning the last free trick. Shed your highest diamond before the penalty tricks.", tip: "K♦ loses to A♦ and leaves 9♦ and 2♦ as possible exits." },
+    { contract: "No Last Two", number: 12, hand: ["2S", "AS"], table: ["5S", "KS", "9S"], good: ["2S"], prompt: "Now trick 12 costs 10 points. Avoid winning it.", tip: "2♠ loses to K♠. A♠ would take the 10-point penalty." }
+  ], [
+    { contract: "No Last Two", number: 11, hand: ["AH", "KH", "3H"], table: ["5H", "QH", "9H"], good: ["AH"], prompt: "On the last free trick, win with your highest heart rather than the king.", tip: "A♥ costs nothing to play here. Keeping the lower cards gives more possible exits." },
+    { contract: "No Last Two", number: 11, hand: ["3S", "8S", "KS"], table: ["6S", "AS", "9S"], good: ["KS"], prompt: "Remove your highest spade on the final free trick without winning it.", tip: "K♠ loses to A♠ and keeps both lower spades." },
+    { contract: "No Last Two", number: 12, hand: ["3C", "AC"], table: ["6C", "KC", "9C"], good: ["3C"], prompt: "Avoid the 10-point penalty on trick 12.", tip: "3♣ stays beneath K♣. A♣ would collect the penalty." }
+  ]],
+  "barbu-win-enough": [[
+    { contract: "Hearts Trumps", hand: ["3H", "KH", "2S"], table: ["5C", "AC", "9C"], good: ["3H"], prompt: "Hearts are trumps. You have no clubs. Win with the smallest trump that works.", tip: "3♥ and K♥ both win 5 points. Keep K♥ for a later trick." },
+    { contract: "Hearts Trumps", hand: ["4H", "9H", "AH"], table: ["5D", "7H", "AD"], good: ["9H"], prompt: "A heart is already winning. Use the lowest heart that beats it.", tip: "9♥ overtrumps 7♥ and saves A♥. 4♥ loses." },
+    { contract: "Hearts Trumps", hand: ["JC", "AC", "KH"], table: ["5C", "10C", "9C"], good: ["JC"], prompt: "You must follow clubs. Win with the lower of your two winning clubs.", tip: "J♣ beats 10♣ and earns the same 5 points as A♣. K♥ is illegal while you have clubs." }
+  ], [
+    { contract: "Hearts Trumps", hand: ["2H", "AH", "KS"], table: ["6D", "KD", "9D"], good: ["2H"], prompt: "You are void in diamonds. Win with the smallest trump.", tip: "2♥ beats every plain diamond. Save A♥." },
+    { contract: "Hearts Trumps", hand: ["3H", "JH", "KH"], table: ["6S", "9H", "AS"], good: ["JH"], prompt: "Overtrump the nine without spending the king.", tip: "J♥ is enough to earn 5 points; 3♥ loses." },
+    { contract: "Hearts Trumps", hand: ["QD", "AD", "3H"], table: ["6D", "JD", "9D"], good: ["QD"], prompt: "Follow diamonds and win as cheaply as possible.", tip: "Q♦ wins just as A♦ would. You cannot trump when you can follow suit." }
+  ]]
+};
+
+export function isBarbuStrategyAction(action: string): action is BarbuStrategyAction {
+  return Object.hasOwn(strategyPositions, action);
+}
+
+export function barbuStrategySteps(action: BarbuStrategyAction): DrillStep[] {
+  const [positions, followUps] = strategyPositions[action];
+  const title = barbuStrategyTopics.find(topic => topic.action === action)!.title;
+  function step(position: StrategyPosition): DrillStep {
+    const number = position.number ?? 11;
+    const trick = companionTrick(position.contract, { ...position, number });
+    return { ...stepFor(position.contract, { ...trick, title,
+      beforeResult: `${position.contract}, trick ${number}. You play last. ${position.prompt}`,
+      emptyExplanation: "Choose a card for this plan." }) };
+  }
+  return positions.map((position, index) => ({ ...step(position), teaching: { stage: teachingStages[index],
+    guidance: index === 0 ? position.tip : index === 1 ? barbuStrategyTopics.find(topic => topic.action === action)!.summary : undefined },
+    followUp: { ...step(followUps[index]), teaching: { stage: "reinforcement" } } }));
 }

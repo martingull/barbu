@@ -37,6 +37,11 @@
   function table() { route = "table"; entry = undefined; learningFixed = false; feature.openTable(); }
   function leaveGuided(tab: "learn" | "play") { table(); feature.openTable(tab); }
   function learn(nextEntry: LearningEntry) { feature.openTable("learn"); entry = nextEntry; route = "table"; }
+  function reviewLesson(action: string) {
+    const step = barbuDef.learnSteps.find(step => step.lessonId === action);
+    if (step) learn({ kind: "step", id: step.id });
+    else learn({ kind: "exercise", action });
+  }
   function standalone(contract: FullHandContract) {
     practice = { contract, seed: services.nextSeed() };
     route = "hand";
@@ -70,13 +75,10 @@
     <BarbuPracticeHand initialContract={practice.contract} initialSeed={practice.seed} nextSeed={services.nextSeed}
       guided={practice.guided} onBack={table}
       onIndependentPlay={() => leaveGuided("play")}
-      onLesson={action => {
-        const step = barbuDef.learnSteps.find(step => step.lessonId === action);
-        if (step) learn({ kind: "step", id: step.id });
-      }} />
+      onLesson={reviewLesson} />
   </GuidedHandRun>
 {:else if $feature.view === "hand"}
-  <BarbuPlay {feature} onBack={table} onStandaloneHand={standalone} />
+  <BarbuPlay {feature} onBack={table} onStandaloneHand={standalone} onReviewLesson={reviewLesson} />
 {:else}
   <GameLearning {...services} definition={barbuDef} gameName="Barbu" tab={$feature.tab} {entry} {lessonEntries}
     reviewAdapter={barbuReviewAdapter}
