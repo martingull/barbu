@@ -644,8 +644,14 @@ opponents' hands. It uses the existing bid heuristic, follow-suit/breaking rules
 partnership target and intact/failed nil state, without claiming optimal play.
 `domain/spadesLearning.ts` supplies public trick facts and a score breakdown
 backed by normal settlement: contract points, extra books, nil, ten-bag penalties
-and carried bags. Up to three actual tricks highlight nil failure, reaching the
-bid, or a first bag. Hearts and Spades render these with `GuidedTrickRecap`.
+and carried bags. `spadesDecisionReview.ts` reconstructs original player cards
+and visible decision-time positions from completed tricks. Guided and optional
+independent review share `SpadesHandRecap`, the bid estimator, actual score
+breakdowns and `GuidedTrickRecap` for up to two specific card decisions (or
+factual trick recaps when no comparison exists). Legal last-seat alternatives
+compare nil, positive books, bags and opposing bid feasibility; trump leads
+retain uncertainty. Registered lesson links leave saved matches and learning
+evidence unchanged. Hearts also uses `GuidedTrickRecap`.
 Replay starts the same deal at bidding again; this one-hand activity cannot
 advance a match, award course completion or overwrite a saved game.
 

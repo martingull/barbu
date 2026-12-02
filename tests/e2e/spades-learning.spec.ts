@@ -1,7 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { formatCardText } from "../../src/presentation/cardDisplay";
-import { createSpadesSession } from "../../src/domain/spadesSession";
+import { createSpadesSession, transitionSpadesSession } from "../../src/domain/spadesSession";
+import { spadesCompletedReview } from "../../src/domain/spadesDecisionReview";
+import { spadesHandRecommendation } from "../../src/features/spades/spadesGuidance";
 import { saveSpadesSession } from "../../src/persistence/spadesSave";
 import { spadesChoiceSteps } from "../../src/lessons/spades/choices";
 import { spadesDef } from "../../src/games/spades";
@@ -83,6 +85,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       }
     }
     await expect(page.getByRole("heading", { name: "Guided hand complete", exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Your bid in review", exact: true })).toContainText("Hand estimate");
     await expect(page.getByRole("button", { name: "Next guided hand", exact: true })).toBeVisible();
     await expect(page.getByLabel("You + Barbu scoring", { exact: true })).toContainText("Hand total");
     if (size.width === 360) await expect(page.getByLabel("You + Barbu scoring", { exact: true })).toContainText("You nil");
@@ -103,14 +106,74 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       await page.getByRole("button", { name: "Play without guidance", exact: true }).click();
       await expect(page.getByRole("button", { name: "Continue Spades", exact: true })).toBeVisible();
     } else {
+      const lesson = await suggested.getByRole("button").textContent();
       await suggested.getByRole("button").click();
-      await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: lesson === "Practise Save your trump" ? "Play card" : "Check answer", exact: true })).toBeVisible();
       expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
       await page.getByRole("button", { name: "Table", exact: true }).first().click();
     }
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
     await expect(page.getByLabel("Spades course progress")).toContainText(`0 / ${spadesDef.learnSteps.length} complete`);
     expect(await page.evaluate(key => localStorage.getItem(key), saveKey)).toBe(saved);
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const size of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) {
+  test(`independent Spades review connects locked bids and actual tricks to Learn at ${size.width}px`, async ({ page }, info) => {
+    await page.setViewportSize(size);
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    let session = { ...createSpadesSession(8), bags: { playerSide: 9, opponentSide: 2 }, scores: { playerSide: 120, opponentSide: 80 } };
+    if (size.width === 320) session = transitionSpadesSession(session, { type: "set-bid", bid: 0 });
+    session = transitionSpadesSession(session, { type: "start-play" });
+    while (session.fullHand.status !== "complete") {
+      session = transitionSpadesSession(session, { type: "play-card", cardId: session.fullHand.legalCardIds[0] });
+      session = transitionSpadesSession(session, { type: "next-trick" });
+    }
+    const saved = JSON.stringify(saveSpadesSession(session, "2026-12-02"));
+    const topic = spadesHandRecommendation(session.fullHand.completedTricks, session.bids, spadesCompletedReview(session)).action;
+    const lesson = spadesDef.learnSteps.find(step => step.action === topic)!;
+    await page.addInitScript(({ key, saved }) => {
+      if (!localStorage.getItem(key)) localStorage.setItem(key, saved);
+    }, { key: saveKey, saved });
+    await learn(page);
+    await page.getByRole("tab", { name: "Play", exact: true }).click();
+    await page.getByRole("button", { name: "Continue Spades", exact: true }).click();
+    const before = await page.evaluate(key => localStorage.getItem(key), saveKey);
+    const button = page.getByRole("button", { name: "Review your decisions", exact: true });
+    const recap = page.getByRole("region", { name: "Your hand in review", exact: true });
+    const bid = page.getByRole("region", { name: "Your bid in review", exact: true });
+    await expect(recap).toHaveCount(0);
+    await button.click();
+    await expect(bid).toContainText(`Locked bid: ${session.bids.You === 0 ? "Nil" : session.bids.You}`);
+    await bid.getByText("See your starting cards", { exact: true }).click();
+    await expect(bid.getByLabel("Spades bid estimate")).toContainText("Supported kings");
+    await expect(recap).toBeVisible();
+    await recap.locator("summary").first().click();
+    await expect(recap.locator("details[open] img")).toHaveCount(4);
+    const scoring = page.getByLabel("You + Barbu scoring", { exact: true });
+    await expect(scoring).toContainText("Bags at start");
+    if (size.width === 320) await expect(scoring).toContainText("You nil");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: info.outputPath("spades-independent-review.png"), fullPage: true, scale: "css" });
+    await page.getByRole("button", { name: "Hide decision review", exact: true }).click();
+    await expect(recap).toHaveCount(0);
+    await button.click();
+    await page.getByRole("button", { name: `Practise ${lesson.title}`, exact: true }).click();
+    await expect(page.getByRole("button", { name: topic === "save-trump" ? "Play card" : "Check answer", exact: true })).toBeVisible();
+    expect(await page.evaluate(key => localStorage.getItem(key), saveKey)).toBe(before);
+    expect(await page.evaluate(() => localStorage.getItem("barbu.courseProgress.v1"))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
+    await page.getByRole("button", { name: "Table", exact: true }).first().click();
+    await page.getByRole("tab", { name: "Play", exact: true }).click();
+    await page.getByRole("button", { name: "Continue Spades", exact: true }).click();
+    await expect(button).toBeVisible();
+    await page.getByRole("button", { name: "Next hand", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Start hand", exact: true })).toBeVisible();
+    await expect(button).toHaveCount(0);
+    const next = JSON.parse((await page.evaluate(key => localStorage.getItem(key), saveKey))!);
+    expect(next.results).toHaveLength(1);
     expect(errors).toEqual([]);
   });
 }

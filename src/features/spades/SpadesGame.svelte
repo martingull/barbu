@@ -22,7 +22,7 @@
   const guided = untrack(() => createGuidedLearningNavigation(() => services.nextSeed(), tab => {
     learningFixed = false; feature.openTable(tab);
   }));
-  $effect(() => { services.onSurfaceChange($guided.seed !== null || $feature.view === "hand" || learningFixed); });
+  $effect(() => { services.onSurfaceChange($guided.seed !== null || $feature.view === "hand" && $feature.session?.fullHand.status !== "complete" || learningFixed); });
   const names = new Map(spadesDef.learnSteps.map(step => [step.action as string, step.title]));
 </script>
 
@@ -34,7 +34,7 @@
   <SpadesHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error}
     dealing={$feature.dealing} onBack={() => feature.openTable()} onSelect={feature.select} onPlay={() => feature.play()}
     onNextTrick={feature.nextTrick} onNextHand={() => void feature.start(true)} onReplay={feature.replay}
-    onBid={feature.setBid} onToggleBids={feature.toggleBids} onStartPlay={feature.startPlay} />
+    onBid={feature.setBid} onToggleBids={feature.toggleBids} onStartPlay={feature.startPlay} onReviewLesson={guided.lesson} />
 {:else}
   <GameLearning {...services} definition={spadesDef} gameName="Spades" tab={$feature.tab}
     reviewAdapter={spadesReviewAdapter}

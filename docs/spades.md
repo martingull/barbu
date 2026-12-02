@@ -116,6 +116,34 @@ Guided recommendations distinguish a personal nil from covering a partner's nil
 or attacking an opposing nil after the positive bid was made. They describe the
 hand's circumstances, not proof of a player's weakness.
 
+## Learning-to-play transfer
+
+`domain/spadesDecisionReview.ts` reconstructs the original thirteen player cards,
+locked bids and each public decision-time position from completed tricks. Both
+Guided and independent Play use this analysis without rerunning the opponent
+policy or reading hidden hands. Shared scoring supplies bid books, nil winners,
+carried bags and penalties for the comparisons.
+
+| Skill | Evidence in a completed hand |
+| --- | --- |
+| Bidding | Locked bid versus the original-hand estimate, with its component counts and total table bids |
+| Nil and cover | A last-seat alternative that keeps or breaks a nil, including competing nil objectives |
+| Contract and bags | Compare immediate positive books and bags, excluding failed-nil tricks from bid books |
+| Score pressure | Compare a tenth-bag penalty and whether enough tricks remain for the opponents' bid |
+| Trump economy | Compare saving a spade while partner wins, cheaper winners, or count outside trumps on a lead |
+
+The recap shows the bid, up to two selected card decisions and actual hand
+scoring, with factual trick recaps as a fallback. Alternatives compare only
+the same completed last-seat trick; trump leads describe a plan, not a predicted
+winner. It does not grade the original bid by its result, assume a lost trick
+was wrong, or claim that a favourable immediate result is the best whole-hand
+strategy. **Review your decisions** is optional after independent hands.
+Guided shows the same recap automatically. Both link to existing lessons or
+the trump mini-hand and leave saved matches and learning evidence unchanged
+until the learner completes a normal exercise. No new save fields are needed.
+As with the other teaching games, actual learning transfer needs learner
+testing at comparable decisions before and after instruction.
+
 ## Boundaries And Compatibility
 
 - `spadesBidding.ts`: one estimate shared by Play and bidding exercises.

@@ -6,21 +6,23 @@
   import SpadesBids from "./SpadesBids.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
-  import SpadesGuidedRecap from "./SpadesGuidedRecap.svelte";
+  import SpadesHandRecap from "./SpadesHandRecap.svelte";
+  import SpadesIndependentReview from "./SpadesIndependentReview.svelte";
+  import type { SpadesHandReview } from "../../domain/spadesDecisionReview";
   import { spadesLearningPosition } from "../../domain/spadesLearning";
   import { spadesGuidance, spadesGuidedReview } from "./spadesGuidance";
   import { spadesSessionSettlement, spadesSessionComplete, type SpadesSession } from "../../domain/spadesSession";
   import { spadesBooksForSide, spadesTrickCounts, spadesSideBid, spadesPlayerSideSeats, spadesOpponentSideSeats, spadesMatchTarget } from "../../domain/spadesScoring";
   import { spadesTrickFeedback } from "./spadesFeedback";
-  import { partnershipTrickCounts } from "../../domain/trickTakingScore";
   import { spadesBidLabel, spadesResultCopy } from "./spadesPresentation";
-  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, onBid, onToggleBids, onStartPlay, recommendation }: {
+  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, onBid, onToggleBids, onStartPlay, recommendation, handReview, onReviewLesson }: {
     guided?: boolean;
     session: SpadesSession; selectedCardId: string; error: string; dealing: boolean;
     onBack: () => void; onSelect: (id: string) => void; onPlay: () => void;
     onNextTrick: () => void; onNextHand: () => void; onReplay: () => void;
     onBid: (bid: number) => void; onToggleBids: () => void; onStartPlay: () => void;
     recommendation?: GuidedHandRecommendation;
+    handReview?: SpadesHandReview; onReviewLesson?: (action: string) => void;
   } = $props();
   let hand = $derived(session.fullHand);
   let complete = $derived(hand.status === "complete");
@@ -29,7 +31,6 @@
     ? hand.completedTricks[session.fullHandReviewTrickCount - 1] : undefined);
   let tableCards = $derived(review?.cards ?? hand.currentTrick);
   let legal = $derived(new Set(hand.legalCardIds));
-  let tricks = $derived(partnershipTrickCounts(hand.completedTricks));
   let counts = $derived(spadesTrickCounts(hand.completedTricks));
   let bidBooks = $derived({ playerSide: spadesBooksForSide(counts, session.bids, spadesPlayerSideSeats).won,
     opponentSide: spadesBooksForSide(counts, session.bids, spadesOpponentSideSeats).won });
@@ -38,7 +39,7 @@
   let settlement = $derived(spadesSessionSettlement(session));
   let matchComplete = $derived(spadesSessionComplete(session));
   let result = $derived(spadesResultCopy(settlement.result, settlement.scores, matchComplete));
-  let guidance = $derived(guided ? spadesGuidance(spadesLearningPosition(session), selectedCardId) : null);
+  let guidance = $derived(guided ? spadesGuidance(spadesLearningPosition(session), selectedCardId, session.bags) : null);
   let guidedReview = $derived(guided && review ? spadesGuidedReview(hand.completedTricks.slice(0, session.fullHandReviewTrickCount), session.bids) : null);
 </script>
 
@@ -70,14 +71,15 @@
     {#if complete}
       <GameResult game="Spades" completion={!guided && matchComplete ? "match" : null} title={guided ? "Guided hand complete" : result.heading}
         summary={guided ? "All 13 tricks are played. Each side scores its bid, extra books and nil separately." : result.summary} />
-      {#if guided}<SpadesGuidedRecap {session} />{:else}
+      {#if guided}<SpadesHandRecap {session} review={handReview} />{:else}
       <div class="hearts-result-stack" aria-label="Spades hand score">
         <div class="hearts-hand-breakdown" aria-label="Spades partnership breakdown">
-          <div class="hearts-hand-breakdown-row whist-score-row header"><span>Partnership</span><span>Match</span><span>Tricks</span><span>Bid</span></div>
-          <div class="hearts-hand-breakdown-row whist-score-row active"><span>You + Barbu</span><strong>{settlement.scores.playerSide}</strong><strong>{tricks.playerSide}</strong><strong>{bids.playerSide}</strong></div>
-          <div class="hearts-hand-breakdown-row whist-score-row"><span>Left + Right</span><strong>{settlement.scores.opponentSide}</strong><strong>{tricks.opponentSide}</strong><strong>{bids.opponentSide}</strong></div>
+          <div class="hearts-hand-breakdown-row whist-score-row header"><span>Partnership</span><span>Match</span><span>Books</span><span>Bid</span></div>
+          <div class="hearts-hand-breakdown-row whist-score-row active"><span>You + Barbu</span><strong>{settlement.scores.playerSide}</strong><strong>{bidBooks.playerSide}</strong><strong>{bids.playerSide}</strong></div>
+          <div class="hearts-hand-breakdown-row whist-score-row"><span>Left + Right</span><strong>{settlement.scores.opponentSide}</strong><strong>{bidBooks.opponentSide}</strong><strong>{bids.opponentSide}</strong></div>
         </div>
       </div>
+      {#key hand.id}<SpadesIndependentReview {session} onLesson={onReviewLesson} />{/key}
       {/if}
     {:else if review}
       {#if guided}

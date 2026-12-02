@@ -47,7 +47,7 @@ export function spadesResultCopy(result: SpadesHandResult | null, scores: Spades
     heading: tiedAtTarget ? "Spades match tied: play on"
       : result.playerSideScore === result.opponentSideScore ? "Spades hand tied"
       : result.playerSideScore > result.opponentSideScore ? "Your partnership scored the hand" : "Opponents scored the hand",
-    summary: `Bid ${result.playerSideBid}-${result.opponentSideBid}. You + Barbu won ${result.playerSideTricks} books for ${formatSignedScore(result.playerSideScore)}; Left + Right won ${result.opponentSideTricks} books for ${formatSignedScore(result.opponentSideScore)}. ${nilText ? `${nilText}. ` : ""}${penaltyText ? `${penaltyText}. ` : ""}Match score: ${matchScore}.${tiedAtTarget ? " Play another hand to break the tie." : ""}`
+    summary: `Bid ${result.playerSideBid}-${result.opponentSideBid}. You + Barbu took ${result.playerSideTricks} tricks for ${formatSignedScore(result.playerSideScore)}; Left + Right took ${result.opponentSideTricks} tricks for ${formatSignedScore(result.opponentSideScore)}. ${nilText ? `${nilText}. ` : ""}${penaltyText ? `${penaltyText}. ` : ""}Match score: ${matchScore}.${tiedAtTarget ? " Play another hand to break the tie." : ""}`
   };
 }
 
