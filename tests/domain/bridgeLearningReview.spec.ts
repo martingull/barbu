@@ -19,6 +19,7 @@ for (const system of systems) {
     for (const topic of reviewTopics) {
       const cardTopic = (["dummy", "declarer", "defense"] as const).find(action => action === topic.action);
       const originals = cardTopic ? bridgeLearningSteps(cardTopic) : bridgeChoiceSteps(topic.action as BridgeChoiceTopic, system);
+      expect(adapter.positions[topic.action]).toBe(originals.length);
       const before = structuredClone(originals);
       for (let position = 0; position < adapter.positions[topic.action]; position++) {
         const decision = { skillId: topic.id, title: topic.title, action: topic.action, position, lessonAttempt: 2, reviewAttempt: 0 };
@@ -71,7 +72,7 @@ test("Bridge review rejects foreign system skills, unavailable conventions and i
     const decision = { skillId: topic.id, title: topic.title, action: topic.action, position: 0, lessonAttempt: 1, reviewAttempt: 0 };
     for (const action of ["unknown", "constructor", "__proto__", ...(system !== "standard-american" ? ["transfers"] : [])])
       expect(() => adapter.load({ ...decision, action }, 0)).toThrow();
-    for (const position of [-1, 3, 1.5, NaN]) expect(() => adapter.load({ ...decision, position }, 0)).toThrow();
+    for (const position of [-1, adapter.positions[topic.action], 1.5, NaN]) expect(() => adapter.load({ ...decision, position }, 0)).toThrow();
     expect(() => adapter.load({ ...decision, skillId: "whist-object" }, 0)).toThrow();
     expect(() => bridgeChoiceReviewStep("dummy", 0, system)).toThrow();
   }

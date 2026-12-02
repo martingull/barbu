@@ -14,11 +14,14 @@ const longest = (cards: Card[]) => [...suits].sort((a, b) => bridgeSuitCount(car
 export function bridgeOpeningCall(cards: Card[], system: BridgeBiddingSystemId = defaultBridgeSystem): string {
   const profile = bridgeBiddingSystems[system];
   const points = bridgeHighCardPoints(cards);
+  const count = (suit: string) => bridgeSuitCount(cards, suit);
+  const openingMajor = count("S") >= 5 && count("S") >= count("H") ? "1S" : count("H") >= 5 ? "1H" : null;
   if (system === "standard-american" && bridgeIsBalanced(cards) && points >= 25 && points <= 27) return "3NT";
   if (points >= profile.strongTwo) return "2C";
   if (bridgeIsBalanced(cards) && points >= profile.twoNt[0]) return "2NT";
-  if (bridgeIsBalanced(cards) && points >= profile.oneNt[0] && points <= profile.oneNt[1]) return "1NT";
-  const count = (suit: string) => bridgeSuitCount(cards, suit);
+  if (bridgeIsBalanced(cards) && points >= profile.oneNt[0] && points <= profile.oneNt[1]) {
+    return system === "standard-american" && openingMajor ? openingMajor : "1NT";
+  }
   if (points >= profile.openingPoints) {
     if (system === "acol-foundation") {
       if (["C", "D", "H", "S"].every(suit => count(suit) === 4 || count(suit) === 1)) {
@@ -27,8 +30,7 @@ export function bridgeOpeningCall(cards: Card[], system: BridgeBiddingSystemId =
       const suit = longest(cards);
       return count("H") === 4 && count("S") === 4 && count(suit) === 4 ? "1H" : `1${suit}`;
     }
-    if (count("S") >= 5 && count("S") >= count("H")) return "1S";
-    if (count("H") >= 5) return "1H";
+    if (openingMajor) return openingMajor;
     return count("D") > count("C") || (count("D") === count("C") && count("D") >= 4) ? "1D" : "1C";
   }
   const suit = longest(cards);

@@ -175,9 +175,12 @@ export const bridgeDef: GameDefinition<BridgeLearnPathAction | BridgePracticeAct
 export function bridgeDefinitionFor(system: BridgeBiddingSystemId): GameDefinition {
   if (system === "barbu-natural") return bridgeDef;
   const learnSteps: GameDefinition["learnSteps"] = bridgeDef.learnSteps.map(step => ({ ...step, id: bridgeBiddingSkillId(step.id, system),
-    summary: step.action === "bidding" && system === "acol-foundation" ? "Count points, use a weak 1NT, or open a four-card suit with a plan for your rebid." : step.summary }));
+    summary: step.action === "bidding" ? system === "acol-foundation"
+      ? "Count points, use a weak 1NT, or open a four-card suit with a plan for your rebid."
+      : "Count points, show five-card majors first, and recognise when to open notrump or a minor."
+      : step.summary }));
   learnSteps.splice(5, 0,
-    { id: bridgeBiddingSkillId("bridge-rebidding", system), step: "Rebid", title: "Rebid in notrump", action: "rebidding", summary: system === "acol-foundation" ? "Show 15-19 balanced after opening a suit and hearing a one-level response." : "Distinguish a 12-14 notrump rebid from an 18-19 jump rebid." },
+    { id: bridgeBiddingSkillId("bridge-rebidding", system), step: "Rebid", title: "Rebid in notrump", action: "rebidding", summary: system === "acol-foundation" ? "Show 15-19 balanced after opening a suit and hearing a one-level response." : "Use the opening suit and strength to choose a balanced rebid or jump rebid." },
     { id: bridgeBiddingSkillId("bridge-stayman", system), step: "Enquire", title: "Find a major with Stayman", action: "stayman", summary: "Ask about a four-card major, interpret the answer and choose the target." });
   if (system === "standard-american") learnSteps.splice(7, 0, {
     id: bridgeBiddingSkillId("bridge-transfers", system), step: "Transfer", title: "Use Jacoby transfers", action: "transfers", summary: "Show a five-card major, let partner bid it, then describe your strength." });

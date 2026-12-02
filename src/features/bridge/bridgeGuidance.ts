@@ -15,6 +15,8 @@ export function bridgeAuctionGuidance(position: BridgeAuctionLearningPosition, s
   const meaning = explainBridgeCall(selectedCall, position.calls, "You", position.system);
   let explanation = `Selected ${bridgeCallLongLabel(selectedCall)}: ${meaning}`;
   if (facts.notrump) explanation += ` Your ${facts.points} high-card points ${facts.notrump.pointsFit ? "fit" : "do not fit"} the ${facts.notrump.low}-${facts.notrump.high} opening range. Your hand is ${facts.balanced ? "balanced" : "not balanced"}: the balanced patterns are 4-3-3-3, 4-4-3-2 and 5-3-3-2 in any suit order.`;
+  if (position.system === "standard-american" && facts.opening && selectedCall === "1NT" && facts.notrump?.pointsFit && facts.balanced && Math.max(facts.shape.H, facts.shape.S) >= 5)
+    explanation += " Opening the major is our beginner agreement for finding a fit early. Opening 1NT is legal but another partnership may give it priority.";
   if (facts.major) explanation += ` You hold ${facts.major.length} cards in that major; this system's normal opening length is ${facts.major.minimum}+.`;
   if (includeSuggestion && facts.suggested && selectedCall !== facts.suggested) explanation += ` The teaching policy suggests ${bridgeCallLongLabel(facts.suggested)} from your visible cards. A different legal call is not automatically a rules error.`;
   return { result: `Your hand: ${facts.points} high-card points (A=4, K=3, Q=2, J=1). Suit lengths: ${shape} (${facts.balanced ? "balanced" : "unbalanced"}).`, explanation,

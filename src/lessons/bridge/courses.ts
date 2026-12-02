@@ -4,6 +4,8 @@ import { bridgeBiddingSystems, defaultBridgeSystem, type BridgeBiddingSystemId }
 import { acolPrinciples } from "./acol";
 import { americanPrinciples } from "./american";
 import { bridgeChoiceSteps, type BridgeChoiceTopic } from "./learning";
+import { bridgeSuitCount } from "../../domain/bridgeBidding";
+import { suitSymbol } from "../../presentation/cardDisplay";
 
 const courses: CourseContent[] = [
   {
@@ -281,6 +283,8 @@ export function bridgeCoursesFor(system: BridgeBiddingSystemId = defaultBridgeSy
         ariaLabel: `${profile.name.replace(" Foundation", "")} bidding example hand excerpt`, pendingBySeat: {},
         tableCards: example.hand.filter(card => ["A", "K", "Q", "J"].includes(card.rank)).slice(0, 4).map(card => ({ seat: "You", card })),
         sequence: [{ label: "Auction", text: example.context }, { label: "Strength", text: example.contextDetail! },
+          ...(topic === "bidding" && system === "standard-american" ? [{ label: "Shape", text: (["S", "H", "D", "C"] as const)
+            .map(suit => `${bridgeSuitCount(example.hand, suit)}${suitSymbol(suit)}`).join(", ") + ": balanced, with a five-card major." }] : []),
           { label: "Call", text: example.options.find(option => option.id === example.correct)!.label }] },
       review: { heading: "Read the whole auction.", body: principle, points: [
         { marker: "Target", text: "Points help choose a contract; they do not promise tricks." },

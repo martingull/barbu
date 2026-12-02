@@ -206,7 +206,7 @@ function supportChoices(american = false): BridgeChoiceStep[] {
 export type BridgeChoiceTopic = "contracts" | "bidding" | "responding" | "support" | "rebidding" | "stayman" | "transfers";
 export function bridgeChoiceSteps(topic: BridgeChoiceTopic, system: BridgeBiddingSystemId = defaultBridgeSystem): BridgeChoiceStep[] {
   if (system === "acol-foundation" && topic !== "contracts" && topic !== "transfers") return acolChoiceSteps(topic);
-  if (system === "standard-american" && (topic === "rebidding" || topic === "stayman" || topic === "transfers")) return americanConventionSteps(topic);
+  if (system === "standard-american" && (topic === "bidding" || topic === "rebidding" || topic === "stayman" || topic === "transfers")) return americanConventionSteps(topic);
   if (topic === "rebidding" || topic === "stayman" || topic === "transfers") throw Error("This lesson is not part of the selected bidding system.");
   const steps = topic === "support" ? supportChoices(system === "standard-american") : baseChoiceSteps(topic);
   if (system !== "standard-american" || topic === "contracts") return steps;

@@ -28,8 +28,11 @@ Lesson hands and wording are original. This is deliberately labelled Foundation,
 not SAYC: a partial convention catalog is not a complete partnership system.
 
 - Five-card majors and better minors, including clubs with 3-3 minors; use the
-  existing conservative 13-HCP opening threshold. Balanced notrump takes priority:
-  1NT 15-17, 2NT 20-21, 3NT 25-27; other strong hands use 2C at 22+.
+  existing conservative 13-HCP opening threshold. Following feedback from
+  beginner teachers, a five-card major takes priority over a balanced 15-17
+  1NT. This is a teaching agreement, not a requirement of SAYC; notrump-first
+  partnerships remain legitimate. Strong balanced openings retain priority:
+  2NT 20-21, 3NT 25-27; other strong hands use 2C at 22+.
 - Constructive Stayman at 8+ over 1NT; the shared major replies distinguish hearts
   (possibly both majors), spades, or neither. Acol uses the same sequence machinery
   but requires 11+ over its weak notrump.
@@ -45,10 +48,13 @@ not SAYC: a partial convention catalog is not a complete partnership system.
   three-card support. Four-card support and 13+ by an unpassed hand use Jacoby
   2NT; opener describes shortage/strength and the simplified responder settles
   in game. These HCP guides do not implement full dummy-point/losing-trick judgment.
-- Balanced rebids after a one-level new-suit response show 12-14 at 1NT or
-  18-19 at 2NT; another available four-card major can be shown first. Rebid
-  strength must not be interpreted as the opening 15-17 range. A simple 1NT
-  response is not forcing; two-over-one responses do require a continuation,
+- Balanced rebids after a one-level new-suit response show 12-14 at 1NT after a
+  minor opening, or 12-17 after a major opening under the major-first agreement;
+  2NT shows 18-19. Another available four-card major can be supported first.
+  Rebid strength must not be interpreted as the opening 15-17 range. A simple
+  1NT response is not forcing; after a major, the balanced opener passes through
+  15, invites at 16-18, and bids game at 19 in this conservative heuristic.
+  Two-over-one responses do require a continuation,
   unlike a full 2/1 Game Forcing agreement.
 - Positive strong-2C responses use 8+ and a five-card suit, or balanced 2NT;
   other hands use 2D waiting. A weak-two 2NT enquiry gets a minimum suit rebid
@@ -148,7 +154,8 @@ not use partner's hidden cards. Tests check information independence, follow-sui
 legality, card conservation, and completion across all declarer seats and strains.
 
 Authored short exercises live under `src/lessons/bridge/`, not in the screen.
-Each topic has three decisions; defense exercises remain defensive. Legal cards
+The original Barbu Natural topics have three decisions; named profiles can
+expand a topic as needed. Defense exercises remain defensive. Legal cards
 are checked separately from tactical grades, and scripts must contain four unique
 seats in clockwise order with no duplicated cards.
 The seven-topic path starts with reading contracts and controlling dummy,
@@ -212,10 +219,12 @@ is shared between profiles; `bridge-acol-*` bidding progress stays separate from
 the existing `bridge-*` keys. The selected preference is stored independently at
 `barbu.bridgeBiddingSystem.v1`; the saved board keeps its own `biddingSystem`.
 
-Standard American uses ten topics: the four common contract/cardplay topics and
+Standard American uses ten topics plus the shared mini-hand: four common contract/cardplay topics and
 six separate `bridge-american-*` topics (openings, notrump responses, major support,
-rebids, Stayman and transfers). There are 30 base decisions plus 30 distinct
-companions. Bidding progress is never copied from Barbu Natural or Acol. Both
+rebids, Stayman and transfers). Opening bids and rebids have six decisions each,
+covering major-first and notrump boundaries, strength and shape, and the wider
+rebid range. The other topics have three each, for 36 base decisions and a
+distinct companion per decision. Bidding progress is never copied from Barbu Natural or Acol. Both
 profiles use `biddingLesson.ts` for authored convention decisions and the same
 course factory, cards, feedback and guided-hand components. Compatibility browser
 fixtures explicitly load the legacy preference; separate new-user tests complete
@@ -228,8 +237,8 @@ routes pass their selected profile explicitly. Save normalisation always treats
 an absent system as the original Barbu Natural agreement, never the new default.
 
 Completed topics with missed goals offer **Practise what you missed** through
-the shared review planner. `lessons/bridge/review.ts` loads three independent
-companions per available topic, using the selected profile's bidding questions
+the shared review planner. `lessons/bridge/review.ts` derives each topic's
+position count and loads its independent companions, using the selected profile's bidding questions
 and progress keys. Contract/card-play evidence remains shared across profiles.
 Reviews mix three to five decisions without worked hints or extra reinforcement
 after an error. Card positions retain compass labels, the active hand and any

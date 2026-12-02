@@ -1,6 +1,7 @@
 import type { BridgeAuctionCall, Card, Seat } from "./types";
 import { bridgeHighCardPoints, bridgeIsBalanced, bridgeSuitCount, parseBridgeBid } from "./bridgeBidPrimitives";
 import { trickTakingSeats as seats } from "./trickTakingScore";
+import { americanOneNtRebidRange } from "./bridgeSystems";
 
 // Supported SAYC-based sequences. Returning null delegates ordinary natural judgment.
 export function bridgeAmericanCall(cards: Card[], seat: Seat, calls: BridgeAuctionCall[], legal: string[]): string | null {
@@ -75,6 +76,7 @@ export function bridgeAmericanCall(cards: Card[], seat: Seat, calls: BridgeAucti
   if (opener && ours.length === 1 && response && response.strain !== first.strain) {
     if (response.strain === "NT") {
       if (response.level === 2 && !major(first.strain)) return "3NT";
+      if (response.level === 1 && balanced && major(first.strain)) return points <= 15 ? "Pass" : available(points >= 19 ? "3NT" : "2NT", "Pass");
       if (response.level === 1 && balanced && points <= 14) return "Pass";
       return null;
     }
@@ -89,8 +91,10 @@ export function bridgeAmericanCall(cards: Card[], seat: Seat, calls: BridgeAucti
     return null;
   }
   if (!opener && ours.length === 1 && other && partners.length === 2 && other.strain === "NT") {
+    if (major(first.strain) && own?.id === "1NT" && other.id === "2NT") return points >= 9 ? available("3NT", "Pass") : "Pass";
     const twoOverOne = own!.level === 2;
-    const min = other.level === 1 || twoOverOne ? 12 : 18, max = other.level === 1 || twoOverOne ? 14 : 19;
+    const range = twoOverOne ? [12, 14] : other.level === 1 ? americanOneNtRebidRange(first.strain) : [18, 19];
+    const [min, max] = range;
     if (points + min >= 25) return "3NT";
     if (points + max >= 25) return available("2NT", "3NT");
     if (twoOverOne) return available(`3${own!.strain}`, "3NT");
@@ -102,6 +106,6 @@ export function bridgeAmericanCall(cards: Card[], seat: Seat, calls: BridgeAucti
     if (balanced) return available(points >= 13 ? "3NT" : "2NT");
     return available(`3${own!.strain}`, "2NT");
   }
-  if (opener && ours.length === 2 && own?.id === "1NT" && other?.id === "2NT") return points >= 14 ? "3NT" : "Pass";
+  if (opener && ours.length === 2 && own?.id === "1NT" && other?.id === "2NT") return points >= americanOneNtRebidRange(first.strain)[1] ? "3NT" : "Pass";
   return null;
 }

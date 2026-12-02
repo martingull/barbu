@@ -1,7 +1,7 @@
 import type { BridgeAuctionCall, Seat } from "../../domain/types";
 import { parseBridgeBid } from "../../domain/bridgeBidding";
 import { trickTakingSeats as seats } from "../../domain/trickTakingScore";
-import { bridgeBiddingSystems, defaultBridgeSystem, type BridgeBiddingSystemId } from "../../domain/bridgeSystems";
+import { americanOneNtRebidRange, bridgeBiddingSystems, defaultBridgeSystem, type BridgeBiddingSystemId } from "../../domain/bridgeSystems";
 import { explainNotrumpCall } from "./bridgeNotrumpExplanation";
 
 export function explainBridgeCall(call: string, calls: BridgeAuctionCall[], seat: Seat, system: BridgeBiddingSystemId = defaultBridgeSystem): string {
@@ -19,7 +19,7 @@ export function explainBridgeCall(call: string, calls: BridgeAuctionCall[], seat
   if (!bid) return "";
   if (system !== "barbu-natural" && bid.id === "4NT") return "Slam continuations are not implemented in this teaching profile. Partner will not interpret this as Blackwood or a quantitative slam invitation.";
   if (!prior.length) {
-    if (bid.id === "1NT") return `${profile.oneNt.join("-")} HCP with a balanced hand.`;
+    if (bid.id === "1NT") return `${profile.oneNt.join("-")} HCP with a balanced hand.${system === "standard-american" ? " This table normally shows a five-card major first." : ""}`;
     if (bid.id === "2NT") return `${profile.twoNt.join("-")} HCP with a balanced hand.`;
     if (bid.id === "3NT" && system === "standard-american") return "25-27 HCP balanced. Natural strong notrump, not a gambling minor-suit opening.";
     if (bid.id === "2C") return `${profile.strongTwo}+ HCP; artificial and forcing. ${system === "standard-american" ? "Partner uses 2 diamonds waiting, or a positive response with 8+ HCP." : "Partner responds 2 diamonds waiting."}`;
@@ -41,7 +41,9 @@ export function explainBridgeCall(call: string, calls: BridgeAuctionCall[], seat
     if (own && first?.seat === seat && first.level === 1 && first.strain !== "NT" && partnerBid?.id === "2NT" && major) return bid.strain === first.strain ? "After Jacoby 2NT: three of the major shows extra strength; four of the major shows a minimum, without side-suit shortage."
       : bid.id === "3NT" ? "After Jacoby 2NT: intermediate strength, no side-suit shortage." : "After Jacoby 2NT: a new suit at the three level shows a singleton or void there, not length.";
     if (own && first?.seat === seat && first.level === 1 && first.strain !== "NT" && partnerBid?.level === 1 && partnerBid.strain !== "NT" && bid.strain === "NT")
-      return `${bid.level === 1 ? "12-14" : "18-19"} HCP balanced rebid after a one-level new-suit response. This is not an opening 1NT.`;
+      return `${bid.level === 1 ? americanOneNtRebidRange(first.strain).join("-") : "18-19"} HCP balanced rebid after a one-level new-suit response. This is not an opening 1NT.`;
+    if (own && first?.seat === seat && first.level === 1 && major && partnerBid?.id === "1NT" && bid.id === "2NT")
+      return "Invitational balanced 16-18 HCP after a non-forcing 1NT response to a major. Not the jump rebid after a new suit.";
     if (!own && first?.level === 2 && first.strain !== "C" && first.strain !== "NT" && bid.id === "2NT") return "Forcing enquiry over a weak two. Opener repeats the suit with 5-8, or shows an ace/king feature with 9-11 (3NT without a feature).";
   }
   if (!own && partnerBid?.id === "2C" && bid.id === "2D") return "Artificial waiting response to strong 2 clubs; says nothing about diamonds and keeps the auction open.";

@@ -615,13 +615,13 @@ export const referenceCatalog: GameReference[] = [
         id: "american-agreements",
         title: "Standard American Foundation Agreements",
         body:
-          "SAYC-based beginner agreements, not full SAYC or 2/1 Game Forcing. Here a balanced hand in range opens 1NT (15-17), 2NT (20-21) or 3NT (25-27) even with a five-card major. For an ordinary suit opening, show a five-card major or the better minor. Stayman and Jacoby major-suit transfers are used after 1NT and 2NT, including the balanced 2NT rebid after strong 2 clubs. All four seats use the same profile. Check your club's system card: your partnership may agree to show the major first.",
+          "SAYC-based beginner agreements, not full SAYC or 2/1 Game Forcing. Show a five-card major first on ordinary opening hands, including balanced 15-17 HCP. Otherwise open 1NT with 15-17 balanced, or the better minor. Strong balanced openings (2NT 20-21 and 3NT 25-27) retain priority. Stayman and Jacoby transfers are used after 1NT and 2NT, including the balanced 2NT rebid after strong 2 clubs. All four seats use the same profile. Some partnerships prefer 1NT with a five-card major; agree this before play.",
         facts: [
           { label: "Stayman", value: "2♣ over 1NT asks for a four-card major, here with 8+ HCP. Reply 2♦ without a major, 2♥ with hearts (possibly spades too), otherwise 2♠." },
           { label: "Transfers", value: "2♦ asks for hearts; 2♥ asks for spades. Shows five cards, not strength. After acceptance, pass weak hands, invite with 8-9, choose game with 10+. With exactly five trumps use notrump to describe strength; opener judges the fit." },
           { label: "After 2NT", value: "3♣ Stayman, 3♦ transfer to hearts, 3♥ transfer to spades. These teaching decisions use game-going strength." },
           { label: "Major support", value: "Balanced three-card support: simple raise 6-10, limit raise 11-12, game 13+ HCP. With four-card support and 13+, unpassed responder uses Jacoby 2NT, game forcing. Shape can change real-table judgment." },
-          { label: "Balanced rebids", value: "After opening a suit and hearing a one-level response: 1NT 12-14 or 2NT 18-19, unless a major fit can be shown." },
+          { label: "Balanced rebids", value: "After a one-level new-suit response: 1NT 12-14 after a minor, 12-17 after a major; 2NT 18-19, unless a major fit can be shown." },
           { label: "Other responses", value: "Strong 2♣ allows 2♦ waiting or an 8+ positive response. 2NT over a weak two asks for a feature; over a minor opening it shows 13-15 balanced and forces game. Two-over-one responses require another bid, not an automatic game force." },
           { label: "Scope", value: "No minor-suit transfer system, ace-asking, quantitative slam investigation, negative doubles or complete competitive continuations. This is not the complete published SAYC system. HCP guides and computer continuations remain simplified." }
         ]

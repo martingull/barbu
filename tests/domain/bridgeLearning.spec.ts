@@ -114,7 +114,7 @@ test("Bridge topics fade hints before the independent decision", () => {
   expect(bridgeBiddingPracticeSteps.map(step => !!step.hint)).toEqual([true, true, false]);
 });
 
-test("opening practice distinguishes a legal major bid from the table's preferred notrump bid", () => {
+test("opening practice distinguishes the major-first and notrump-first agreements", () => {
   for (const system of ["barbu-natural", "standard-american"] as const) {
     const [, overlap, suitOpening] = bridgeChoiceSteps("bidding", system);
     for (const [step, suit] of [[overlap, "H"], [overlap.followUp!, "S"]] as const) {
@@ -122,9 +122,10 @@ test("opening practice distinguishes a legal major bid from the table's preferre
       expect(bridgeIsBalanced(step.hand)).toBe(true);
       expect(bridgeSuitCount(step.hand, suit)).toBe(5);
       expect(step.options.map(option => option.id)).toContain(`1${suit}`);
-      expect(step.correct).toBe("1NT");
+      expect(step.correct).toBe(system === "standard-american" ? `1${suit}` : "1NT");
       expect(bridgeOpeningCall(step.hand, system)).toBe(step.correct);
-      expect(step.explanations[`1${suit}`]).toMatch(/partnership.*major first/i);
+      if (system === "standard-american") expect(step.explanations["1NT"]).toMatch(/1NT is legal.*another partnership/i);
+      else expect(step.explanations[`1${suit}`]).toMatch(/partnership.*major first/i);
     }
     expect(bridgeOpeningCall(overlap.hand, "acol-foundation")).toBe("1H");
     expect(bridgeHighCardPoints(suitOpening.hand)).toBe(13);

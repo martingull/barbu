@@ -7,6 +7,34 @@ import { createBridgeSession, transitionBridgeSession } from "../../src/domain/b
 import { bridgeSaveKey, saveBridgeSession } from "../../src/persistence/bridgeSave";
 
 const system = "standard-american";
+test("the beginner major-first exercise explains a legal alternative and offers another hand", async ({ page }, info) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open Bridge", exact: true }).click();
+  await page.getByRole("tab", { name: "Learn", exact: true }).click();
+  await page.locator('[data-skill="bridge-american-bidding"] .lesson-topic').click();
+  await expect(page.getByLabel("Bridge course content", { exact: true })).toContainText("five-card major first");
+  await page.getByRole("button", { name: "See example", exact: true }).click();
+  await expect(page.getByLabel("Lesson explanation")).toContainText("3♠, 5♥, 3♦, 2♣");
+  await page.getByRole("button", { name: "Try cards", exact: true }).click();
+  const choices = page.getByLabel("Bridge bidding choices");
+  const check = page.getByRole("button", { name: "Check answer", exact: true });
+  await choices.getByRole("button", { name: "Pass", exact: true }).click();
+  await check.click();
+  await page.getByRole("button", { name: "Next decision", exact: true }).click();
+  await expect(page.locator(".contract-status")).toContainText("2 of 6");
+  await choices.getByRole("button", { name: "1NT", exact: true }).click();
+  await check.click();
+  await expect(page.getByLabel("Turn guidance", { exact: true })).toContainText("Open 1♥");
+  await expect(page.getByLabel("Turn guidance", { exact: true })).toContainText("1NT is legal and another partnership may prefer it");
+  await page.screenshot({ path: info.outputPath("american-major-first-feedback.png"), fullPage: true });
+  await page.getByRole("button", { name: "Try another example", exact: true }).click();
+  await expect(page.locator(".contract-status")).toContainText("3 of 7");
+  await choices.getByRole("button", { name: "1♠", exact: true }).click();
+  await check.click();
+  await expect(page.locator(".outcome")).toHaveText("Good");
+});
+
 test("the default Standard American path completes ten topics on a compact screen", async ({ page }, info) => {
   test.setTimeout(90_000);
   const errors: string[] = [];
@@ -65,7 +93,8 @@ test("the default Standard American path completes ten topics on a compact scree
         await page.getByRole("button", { name: i === 2 ? "Finish topic" : "Next decision", exact: true }).click();
       }
     } else {
-      for (const [i, step] of bridgeChoiceSteps(topic.action as BridgeChoiceTopic, system).entries()) {
+      const steps = bridgeChoiceSteps(topic.action as BridgeChoiceTopic, system);
+      for (const [i, step] of steps.entries()) {
         if (topic.action !== "contracts") {
           const images = page.getByLabel("Your Bridge bidding practice hand").locator("img");
           await expect(images).toHaveCount(13);
@@ -74,7 +103,7 @@ test("the default Standard American path completes ten topics on a compact scree
         await page.getByLabel(topic.action === "contracts" ? "Trick targets" : "Bridge bidding choices").getByRole("button", { name: step.options.find(option => option.id === step.correct)!.label, exact: true }).click();
         await page.getByRole("button", { name: "Check answer", exact: true }).click();
         await expect(page.locator(".outcome")).toHaveText("Good");
-        const next = page.getByRole("button", { name: i === 2 ? "Finish topic" : "Next decision", exact: true });
+        const next = page.getByRole("button", { name: i === steps.length - 1 ? "Finish topic" : "Next decision", exact: true });
         await expect(next).toBeInViewport({ ratio: 1 });
         if (i === 0 && ["transfers", "rebidding", "stayman"].includes(topic.action))
           await page.screenshot({ path: info.outputPath(`american-${topic.action}.png`), fullPage: true });

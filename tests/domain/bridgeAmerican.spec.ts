@@ -26,7 +26,7 @@ function suggest(hand: string, calls: string[], dealer = 0) {
 test("Standard American lessons have legal engine-matched answers at every seat", () => {
   for (const topic of ["bidding", "responding", "support", "rebidding", "stayman", "transfers"] as const) {
     const steps = bridgeChoiceSteps(topic, system);
-    expect(steps.map(step => step.teaching.stage)).toEqual(["worked", "supported", "independent"]);
+    expect(steps.map(step => step.teaching.stage)).toEqual(["worked", "supported", ...steps.slice(2).map(() => "independent")]);
     for (const base of steps) for (const step of [base, base.followUp!]) {
       expect(step.hand).toHaveLength(13);
       expect(new Set(step.hand.map(card => card.id)).size).toBe(13);
@@ -40,6 +40,21 @@ test("Standard American lessons have legal engine-matched answers at every seat"
       }
     }
   }
+});
+
+test("major-first opening, alternatives and subsequent notrump rebids agree", () => {
+  const hand = "KS 7S 4S AH QH JH 8H 5H KD 6D 2D KC 3C";
+  expect(bridgeHighCardPoints(cards(hand))).toBe(16);
+  expect(bridgeOpeningCall(cards(hand), system)).toBe("1H");
+  expect(bridgeOpeningCall(cards(hand), "barbu-natural")).toBe("1NT");
+  expect(suggest(hand, ["1H", "Pass", "1S", "Pass"], 2)).toBe("1NT");
+  expect(explainBridgeCall("1NT", history(["1H", "Pass", "1S", "Pass"], 2), "You", system)).toContain("12-17");
+  expect(suggest(hand, ["1H", "Pass", "1NT", "Pass"], 2)).toBe("2NT");
+  expect(explainBridgeCall("2NT", history(["1H", "Pass", "1NT", "Pass"], 2), "You", system)).toContain("16-18");
+  const maximum = "KS 7S 4S AH QH JH 8H 5H AD 6D 2D KC 3C";
+  expect(suggest(maximum, ["1H", "Pass", "1S", "Pass", "1NT", "Pass", "2NT", "Pass"], 2)).toBe("3NT");
+  expect(bridgeChoiceSteps("bidding", system)).toHaveLength(6);
+  expect(bridgeChoiceSteps("rebidding", system)).toHaveLength(6);
 });
 
 test("Jacoby transfers describe length first and strength only after acceptance", () => {

@@ -19,8 +19,8 @@
     <summary>Partnership agreements</summary>
     <p>{profile.summary}</p>
     <dl>
-      <div><dt>Opening 1NT</dt><dd>{profile.oneNt.join("-")} HCP, balanced</dd></div>
-      <div><dt>Major opening</dt><dd>{profile.majorLength}+ cards; {profile.openingPoints}+ HCP outside the notrump ranges</dd></div>
+      <div><dt>Opening 1NT</dt><dd>{profile.oneNt.join("-")} HCP, balanced{system === "standard-american" ? ", without a five-card major" : ""}</dd></div>
+      <div><dt>Major opening</dt><dd>{profile.majorLength}+ cards; {profile.openingPoints}+ HCP{system === "standard-american" ? "; show the major before 1NT when both fit" : " outside the notrump ranges"}</dd></div>
       <div><dt>Major support</dt><dd>{profile.raiseSupport}+ cards; {system === "standard-american" ? "simple raise 6-10, limit raise 11-12, game 13+ HCP in these balanced hands. Four-card support with 13+ uses Jacoby 2NT." : "raises to 2/3/4 show 6-9/10-12/13+ HCP in these balanced hands"}</dd></div>
       <div><dt>Strong openings</dt><dd>2NT: {profile.twoNt.join("-")} balanced; 2♣: {profile.strongTwo}+ HCP{system === "standard-american" ? "; 2♦ waiting or an 8+ positive response. Balanced 25-27 opens 3NT." : " with 2♦ waiting"}</dd></div>
       <div><dt>Weak twos</dt><dd>2♦/2♥/2♠: six cards and {profile.weakTwo.join("-")} HCP</dd></div>
@@ -30,7 +30,7 @@
       {/if}
       {#if system === "standard-american"}
         <div><dt>After notrump</dt><dd>Stayman asks for a four-card major. Jacoby transfers show a five-card major. Over 1NT: 2♦ requests 2♥; 2♥ requests 2♠. Over 2NT use 3♣/3♦/3♥.</dd></div>
-        <div><dt>Balanced rebids</dt><dd>After a one-level response: 1NT 12-14, 2NT 18-19 HCP. A two-level new-suit response is forcing for one round, not automatically to game.</dd></div>
+        <div><dt>Balanced rebids</dt><dd>After a one-level new suit: 1NT 12-14 after a minor, 12-17 after a major; 2NT 18-19 HCP. A two-level new-suit response is forcing for one round, not automatically to game.</dd></div>
       {/if}
     </dl>
     <p>{system === "standard-american" ? "SAYC-based beginner agreements, not full SAYC. Minor-suit transfers, slam conventions and complete competitive continuations are not included." : "No transfers, slam conventions or complete competitive convention system."} All four seats use this profile.</p>
