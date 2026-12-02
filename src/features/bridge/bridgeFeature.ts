@@ -3,7 +3,7 @@ import { createReviewedMatchFeature, type FeatureOptions } from "../reviewedMatc
 import { createBridgeSession, transitionBridgeSession } from "../../domain/bridgeSession";
 import { createBridgeSaveStore, saveBridgeSession, restoreBridgeSession } from "../../persistence/bridgeSave";
 import { bridgeAuctionStatus, type BridgeCallOption } from "../../domain/bridgeAuction";
-import { bridgeDef } from "../../games/bridge";
+import { bridgeDefinitionFor } from "../../games/bridge";
 import { bridgeActiveHand, bridgeDealerIndex } from "./bridgePresentation";
 import { createSaveStore } from "../../persistence/saveStore";
 import { newBridgeSystem, isBridgeSystem, type BridgeBiddingSystemId } from "../../domain/bridgeSystems";
@@ -12,7 +12,7 @@ export function createBridgeFeature(options: FeatureOptions) {
   const preference = createSaveStore("barbu.bridgeBiddingSystem.v1", value => isBridgeSystem(value) ? value : null, options.storage);
   const biddingSystem = writable(preference.load() ?? newBridgeSystem);
   const feature = createReviewedMatchFeature({
-    ...options, defaultTab: bridgeDef.table.defaultTab, store: createBridgeSaveStore(options.storage),
+    ...options, defaultTab: bridgeDefinitionFor(newBridgeSystem).table.defaultTab, store: createBridgeSaveStore(options.storage),
     create: seed => createBridgeSession(seed, 1, get(biddingSystem)), transition: transitionBridgeSession, complete: () => false,
     save: saveBridgeSession, restore: restoreBridgeSession,
     canPlay: session => session.view === "fullHand", activeHand: session => bridgeActiveHand(session.fullHand)

@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { GameRegistry, registry } from "../../src/games/gameRegistry";
+import { bridgeDefinitionFor } from "../../src/games/bridge";
+import { newBridgeSystem } from "../../src/domain/bridgeSystems";
+import { courseCatalog } from "../../src/lessons/courses";
 import { getCatalogCategories } from "../../src/games/catalog";
 import { createGameTableDefinition, tableTabsFor, type TableTabId } from "../../src/games/tableFactory";
 import { cardCountingDef } from "../../src/games/cardCounting";
@@ -10,6 +13,13 @@ function tableConfig() {
   return { ...table, guided: { goal: "Example goal.", firstDecision: "Example decision." },
     tabIntros: { learn: table.tabs.learn.intro, play: table.tabs.play.intro, perfect: table.tabs.perfect.intro }, actionsByTab: {} };
 }
+
+test("the Bridge registry and shared courses use the new-player bidding system", () => {
+  const definition = bridgeDefinitionFor(newBridgeSystem);
+  expect(registry.get("bridge")).toEqual(definition);
+  expect(courseCatalog.filter(course => course.game === "bridge").map(course => course.pathStepId))
+    .toEqual(definition.learnSteps.filter(step => step.kind !== "mini-hand").map(step => step.id));
+});
 
 test("registry rejects mismatched and duplicate ids without overwriting a registered game", () => {
   const games = new GameRegistry();

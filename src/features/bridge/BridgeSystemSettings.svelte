@@ -14,7 +14,7 @@
       {/each}
     </div>
   </fieldset>
-  {#if system === "barbu-natural"}<p>Barbu Natural is your earlier teaching profile. Choose a system above for new lessons and boards; saved boards keep their agreements.</p>{/if}
+  {#if system === "barbu-natural"}<p>Barbu Natural is your earlier teaching profile. Choose Standard American or Acol for the expanded learning path, according to your club's agreements. Saved boards keep their original system.</p>{/if}
   <details>
     <summary>Partnership agreements</summary>
     <p>{profile.summary}</p>

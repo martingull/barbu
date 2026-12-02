@@ -238,7 +238,8 @@ at `barbu.bridgeBiddingSystem.v1`; the saved board retains its own agreement.
 These topics are foundations, not comprehensive competitive bidding, signaling,
 or expert declarer play; the lead problems teach specific partnership agreements.
 
-`newBridgeSystem` selects the default for newly created UI tables. Existing
+`newBridgeSystem` selects the default for newly created UI tables, the shared
+game registry and the default course catalog. Existing
 low-level APIs with omitted system arguments retain `defaultBridgeSystem`
 (Barbu Natural) for fixture/API compatibility. All production feature and guided
 routes pass their selected profile explicitly. Save normalisation always treats
