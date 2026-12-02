@@ -17,6 +17,7 @@
   import { createBarbuPracticeLoader, barbuExerciseTitle, exerciseContract, isBarbuAttempt } from "./barbuLearning";
   import { savedPlayBarbuRunSummary } from "../../persistence/barbuSave";
   import type { FullHandContract } from "../../domain/types";
+  import type { CourseContent } from "../../lessons/courseTypes";
   import type { FeatureServices, LearningEntry } from "../featureServices";
   import type { BarbuFeature } from "./barbuFeature";
 
@@ -47,6 +48,9 @@
 
 {#snippet dominoTable(cards)}
   <DominoLessonTable {cards} label="Domino drill layout" />
+{/snippet}
+{#snippet dominoExample(course: CourseContent)}
+  <DominoLessonTable cards={course.example.tableCards} label={course.example.ariaLabel} />
 {/snippet}
 {#if route === "guided-setup"}
   <BarbuGuidedSetup onBack={table}
@@ -87,11 +91,9 @@
     onGuidedPlay={() => { learningFixed = false; route = "guided-setup"; }}
     exerciseTitle={barbuExerciseTitle} drillTitle={step => step.contract}
     drillTopic={exerciseContract} drillTableFor={step => step.contract === "Domino" ? dominoTable : undefined}
+    courseExampleFor={course => course.contract === "Domino" ? dominoExample : undefined}
     resultMessage={(clean, action) => action === barbuExitMiniHand.action ? barbuMiniTakeaway : clean
       ? "Clean session. Barbu is ready to raise the pressure." : "Use the next repetition to make the weak decision automatic."}>
-    {#snippet customExample(course)}
-      <DominoLessonTable cards={course.example.tableCards} label={course.example.ariaLabel} />
-    {/snippet}
     {#snippet customExercise(context)}
       {#key context.action}
         {#if context.action === barbuExitMiniHand.action}

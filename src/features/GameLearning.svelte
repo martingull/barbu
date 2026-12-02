@@ -25,7 +25,7 @@
   import type { GuidedHandRecommendation } from "../presentation/guidedLearning";
 
   let { definition, gameName, tab, onTab, play, customExercise, loadExercise, exerciseTitle, drillTitle, drillEyebrow, seatLabels = {}, resultMessage,
-    entry, onEntryConsumed, onIntroductionComplete, onGuidedPlay, guidedPractice, introductionRecommendation, resources, lessonEntries = [], customExample: renderExample, drillTableFor, drillTopic, compareCards, courses = defaultCourses, settings,
+    entry, onEntryConsumed, onIntroductionComplete, onGuidedPlay, guidedPractice, introductionRecommendation, resources, lessonEntries = [], courseExampleFor, drillTableFor, drillTopic, compareCards, courses = defaultCourses, settings,
     completedSteps, learningEvidence = {}, nextSeed, onBack, onReference, onCompleteStep, onResetSteps, onExerciseComplete, onReviewComplete, onSurfaceChange, reviewAdapter }: FeatureServices & {
     definition: GameDefinition; gameName: string; tab: TableMode; onTab: (tab: TableMode) => void;
     play?: Snippet; customExercise?: Snippet<[CustomExerciseContext]>;
@@ -41,7 +41,7 @@
     introductionRecommendation?: { title: string; summary: string; label: string; onOpen: () => void };
     resources?: Array<{ id: string; title: string; summary: string; onClick: () => void }>;
     lessonEntries?: Array<{ id: string; contract: string; title: string }>;
-    customExample?: Snippet<[CourseContent]>;
+    courseExampleFor?: (course: CourseContent) => Snippet<[CourseContent]> | undefined;
     drillTableFor?: (step: DrillStep) => Snippet<[TableCard[]]> | undefined;
     drillTopic?: (action: string) => string;
     compareCards?: CardDisplayComparator;
@@ -118,6 +118,10 @@
     startStep(step, true);
     if (course) startExercise(course.practiceTarget.kind === "practice"
       ? course.practiceTarget.action : course.practiceTarget.lessonId, true);
+  }
+  function continuePath(step: LearnPathStep) {
+    if (step.decisionFirst === false) startStep(step);
+    else practiceStep(step);
   }
   function shortcutStep(step: LearnPathStep) {
     // Guided-only topics should not open a standalone full hand instead.
@@ -209,13 +213,11 @@
   {#key reviewPlan}
     <LearningReview plan={reviewPlan} adapter={reviewAdapter} seed={reviewSeed} coach={learningGuide(definition.table.id)}
       {customExercise} {seatLabels} {drillTableFor} {compareCards} onComplete={onReviewComplete} onBack={table} onPlay={hasPlay ? openPlay : undefined}
-      onContinue={nextStep ? () => practiceStep(nextStep!) : undefined}
+      onContinue={nextStep ? () => continuePath(nextStep!) : undefined}
       onRetry={startReview} canRetry={suggestedReview.length > 0} onSurfaceChange={fixed => { reviewFixed = fixed; }} />
   {/key}
 {:else if view === "course" && course}
-  <CourseLesson {course} {stage} {compareCards} onBack={table} onContinue={continueCourse}>
-    {#snippet customExample()}{#if renderExample}{@render renderExample(course!)}{/if}{/snippet}
-  </CourseLesson>
+  <CourseLesson {course} {stage} {compareCards} customExample={courseExampleFor?.(course)} onBack={table} onContinue={continueCourse} />
 {:else if view === "drill"}
   <DrillScreen step={steps[index]} selectedCardId={selected} checkedCardId={checked} {results} total={steps.length} {index}
     coach={introduction ? "barbu" : learningGuide(definition.table.id)}
@@ -251,13 +253,13 @@
     coach={learningGuide(definition.table.id)}
     kind={miniHand ? "Mini-hand" : activeStep ? "Topic" : "Exercise"}
     total={steps.length} onBack={table} review={course?.review}
-    message={pathComplete ? "You've covered the foundations. Put them into practice in Play, and revisit lessons whenever you need a reminder."
+    message={pathComplete && hasPlay ? "You've covered the foundations. Put them into practice in Play, and revisit lessons whenever you need a reminder."
       : results.length || miniHand ? resultMessage(results.every(result => result.clean), action) : "Try this skill in a full hand, or continue learning."}>
     {#snippet actions()}
       {#if pathComplete && hasPlay}<button class="primary-action" onclick={openPlay} type="button">Go to Play</button>{/if}
       <button class="secondary-action" onclick={retry} type="button">Try again</button>
       {#if exerciseComplete && nextStep}
-        <button class="primary-action" onclick={() => practiceStep(nextStep!)} type="button">Next lesson</button>
+        <button class="primary-action" onclick={() => continuePath(nextStep!)} type="button">Next lesson</button>
       {/if}
     {/snippet}
     {#snippet playAction()}

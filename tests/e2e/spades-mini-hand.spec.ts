@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectTrickReviewLayout } from "../fixtures/trickReviewLayout";
 import { createSpadesSession } from "../../src/domain/spadesSession";
 import { spadesDef, spadesPartnerMiniHand } from "../../src/games/spades";
 import { saveSpadesSession, spadesSaveKey } from "../../src/persistence/spadesSave";
@@ -39,6 +40,7 @@ test("Spades mini-hand changes the next lead without changing saved matches or r
     await play.click();
     await expect(guide).toContainText(keepsTrump ? "Barbu leads next" : "You lead next");
     await expect(table.getByRole("group", { name: "Winning card", exact: true })).toHaveCount(1);
+    await expectTrickReviewLayout(table);
     await page.getByRole("button", { name: "Next trick", exact: true }).click();
     await expect(table.getByRole("img", { name: "3♠", exact: true })).toHaveCount(keepsTrump ? 1 : 0);
     await expect(hand.getByRole("button", { name: "5 S", exact: true })).toHaveCount(keepsTrump ? 1 : 0);

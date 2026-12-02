@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectTrickReviewLayout } from "../fixtures/trickReviewLayout";
 import { bridgeEntryMiniHand } from "../../src/games/bridge";
 
 test("using the entry too early offers a retry without credit", async ({ page }, info) => {
@@ -17,7 +18,11 @@ test("using the entry too early offers a retry without credit", async ({ page },
       await button(card).click();
       await button("Play card").click();
     }
-    if (!i) await expect(page.getByLabel("Trick explained")).toContainText("Your way back to dummy is gone");
+    if (!i) {
+      await expect(page.getByLabel("Trick explained")).toContainText("Your way back to dummy is gone");
+      await expectTrickReviewLayout(page.getByLabel("Current trick", { exact: true }));
+      await page.screenshot({ path: info.outputPath("bridge-winner-review.png"), scale: "css" });
+    }
     if (i < 3) await button("Next trick").click();
   }
   await expect(button("Finish mini-hand")).toHaveCount(0);

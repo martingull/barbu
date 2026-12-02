@@ -2,7 +2,8 @@
   import type { Snippet } from "svelte";
   import CardTable from "./CardTable.svelte";
   import { fitBridgeCardSize } from "../presentation/tableLayout";
-  import type { Seat, TableCard } from "../domain/types";
+  import type { Seat } from "../domain/types";
+  import type { DisplayTableCard } from "../presentation/cardArt";
 
   type TablePlayMode = "play" | "result";
 
@@ -26,7 +27,7 @@
     surfaceClassName?: string;
     table?: Snippet;
     tableAriaLabel: string;
-    tableCards: TableCard[];
+    tableCards: DisplayTableCard[];
     tableVariant?: "default" | "bridge";
     title: string;
     track?: Snippet;

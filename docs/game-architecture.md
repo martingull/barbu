@@ -733,6 +733,16 @@ concealed cards and the seed; save restoration replays validated actions and
 recomputes settlement. See [Belote](belote.md) for the precise Classic profile,
 source differences and mobile release gates.
 
+French Tarot is a development-only registry entry with its own 78-card deck
+and 18-card hands. Its session uses the shared deterministic shuffle and
+saved-session controller, while auction, chien, trick legality, Excuse ownership
+and settlement remain in `domain/tarot*`. The public policy projection omits
+concealed hands, hidden chien and seed. The save adapter validates the action
+ledger and recalculates the individual scores. Learn and Play share the same
+card values, contract settlement and legality functions; Tarot extends the
+shared card face and table surfaces with illustrated cards rather than a new
+table engine. See [French Tarot](french-tarot.md) for scope and remaining work.
+
 `LearnPanel` places learning resources before the next lesson and learning path
 for every game, with the rules action first. The table factory supplies one
 shared label, `Game rules`, and description, `Read the rules, scoring and variations.`
@@ -749,6 +759,12 @@ explain the rule if a move is illegal, and describe the actual consequence of a
 legal move. Show less help before later decisions, without removing feedback
 afterwards. A mini-hand gives the learner a short bridge to a full guided hand;
 the full hand keeps its coaching throughout.
+
+Size a curriculum by the prerequisites and decisions a new player needs, not
+by a fixed number of topics or exercises. Teach terms and mechanics before
+using them in another lesson. Mark prerequisite-heavy steps with
+`decisionFirst: false` so **Next lesson** opens the concept rather than
+skipping straight to the exercise.
 
 | Label | What it means to the player | Shared behavior |
 | --- | --- | --- |

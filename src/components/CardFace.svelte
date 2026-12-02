@@ -1,20 +1,20 @@
 <script lang="ts">
   import { formatCardLabel } from "../presentation/cardDisplay";
-  import { cardImagePath } from "../presentation/cardArt";
-  import type { Card } from "../domain/types";
+  import { cardImagePath, type DisplayCard } from "../presentation/cardArt";
 
   type Props = {
-    card: Card;
+    card: DisplayCard;
     decorative?: boolean;
   };
 
   let { card, decorative = false }: Props = $props();
 
-  const imagePath = $derived(cardImagePath(card));
+  const imagePath = $derived("imageSrc" in card ? card.imageSrc : cardImagePath(card));
+  const label = $derived("imageSrc" in card ? card.label : formatCardLabel(card));
 </script>
 
 <img
-  alt={decorative ? "" : formatCardLabel(card)}
+  alt={decorative ? "" : label}
   aria-hidden={decorative}
   class="card-face"
   draggable="false"

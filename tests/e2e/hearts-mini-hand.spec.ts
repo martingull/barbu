@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectTrickReviewLayout } from "../fixtures/trickReviewLayout";
 import { heartsDef } from "../../src/games/hearts";
 
 test("Hearts mini-hand fades coaching, reviews actual plays and can be replayed", async ({ page }, info) => {
@@ -86,6 +87,7 @@ test("Hearts mini-hand and its guided hand action fit on a short screen", async 
     const next = page.getByRole("button", { name: index === 2 ? "Finish mini-hand" : "Next trick", exact: true });
     await expect(next).toBeInViewport({ ratio: 1 });
     expect((await table.boundingBox())?.height).toBe(board?.height);
+    await expectTrickReviewLayout(table);
     if (index === 1) {
       await expect(hint).toContainText("wins with K♦ and takes the Q♠'s 13 penalty points");
       await page.screenshot({ path: info.outputPath("hearts-mini-hand-compact.png") });

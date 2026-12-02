@@ -3,6 +3,7 @@ import { canastaReference } from "./canastaReference";
 import { euchreReference } from "./euchreReference";
 import { cribbageReference } from "./cribbageReference";
 import { beloteReference } from "./beloteReference";
+import { tarotReference } from "./tarot";
 
 export type ReferenceFact = {
   label: string;
@@ -665,3 +666,4 @@ export const referenceCatalog: GameReference[] = [
   cribbageReference,
   beloteReference
 ];
+if (import.meta.env?.DEV) referenceCatalog.push(tarotReference);

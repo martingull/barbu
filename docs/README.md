@@ -21,14 +21,16 @@ release evidence have different roles; an old audit is not a current release gat
 - [Cribbage](cribbage.md): two-player six-card development preview, shared Learn,
   guided deals, saved games to 121, rules-library boundary and release limitations.
 
-- [Game expansion shortlist](game-roadmap.md): eight agreed game candidates,
-  priorities, rules profiles and release expectations.
+- [Game expansion shortlist](game-roadmap.md): existing tables, next club pilots,
+  candidate rules profiles and the decision before building a new game.
 - [Hearts](hearts.md)
 - [Whist](whist.md)
 - [Bridge](bridge.md)
 - [Gin Rummy](gin-rummy.md)
-- [Canasta](canasta.md), opt-in development preview and Android Premium candidate; not yet in public production.
-- [Euchre proposal](euchre.md): proposed rules, shared learning journey and engine boundaries; not implemented or advertised.
+- [Canasta](canasta.md): Modern American partnership game and learning profile.
+- [Euchre](euchre.md): implemented North American profile, shared learning journey and engine boundaries.
+- [French Tarot](french-tarot.md): four-player Learn and Play preview, 78-card deck,
+  scoring, saved matches and remaining release work.
 
 Barbu's training boundaries and contract values are in the
 [feature map](../FEATURES.md#play-boundaries). Spades currently documents its

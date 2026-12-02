@@ -157,7 +157,7 @@
 
 .app-shell.fixed-play-screen .flow-play .play-board-region .card-table.compass-table {
   --table-card-face-width: clamp(24px, min(11cqw, calc((100cqh - 80px) / 2.8)), 58px);
-  --table-holder-width: calc(var(--table-card-face-width) + 18px);
+  --table-holder-width: max(58px, calc(var(--table-card-face-width) + 18px));
   --table-holder-label-size: 0.62rem;
   --table-holder-padding: 3px 4px 18px;
   grid-template-columns: 1fr 1fr 1fr;
@@ -284,12 +284,17 @@
   margin-top: 0;
 }
 
-.app-shell.fixed-play-screen .table-play-surface.flow-play.compact-play.learning-play-surface .table-play-panel .full-hand-cards:not(:has(> :nth-child(8))) {
+.app-shell.fixed-play-screen .table-play-surface.flow-play.compact-play.two-row-hand .table-play-panel .full-hand-cards {
+  grid-template-rows: none;
+  grid-auto-rows: calc(var(--flow-card-width) * 1.4);
+}
+
+.app-shell.fixed-play-screen .table-play-surface.flow-play.compact-play.learning-play-surface:not(.two-row-hand) .table-play-panel .full-hand-cards:not(:has(> :nth-child(8))) {
   grid-template-rows: calc(var(--flow-card-width) * 1.4);
   height: calc(var(--flow-card-width) * 1.4);
 }
 
-.app-shell.fixed-play-screen .table-play-surface.flow-play.learning-play-surface:not(:has(.full-hand-cards > :nth-child(8))) {
+.app-shell.fixed-play-screen .table-play-surface.flow-play.learning-play-surface:not(.two-row-hand):not(:has(.full-hand-cards > :nth-child(8))) {
   --flow-hand-height: calc(var(--flow-card-width) * 1.4);
 }
 

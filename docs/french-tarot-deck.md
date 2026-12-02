@@ -21,8 +21,8 @@ a particular printed deck.
 - PNG copies: [26 new faces](artwork/tarot/png) and the [full-deck preview](artwork/tarot/deck-preview.png).
   The original 52 faces are already in [public/cards/cards](../public/cards/cards).
 
-Tarot is not registered as a playable game yet. There is no auction, scoring
-or trick engine here.
+[French Tarot](french-tarot.md) uses the deck in its development-only Learn and
+Play preview, including full deals, auctions, trick play and scoring.
 
 ## Art And Preview
 

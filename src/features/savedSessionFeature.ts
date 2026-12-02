@@ -1,5 +1,4 @@
 import { writable } from "svelte/store";
-import type { Card } from "../domain/types";
 import type { SaveStorage } from "../persistence/saveStore";
 import type { TableMode } from "../games/tableFactory";
 
@@ -59,7 +58,7 @@ export function createSavedSessionFeature<Session, Saved>(options: SessionFeatur
       update({ dealing: false });
     }
   }
-  function focusCard(cardId: string, cards: Card[]) {
+  function focusCard(cardId: string, cards: readonly { id: string }[]) {
     if (cards.some(card => card.id === cardId)) update({ selectedCardId: cardId });
   }
   return {
@@ -72,7 +71,7 @@ export function createSavedSessionFeature<Session, Saved>(options: SessionFeatur
       accept(options.restore(saved));
       update({ view: "hand", tab: "play" });
     },
-    selectCard(cardId: string, cards: Card[], onDoubleTap: (cardId: string) => void) {
+    selectCard(cardId: string, cards: readonly { id: string }[], onDoubleTap: (cardId: string) => void) {
       if (!cards.some(card => card.id === cardId)) return;
       const at = now();
       const doubleTap = lastTap.id === cardId && at - lastTap.at < 450;

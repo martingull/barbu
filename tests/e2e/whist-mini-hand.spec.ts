@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectTrickReviewLayout } from "../fixtures/trickReviewLayout";
 import { createWhistSession } from "../../src/domain/whistSession";
 import { whistDef, whistReturnMiniHand } from "../../src/games/whist";
 import { learningEvidenceKey } from "../../src/persistence/learningEvidence";
@@ -63,6 +64,7 @@ test("Whist mini-hand lets the first trick determine whether the learner can ret
     await expect(guide).toContainText(feedback);
     expect((await table.boundingBox())?.height).toBeCloseTo(layout.height, 0);
     await expect(table.getByRole("group", { name: "Winning card", exact: true })).toHaveCount(1);
+    await expectTrickReviewLayout(table);
     const met = screenshot === "return";
     const finish = page.getByRole("button", { name: met ? "Finish mini-hand" : "Retry mini-hand", exact: true });
     await expect(finish).toBeInViewport({ ratio: 1 });

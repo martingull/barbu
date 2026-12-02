@@ -9,7 +9,7 @@
   import type { CardDisplayComparator } from "../presentation/cardOrdering";
 
   let { course, stage, onBack, onContinue, customExample, compareCards }: {
-    course: CourseContent; stage: CourseStage; onBack: () => void; onContinue: () => void; customExample?: Snippet;
+    course: CourseContent; stage: CourseStage; onBack: () => void; onContinue: () => void; customExample?: Snippet<[CourseContent]>;
     compareCards?: CardDisplayComparator;
   } = $props();
   let copy = $derived(stage === "concept" ? course.concept : course.example);
@@ -23,9 +23,9 @@
 <TablePlaySurface flowLayout surfaceClassName="learning-play-surface learning-copy-surface"
   ariaLabel={`${course.contract} course content`} title={course.title}
   eyebrow={course.contract} statusLabel="Lesson" statusValue={stage === "concept" ? "Concept" : "Example"}
-  showTable={stage === "example" && (course.example.tableCards.length > 0 || (course.contract === "Domino" && !!customExample))}
+  showTable={stage === "example" && (!!customExample || course.example.tableCards.length > 0)}
   tableAriaLabel={course.example.ariaLabel} tableCards={course.example.tableCards}
-  pendingBySeat={course.example.pendingBySeat} useCustomTable={singleHand || course.contract === "Domino"}
+  pendingBySeat={course.example.pendingBySeat} useCustomTable={singleHand || !!customExample}
   seatLabels={course.game === "bridge" ? compassSeatLabels : {}}
   panelAriaLabel="Lesson explanation" {onBack}>
   {#snippet summary()}
@@ -35,8 +35,8 @@
     </div>
   {/snippet}
   {#snippet table()}
-    {#if course.contract === "Domino" && customExample}
-      {@render customExample()}
+    {#if customExample}
+      {@render customExample(course)}
     {:else}
       <div class="learning-example-hand" aria-label={course.example.ariaLabel}>
         {#each exampleCards as play}

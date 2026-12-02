@@ -26,3 +26,9 @@ test("internal games stay hidden in public builds without deleting saved games",
   await page.getByRole("button", { name: "Open Gin Rummy", exact: true }).click();
   await expect(page.getByRole("button", { name: "Play Gin Rummy", exact: true })).toBeVisible();
 });
+
+test("the French Tarot query cannot expose the preview in a public build", async ({ page }) => {
+  await page.goto("/?preview=tarot");
+  await expect(page.locator(".catalog-game")).toHaveCount(8);
+  await expect(page.locator(".catalog-home")).not.toContainText("French Tarot");
+});

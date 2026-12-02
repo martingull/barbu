@@ -5,7 +5,7 @@ import type { PlayBarbuAttempt } from "./drillReview";
 const storedReasons = {
   followed_suit: true, void_discard: true, avoided_penalty: true, captured_penalty: true,
   won_clean_trick: true, off_suit: true, illegal_lead: true, trick_winner: true,
-  meld_count: true, meld_risk: true, contract_target: true, bid_selection: true, pass_selection: true
+  meld_count: true, meld_risk: true, contract_target: true, bid_selection: true, pass_selection: true, trump_selection: true, rules_check: true
 } satisfies Record<DrillResult["reason"], true>;
 
 type StoredAttempt = Omit<PlayBarbuAttempt, "results"> & {

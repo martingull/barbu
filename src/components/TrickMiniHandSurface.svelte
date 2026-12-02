@@ -4,7 +4,7 @@
   import ExerciseFeedback from "./ExerciseFeedback.svelte";
   import TablePlaySurface from "./TablePlaySurface.svelte";
   import type { ReviewedHandEvent } from "../domain/reviewedHand";
-  import type { Snippet } from "svelte";
+  import { untrack, type Snippet } from "svelte";
   import type { Card, Seat, TableCard } from "../domain/types";
   import type { LearningCharacterId } from "../presentation/learningCharacters";
 
@@ -22,6 +22,7 @@
   let selected = $state("");
   let correction = $state("");
   let highlighted = $derived(highlightLegal && !reviewed && number === 1);
+  const reserveTwoRows = untrack(() => playable.cards.length > 7);
 
   function confirm() {
     if (reviewed && number === total && onRetry) onRetry();
@@ -35,7 +36,7 @@
   }
 </script>
 
-<TablePlaySurface flowLayout stableFeedback useCustomTable {title} {eyebrow} surfaceClassName={`trick-mini-surface ${surfaceClassName}`} ariaLabel={`${gameName} mini-hand`}
+<TablePlaySurface flowLayout stableFeedback useCustomTable {title} {eyebrow} surfaceClassName={`trick-mini-surface ${reserveTwoRows ? "two-row-hand" : ""} ${surfaceClassName}`} ariaLabel={`${gameName} mini-hand`}
   statusLabel="Trick" statusValue={`${number} of ${total}`}
   {tableCards} tableAriaLabel={`${gameName} mini-hand table`} panelAriaLabel={`${gameName} mini-hand decision`} {onBack}>
   {#snippet table()}

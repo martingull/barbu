@@ -1,10 +1,11 @@
 <script lang="ts">
   import CardFace from "./CardFace.svelte";
-  import type { Seat, TableCard } from "../domain/types";
+  import type { Seat } from "../domain/types";
+  import type { DisplayTableCard } from "../presentation/cardArt";
 
   type Props = {
     ariaLabel?: string;
-    tableCards: TableCard[];
+    tableCards: DisplayTableCard[];
     pendingBySeat?: Partial<Record<Seat, string>>;
     seatLabels?: Partial<Record<Seat, string>>;
     seatRoleLabels?: Partial<Record<Seat, string>>;
@@ -50,7 +51,7 @@
     <div class={`played-slot ${slot}-slot`}>
       <div class:active={Boolean(pendingBySeat[seat]) || Boolean(card)} class:occupied={Boolean(card)} class="cardholder">
         {#if card}
-          <div class:heart={card.suit === "H"} class:penalty class:winning class="table-card"
+          <div class:heart={"suit" in card && card.suit === "H"} class:penalty class:winning class="table-card"
             role={winning || penalty ? "group" : undefined} aria-label={winning && penalty ? "Winning and penalty card" : winning ? "Winning card" : penalty ? "Penalty card" : undefined}>
             <CardFace {card} />
           </div>
@@ -143,7 +144,7 @@
     width: var(--table-card-face-width);
     aspect-ratio: 5 / 7;
     border: 0;
-    border-radius: 7px;
+    border-radius: 3px;
     background: transparent;
     color: #18211b;
     box-shadow: 0 8px 22px rgba(21, 40, 30, 0.22);
@@ -155,7 +156,13 @@
 
   .table-card.penalty { outline: 2px solid #f8a894; }
   .table-card.winning:not(.penalty) { outline: 2px solid #f5e394; }
-  .cardholder-label.winning { background: #f5e394; color: #1b281f; }
+  .cardholder-label.winning {
+    background: #f5e394;
+    color: #1b281f;
+    text-shadow: none;
+  }
+
+  .cardholder-label.winning > small { color: inherit; }
 
   .cardholder {
     position: relative;
@@ -198,6 +205,8 @@
     display: grid;
     gap: 1px;
     min-width: 0;
+    padding: 1px 2px;
+    border-radius: 3px;
     font-size: var(--table-holder-label-size);
     line-height: 1;
     text-shadow: 0 1px 3px rgba(8, 19, 13, 0.72);
@@ -213,7 +222,7 @@
 
   .cardholder-label > small {
     color: rgba(245, 241, 207, 0.78);
-    font-size: 0.78em;
+    font-size: 0.83em;
   }
 
   .table-card {

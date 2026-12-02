@@ -60,11 +60,11 @@
       </header>
       <div class="catalog-games">
         {#each category.entries as game (game.id)}
-          <button class="catalog-game" aria-label={`Open ${game.title}`} aria-describedby={game.access === "Premium" ? `catalog-access-${game.id}` : undefined} onclick={() => onOpen(game.id)} type="button">
+          <button class="catalog-game" aria-label={`Open ${game.title}`} aria-describedby={game.preview || game.access === "Premium" ? `catalog-access-${game.id}` : undefined} onclick={() => onOpen(game.id)} type="button">
             <span class="game-copy">
               <strong>{game.title}</strong>
               <span>{game.summary}</span>
-              {#if game.access === "Premium"}<small class="premium-badge" id={`catalog-access-${game.id}`}>{game.preview ? "Internal preview" : "Premium"}</small>{/if}
+              {#if game.preview || game.access === "Premium"}<small class="premium-badge" id={`catalog-access-${game.id}`}>{game.preview ? "Internal preview" : "Premium"}</small>{/if}
             </span>
             {#if game.id === "barbu"}
               <span class="table-mark" aria-hidden="true">

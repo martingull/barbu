@@ -27,11 +27,12 @@ export type CoursePracticeTarget =
   | { kind: "practice"; game: "canasta"; action: string }
   | { kind: "practice"; game: "euchre"; action: string }
   | { kind: "practice"; game: "cribbage"; action: string }
-  | { kind: "practice"; game: "belote"; action: string };
+  | { kind: "practice"; game: "belote"; action: string }
+  | { kind: "practice"; game: "tarot"; action: string };
 
 export type CourseContent = {
   id: string;
-  game: "barbu" | "hearts" | "whist" | "spades" | "bridge" | "gin-rummy" | "canasta" | "euchre" | "cribbage" | "belote";
+  game: "barbu" | "hearts" | "whist" | "spades" | "bridge" | "gin-rummy" | "canasta" | "euchre" | "cribbage" | "belote" | "tarot";
   pathStepId: string;
   practiceTarget: CoursePracticeTarget;
   contract: string;

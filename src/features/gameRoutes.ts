@@ -14,6 +14,7 @@ import { createCanastaFeature } from "./canasta/canastaFeature";
 import { createEuchreFeature } from "./euchre/euchreFeature";
 import { createCribbageFeature } from "./cribbage/cribbageFeature";
 import { createBeloteFeature } from "./belote/beloteFeature";
+import { createTarotFeature } from "./tarot/tarotFeature";
 import { savedPlayBarbuRunSummary } from "../persistence/barbuSave";
 import { savedHeartsRunSummary } from "../persistence/heartsSave";
 import { savedWhistRunSummary } from "../persistence/whistSave";
@@ -77,6 +78,8 @@ export function createGameRoutes(options: FeatureOptions) {
     { id: "card-counting", load: () => import("./card-counting/CardCountingGame.svelte"),
       props: {}, saved: readable(null), open: () => {} }
   ];
+  if (import.meta.env?.DEV) routes.push(match("tarot", createTarotFeature(options), () => import("./tarot/TarotGame.svelte"),
+    s => `Deal ${s.dealNumber}, you ${s.scores.You} points`));
   const byId = new Map(routes.map(route => [route.id, route]));
   if (byId.size !== routes.length || byId.size !== registry.getAll().length || registry.getAll().some(def => !byId.has(def.table.id))) {
     throw Error("Every registered table must have exactly one screen.");

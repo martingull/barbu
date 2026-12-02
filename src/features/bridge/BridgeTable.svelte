@@ -159,10 +159,7 @@
     border-radius: 8px;
   }
 
-  .bridge-felt :global(.cardholder-label) {
-    gap: 0;
-    padding: 1px 2px;
-    border-radius: 6px;
+  .bridge-felt :global(.cardholder-label:not(.winning)) {
     background: rgba(7, 21, 14, 0.42);
     color: #f7faf3;
   }

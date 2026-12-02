@@ -1,4 +1,8 @@
-import type { Card, Suit } from "../domain/types";
+import type { Card, Seat, Suit } from "../domain/types";
+
+export type IllustratedCard = { id: string; label: string; imageSrc: string };
+export type DisplayCard = Card | IllustratedCard;
+export type DisplayTableCard = { seat: Seat; card: DisplayCard };
 
 export const suitFileNames: Readonly<Record<Suit, string>> = {
   C: "clubs",
