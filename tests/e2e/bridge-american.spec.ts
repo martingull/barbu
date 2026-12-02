@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { bridgeDefinitionFor } from "../../src/games/bridge";
-import { bridgeChoiceSteps, bridgeLearningSteps, type BridgeChoiceTopic } from "../../src/lessons/bridge/learning";
+import { bridgeChoiceSteps, bridgeLearningSteps, isBridgeCardTopic, type BridgeChoiceTopic } from "../../src/lessons/bridge/learning";
 import { bridgeCoursesFor } from "../../src/lessons/bridge/courses";
 import { bridgeCallLabel, normalizeBridgeCall } from "../../src/domain/bridgeAuction";
 import { createBridgeSession, transitionBridgeSession } from "../../src/domain/bridgeSession";
@@ -35,7 +35,7 @@ test("the beginner major-first exercise explains a legal alternative and offers 
   await expect(page.locator(".outcome")).toHaveText("Good");
 });
 
-test("the default Standard American path completes ten topics on a compact screen", async ({ page }, info) => {
+test("the default Standard American path completes the expanded curriculum on a compact screen", async ({ page }, info) => {
   test.setTimeout(90_000);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -63,7 +63,7 @@ test("the default Standard American path completes ten topics on a compact scree
   expect(settingsGap).toBeGreaterThanOrEqual(12);
   expect(settingsGap).toBeLessThanOrEqual(20);
   await page.screenshot({ path: info.outputPath("american-learn-divider.png"), fullPage: true });
-  await expect(page.getByLabel("Bridge course progress")).toContainText("0 / 11 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText("0 / 19 complete");
   const definition = bridgeDefinitionFor(system), courses = bridgeCoursesFor(system);
   for (const [topicIndex, topic] of definition.learnSteps.entries()) {
     await page.locator(`[data-skill="${topic.id}"] .lesson-topic`).click();
@@ -83,29 +83,34 @@ test("the default Standard American path completes ten topics on a compact scree
       continue;
     }
     await page.getByRole("button", { name: "See example", exact: true }).click();
-    await expect(page.getByLabel(courses.find(course => course.pathStepId === topic.id)!.example.ariaLabel)).toBeVisible();
+    const example = courses.find(course => course.pathStepId === topic.id)!.example;
+    await expect(page.getByLabel(example.tableCards.length ? example.ariaLabel : "Bridge trick sequence")).toBeVisible();
     await page.getByRole("button", { name: "Try cards", exact: true }).click();
-    if (["dummy", "declarer", "defense"].includes(topic.action)) {
-      for (const [i, step] of bridgeLearningSteps(topic.action as "dummy" | "declarer" | "defense").entries()) {
+    if (isBridgeCardTopic(topic.action)) {
+      const steps = bridgeLearningSteps(topic.action);
+      for (const [i, step] of steps.entries()) {
         const card = step.trick.hand.find(card => step.trick.cardOutcomes?.[card.id] === "good")!;
         await page.getByLabel(step.handLabel ?? "Your drill hand", { exact: true }).getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();
         await page.getByRole("button", { name: "Check answer", exact: true }).click();
-        await page.getByRole("button", { name: i === 2 ? "Finish topic" : "Next decision", exact: true }).click();
+        const next = page.getByRole("button", { name: i === steps.length - 1 ? "Finish topic" : "Next decision", exact: true });
+        await expect(next).toBeInViewport({ ratio: 1 });
+        if (i === 0 && topic.action.startsWith("suit-")) await page.screenshot({ path: info.outputPath(`${topic.action}.png`), fullPage: true });
+        await next.click();
       }
     } else {
       const steps = bridgeChoiceSteps(topic.action as BridgeChoiceTopic, system);
       for (const [i, step] of steps.entries()) {
-        if (topic.action !== "contracts") {
+        if (step.hand.length) {
           const images = page.getByLabel("Your Bridge bidding practice hand").locator("img");
           await expect(images).toHaveCount(13);
           await expect.poll(() => images.evaluateAll(images => images.every(image => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
         }
-        await page.getByLabel(topic.action === "contracts" ? "Trick targets" : "Bridge bidding choices").getByRole("button", { name: step.options.find(option => option.id === step.correct)!.label, exact: true }).click();
+        await page.getByLabel(topic.action === "score" ? "Score choices" : step.hand.length ? "Bridge bidding choices" : "Trick targets").getByRole("button", { name: step.options.find(option => option.id === step.correct)!.label, exact: true }).click();
         await page.getByRole("button", { name: "Check answer", exact: true }).click();
         await expect(page.locator(".outcome")).toHaveText("Good");
         const next = page.getByRole("button", { name: i === steps.length - 1 ? "Finish topic" : "Next decision", exact: true });
         await expect(next).toBeInViewport({ ratio: 1 });
-        if (i === 0 && ["transfers", "rebidding", "stayman"].includes(topic.action))
+        if (i === 0 && ["transfers", "rebidding", "stayman", "strong-opening", "suit-response", "competitive", "notrump-choice", "loser-plan", "score"].includes(topic.action))
           await page.screenshot({ path: info.outputPath(`american-${topic.action}.png`), fullPage: true });
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await next.click();
@@ -114,9 +119,9 @@ test("the default Standard American path completes ten topics on a compact scree
     await expect(page.getByRole("status")).toHaveText(topicIndex === definition.learnSteps.length - 1 ? "Bridge learning path complete." : "Topic complete.");
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   }
-  await expect(page.getByLabel("Bridge course progress")).toContainText("11 / 11 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText("19 / 19 complete");
   await page.getByRole("button", { name: "Acol Foundation", exact: true }).click();
-  await expect(page.getByLabel("Bridge course progress")).toContainText("5 / 10 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText("9 / 18 complete");
   expect(await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey)).toBe(saved);
   expect(errors).toEqual([]);
 });

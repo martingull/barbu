@@ -23,7 +23,8 @@
 <TablePlaySurface flowLayout surfaceClassName="learning-play-surface learning-copy-surface"
   ariaLabel={`${course.contract} course content`} title={course.title}
   eyebrow={course.contract} statusLabel="Lesson" statusValue={stage === "concept" ? "Concept" : "Example"}
-  showTable={stage === "example"} tableAriaLabel={course.example.ariaLabel} tableCards={course.example.tableCards}
+  showTable={stage === "example" && (course.example.tableCards.length > 0 || (course.contract === "Domino" && !!customExample))}
+  tableAriaLabel={course.example.ariaLabel} tableCards={course.example.tableCards}
   pendingBySeat={course.example.pendingBySeat} useCustomTable={singleHand || course.contract === "Domino"}
   seatLabels={course.game === "bridge" ? compassSeatLabels : {}}
   panelAriaLabel="Lesson explanation" {onBack}>

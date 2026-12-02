@@ -24,7 +24,7 @@ function suggest(hand: string, calls: string[], dealer = 0) {
 }
 
 test("Standard American lessons have legal engine-matched answers at every seat", () => {
-  for (const topic of ["bidding", "responding", "support", "rebidding", "stayman", "transfers"] as const) {
+  for (const topic of ["bidding", "responding", "support", "rebidding", "stayman", "transfers", "strong-opening", "suit-response", "notrump-choice", "competitive"] as const) {
     const steps = bridgeChoiceSteps(topic, system);
     expect(steps.map(step => step.teaching.stage)).toEqual(["worked", "supported", ...steps.slice(2).map(() => "independent")]);
     for (const base of steps) for (const step of [base, base.followUp!]) {
@@ -159,11 +159,11 @@ test("new tables default to Standard American without upgrading a legacy board o
   expect(get(createBridgeFeature(options).biddingSystem)).toBe("barbu-natural");
 });
 
-test("American learning has ten topics and does not inherit another profile's bidding credit", () => {
+test("American learning includes the extended curriculum without inheriting another profile's bidding credit", () => {
   const definition = bridgeDefinitionFor(system), acol = bridgeDefinitionFor("acol-foundation"), courses = bridgeCoursesFor(system);
-  expect(definition.learnSteps).toHaveLength(11);
+  expect(definition.learnSteps).toHaveLength(19);
   expect(courses.map(course => course.pathStepId)).toEqual(definition.learnSteps.filter(step => step.kind !== "mini-hand").map(step => step.id));
   expect(courses.every(course => course.concept.body && course.review.body)).toBe(true);
-  expect(definition.learnSteps.filter(step => acol.learnSteps.some(other => step.id === other.id))).toHaveLength(5);
-  expect(definition.learnSteps.filter(step => step.id.startsWith("bridge-american-"))).toHaveLength(6);
+  expect(definition.learnSteps.filter(step => acol.learnSteps.some(other => step.id === other.id))).toHaveLength(9);
+  expect(definition.learnSteps.filter(step => step.id.startsWith("bridge-american-"))).toHaveLength(10);
 });

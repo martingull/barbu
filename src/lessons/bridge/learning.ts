@@ -6,6 +6,10 @@ import type { BridgeAuctionCall, Card, Seat } from "../../domain/types";
 import { defaultBridgeSystem, type BridgeBiddingSystemId } from "../../domain/bridgeSystems";
 import { acolChoiceSteps, acolPrinciples } from "./acol";
 import { americanConventionSteps, americanPrinciples } from "./american";
+import { advancedBiddingPrinciples, advancedBiddingSteps, isAdvancedBiddingTopic, type AdvancedBiddingTopic } from "./advancedBidding";
+import { bridgeSuitPlaySteps, suitPlayPrinciples, type SuitPlayTopic } from "./suitPlay";
+import { bridgeScoringPrinciple, bridgeScoringSteps } from "./scoring";
+import { bridgeLoserPrinciple, bridgeLoserSteps } from "./losers";
 import { bridgeBiddingSystems } from "../../domain/bridgeSystems";
 import { compassSeatLabels, formatCardLabel, formatCardList, suitSymbol } from "../../presentation/cardDisplay";
 import { drillTableCards, type DrillStep } from "../drillDecision";
@@ -14,6 +18,10 @@ import { bridgeContractSteps, bridgeBiddingPracticeSteps, bridgeDummyDrillPool, 
 
 const pools = { dummy: bridgeDummyDrillPool, declarer: bridgeDeclarerDrillPool, defense: bridgeDefenseDrillPool };
 type CardTopic = keyof typeof pools;
+export type BridgeCardTopic = CardTopic | SuitPlayTopic;
+export function isBridgeCardTopic(action: string): action is BridgeCardTopic {
+  return ["dummy", "declarer", "defense", "suit-declarer", "suit-defense"].includes(action);
+}
 const principles = {
   contracts: "Read the level and strain: six base tricks plus the level is the partnership target. NT means no trump suit.",
   bidding: "With 15-17 points and a balanced hand, this table opens 1NT even with a five-card major. If 1NT does not fit and you have an ordinary opening hand with a five-card major, show the major.",
@@ -24,7 +32,11 @@ const principles = {
   defense: "Defenders work together: support partner's lead, use exposed dummy, and preserve partnership winners."
 };
 export const bridgeTakeaway = (action: string, system: BridgeBiddingSystemId = defaultBridgeSystem) =>
-  system === "acol-foundation" && action in acolPrinciples ? acolPrinciples[action as keyof typeof acolPrinciples]
+  action === "score" ? bridgeScoringPrinciple
+    : action === "loser-plan" ? bridgeLoserPrinciple
+    : action === "suit-declarer" || action === "suit-defense" ? suitPlayPrinciples[action]
+    : isAdvancedBiddingTopic(action) ? advancedBiddingPrinciples(system)[action]
+    : system === "acol-foundation" && action in acolPrinciples ? acolPrinciples[action as keyof typeof acolPrinciples]
     : system === "standard-american" && action in americanPrinciples ? americanPrinciples[action as keyof typeof americanPrinciples]
     : principles[action as keyof typeof principles] ?? principles.contracts;
 const cards = (ids: string): Card[] => ids ? ids.split(" ").map(id => {
@@ -99,7 +111,8 @@ function present(step: DrillStep): DrillStep {
     ] }];
   })) };
 }
-export function bridgeLearningSteps(topic: CardTopic): DrillStep[] {
+export function bridgeLearningSteps(topic: BridgeCardTopic): DrillStep[] {
+  if (topic === "suit-declarer" || topic === "suit-defense") return bridgeSuitPlaySteps(topic);
   return pools[topic].map((step, index) => {
     const answer = step.trick.hand.find(card => step.trick.cardOutcomes?.[card.id] === "good")!;
     return { ...present(step), trick: { ...step.trick, emptyExplanation: index === 2 ? "Choose your card, then check the result." : step.trick.emptyExplanation },
@@ -203,8 +216,11 @@ function supportChoices(american = false): BridgeChoiceStep[] {
   });
 }
 
-export type BridgeChoiceTopic = "contracts" | "bidding" | "responding" | "support" | "rebidding" | "stayman" | "transfers";
+export type BridgeChoiceTopic = "contracts" | "bidding" | "responding" | "support" | "rebidding" | "stayman" | "transfers" | AdvancedBiddingTopic | "score" | "loser-plan";
 export function bridgeChoiceSteps(topic: BridgeChoiceTopic, system: BridgeBiddingSystemId = defaultBridgeSystem): BridgeChoiceStep[] {
+  if (topic === "score") return bridgeScoringSteps();
+  if (topic === "loser-plan") return bridgeLoserSteps();
+  if (isAdvancedBiddingTopic(topic)) return advancedBiddingSteps(topic, system);
   if (system === "acol-foundation" && topic !== "contracts" && topic !== "transfers") return acolChoiceSteps(topic);
   if (system === "standard-american" && (topic === "bidding" || topic === "rebidding" || topic === "stayman" || topic === "transfers")) return americanConventionSteps(topic);
   if (topic === "rebidding" || topic === "stayman" || topic === "transfers") throw Error("This lesson is not part of the selected bidding system.");

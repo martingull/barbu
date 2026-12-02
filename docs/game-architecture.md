@@ -330,22 +330,25 @@ Whist, Hearts, Spades, Bridge and Barbu have isolated frontends under their resp
   Its feature controller delegates bid locking, nil, bags and completion to
   `spadesSession.ts`; lessons never write the match save.
 - `BridgeGame.svelte` composes `BridgeAuction.svelte`, `BridgeHandView.svelte`
-  and the same `GameLearning` flow. All seven topics use shared fading stages,
-  decision review and bounded reinforcement through `lessons/bridge/learning.ts`:
-  twenty-one base decisions plus twenty-one distinct follow-ups. Contract targets and
-  bidding share `BridgeChoiceExercise` and `learningSession`; card decisions use
+  and the same `GameLearning` flow. Topics use shared fading stages,
+  decision review and bounded reinforcement through `lessons/bridge/learning.ts`.
+  Contract targets, planning, scoring and bidding share `BridgeChoiceExercise`
+  and `learningSession`; card decisions use
   the common drill screen with compass labels. Existing progress keys are unchanged;
   responding to 1NT and supporting partner's major have their own added keys.
   Keep topics in authored order: worked, supported, then independent.
   Bridge's `bridgeDefinitionFor` and `bridgeCoursesFor` supply profile-specific
   metadata through optional `GameLearning` course/settings inputs, not game-id
-  branches in the shared template. Acol Foundation adds separate bidding progress,
-  rebidding and Stayman topics while sharing the four contract/cardplay topics.
+  branches in the shared template. Acol Foundation tracks bidding progress
+  separately while sharing contract and card-play topics.
   `bridgeSystems.ts` owns agreements, `bridgeBidding.ts` applies them, and sessions
   retain the chosen system across resume/next board. Old saves default to Barbu
   Natural; changing a menu preference never reinterprets an existing auction.
-  Standard American Foundation is the new-user choice, with ten topics and
-  separate `bridge-american-*` bidding keys. `bridgeNotrump.ts` shares Stayman
+  Standard American Foundation is the new-user choice, with eighteen topics
+  and the shared mini-hand; Acol Foundation has seventeen topics and the mini-hand.
+  Both add four profile-specific bidding topics in `advancedBidding.ts` and four
+  common planning, trump-play, defense and duplicate-scoring topics. They retain
+  distinct `bridge-american-*` and `bridge-acol-*` bidding keys. `bridgeNotrump.ts` shares Stayman
   mechanics and profile-dependent transfer continuations; `bridgeAmericanBidding.ts`
   adds suit/strong/weak-two sequences, not another auction engine. Convention
   exercises use `biddingLesson.ts` and the same lesson/course shell as Acol.

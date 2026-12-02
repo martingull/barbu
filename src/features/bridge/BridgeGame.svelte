@@ -15,7 +15,7 @@
   import { bridgeCoursesFor } from "../../lessons/bridge/courses";
   import { bridgeReviewAdapterFor } from "../../lessons/bridge/review";
   import BridgeSystemSettings from "./BridgeSystemSettings.svelte";
-  import { bridgeLearningSteps, bridgeTakeaway } from "../../lessons/bridge/learning";
+  import { bridgeLearningSteps, bridgeTakeaway, isBridgeCardTopic } from "../../lessons/bridge/learning";
   import { compassSeatLabels } from "../../presentation/cardDisplay";
   import { savedBridgeRunSummary } from "./bridgePresentation";
   import type { FeatureServices } from "../featureServices";
@@ -31,7 +31,6 @@
     guidedFixed = false; learningFixed = false; feature.openTable(tab);
   }));
   $effect(() => { services.onSurfaceChange($guided.seed !== null ? guidedFixed : $feature.view === "hand" ? $feature.session?.view === "fullHand" : learningFixed); });
-  const names: Record<string, string> = { contracts: "contracts", dummy: "dummy", bidding: "bidding", responding: "respond to 1NT", support: "support partner's major", rebidding: "rebid in notrump", stayman: "Stayman", transfers: "Jacoby transfers", declarer: "declarer play", defense: "defense" };
 </script>
 
 {#if $guided.seed !== null}
@@ -52,9 +51,8 @@
   {#key $systemChoice}
   <GameLearning {...services} {definition} {courses} {reviewAdapter} gameName="Bridge" tab={$feature.tab}
     onTab={feature.openTable} onSurfaceChange={fixed => { learningFixed = fixed; }}
-    loadExercise={action => [bridgeEntryMiniHand.action, "bidding", "responding", "support", "contracts", "rebidding", "stayman", "transfers"].includes(action) ? { seed: 0 }
-      : bridgeLearningSteps(action === "dummy" ? "dummy" : action === "defense" ? "defense" : "declarer")}
-    exerciseTitle={action => action === bridgeEntryMiniHand.action ? bridgeEntryMiniHand.title : `Bridge practice: ${names[action]}`} drillTitle={() => "Bridge lesson"} drillEyebrow="Bridge" seatLabels={compassSeatLabels}
+    loadExercise={action => isBridgeCardTopic(action) ? bridgeLearningSteps(action) : { seed: 0 }}
+    exerciseTitle={action => `Bridge practice: ${definition.learnSteps.find(step => step.action === action)?.title ?? action}`} drillTitle={() => "Bridge lesson"} drillEyebrow="Bridge" seatLabels={compassSeatLabels}
     onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     resultMessage={(_, action) => action === bridgeEntryMiniHand.action ? bridgeEntryTakeaway : bridgeTakeaway(action, $systemChoice)}>
     {#snippet settings()}

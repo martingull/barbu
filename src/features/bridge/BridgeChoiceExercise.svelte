@@ -4,7 +4,7 @@
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import { createLearningSession, checkLearningAnswer, advanceLearningSession } from "../../domain/learningSession";
-  import { bridgeChoiceSteps, type BridgeChoiceStep } from "../../lessons/bridge/learning";
+  import { bridgeChoiceSteps, type BridgeChoiceStep, type BridgeChoiceTopic } from "../../lessons/bridge/learning";
   import { bridgeChoiceReviewStep } from "../../lessons/bridge/review";
   import type { DrillResult } from "../../lessons/drillDecision";
   import type { DecisionReview } from "../../lessons/decisionReview";
@@ -14,14 +14,16 @@
   let { context, system = defaultBridgeSystem }: { context: CustomExerciseContext; system?: BridgeBiddingSystemId } = $props();
   let session = $state(untrack(() => createLearningSession<BridgeChoiceStep, DrillResult, DecisionReview>(
     context.review ? [bridgeChoiceReviewStep(context.action, context.review.position, system)]
-      : bridgeChoiceSteps(context.action === "contracts" ? "contracts" : context.action === "responding" ? "responding" : context.action === "support" ? "support" : context.action === "rebidding" ? "rebidding" : context.action === "stayman" ? "stayman" : context.action === "transfers" ? "transfers" : "bidding", system))));
+      : bridgeChoiceSteps(context.action as BridgeChoiceTopic, system))));
   let selected = $state("");
   let step = $derived(session.steps[session.index]);
   let checked = $derived(session.phase === "feedback");
   let good = $derived(selected === step.correct);
   let followUp = $derived(checked && !good && !!step.followUp);
   let last = $derived(session.index === session.steps.length - 1);
-  let bidding = $derived(context.action !== "contracts");
+  let bidding = $derived(step.hand.length > 0);
+  let scoring = $derived(context.action === "score");
+  let counting = $derived(context.action === "loser-plan");
   let breakdown = $derived({ label: "Bridge decision breakdown", rows: [
     { label: "Your choice", value: step.options.find(option => option.id === selected)?.label ?? "" },
     { label: "Suggested answer", value: step.options.find(option => option.id === step.correct)!.label },
@@ -30,7 +32,7 @@
   function check() {
     if (session.phase !== "answer" || !step.options.some(option => option.id === selected)) return;
     session = checkLearningAnswer(session, { contract: "Bridge", cardLabel: `${step.context}: ${step.options.find(option => option.id === selected)!.label}`,
-      outcome: good ? "good" : "risky", clean: good, reason: bidding ? "bid_selection" : "contract_target" },
+      outcome: good ? "good" : "risky", clean: good, reason: bidding ? "bid_selection" : scoring ? "rules_check" : "contract_target" },
       { title: step.title, prompt: step.prompt, explanation: step.explanations[selected], context: step.context, breakdown,
         groups: step.hand.length ? [{ label: "Your bidding hand", cards: step.hand }] : [] });
   }
@@ -43,7 +45,7 @@
 </script>
 
 <TablePlaySurface flowLayout stableFeedback showTable={false} surfaceClassName="learning-play-surface"
-  ariaLabel={bidding ? "Bridge bidding practice" : "Bridge contract exercise"} title={bidding ? "Bridge bidding" : "Read the contract"}
+  ariaLabel={bidding ? "Bridge bidding practice" : "Bridge contract exercise"} title={bidding ? "Bridge bidding" : scoring ? "Score a board" : counting ? "Count your losers" : "Read the contract"}
   onBack={context.onBack} statusLabel="Decision" statusValue={`${(context.review?.index ?? session.index) + 1} of ${context.review?.total ?? session.steps.length}`}
   tableAriaLabel="Bridge exercise" tableCards={[]} panelAriaLabel={bidding ? "Bridge bidding exercise" : "Bridge contract choices"}>
   {#snippet summary()}
@@ -55,7 +57,7 @@
     </section>
   {/snippet}
   {#snippet panel()}
-    <ExerciseFeedback coach={context.coach} reserveSpace eyebrow={context.review ? "Practise what you missed" : context.action === "responding" || context.action === "support" ? "Respond to partner" : context.action === "rebidding" ? "Rebid" : context.action === "stayman" ? "Stayman" : context.action === "transfers" ? "Transfer" : bidding ? "Opening bid" : "Contract target"} title={step.title}
+    <ExerciseFeedback coach={context.coach} reserveSpace={!scoring && !counting} eyebrow={context.review ? "Practise what you missed" : scoring ? "Duplicate scoring" : counting ? "Plan the contract" : context.action === "responding" || context.action === "support" || context.action === "suit-response" ? "Respond to partner" : context.action === "rebidding" ? "Rebid" : context.action === "stayman" ? "Stayman" : context.action === "transfers" ? "Transfer" : bidding ? "Bidding decision" : "Contract target"} title={step.title}
       result={checked ? "" : step.prompt} teaching={checked ? { stage: step.teaching.stage } : step.teaching}
       explanation={checked ? step.explanations[selected] : ""}
       outcome={checked ? good ? "Good" : "Risky" : ""} warning={checked && !good}
@@ -65,7 +67,7 @@
         className="hand full-hand-cards" cardClassName="card hand-card full-hand-card"
         getCardClasses={() => ({})} isPressed={() => false} onSelect={() => {}} />
     {/if}
-    <div class="bridge-learning-choices" role="group" aria-label={bidding ? "Bridge bidding choices" : "Trick targets"}>
+    <div class="bridge-learning-choices" role="group" aria-label={bidding ? "Bridge bidding choices" : scoring ? "Score choices" : "Trick targets"}>
       {#each step.options as option}
         <button class="secondary-action" aria-pressed={selected === option.id} disabled={checked}
           onclick={() => { selected = option.id; }} type="button">{option.label}</button>

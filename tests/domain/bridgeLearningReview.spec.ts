@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { bridgeDefinitionFor } from "../../src/games/bridge";
 import { bridgeChoiceReviewStep, bridgeReviewAdapterFor } from "../../src/lessons/bridge/review";
-import { bridgeChoiceSteps, bridgeLearningSteps, type BridgeChoiceTopic } from "../../src/lessons/bridge/learning";
+import { bridgeChoiceSteps, bridgeLearningSteps, isBridgeCardTopic, type BridgeChoiceTopic } from "../../src/lessons/bridge/learning";
 import { drillDecision } from "../../src/lessons/drillDecision";
 import { drillDecisionReview } from "../../src/lessons/decisionReview";
 import { compassSeatLabels } from "../../src/presentation/cardDisplay";
@@ -17,8 +17,7 @@ for (const system of systems) {
     const reviewTopics = definition.learnSteps.filter(step => step.kind !== "mini-hand");
     expect(Object.keys(adapter.positions).sort()).toEqual(reviewTopics.map(step => step.action).sort());
     for (const topic of reviewTopics) {
-      const cardTopic = (["dummy", "declarer", "defense"] as const).find(action => action === topic.action);
-      const originals = cardTopic ? bridgeLearningSteps(cardTopic) : bridgeChoiceSteps(topic.action as BridgeChoiceTopic, system);
+      const originals = isBridgeCardTopic(topic.action) ? bridgeLearningSteps(topic.action) : bridgeChoiceSteps(topic.action as BridgeChoiceTopic, system);
       expect(adapter.positions[topic.action]).toBe(originals.length);
       const before = structuredClone(originals);
       for (let position = 0; position < adapter.positions[topic.action]; position++) {

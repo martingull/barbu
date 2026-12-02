@@ -204,31 +204,39 @@ Existing progress and saved boards are unchanged. Learn's opening-bid lesson, Pl
 entry and both normal/guided auctions identify Barbu Natural as neither Acol nor
 complete SAYC. Different club agreements can assign different meanings to raises.
 
-Other responses to suit openings, competitive auctions, multi-trick planning and interactive duplicate
-score explanation remain curriculum gaps, not completed lessons.
+Acol Foundation and Standard American Foundation share the same learning template.
+The original Acol bidding pools live in `lessons/bridge/acol.ts`; Standard
+American's openings, rebids, Stayman and transfers live in `american.ts`.
+`advancedBidding.ts` adds four separately tracked topics to both named profiles:
+weak twos and strong openings, responses to a suit opening, choosing a notrump
+response, and basic overcalls and takeout doubles. The full thirteen-card bidding
+positions and their companions are checked against the live auction policy at
+all four seats. Explanations distinguish Acol's natural weak takeouts from
+American transfers, the different notrump ranges, and the selected strength
+and fit agreements.
 
-Acol uses the same learning template with nine topics: the four common
-contract/cardplay topics plus Acol openings, responding, support, notrump rebids
-and Stayman. Each has three base decisions and three bounded fresh companions
-(27 + 27 overall). The five Acol bidding pools live in `lessons/bridge/acol.ts`;
-their answers are checked against the actual auction policy at all four seats.
+Four further shared topics teach counting losers, declaring a trump contract,
+defending a trump contract, and duplicate scoring. `losers.ts` distinguishes
+allowed losers from likely losers and those that must be removed.
+`suitPlay.ts` teaches drawing trumps, short-hand ruffs, preserving dummy's trump,
+discarding losers, sequence and singleton leads, returning partner's suit,
+setting the contract and preserving partnership winners. Lead exercises describe
+a plan rather than inventing hidden responses; completed tricks use the actual
+trump-aware winner function. `scoring.ts` uses the duplicate score engine for
+partscore, game bonuses, vulnerability, overtricks, undertricks and doubles.
+Each decision has a separate reinforcement position and can be revisited.
+
+Standard American has 18 topics plus a mini-hand (69 base decisions and 69
+companions); Acol has 17 topics plus the same mini-hand (60 + 60). The number
+of decisions follows the content rather than a fixed quota. Shared card-play
+and scoring completion transfers between these systems; bidding completion does
+not. The legacy Barbu Natural curriculum and its progress keys remain unchanged.
 `bridgeDefinitionFor` and `bridgeCoursesFor` adapt metadata, not a second game
-implementation. `GameLearning` accepts a course catalog and optional settings
-snippet without importing any game. Only contract/dummy/declarer/defense completion
-is shared between profiles; `bridge-acol-*` bidding progress stays separate from
-the existing `bridge-*` keys. The selected preference is stored independently at
-`barbu.bridgeBiddingSystem.v1`; the saved board keeps its own `biddingSystem`.
-
-Standard American uses ten topics plus the shared mini-hand: four common contract/cardplay topics and
-six separate `bridge-american-*` topics (openings, notrump responses, major support,
-rebids, Stayman and transfers). Opening bids and rebids have six decisions each,
-covering major-first and notrump boundaries, strength and shape, and the wider
-rebid range. The other topics have three each, for 36 base decisions and a
-distinct companion per decision. Bidding progress is never copied from Barbu Natural or Acol. Both
-profiles use `biddingLesson.ts` for authored convention decisions and the same
-course factory, cards, feedback and guided-hand components. Compatibility browser
-fixtures explicitly load the legacy preference; separate new-user tests complete
-all ten topics and check a live accepted transfer through actual cardplay.
+implementation. Both named systems use `biddingLesson.ts` and the same course,
+feedback, guided-hand and review components. The selected preference is stored
+at `barbu.bridgeBiddingSystem.v1`; the saved board retains its own agreement.
+These topics are foundations, not comprehensive competitive bidding, signaling,
+or expert declarer play; the lead problems teach specific partnership agreements.
 
 `newBridgeSystem` selects the default for newly created UI tables. Existing
 low-level APIs with omitted system arguments retain `defaultBridgeSystem`

@@ -24,9 +24,9 @@ test("Acol lessons use shared learning, separate bidding progress, and retain ol
   await page.screenshot({ path: info.outputPath("acol-agreements.png"), fullPage: true });
   await page.getByText("Partnership agreements", { exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Bridge course progress")).toContainText("1 / 10 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText("1 / 18 complete");
   await page.screenshot({ path: info.outputPath("acol-learn.png"), fullPage: true });
-  for (const topic of ["bidding", "responding", "support", "rebidding", "stayman"] as const) {
+  for (const topic of ["bidding", "responding", "support", "rebidding", "stayman", "strong-opening", "suit-response", "notrump-choice", "competitive"] as const) {
     await page.locator(`[data-skill="bridge-acol-${topic}"] .lesson-topic`).click();
     await expect(page.locator(".learning-copy-surface")).toContainText("Acol Foundation");
     await page.getByRole("button", { name: "See example", exact: true }).click();
@@ -57,9 +57,9 @@ test("Acol lessons use shared learning, separate bidding progress, and retain ol
     }
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   }
-  await expect(page.getByLabel("Bridge course progress")).toContainText("6 / 10 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText("10 / 18 complete");
   await page.getByRole("button", { name: "Standard American Foundation", exact: true }).click();
-  await expect(page.getByLabel("Bridge course progress")).toContainText("1 / 11 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText("1 / 19 complete");
   await page.getByRole("button", { name: "Acol Foundation", exact: true }).click();
   await page.reload();
   await page.getByRole("button", { name: "Open Bridge", exact: true }).click();

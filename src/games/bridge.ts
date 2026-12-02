@@ -2,12 +2,14 @@ import type { GameDefinition } from "./gameRegistry";
 import { createGameTableDefinition, gameRulesCopy, type LearnPathStep } from "./tableFactory";
 import { bridgeSystemAgreement, type BridgeBiddingSystemId } from "../domain/bridgeSystems";
 
-export type BridgeLearnPathAction = "contracts" | "bidding" | "responding" | "support" | "rebidding" | "stayman" | "transfers" | "declarer" | "dummy" | "defense";
-export type BridgePracticeAction = "bidding" | "responding" | "support" | "rebidding" | "stayman" | "transfers" | "declarer" | "defense";
+export type BridgeLearnPathAction = "contracts" | "bidding" | "responding" | "support" | "rebidding" | "stayman" | "transfers"
+  | "declarer" | "dummy" | "defense" | "strong-opening" | "suit-response" | "notrump-choice" | "competitive"
+  | "loser-plan" | "suit-declarer" | "suit-defense" | "score";
+export type BridgePracticeAction = Exclude<BridgeLearnPathAction, "contracts" | "dummy">;
 
 export const bridgeBiddingAgreement = "Barbu Natural: five-card majors and a 15-17 1NT. Not Acol or complete SAYC; check your club's agreements.";
 export const bridgeBiddingSkillId = (id: string, system: BridgeBiddingSystemId) =>
-  system !== "barbu-natural" && ["bridge-bidding", "bridge-responding", "bridge-support", "bridge-rebidding", "bridge-stayman", "bridge-transfers"].includes(id)
+  system !== "barbu-natural" && ["bridge-bidding", "bridge-responding", "bridge-support", "bridge-rebidding", "bridge-stayman", "bridge-transfers", "bridge-strong-opening", "bridge-suit-response", "bridge-notrump-choice", "bridge-competitive"].includes(id)
     ? id.replace("bridge-", system === "acol-foundation" ? "bridge-acol-" : "bridge-american-") : id;
 
 export const bridgeEntryMiniHand = {
@@ -184,13 +186,25 @@ export function bridgeDefinitionFor(system: BridgeBiddingSystemId): GameDefiniti
     { id: bridgeBiddingSkillId("bridge-stayman", system), step: "Enquire", title: "Find a major with Stayman", action: "stayman", summary: "Ask about a four-card major, interpret the answer and choose the target." });
   if (system === "standard-american") learnSteps.splice(7, 0, {
     id: bridgeBiddingSkillId("bridge-transfers", system), step: "Transfer", title: "Use Jacoby transfers", action: "transfers", summary: "Show a five-card major, let partner bid it, then describe your strength." });
+  const addAfter = (after: string, action: BridgeLearnPathAction, step: string, title: string, summary: string) => {
+    learnSteps.splice(learnSteps.findIndex(item => item.action === after) + 1, 0,
+      { id: bridgeBiddingSkillId(`bridge-${action}`, system), action, step, title, summary });
+  };
+  addAfter("bidding", "strong-opening", "Open", "Weak twos and strong openings", "Distinguish long weak suits, artificial 2♣ and strong notrump.");
+  addAfter("support", "suit-response", "Respond", "Respond to a suit opening", "Show a new suit, respond 1NT, or pass.");
+  addAfter(system === "standard-american" ? "transfers" : "stayman", "notrump-choice", "Decide", "Choose a notrump response", "Compare a major enquiry, a long-suit response and natural notrump.");
+  addAfter("notrump-choice", "competitive", "Compete", "Overcalls and takeout doubles", "Enter an opponent's auction and respond to partner's double.");
+  addAfter("save-entry", "loser-plan", "Count", "Count your losers", "Work out how many tricks you can lose and how many losers to remove.");
+  addAfter("loser-plan", "suit-declarer", "Plan", "Declare a trump contract", "Draw trumps, ruff in dummy and discard losers.");
+  addAfter("defense", "suit-defense", "Defend", "Defend a trump contract", "Choose leads, return partner's suit and use trumps wisely.");
+  addAfter("suit-defense", "score", "Score", "Score a duplicate board", "Calculate partscore, game, vulnerability and doubled contracts.");
   return { ...bridgeDef, learnSteps, table: { ...bridgeDef.table,
     tabs: { ...bridgeDef.table.tabs, learn: { ...bridgeDef.table.tabs.learn,
       intro: { ...bridgeDef.table.tabs.learn.intro,
         summary: `Learn bidding, dummy, declarer play and defense. ${bridgeSystemAgreement(system)}` } } } },
     practiceGroups: bridgeDef.practiceGroups.map(group => ({ ...group, entries: [
       ...(group.entries ?? []).map(entry => ({ ...entry, summary: learnSteps.find(step => step.action === entry.action)?.summary ?? entry.summary })),
-      ...learnSteps.filter(step => ["rebidding", "stayman", "transfers"].includes(step.action)).map(step => ({
+      ...learnSteps.filter(step => !bridgeDef.learnSteps.some(base => base.action === step.action)).map(step => ({
         id: step.action, label: step.title, title: step.title, summary: step.summary, action: step.action, group: group.id }))
     ] })) };
 }

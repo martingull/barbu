@@ -24,9 +24,9 @@ const suggest = (hand: string, calls: string[], dealer = 0) => {
 
 test("Acol lessons agree with live policy at every seat and card ordering", () => {
   let positions = 0;
-  for (const topic of ["bidding", "responding", "support", "rebidding", "stayman"] as const) {
+  for (const topic of ["bidding", "responding", "support", "rebidding", "stayman", "strong-opening", "suit-response", "notrump-choice", "competitive"] as const) {
     const steps = bridgeChoiceSteps(topic, acol);
-    expect(steps.map(step => step.teaching.stage)).toEqual(["worked", "supported", "independent"]);
+    expect(steps.map(step => step.teaching.stage)).toEqual(["worked", "supported", ...steps.slice(2).map(() => "independent")]);
     expect(steps[2].teaching.guidance).toBeUndefined();
     for (const original of steps) {
       expect(original.hand).not.toEqual(original.followUp!.hand);
@@ -50,7 +50,7 @@ test("Acol lessons agree with live policy at every seat and card ordering", () =
       }
     }
   }
-  expect(positions).toBe(30);
+  expect(positions).toBe(60);
 });
 
 test("Acol and Barbu Natural retain different openings on the same cards", () => {
@@ -178,7 +178,7 @@ test("legacy boards stay Natural and Acol's preference never reinterprets a save
 test("Acol shares cardplay progress but has separate, fully mapped bidding lessons", () => {
   const natural = bridgeDefinitionFor("barbu-natural"), definition = bridgeDefinitionFor(acol), courses = bridgeCoursesFor(acol);
   expect(natural.learnSteps).toHaveLength(8);
-  expect(definition.learnSteps).toHaveLength(10);
+  expect(definition.learnSteps).toHaveLength(18);
   expect(courses.map(course => course.pathStepId)).toEqual(definition.learnSteps.filter(step => step.kind !== "mini-hand").map(step => step.id));
   expect(definition.learnSteps.filter(step => natural.learnSteps.some(other => step.id === other.id)).map(step => step.action))
     .toEqual(["contracts", "dummy", "declarer", "save-entry", "defense"]);

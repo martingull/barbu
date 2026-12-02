@@ -130,7 +130,7 @@ for (const system of ["acol-foundation", "standard-american"] as const) {
     await lesson.click();
     await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Table", exact: true }).first().click();
-    await expect(page.getByLabel("Bridge course progress")).toContainText(system === "acol-foundation" ? "0 / 10" : "0 / 11");
+    await expect(page.getByLabel("Bridge course progress")).toContainText(system === "acol-foundation" ? "0 / 18" : "0 / 19");
     expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
     expect(await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey)).toBe(saved);
     expect(errors).toEqual([]);

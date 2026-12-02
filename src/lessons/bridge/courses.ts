@@ -6,6 +6,10 @@ import { americanPrinciples } from "./american";
 import { bridgeChoiceSteps, type BridgeChoiceTopic } from "./learning";
 import { bridgeSuitCount } from "../../domain/bridgeBidding";
 import { suitSymbol } from "../../presentation/cardDisplay";
+import { advancedBiddingPrinciples, isAdvancedBiddingTopic } from "./advancedBidding";
+import { bridgeSuitPlaySteps, suitPlayPrinciples } from "./suitPlay";
+import { bridgeScoringPrinciple, bridgeScoringSteps } from "./scoring";
+import { bridgeLoserPrinciple, bridgeLoserSteps } from "./losers";
 
 const courses: CourseContent[] = [
   {
@@ -264,13 +268,49 @@ export const bridgeCourses = bridgeDef.learnSteps.filter(step => step.kind !== "
 
 export function bridgeCoursesFor(system: BridgeBiddingSystemId = defaultBridgeSystem): CourseContent[] {
   if (system === "barbu-natural") return bridgeCourses;
-  const principles = system === "acol-foundation" ? acolPrinciples : americanPrinciples;
+  const principles: Record<string, string> = { ...(system === "acol-foundation" ? acolPrinciples : americanPrinciples), ...advancedBiddingPrinciples(system) };
   const profile = bridgeBiddingSystems[system];
   return bridgeDefinitionFor(system).learnSteps.filter(step => step.kind !== "mini-hand").map(step => {
     const topic = step.action;
+    if (topic === "suit-declarer" || topic === "suit-defense" || topic === "score" || topic === "loser-plan") {
+      const scoring = topic === "score";
+      const principle = scoring ? bridgeScoringPrinciple : topic === "loser-plan" ? bridgeLoserPrinciple : suitPlayPrinciples[topic];
+      const example = scoring ? bridgeScoringSteps()[0] : topic === "loser-plan" ? bridgeLoserSteps()[0] : bridgeSuitPlaySteps(topic)[0];
+      const points = topic === "loser-plan" ? [
+        { marker: "Target", text: "4♠ needs ten tricks; the defenders may take three." },
+        { marker: "Count", text: "Count likely losing cards by suit in the hand with more trumps, allowing for winners in dummy." },
+        { marker: "Plan", text: "Four likely losers means you must remove at least one to make 4♠." }
+      ] : topic === "suit-declarer" ? [
+        { marker: "Count", text: "In 4♠, you need ten tricks. Count likely losers in your longer trump hand: e.g. two hearts and two diamonds means four losers, one too many." },
+        { marker: "Ruff", text: "Use trump in the shorter hand to get rid of a loser when that hand is void." },
+        { marker: "Timing", text: "Draw the enemy trumps first if you do not need those short-hand ruffs." }
+      ] : topic === "suit-defense" ? [
+        { marker: "Lead", text: "Lead the top of touching honors, or consider a singleton when partner can return the suit." },
+        { marker: "Target", text: "Against 4♥, four defensive tricks defeat the contract." },
+        { marker: "Ruff", text: "When void in the led suit, trump a useful trick, not partner's secure winner." }
+      ] : [
+        { marker: "Game", text: "3NT, 4♥/4♠ and 5♣/5♦ reach 100 contract points when made." },
+        { marker: "Vuln.", text: "A board assigns vulnerability to neither, either or both partnerships before bidding. Vulnerable declarers earn larger game bonuses but risk larger penalties." },
+        { marker: "Risk", text: "Undoubled undertricks cost 50 non-vulnerable or 100 vulnerable each." },
+        { marker: "Extra", text: "Undoubled overtricks add 20 in minors, 30 in majors or NT. Doubled overtricks add 100 non-vulnerable or 200 vulnerable each." },
+        { marker: "Double", text: "Double the contract points and add 50 if made. If down, non-vulnerable costs 100 first, 200 each for the next two, then 300 each. Vulnerable costs 200 first, then 300 each." },
+        { marker: "Score", text: "Made contracts score positive for declarer. Failed contracts score negative for declarer; defenders receive the opposite." }
+      ];
+      return { id: step.id, pathStepId: step.id, game: "bridge", contract: "Bridge", title: step.title,
+        practiceTarget: { kind: "practice", game: "bridge", action: topic },
+        concept: { heading: step.title, body: principle, points },
+        example: { heading: example.title,
+          body: "trick" in example ? example.trick.beforeResult : `${example.context} ${example.contextDetail}`,
+          ariaLabel: "Bridge worked example", pendingBySeat: {},
+          tableCards: "trick" in example ? example.trick.hand.slice(0, 4).map(card => ({ seat: "You", card })) : [],
+          sequence: [{ label: "Plan", text: "trick" in example ? example.trick.afterResult : example.explanations[example.correct] }] },
+        review: { heading: "Remember the plan.", body: principle, points } };
+    }
     if (!(topic in principles)) return bridgeCourses.find(course => course.pathStepId === step.id)!;
     const principle = principles[topic as keyof typeof principles];
     const example = bridgeChoiceSteps(topic as BridgeChoiceTopic, system)[topic === "stayman" ? 0 : 1];
+    const honors = example.hand.filter(card => ["A", "K", "Q", "J"].includes(card.rank));
+    const excerpt = [...honors, ...example.hand.filter(card => !honors.includes(card))].slice(0, 4);
     const id = bridgeBiddingSkillId(`bridge-${topic}`, system);
     return { id, pathStepId: id, game: "bridge", contract: "Bridge", title: step.title,
       practiceTarget: { kind: "practice", game: "bridge", action: topic },
@@ -281,10 +321,12 @@ export function bridgeCoursesFor(system: BridgeBiddingSystemId = defaultBridgeSy
       ] },
       example: { heading: example.title, body: `${example.prompt} ${example.explanations[example.correct]} The cards below are an excerpt, not the full hand.`,
         ariaLabel: `${profile.name.replace(" Foundation", "")} bidding example hand excerpt`, pendingBySeat: {},
-        tableCards: example.hand.filter(card => ["A", "K", "Q", "J"].includes(card.rank)).slice(0, 4).map(card => ({ seat: "You", card })),
+        tableCards: excerpt.map(card => ({ seat: "You", card })),
         sequence: [{ label: "Auction", text: example.context }, { label: "Strength", text: example.contextDetail! },
           ...(topic === "bidding" && system === "standard-american" ? [{ label: "Shape", text: (["S", "H", "D", "C"] as const)
-            .map(suit => `${bridgeSuitCount(example.hand, suit)}${suitSymbol(suit)}`).join(", ") + ": balanced, with a five-card major." }] : []),
+            .map(suit => `${bridgeSuitCount(example.hand, suit)}${suitSymbol(suit)}`).join(", ") + ": balanced, with a five-card major." }]
+            : isAdvancedBiddingTopic(topic) ? [{ label: "Shape", text: (["S", "H", "D", "C"] as const)
+              .map(suit => `${bridgeSuitCount(example.hand, suit)}${suitSymbol(suit)}`).join(", ") }] : []),
           { label: "Call", text: example.options.find(option => option.id === example.correct)!.label }] },
       review: { heading: "Read the whole auction.", body: principle, points: [
         { marker: "Target", text: "Points help choose a contract; they do not promise tricks." },
