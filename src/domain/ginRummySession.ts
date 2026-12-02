@@ -1,7 +1,7 @@
 import type { Card } from "./types";
 import { shuffledDeck } from "./deck";
 import { bestMeldLayout, type MeldLayout } from "./rummyMelds";
-import { defaultGinSettings, ginRulesFor, type GinSettings } from "./ginRummyRules";
+import { defaultGinSettings, ginRulesFor, ginStockExhausted, scoreGinDeadwood, type GinSettings } from "./ginRummyRules";
 
 export type GinPlayer = 0 | 1;
 export type GinAction = { type: "pass" } | { type: "draw"; source: "stock" | "discard" }
@@ -38,10 +38,9 @@ export function scoreGinHand(hands: [Card[], Card[]], knocker: GinPlayer, settin
   const attacking = bestMeldLayout(hands[knocker]);
   if (attacking.points > ginRules.knockLimit) throw Error("Knocking requires at most 10 deadwood points.");
   const defending = bestMeldLayout(hands[otherGinPlayer(knocker)], attacking.points ? attacking.melds : []);
-  const gin = attacking.points === 0, undercut = !gin && defending.points <= attacking.points;
-  const winner = undercut ? otherGinPlayer(knocker) : knocker;
-  return { kind: gin ? "gin" : undercut ? "undercut" : "knock", winner, knocker,
-    points: gin ? ginRules.ginBonus + defending.points : undercut ? ginRules.undercutBonus + attacking.points - defending.points : defending.points - attacking.points,
+  const score = scoreGinDeadwood(attacking.points, defending.points, settings);
+  return { kind: score.kind, winner: score.knockerWins ? knocker : otherGinPlayer(knocker), knocker,
+    points: score.points,
     layouts: knocker === 0 ? [attacking, defending] : [defending, attacking] };
 }
 export function ginScoreBreakdown(session: GinSession) {
@@ -82,7 +81,7 @@ export function transitionGinSession(session: GinSession, action: GinAction): Gi
     if (hand.phase !== "offer" && hand.phase !== "draw") throw Error("Discard before drawing again.");
     if (action.source === "stock" && hand.phase === "offer") throw Error("Take or pass the opening upcard first.");
     if (action.source === "discard" && hand.forcedStock) throw Error("Both players passed; draw from the stock.");
-    if (action.source === "stock" && hand.stock.length <= 2) throw Error("The stock is exhausted.");
+    if (action.source === "stock" && ginStockExhausted(hand.stock.length)) throw Error("The stock is exhausted.");
     const card = action.source === "stock" ? hand.stock.shift() : hand.discards.pop();
     if (!card) throw Error("That pile is empty.");
     hand.hands[player].push(card);
@@ -103,7 +102,7 @@ export function transitionGinSession(session: GinSession, action: GinAction): Gi
     hand.message = player === 0 ? `You discarded ${card.label}.`
       : `Barbu ${session.hand.blockedDiscard ? `took ${session.hand.blockedDiscard}` : "drew from stock"} and discarded ${card.label}.`;
     if (action.knock) hand.result = scoreGinHand(hand.hands, player, session.settings);
-    else if (hand.stock.length <= 2) hand.result = { kind: "draw", winner: null, knocker: null, points: 0,
+    else if (ginStockExhausted(hand.stock.length)) hand.result = { kind: "draw", winner: null, knocker: null, points: 0,
       layouts: [bestMeldLayout(hand.hands[0]), bestMeldLayout(hand.hands[1])] };
     hand.phase = hand.result ? "complete" : "draw";
     if (!hand.result) hand.turn = otherGinPlayer(player);

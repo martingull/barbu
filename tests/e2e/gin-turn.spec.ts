@@ -21,7 +21,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       await page.goto("/");
       await page.getByRole("button", { name: "Open Gin Rummy", exact: true }).click();
       await page.getByRole("tab", { name: "Learn", exact: true }).click();
-      await expect(page.getByLabel("Gin Rummy course progress")).toContainText("7 / 8 complete");
+      await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`${ginRummyDef.learnSteps.length - 1} / ${ginRummyDef.learnSteps.length} complete`);
       await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
       await expect(page.getByRole("heading", { name: "Complete a turn", exact: true })).toBeVisible();
       await page.getByRole("button", { name: "See example", exact: true }).click();
@@ -75,7 +75,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       await page.reload();
       await page.getByRole("button", { name: "Open Gin Rummy", exact: true }).click();
       await page.getByRole("tab", { name: "Learn", exact: true }).click();
-      await expect(page.getByLabel("Gin Rummy course progress")).toContainText("8 / 8 complete");
+      await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`${ginRummyDef.learnSteps.length} / ${ginRummyDef.learnSteps.length} complete`);
       expect(errors).toEqual([]);
     });
   }
@@ -91,7 +91,7 @@ test("leaving the linked Gin turn early does not complete it or record attempt e
   await page.getByRole("button", { name: "Next decision", exact: true }).click();
   await expect(page.getByLabel("Your Gin Rummy exercise hand").getByRole("button")).toHaveCount(11);
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
-  await expect(page.getByLabel("Gin Rummy course progress")).toContainText("0 / 8 complete");
+  await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`0 / ${ginRummyDef.learnSteps.length} complete`);
   expect(await page.evaluate(key => localStorage.getItem(key), learningEvidenceKey)).toBeNull();
   expect(await page.evaluate(key => localStorage.getItem(key), ginSaveKey)).toBeNull();
   await page.locator('[data-skill="gin-turn"] .exercise-shortcut').click();

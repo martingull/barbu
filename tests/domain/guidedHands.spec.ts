@@ -80,5 +80,8 @@ test("all Gin finishing outcomes use normal settlement and retain the finishing 
     expect(finished.session).toEqual(transitionGinSession(state.session, action));
     expect(finished.review).toBeNull();
     expect(ginGuidedRecap(finished.moments)[0].moment.action).toEqual(action);
+    const review = ginGuidedReview(finished.moments[0], finished.session.hand.result!).explanation;
+    if (kind === "undercut") expect(review).toContain("A legal knock can lose");
+    if (kind === "draw") expect(review).toContain("drawn without scoring");
   }
 });

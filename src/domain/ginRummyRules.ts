@@ -15,3 +15,17 @@ export function ginRulesFor(settings: GinSettings = defaultGinSettings) {
   if (!isGinSettings(settings)) throw Error("Invalid Gin Rummy scoring settings.");
   return { ...ginScoringProfiles[settings.profile], target: 100 as const };
 }
+
+export const ginStockExhausted = (stockCount: number) => stockCount <= 2;
+
+// The defender's total must already reflect permitted layoffs (none against gin).
+export function scoreGinDeadwood(attacking: number, defending: number, settings: GinSettings = defaultGinSettings) {
+  const rules = ginRulesFor(settings);
+  if (attacking > rules.knockLimit) throw Error("Knocking requires at most 10 deadwood points.");
+  const gin = attacking === 0, undercut = !gin && defending <= attacking;
+  return {
+    kind: gin ? "gin" as const : undercut ? "undercut" as const : "knock" as const,
+    knockerWins: !undercut,
+    points: gin ? rules.ginBonus + defending : undercut ? rules.undercutBonus + attacking - defending : defending - attacking
+  };
+}

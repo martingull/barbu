@@ -12,6 +12,7 @@
   import type { DecisionReview } from "../../lessons/decisionReview";
   import { defaultGinSettings, type GinSettings } from "../../domain/ginRummyRules";
   import { ginReviewStep } from "../../lessons/gin-rummy/review";
+  import { ginFinishingContext } from "../../lessons/gin-rummy/finishing";
   let { context, settings = defaultGinSettings }: { context: CustomExerciseContext; settings?: GinSettings } = $props();
   let selected = $state("");
   let session = $state(untrack(() => createLearningSession<GinExerciseStep, DrillResult, DecisionReview>(context.review
@@ -24,8 +25,10 @@
   let breakdown = $derived(checked ? ginFeedbackBreakdown(context.action, step, selected) : undefined);
   let choices = $derived(ginExerciseChoices(context.action, step));
   let validSelection = $derived(choices.some(choice => choice.id === selected));
-  let summaryCard = $derived(step.upcard ?? (step.turn?.question === "discard" ? step.turn.drawn : step.turn?.discarded));
-  let summaryLabel = $derived(step.turn?.question === "discard" ? step.turn.source === "stock" ? "Drawn from stock" : "Taken upcard"
+  let finishContext = $derived(step.finishing ? ginFinishingContext(step.finishing, step.settings) : []);
+  let summaryCard = $derived(step.comparison?.kind === "defence" ? step.comparison.pickup
+    : step.upcard ?? (step.turn?.question === "discard" ? step.turn.drawn : step.turn?.discarded));
+  let summaryLabel = $derived(step.comparison?.kind === "defence" ? "Barbu took" : step.turn?.question === "discard" ? step.turn.source === "stock" ? "Drawn from stock" : "Taken upcard"
     : step.turn?.question === "count" ? "Your discard" : "Upcard");
   function check() {
     if (!validSelection || checked) return;
@@ -50,6 +53,13 @@
   statusLabel="Decision" statusValue={`${(context.review?.index ?? index) + 1} of ${context.review?.total ?? steps.length}`} onBack={context.onBack} tableAriaLabel="Gin Rummy example" tableCards={[]} panelAriaLabel="Gin Rummy exercise choices">
   {#snippet summary()}
     {#if summaryCard}<div class="exercise-upcard"><span>{summaryLabel}</span><div><CardFace card={summaryCard} /></div></div>{/if}
+    {#if finishContext.length}
+      <div class="full-hand-summary grouped-play-summary" aria-label="Finishing position">
+        <div class="full-hand-summary-row current-hand" style:grid-template-columns={`repeat(${finishContext.length}, minmax(0, 1fr))`}>
+          {#each finishContext as item}<div><span>{item.label}</span><strong>{item.value}</strong></div>{/each}
+        </div>
+      </div>
+    {/if}
   {/snippet}
   {#snippet table()}
     {#if step.settlement}

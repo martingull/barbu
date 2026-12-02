@@ -61,21 +61,23 @@ do not advance the target. Both profiles keep the same deal and play rules.
   Missing settings on older saves mean Classic 20/10, target 100; invalid explicit
   settings are rejected rather than silently changing the agreement.
 - The feature composes `savedSessionFeature`, `GameLearning`, `TablePlaySurface`
-  and `CardChoiceHand`. Learn has seven topics with three authored decisions
-  each: melds, deadwood, draw choices, a linked turn, knocking, gin, and layoffs/undercuts. Counting and finishing
-  topics fade hints across the three decisions. Feedback shows melds and the
+  and `CardChoiceHand`. Learn has fourteen topics (43 authored decisions) and a
+  two-turn mini-hand: melds, deadwood, draw choices, a linked turn, knocking, gin,
+  layoffs/undercuts, competing melds, possible completions, defensive discards
+  winning finishes, knock timing, late-stock play and match-score pressure. Counting and finishing
+  topics fade hints across their decisions. Feedback shows melds and the
   unmatched-card total using the same meld engine as Play. Custom decisions
   feed the shared result summary and never modify match saves. Existing topic
   progress remains valid; new topics begin incomplete.
 
-All seven topics use the shared worked/supported/independent sequence, bounded
+All topics use the shared worked/supported/independent sequence, bounded
 reinforcement and read-only decision review. `domain/learningSession.ts` owns
 checked-answer locking and progression; game-specific grading stays with Gin.
 Every topic reserves the shared guidance area so feedback does not move the
 cards or actions. Checked hands are read-only; answer buttons remain visible
 with the original selection locked. Longer feedback scrolls within that area.
 The separate guided hand reuses the normal session and table with automatic
-public-information coaching and a recap of actual decisions and settlement.
+public-information coaching and a recap of up to three actual decisions.
 It preserves the deal on replay and writes neither match saves nor course
 completion. See [game architecture](game-architecture.md) for shared contracts.
 
@@ -112,10 +114,70 @@ equal-deadwood undercut. Three distinct companions reinforce missed decisions.
 Answers and score breakdowns call `scoreGinHand`, exactly as Play does; review
 preserves both exposed hands. The new `gin-settlement` key does not reset the
 five earlier completions or any match save. The American profile uses
-`gin-american-settlement` because its scoring answers differ; other skill keys
-are shared. Lesson text,
+`gin-american-settlement` because its scoring answers differ; the new winning
+finish and match-pressure topics similarly use profile-specific progress keys.
+Other skill keys are shared. Lesson text,
 choices, reinforcement and score breakdowns use the selected rules. This teaches
 settlement, not optimal knock timing or a prediction from hidden cards.
+
+The intermediate lessons extend this foundation: choose among competing meld
+arrangements with the normal meld solver, count unseen completions for two
+specific pairs, compare equally costly discards against a known opponent pickup,
+and score successful knocks and gin using exposed hands and normal settlement.
+The public-information comparisons are constrained decisions, not claims that
+one move is universally optimal. Every authored decision has a fresh companion
+for reinforcement and review. The strategic distinction between draw, discard
+and knock decisions is informed by the original research
+[Extracting Learned Discard and Knocking Strategies from a Gin Rummy Bot](https://cdn.aaai.org/ojs/17827/17827-13-21321-1-2-20210518.pdf);
+the rules remain those of the selected Pagat scoring profile. Existing progress
+and saves are retained.
+
+The finishing strategy lessons distinguish ending a hand from trying for gin
+on a hypothetical future draw, identify the highest defending total that can
+undercut a particular knock, and teach the two-card stock boundary using the
+same exhaustion predicate as Play. Match-score examples use conditional
+defending totals after any permitted layoffs and the shared `scoreGinDeadwood`
+calculation, not an exposed opponent hand before a knock. They compare the
+resulting hand-point score against 100, without including the end bonuses.
+The final match decision asks how to avoid an immediate game-ending undercut
+on one's own knock, while acknowledging that waiting could still lose.
+The American agreement has separate match-pressure progress because the
+undercut and gin bonuses change the answers. Guided play also explains the
+undercut threshold for the selected discard and the last-stock consequence.
+The lessons do not assert that knocking or waiting is always optimal.
+
+## Learning-to-play transfer
+
+| Skill | Guided hand | Independent hand / review |
+| --- | --- | --- |
+| Sets, runs and deadwood | Explain the chosen discard, retained melds and a lower-deadwood alternative | Same meld solver and legal choices; recap compares actual discard with alternatives |
+| Draw and discard | Compare the visible upcard before drawing; acknowledge stock uncertainty | Unassisted draw; recap reconstructs the visible upcard and the actual draw |
+| Competing melds and connections | Explain changed melds and nearby cards; the two-turn mini-hand practises preserving a pair | Free choice of discard; no claim of exhaustive future-draw counting |
+| Defensive discard | Compare equally costly discards with fewer links to known pickups | Public opponent pickups; recap describes a possible safer alternative, not a guaranteed safe discard |
+| Knock, gin, layoffs and stock | Explain legal finishing options, undercut threshold and final stock rule | Actual settlement and recap of the finishing decision |
+| Match score | One-hand guidance cannot demonstrate the race to 100 | Live match score; review identifies a potential game-ending undercut using the score and agreement at the decision |
+
+The hand recap prioritizes a relevant alternative, an example of keeping melds
+or a useful draw, and the final decision, in chronological order. When score
+pressure is relevant it can replace the positive example. The same capture
+function serves both modes and receives only the visible decision-time
+observation and the player's own cards after acting. Independent Play exposes
+an optional **Review your decisions** button only after a hand ends. It
+reconstructs the completed hand from the existing action log using normal
+transitions, not a freshly generated opponent policy; no new save fields or
+learning evidence are written. The recommendation uses an existing lesson
+and can be opened without changing the saved match. If the currently selected
+scoring agreement differs from the saved match, the review retains the match's
+agreement and does not silently switch the learning preference.
+
+This audit verifies opportunities to apply skills, not measured improvement.
+For a learner pilot, observe a first independent hand, complete the relevant
+lesson and a guided hand, then play another independent hand without hints.
+Compare similar decision opportunities (such as a useful upcard, equally costly
+defensive discards, or a legal knock), rather than win rate or total points.
+Record whether learners can explain their choices; different deals offer
+different opportunities. Automatic mastery credit or long-term transfer
+measurement is deliberately not inferred from these recaps.
 
 ## Deliberate boundaries
 

@@ -5,13 +5,39 @@ import { chooseGinAction, ginObservation } from "../../src/domain/ginRummyPolicy
 import type { GinSettings } from "../../src/domain/ginRummyRules";
 import { ginSaveKey, saveGinSession } from "../../src/persistence/ginRummySave";
 import { ginSettingsKey } from "../../src/features/gin-rummy/ginRummyFeature";
-import { ginRummyDef } from "../../src/games/ginRummy";
+import { ginRummyDef, ginSkillId } from "../../src/games/ginRummy";
 import { ginLearningSteps, ginExerciseChoices, ginExerciseAnswer, ginSelectsCard } from "../../src/lessons/gin-rummy/exercises";
 
 const american: GinSettings = { profile: "american" };
 async function open(page: Page) {
   await page.getByRole("button", { name: "Open Gin Rummy", exact: true }).click();
 }
+
+test("the same hypothetical undercut ends only the American-scoring game", async ({ page }, info) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const profile of ["classic", "american"] as const) {
+    const settings = { profile };
+    await page.goto("/");
+    await open(page);
+    await page.getByRole("button", { name: profile === "classic" ? "Classic 20/10" : "American 25/25", exact: true }).click();
+    await page.getByRole("tab", { name: "Learn", exact: true }).click();
+    await page.locator(`[data-skill="${ginSkillId("gin-match-pressure", settings)}"] .exercise-shortcut`).click();
+    await page.getByRole("button", { name: "You win", exact: true }).click();
+    await page.getByRole("button", { name: "Check answer", exact: true }).click();
+    await page.getByRole("button", { name: "Next decision", exact: true }).click();
+    const position = page.getByLabel("Finishing position", { exact: true });
+    await expect(position).toContainText("You74");
+    await expect(position).toContainText("Barbu85");
+    await expect(position).toContainText("Target100");
+    await page.getByRole("button", { name: profile === "classic" ? "Game continues" : "Barbu wins", exact: true }).click();
+    await page.getByRole("button", { name: "Check answer", exact: true }).click();
+    await expect(page.locator(".outcome")).toHaveText("Good");
+    await expect(page.getByRole("region", { name: "Finish breakdown", exact: true })).toContainText(profile === "classic" ? "74–99" : "74–114");
+    await expect(page.getByRole("button", { name: "Next decision", exact: true })).toBeInViewport();
+    await page.screenshot({ path: info.outputPath(`gin-match-pressure-${profile}.png`), scale: "css" });
+    expect(await page.evaluate(key => localStorage.getItem(key), ginSaveKey)).toBeNull();
+  }
+});
 
 for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 1280, height: 800 }]) {
   test(`Gin settings preserve legacy games and fit ${size.width}x${size.height}`, async ({ page }, info) => {
@@ -63,7 +89,7 @@ test("American Gin lessons use 25-point answers and guidance without resetting s
   await page.reload(); await open(page);
   await page.getByRole("button", { name: "American 25/25", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Gin Rummy course progress")).toContainText("7 / 8 complete");
+  await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`${ginRummyDef.learnSteps.length - 3} / ${ginRummyDef.learnSteps.length} complete`);
   await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
   await expect(page.getByRole("list", { name: "Gin Rummy concept points", exact: true })).toContainText("plus 25");
   await page.getByRole("button", { name: "See example", exact: true }).click();
@@ -79,7 +105,7 @@ test("American Gin lessons use 25-point answers and guidance without resetting s
     if (index === 2) await page.screenshot({ path: info.outputPath("gin-american-tied-undercut.png"), scale: "css" });
     await page.getByRole("button", { name: index === 2 ? "Finish topic" : "Next decision", exact: true }).click();
   }
-  await expect(page.getByRole("status")).toHaveText("Gin Rummy learning path complete.");
+  await expect(page.getByRole("status")).toHaveText("Topic complete.");
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.courseProgress.v1")!))).toMatchObject({ "gin-settlement": true, "gin-american-settlement": true, "gin-turn": true });
   await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   await startGuidedHand(page);

@@ -5,6 +5,7 @@ import { ginLearningSteps, ginExerciseChoices, ginExerciseAnswer, ginSelectsCard
 import { formatCardText } from "../../src/presentation/cardDisplay";
 import { ginSaveKey } from "../../src/persistence/ginRummySave";
 import { learningEvidenceKey } from "../../src/persistence/learningEvidence";
+import { ginRummyDef, ginTopics } from "../../src/games/ginRummy";
 
 async function open(page: Page, game: string, topic: string) {
   await page.goto("/");
@@ -54,8 +55,8 @@ test("Hearts mistakes get fresh bounded examples, stable tables and complete rev
   await expect(page.getByLabel("Drill progress")).toContainText("0 / 3");
 });
 
-for (const action of ["melds", "deadwood", "draw", "knock", "gin", "settlement"]) {
-  test(`Gin ${action} reinforces once per miss and includes all six decisions in review`, async ({ page }, info) => {
+for (const { action } of ginTopics.filter(topic => topic.action !== "turn")) {
+  test(`Gin ${action} reinforces once per miss and includes all decisions in review`, async ({ page }, info) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await open(page, "Gin Rummy", `gin-${action}`);
     const steps = ginLearningSteps(action).flatMap(step => [step, step.followUp!]);
@@ -69,7 +70,7 @@ for (const action of ["melds", "deadwood", "draw", "knock", "gin", "settlement"]
       const answer = ginExerciseAnswer(action, step, choice.id);
       await expect(page.locator(".outcome")).toHaveText(answer.illegal ? "Illegal" : "Risky");
       await expect(page.locator(".explanation")).toContainText(formatCardText(answer.text));
-      const next = page.getByRole("button", { name: index % 2 === 0 ? "Try another example" : index === 5 ? "Finish topic" : "Next decision", exact: true });
+      const next = page.getByRole("button", { name: index % 2 === 0 ? "Try another example" : index === steps.length - 1 ? "Finish topic" : "Next decision", exact: true });
       await next.scrollIntoViewIfNeeded();
       await expect(next).toBeInViewport();
       const boxes = await page.locator(".table-play-panel > *").evaluateAll(elements => elements.map(el => el.getBoundingClientRect())
@@ -80,11 +81,11 @@ for (const action of ["melds", "deadwood", "draw", "knock", "gin", "settlement"]
       await next.click();
     }
     await expect(page.getByRole("status")).toHaveText("Topic complete.");
-    await expect(page.getByLabel("Learning summary")).toContainText("0 of 6 decisions");
+    await expect(page.getByLabel("Learning summary")).toContainText(`0 of ${steps.length} decisions`);
     await page.getByText("Review decisions", { exact: true }).click();
-    await expect(page.locator(".decision-review")).toHaveCount(6);
+    await expect(page.locator(".decision-review")).toHaveCount(steps.length);
     await page.getByRole("button", { name: "Try again", exact: true }).click();
-    await expect(page.locator(".contract-status")).toContainText("Decision 1 of 3");
+    await expect(page.locator(".contract-status")).toContainText(`Decision 1 of ${steps.length / 2}`);
     expect(await page.evaluate(key => localStorage.getItem(key), ginSaveKey)).toBeNull();
   });
 }
@@ -96,7 +97,7 @@ test("leaving a Gin follow-up does not complete the topic or store attempt evide
   await page.getByRole("button", { name: "Try another example", exact: true }).click();
   await expect(page.locator(".contract-status")).toContainText("Decision 2 of 4");
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
-  await expect(page.getByLabel("Gin Rummy course progress")).toContainText("0 / 8 complete");
+  await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`0 / ${ginRummyDef.learnSteps.length} complete`);
   expect(await page.evaluate(key => localStorage.getItem(key), learningEvidenceKey)).toBeNull();
   await page.locator('[data-skill="gin-knock"] .exercise-shortcut').click();
   await expect(page.locator(".contract-status")).toContainText("Decision 1 of 3");

@@ -97,7 +97,7 @@ test("preferences affect new play only, survive reload and never reinterpret an 
 test("profile-aware learning shares non-scoring progress and derives every settlement answer from Play", () => {
   const steps = ginDefinitionFor(american).learnSteps;
   const topicIds = steps.filter(step => step.kind !== "mini-hand").map(step => step.id);
-  expect(topicIds).toEqual(ginTopics.map(topic => topic.action === "settlement" ? "gin-american-settlement" : topic.id));
+  expect(topicIds).toEqual(ginTopics.map(topic => ["settlement", "finish-score", "match-pressure"].includes(topic.action) ? topic.id.replace("gin-", "gin-american-") : topic.id));
   expect(ginCoursesFor(american).map(course => course.pathStepId)).toEqual(topicIds);
   expect(steps[4]).toEqual(ginRunMiniHand);
   expect(ginCoursesFor(american).find(course => course.id === "gin-gin")!.concept.points!.at(-1)!.text).toContain("plus 25");
@@ -110,7 +110,11 @@ test("profile-aware learning shares non-scoring progress and derives every settl
       if (!step.settlement) continue;
       const result = scoreGinHand([step.hand, step.settlement.opponentHand], step.settlement.knocker, settings);
       expect(ginSettlementResult(step)).toEqual(result);
-      expect(ginFeedbackBreakdown(topic.action, step, correct[0].id).rows).toContainEqual({ label: "Undercut bonus", value: `${ginRulesFor(settings).undercutBonus} points` });
+      const rules = ginRulesFor(settings);
+      expect(ginFeedbackBreakdown(topic.action, step, correct[0].id).rows).toContainEqual({
+        label: result.kind === "undercut" ? "Undercut bonus" : result.kind === "gin" ? "Gin bonus" : "Bonus",
+        value: `${result.kind === "undercut" ? rules.undercutBonus : result.kind === "gin" ? rules.ginBonus : 0} points`
+      });
     }
   }
   const guided = createGinGuidedSession(1, american);

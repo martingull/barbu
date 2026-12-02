@@ -59,12 +59,12 @@ test("all Hearts practice positions have distinct bounded follow-ups graded by H
 test("Gin companions retain the skill with valid hands, fresh cards and solver-checked answers", () => {
   for (const [action, originals] of Object.entries(ginExercises)) {
     const steps = ginLearningSteps(action);
-    expect(steps).toHaveLength(3);
+    expect(steps).toHaveLength(originals.length);
     for (const [index, step] of steps.entries()) {
       const follow = step.followUp!;
       expect(follow.followUp).toBeUndefined();
       expect(follow.hand).not.toEqual(step.hand);
-      expect(follow.hand).toHaveLength(ginSelectsDiscard(action, follow) ? 11 : 10);
+      expect(follow.hand).toHaveLength(ginSelectsDiscard(action, follow) || follow.comparison?.kind === "defence" ? 11 : 10);
       const cards = [...follow.hand, ...(follow.upcard ? [follow.upcard] : [])];
       expect(new Set(cards.map(card => card.id)).size).toBe(cards.length);
       const good = ginExerciseChoices(action, follow).filter(choice => ginExerciseAnswer(action, follow, choice.id).good);
@@ -77,8 +77,8 @@ test("Gin companions retain the skill with valid hands, fresh cards and solver-c
     }
     let sequence = steps;
     for (let index = 0; index < sequence.length; index++) sequence = insertLearningFollowUp(sequence, index, false, sequence[index].followUp);
-    expect(sequence).toHaveLength(6);
-    expect(steps).toHaveLength(3);
+    expect(sequence).toHaveLength(originals.length * 2);
+    expect(steps).toHaveLength(originals.length);
   }
   const example = ginLearningSteps("knock")[0].followUp!;
   expect(ginExerciseAnswer("knock", example, "continue")).toMatchObject({ good: false });

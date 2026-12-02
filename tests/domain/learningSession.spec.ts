@@ -55,10 +55,10 @@ test("Hearts and Gin expose the same ordered teaching stages and one reinforceme
     const lessons = [...heartsPracticeTopics.map(focus => heartsPracticeSteps(seed, focus)), heartsPassingSteps(seed),
       ...Object.keys(ginExercises).map(action => ginLearningSteps(action))];
     for (const steps of lessons) {
-      expect(steps.map(step => step.teaching?.stage)).toEqual(["worked", "supported", "independent"]);
+      expect(steps.map(step => step.teaching?.stage)).toEqual(["worked", "supported", ...Array(steps.length - 2).fill("independent")]);
       expect(steps[0].teaching?.guidance).toBeTruthy();
       expect(steps[1].teaching?.guidance).toBeTruthy();
-      expect(steps[2].teaching?.guidance).toBeUndefined();
+      expect(steps.slice(2).every(step => step.teaching?.guidance === undefined)).toBe(true);
       expect(steps.every(step => step.followUp?.teaching?.stage === "reinforcement")).toBe(true);
     }
     for (const focus of heartsPracticeTopics) {

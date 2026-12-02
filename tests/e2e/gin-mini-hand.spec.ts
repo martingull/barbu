@@ -64,7 +64,7 @@ test("Gin mini-hand connects two turns, keeps the table stable, and preserves th
   }
   await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   await expect(step).toContainText("Complete");
-  await expect(page.getByLabel("Gin Rummy course progress")).toContainText("1 / 8 complete");
+  await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`1 / ${ginTopics.length + 1} complete`);
   expect(await page.evaluate(key => localStorage.getItem(key), learningEvidenceKey)).toBeNull();
   expect(await page.evaluate(key => localStorage.getItem(key), ginSaveKey)).toBe(saved);
 });
@@ -75,7 +75,7 @@ test("players with the prior seven Gin lessons complete can start the mini-hand 
   await page.goto("/");
   await page.getByRole("button", { name: "Open Gin Rummy", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Gin Rummy course progress")).toContainText("7 / 8 complete");
+  await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`${ginTopics.length} / ${ginTopics.length + 1} complete`);
   await expect(page.getByLabel("Continue learning")).toContainText("Build a run over two turns");
   await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
   await page.getByLabel("Gin turn actions").getByRole("button", { name: "Draw stock", exact: true }).click();

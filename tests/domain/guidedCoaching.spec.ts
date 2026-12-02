@@ -94,7 +94,9 @@ test("Gin explains actual melds, connected cards, public opponent cards and lowe
   expect(tip).toContain("not a guarantee");
   expect(ginLearningDiscard(position, "KS")).toBeNull();
   expect(ginGuidance(position, "").tip).toContain("ace = 1, face cards = 10");
-  expect(ginGuidance({ ...position, blockedDiscard: "" }, "KS").tip).toContain("remaining points tie or beat yours");
+  expect(ginGuidance({ ...position, blockedDiscard: "", stockCount: 18 }, "KS").tip).toContain("2 or fewer points after layoffs");
+  expect(ginGuidance({ ...position, blockedDiscard: "", stockCount: 2 }, "KS").tip).toContain("ordinary discard draws the hand without points");
+  expect(ginGuidance({ ...position, blockedDiscard: "", stockCount: 2 }, "KS").tip).not.toContain("wait for gin");
   expect(ginLearningDiscard({ ...position, phase: "draw" }, "4C")).toBeNull();
   const isolated = { ...position, blockedDiscard: "", opponentKnown: [] };
   expect(ginGuidance(isolated, "KS").tip).toContain("no matching rank");

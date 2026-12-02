@@ -35,7 +35,8 @@
 {:else if $feature.view === "hand" && $feature.session}
   <GinHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error}
     onSelect={feature.select} onAction={feature.act} onBack={() => feature.openTable()} onNext={() => void feature.start(true)}
-    onReplay={feature.replay} onNew={() => void feature.start()} />
+    onReplay={feature.replay} onNew={() => void feature.start()}
+    onReviewLesson={$settingsChoice.profile === $feature.session.settings.profile ? guided.lesson : undefined} />
 {:else}
   {#key $settingsChoice.profile}
   <GameLearning {...services} {definition} {courses} gameName="Gin Rummy" tab={$feature.tab}

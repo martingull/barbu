@@ -262,9 +262,15 @@ Gin Rummy is the first implemented rummy-family table. It reuses the determinist
 deck, saved-session controller, metadata factory, Learn flow and card surfaces.
 Its draw/discard state and scoring live in `ginRummySession.ts`, with public-information
 opponent decisions in `ginRummyPolicy.ts`. `features/gin-rummy/` owns only interaction
-and rendering. Its version-1 action-log save is replay-validated. Seven authored
-courses contain twenty-one decisions and never write the match save. The settlement
-topic shows exposed hands and uses normal `scoreGinHand` for layoffs and undercuts. See
+and rendering. Its version-1 action-log save is replay-validated. Fourteen authored
+courses contain forty-three decisions and never write the match save. The settlement
+and winning-finish topics show exposed hands and use normal `scoreGinHand`. The
+intermediate comparison lessons count possible meld completions from public
+information and compare equally costly discards. Finishing lessons share the
+stock boundary and conditional deadwood scoring with the live engine.
+Guided and optional completed-hand review share decision-time observation and
+recap selection in `ginRummyLearning.ts`; independent review replays the
+existing action log without changing saves or awarding lesson progress. See
 [Gin Rummy](gin-rummy.md) for the classic scoring profile, source notes, automatic
 meld/layoff declarations and remaining limitations.
 

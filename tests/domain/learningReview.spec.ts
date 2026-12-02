@@ -106,7 +106,7 @@ test("Hearts review uses independently answered companions and the existing grad
   }
 });
 
-test("Gin review covers all seven topics and both profiles, including independent turn stages", () => {
+test("Gin review covers every authored topic and both profiles, including independent turn stages", () => {
   for (const settings of [defaultGinSettings, { profile: "american" } as GinSettings]) {
     const definition = ginDefinitionFor(settings);
     for (const topic of definition.learnSteps) for (let position = 0; position < ginReviewAdapter.positions[topic.action]; position++) {

@@ -9,6 +9,8 @@ import type { Card } from "../../domain/types";
 import { formatCardLabel } from "../../presentation/cardDisplay";
 import { formatRummyMeld } from "../../presentation/rummyDisplay";
 import { teachingStages, type Teaching, type FeedbackBreakdown } from "../learningPresentation";
+import { ginComparisonAnswer, ginComparisonBreakdown, ginComparisonChoices, ginComparisonPrompt, type GinComparison } from "./strategy";
+import { evaluateGinFinishing, ginFinishingPrompt, type GinFinishing } from "./finishing";
 
 export const ginCards = (ids: string) => ids.split(" ").map(id => {
   const card = standardDeck().find(card => card.id === id);
@@ -16,7 +18,7 @@ export const ginCards = (ids: string) => ids.split(" ").map(id => {
   return card;
 });
 export type GinExerciseStep = { title: string; hand: Card[]; upcard?: Card; hint?: string; teaching?: Teaching; options?: string[]; followUp?: GinExerciseStep;
-  settings?: GinSettings;
+  settings?: GinSettings; comparison?: GinComparison; finishing?: GinFinishing;
   turn?: { question: "draw" | "discard" | "count"; session: GinSession; drawn?: Card; source?: "stock" | "discard"; discarded?: Card };
   settlement?: { opponentHand: Card[]; knocker: GinPlayer; question: "layoff" | "score" } };
 
@@ -41,6 +43,12 @@ function turnSteps(hand: string, upcard: string, stock: string, discard: string)
 }
 const settlementStep = (title: string, hand: string, opponentHand: string, knocker: GinPlayer, question: "layoff" | "score"): GinExerciseStep =>
   ({ title, hand: ginCards(hand), settlement: { opponentHand: ginCards(opponentHand), knocker, question } });
+const connectionsStep = (title: string, hand: string, first: string, second: string, unavailable = ""): GinExerciseStep =>
+  ({ title, hand: ginCards(hand), comparison: { kind: "connections", pairs: [ginCards(first), ginCards(second)], unavailable: unavailable ? ginCards(unavailable) : [] } });
+const defenceStep = (title: string, hand: string, first: string, second: string, pickup: string): GinExerciseStep =>
+  ({ title, hand: ginCards(hand), comparison: { kind: "defence", candidates: [ginCards(first)[0], ginCards(second)[0]], pickup: ginCards(pickup)[0] } });
+const finishingStep = (title: string, hand: string, finishing: GinFinishing): GinExerciseStep =>
+  ({ title, hand: ginCards(hand), finishing });
 export const ginExercises: Record<string, GinExerciseStep[]> = {
   melds: [
     { title: "Keep your three combinations", hand: ginCards("3C 4C 5C 7D 7H 7S 9H 10H JH 2D KS") },
@@ -78,6 +86,42 @@ export const ginExercises: Record<string, GinExerciseStep[]> = {
     settlementStep("Lay off a card", "6C 8D 9D 10D QC QD QH 2S 3S 4S", "3C 4C 5C 7D 7H 7S 9H 10H JH 2D", 1, "layoff"),
     settlementStep("A knock can lose", "3C 4C 5C 7D 7H 7S 9H 10H JH 8C", "AC AD AH 3D 4D 5D 8S 9S 10S 2H", 0, "score"),
     settlementStep("Tied deadwood", "3C 4C 5C 7D 7H 7S 9H 10H JH 2D", "AS 2S 3S 4H 5H 6H 8D 9D 10D 2H", 0, "score")
+  ],
+  overlap: [
+    { title: "One seven, two possible melds", hand: ginCards("5C 6C 7C 7D 7H 8C 9C 2D 3D 4D KS") },
+    { title: "Make the best use of a four-card set", hand: ginCards("5S 6S 7S 7C 7D 7H 8S 9S 2H 3H KD") },
+    { title: "Keep two melds without sharing a card", hand: ginCards("9C 10C JC QC KC JD JH JS 2S 3S 4S") }
+  ],
+  connections: [
+    connectionsStep("Open ends or a gap?", "5C 6C 8D 10D 2S 3S 4S QD QH QS", "5C 6C", "8D 10D"),
+    connectionsStep("Remember the discarded cards", "4H 5H 8C 8D 2S 3S 4S KD KH KS", "4H 5H", "8C 8D", "3H"),
+    connectionsStep("Count both possibilities", "AC 2C 9D JD 3S 4S 5S KD KH KS", "AC 2C", "9D JD")
+  ],
+  defence: [
+    defenceStep("Watch the king pickup", "2C 3C 4C 6D 6H 6S 8H 9H 10H KC QS", "KC", "QS", "KD"),
+    defenceStep("Watch a potential heart run", "2C 3C 4C 6D 6H 6S 8D 9D 10D QH KS", "KS", "QH", "JH"),
+    defenceStep("A matching rank is a clue", "3D 4D 5D 7C 7H 7S 8C 9C 10C JD KH", "JD", "KH", "JS")
+  ],
+  "finish-score": [
+    settlementStep("Winning knock", "3C 4C 5C 7D 7H 7S 9H 10H JH 2D", "AC AD AH 8S 9S 10S QC QD KS 3D", 0, "score"),
+    settlementStep("Score gin", "3C 4C 5C 6C 7D 7H 7S 9H 10H JH", "AC AD AH 8S 9S 10S QC QD KS 7C", 0, "score"),
+    settlementStep("Barbu knocks", "AC AD AH 8S 9S 10S QC QD KS 3D", "3C 4C 5C 7D 7H 7S 9H 10H JH 2D", 1, "score")
+  ],
+  "knock-timing": [
+    finishingStep("Settle now", "3C 4C 5C 7D 7H 7S 9H 10H JH 2D", { kind: "end-now", stockCount: 20 }),
+    finishingStep("A chance at gin", "3C 4C 5C 7D 7H 7S 9H 10H JH 8D", { kind: "gin-draw", stockCount: 15, candidates: [ginCards("7C")[0], ginCards("KS")[0]] }),
+    finishingStep("Risk of an undercut", "3C 4C 5C 7D 7H 7S 9H 10H JH 8C", { kind: "undercut-limit", stockCount: 9 })
+  ],
+  "late-stock": [
+    finishingStep("Last chance to knock", "3C 4C 5C 7D 7H 7S 9H 10H JH 2D", { kind: "stock", stockCount: 2, question: "finish" }),
+    finishingStep("Three cards left", "3C 4C 5C 7D 7H 7S 9H 10H JH 8D", { kind: "stock", stockCount: 3, question: "discard" }),
+    finishingStep("No legal knock", "3C 4C 5C 7D 7H 7S 9H 10H 2D KS", { kind: "stock", stockCount: 2, question: "discard" })
+  ],
+  "match-pressure": [
+    finishingStep("Six points to win", "3C 4C 5C 7D 7H 7S 9H 10H JH 2D", { kind: "match", scores: [94, 66], defending: 8 }),
+    finishingStep("Cost of an undercut", "3C 4C 5C 7D 7H 7S 9H 10H JH 8D", { kind: "match", scores: [74, 85], defending: 4 }),
+    finishingStep("A tied knock", "4D 5D 6D 8C 8H 8S 10S JS QS 2H", { kind: "match", scores: [65, 92], defending: 2 }),
+    finishingStep("Avoid a costly knock", "3C 4C 5C 7D 7H 7S 9H 10H JH 8D", { kind: "protect-score", scores: [70, 94], stockCount: 12 })
   ]
 };
 const ginFollowUps: Record<string, GinExerciseStep[]> = {
@@ -111,6 +155,42 @@ const ginFollowUps: Record<string, GinExerciseStep[]> = {
     settlementStep("Extend another exposed run", "7D 9C 10C JC KS KH KC 3H 4H 5H", "4D 5D 6D 8C 8H 8S 10S JS QS 3C", 1, "layoff"),
     settlementStep("Count the undercut bonus", "4D 5D 6D 8C 8H 8S 10S JS QS 9D", "2C 3C 4C 5H 6H 7H JD JH JC AD", 0, "score"),
     settlementStep("Another tied knock", "4D 5D 6D 8C 8H 8S 10S JS QS 3C", "AH 2H 3H 5C 5H 5S 9C 10C JC 3S", 0, "score")
+  ],
+  overlap: [
+    { title: "Choose how to use the six of hearts", hand: ginCards("4H 5H 6H 7H 8H 6C 6D 9S 10S JS QC") },
+    { title: "Separate the nines", hand: ginCards("7D 8D 9D 9C 9H 9S 10D JD 2C 3C KH") },
+    { title: "Separate the tens from the run", hand: ginCards("8H 9H 10H JH QH 10C 10D 10S 3C 4C 5C") }
+  ],
+  connections: [
+    connectionsStep("Two ways to make a run", "7S 8S 3D 5D 2C 3C 4C QC QD QH", "7S 8S", "3D 5D"),
+    connectionsStep("A seen rank changes the choice", "6C 6D 9H 10H 2S 3S 4S KC KD KS", "6C 6D", "9H 10H", "6S"),
+    connectionsStep("At the end of a suit", "QS KS 4C 6C 2D 3D 4D 8C 8D 8H", "QS KS", "4C 6C")
+  ],
+  defence: [
+    defenceStep("Do not supply another queen", "2D 3D 4D 6C 6H 6S 8H 9H 10H QS JC", "QS", "JC", "QD"),
+    defenceStep("Avoid a possible club run", "2D 3D 4D 6C 6H 6S 8H 9H 10H QC KH", "KH", "QC", "JC"),
+    defenceStep("Choose the less connected picture", "3H 4H 5H 7C 7D 7S 8D 9D 10D KH JC", "KH", "JC", "KS")
+  ],
+  "finish-score": [
+    settlementStep("Another knock", "4D 5D 6D 8C 8H 8S 10S JS QS 3H", "AC AD AS 2C 3C 4C QD QH KD 7H", 0, "score"),
+    settlementStep("The gin bonus", "4D 5D 6D 7D 8C 8H 8S 10S JS QS", "AC AD AS 2C 3C 4C QD QH KD 8D", 0, "score"),
+    settlementStep("Barbu goes gin", "AC AD AS 2C 3C 4C QD QH KD 8D", "4D 5D 6D 7D 8C 8H 8S 10S JS QS", 1, "score")
+  ],
+  "knock-timing": [
+    finishingStep("End before another turn", "4D 5D 6D 8C 8H 8S 10S JS QS 3H", { kind: "end-now", stockCount: 18 }),
+    finishingStep("Another chance at gin", "4D 5D 6D 8C 8H 8S 10S JS QS 9D", { kind: "gin-draw", stockCount: 12, candidates: [ginCards("2C")[0], ginCards("8D")[0]] }),
+    finishingStep("A closer knock", "4D 5D 6D 8C 8H 8S 10S JS QS 4C", { kind: "undercut-limit", stockCount: 8 })
+  ],
+  "late-stock": [
+    finishingStep("Last chance for gin", "4D 5D 6D 7D 8C 8H 8S 10S JS QS", { kind: "stock", stockCount: 2, question: "finish" }),
+    finishingStep("Still time to draw", "4D 5D 6D 8C 8H 8S 10S JS QS 3H", { kind: "stock", stockCount: 4, question: "discard" }),
+    finishingStep("A drawn hand", "5S 6S 7S 9C 9D 9H 2C 3C KD AD", { kind: "stock", stockCount: 2, question: "discard" })
+  ],
+  "match-pressure": [
+    finishingStep("Gin can end the game", "4D 5D 6D 7D 8C 8H 8S 10S JS QS", { kind: "match", scores: [76, 69], defending: 4 }),
+    finishingStep("Undercut near the target", "4D 5D 6D 8C 8H 8S 10S JS QS 9D", { kind: "match", scores: [78, 82], defending: 4 }),
+    finishingStep("A win is not always enough", "4D 5D 6D 8C 8H 8S 10S JS QS 3H", { kind: "match", scores: [88, 96], defending: 8 }),
+    finishingStep("Wait or knock?", "4D 5D 6D 8C 8H 8S 10S JS QS 9D", { kind: "protect-score", scores: [86, 91], stockCount: 9 })
   ]
 };
 
@@ -123,9 +203,15 @@ export function ginLearningSteps(action: string, settings: GinSettings = default
     const choice = ginExerciseChoices(action, step).find(choice => ginExerciseAnswer(action, step, choice.id).good)!;
     const guidance = index === 0 ? step.hint ?? `${ginSelectsDiscard(action) ? "Discard" : "Choose"} ${choice.label}. ${ginExerciseAnswer(action, step, choice.id).text}`
       : index === 1 ? step.hint ?? (action === "settlement" ? `Count both deadwood totals after any layoffs. Equal or lower defending deadwood earns the defender the difference plus the ${rules.undercutBonus}-point undercut bonus.`
+        : action === "connections" ? "Count cards that would form a three-card meld with each pair, excluding cards already seen and unavailable."
+        : action === "defence" ? "Compare the two discards with the card Barbu took. A matching rank or close card of the same suit can be useful to him."
+        : action === "finish-score" ? "A winning knock scores the deadwood difference after layoffs; gin adds its bonus and allows no layoffs."
+        : action === "knock-timing" ? "A successful draw for gin must leave ten cards in complete melds. Barbu may end the hand before you draw again."
+        : action === "late-stock" ? "Count the stock after drawing. An ordinary discard draws the hand when two stock cards remain."
+        : action === "match-pressure" ? `Use the hypothetical defending total and the ${rules.undercutBonus}-point undercut bonus. Add hand points to the winner's current score.`
         : action === "draw" ? "Look for a complete set or run after taking the upcard and discarding a different card."
         : "Keep complete sets and runs together. Only unmatched cards count as deadwood.") : undefined;
-    return { ...step, teaching: { stage: teachingStages[index], guidance },
+    return { ...step, teaching: { stage: teachingStages[Math.min(index, teachingStages.length - 1)], guidance },
       followUp: { ...configured(ginFollowUps[action][index]), teaching: { stage: "reinforcement" } } };
   });
 }
@@ -154,6 +240,8 @@ export function advanceGinLearningSession<R extends { clean: boolean }, V>(
 }
 
 export function ginFeedbackBreakdown(action: string, step: GinExerciseStep, selected: string): FeedbackBreakdown {
+  if (step.finishing) return evaluateGinFinishing(step.hand, step.finishing, step.settings).breakdown;
+  if (step.comparison) return ginComparisonBreakdown(step.hand, step.comparison);
   const ginRules = ginRulesFor(step.settings);
   if (step.turn?.question === "draw") return ginFeedbackBreakdown("draw", { ...step, turn: undefined }, selected);
   if (step.settlement) {
@@ -184,7 +272,7 @@ export function ginFeedbackBreakdown(action: string, step: GinExerciseStep, sele
   ] };
 }
 
-export const ginSelectsDiscard = (action: string, step?: GinExerciseStep) => action === "melds" || action === "gin" || step?.turn?.question === "discard";
+export const ginSelectsDiscard = (action: string, step?: GinExerciseStep) => action === "melds" || action === "overlap" || action === "gin" || step?.turn?.question === "discard";
 export const ginSelectsCard = (action: string, step: GinExerciseStep) => ginSelectsDiscard(action, step) || step.settlement?.question === "layoff";
 export function ginSettlementResult(step: GinExerciseStep) {
   if (!step.settlement) throw Error("Expected an exposed Gin settlement.");
@@ -193,6 +281,8 @@ export function ginSettlementResult(step: GinExerciseStep) {
 const settlementChoice = (winner: GinPlayer | null, points: number) => ({ id: `${winner}:${points}`,
   label: winner === null ? "No score" : `${winner === 0 ? "You score" : "Barbu scores"} ${points}` });
 export function ginExerciseChoices(action: string, step: GinExerciseStep) {
+  if (step.finishing) return evaluateGinFinishing(step.hand, step.finishing, step.settings).choices;
+  if (step.comparison) return ginComparisonChoices(step.comparison);
   const ginRules = ginRulesFor(step.settings);
   if (step.turn?.question === "draw") return ginExerciseChoices("draw", { ...step, turn: undefined });
   if (step.turn?.question === "count") return ginExerciseChoices("deadwood", { ...step, turn: undefined });
@@ -202,7 +292,8 @@ export function ginExerciseChoices(action: string, step: GinExerciseStep) {
   if (step.settlement) {
     const result = ginSettlementResult(step);
     return [settlementChoice(0, result.points), settlementChoice(1, result.points),
-      settlementChoice(result.points > ginRules.undercutBonus ? result.winner : null, Math.max(0, result.points - ginRules.undercutBonus))];
+      action === "finish-score" ? settlementChoice(result.winner, result.kind === "gin" ? result.points - ginRules.ginBonus : result.points + ginRules.ginBonus)
+        : settlementChoice(result.points > ginRules.undercutBonus ? result.winner : null, Math.max(0, result.points - ginRules.undercutBonus))];
   }
   if (action === "deadwood") return (step.options ?? []).map(id => ({ id, label: `${id} points` }));
   return action === "draw" ? [{ id: "stock", label: "Draw stock" }, { id: "upcard", label: "Take upcard" }]
@@ -214,9 +305,13 @@ export const ginExercisePrompts: Record<string, string> = {
   draw: "Would this upcard improve your hand? Choose where to draw.",
   knock: "These ten cards remain after your proposed discard. Which finish is available? Choose Keep playing if neither is allowed.",
   gin: "You have eleven cards. Which discard leaves ten cards in complete melds, allowing you to go gin?",
-  settlement: "Both hands are exposed after your knock. After any layoffs, who scores and how many hand points?"
+  settlement: "Both hands are exposed after your knock. After any layoffs, who scores and how many hand points?",
+  overlap: "Choose a discard that leaves the fewest deadwood points. A card shared by a set and a run can only count once."
 };
 export function ginExercisePrompt(action: string, step: GinExerciseStep) {
+  if (step.finishing) return ginFinishingPrompt(step.finishing, step.settings);
+  if (step.comparison) return ginComparisonPrompt(step.comparison);
+  if (action === "finish-score" && step.settlement) return `${step.settlement.knocker === 0 ? "You" : "Barbu"} ended the hand. Both hands are now exposed. Who scores and how many hand points?`;
   if (step.turn?.question === "draw") return "This is a normal turn, after the opening offers. You have ten cards. Choose where to draw; the stock card is unknown.";
   if (step.turn?.question === "discard") return `You ${step.turn.source === "stock" ? "drew" : "took"} ${formatCardLabel(step.turn.drawn!)} and now have eleven cards. Choose a discard that leaves the fewest deadwood points.${step.turn.source === "discard" ? " You must keep the upcard this turn." : " You may discard the stock card you just drew."}`;
   if (step.turn?.question === "count") return `You discarded ${formatCardLabel(step.turn.discarded!)}. These are the ten cards you kept. How many deadwood points remain?`;
@@ -224,6 +319,8 @@ export function ginExercisePrompt(action: string, step: GinExerciseStep) {
     ? "Barbu knocked. Which of your unmatched cards can be laid off onto his exposed melds?" : ginExercisePrompts[action];
 }
 export const ginExerciseGroups = (step: GinExerciseStep) => [
+  ...(step.comparison?.kind === "connections" && step.comparison.unavailable.length ? [{ label: "Known unavailable", cards: step.comparison.unavailable }] : []),
+  ...(step.comparison?.kind === "defence" ? [{ label: "Barbu's known pickup", cards: [step.comparison.pickup] }] : []),
   ...(step.upcard ? [{ label: "Upcard", cards: [step.upcard] }] : []),
   ...(step.turn?.drawn && step.turn.question === "discard" ? [{ label: step.turn.source === "stock" ? "Drawn from stock" : "Taken upcard", cards: [step.turn.drawn] }] : []),
   ...(step.turn?.discarded ? [{ label: "Your discard", cards: [step.turn.discarded] }] : []),
@@ -231,6 +328,15 @@ export const ginExerciseGroups = (step: GinExerciseStep) => [
   { label: step.settlement ? step.settlement.knocker === 0 ? "Your hand (knocker)" : "Your hand (defender)" : "Your hand before your choice", cards: step.hand }
 ];
 export function ginExerciseAnswer(action: string, step: GinExerciseStep, selected: string): { good: boolean; illegal?: boolean; text: string } {
+  if (step.finishing) {
+    const evaluated = evaluateGinFinishing(step.hand, step.finishing, step.settings);
+    const points = bestMeldLayout(step.hand).points;
+    const illegal = (step.finishing.kind === "end-now" || step.finishing.kind === "protect-score" || step.finishing.kind === "stock" && step.finishing.question === "finish")
+      && (selected === "gin" && points > 0 || selected === "knock" && points > ginRulesFor(step.settings).knockLimit);
+    const explanation = illegal ? `${selected === "gin" ? "Gin requires zero deadwood." : "Knocking requires at most ten deadwood points."} ` : "";
+    return { good: selected === evaluated.correct, text: explanation + evaluated.text, illegal };
+  }
+  if (step.comparison) return ginComparisonAnswer(step.hand, step.comparison, selected);
   const ginRules = ginRulesFor(step.settings);
   if (step.turn?.question === "draw") return ginExerciseAnswer("draw", { ...step, turn: undefined }, selected);
   if (step.turn?.question === "count") return ginExerciseAnswer("deadwood", { ...step, turn: undefined }, selected);
@@ -250,6 +356,9 @@ export function ginExerciseAnswer(action: string, step: GinExerciseStep, selecte
       text: `${laidOff.map(formatCardLabel).join(", ")} extends Barbu's exposed meld and no longer counts as your deadwood. You have ${result.layouts[0].points} deadwood after layoffs against Barbu's ${result.layouts[1].points}. ${score} Layoffs are allowed after a knock, never against gin.`
     };
     const attacking = result.layouts[knocker].points, defending = result.layouts[defender].points;
+    if (result.kind !== "undercut") return { good: selected === settlementChoice(result.winner, result.points).id,
+      text: result.kind === "gin" ? `Gin allows no layoffs. The defender has ${defending} deadwood, plus ${ginRules.ginBonus} for gin: ${result.points}. ${score}`
+        : `After layoffs, the defender has ${defending} deadwood and the knocker has ${attacking}. The difference is ${result.points}. ${score} No gin or undercut bonus applies.` };
     return { good: selected === settlementChoice(result.winner, result.points).id,
       text: `${defending} defending deadwood ${defending === attacking ? "equals" : "is below"} your ${attacking}. That is an undercut: the defender earns ${attacking} - ${defending} + ${ginRules.undercutBonus} = ${result.points}. ${score} A legal knock is not a guaranteed win.` };
   }
@@ -262,7 +371,7 @@ export function ginExerciseAnswer(action: string, step: GinExerciseStep, selecte
       ? `Every remaining card belongs to a meld: zero deadwood. This discard lets you go gin. Gin adds ${ginRules.ginBonus} points to Barbu's deadwood, with no layoffs.`
       : `This discard leaves ${points} unmatched points, so it is not gin. Keep the complete melds and discard the card outside them.` };
   }
-  if (action === "melds") {
+  if (action === "melds" || action === "overlap") {
     const minimum = Math.min(...step.hand.map(card => bestMeldLayout(step.hand.filter(c => c.id !== card.id)).points));
     const points = bestMeldLayout(step.hand.filter(card => card.id !== selected)).points;
     return { good: points === minimum, text: `That leaves ${points} deadwood points. The lowest possible total is ${minimum}; each card can belong to only one meld.` };

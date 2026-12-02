@@ -223,12 +223,12 @@ test("feature remains usable without storage and isolates its instances", async 
   expect(get(first).session).not.toBeNull();
 });
 
-test("each learning topic has three decisions with at least one correct choice", () => {
+test("each learning topic has decisions with at least one correct choice", () => {
   expect(ginExerciseAnswer("knock", ginExercises.knock[0], "gin").illegal).toBe(true);
   expect(ginExerciseAnswer("knock", ginExercises.knock[0], "continue").illegal).toBeUndefined();
   expect(ginExerciseAnswer("knock", ginExercises.knock[1], "knock").illegal).toBe(true);
   for (const [topic, steps] of Object.entries(ginExercises)) {
-    expect(steps).toHaveLength(3);
+    expect(steps.length).toBeGreaterThan(0);
     for (const step of steps) {
       const options = ginExerciseChoices(topic, step).map(choice => choice.id);
       expect(options.some(option => ginExerciseAnswer(topic, step, option).good)).toBe(true);
@@ -260,7 +260,7 @@ test("settlement lessons expose two unique hands and derive layoffs and undercut
   const steps = ginLearningSteps("settlement");
   expect(steps).toHaveLength(3);
   expect(steps.map(step => step.teaching?.stage)).toEqual(["worked", "supported", "independent"]);
-  expect(ginCourses.at(-1)?.id).toBe("gin-settlement");
+  expect(ginCourses.some(course => course.id === "gin-settlement")).toBe(true);
   for (const [index, base] of steps.entries()) for (const step of [base, base.followUp!]) {
     const position = step.settlement!;
     expect(step.hand).toHaveLength(10);

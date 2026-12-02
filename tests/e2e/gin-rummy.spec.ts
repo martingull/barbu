@@ -122,10 +122,37 @@ test("Gin offers both draw buttons and disables the upcard only for a forced sto
 
 test("Gin completes a played hand and advances once without stale points", async ({ page }, info) => {
   await seed(page);
+  await expect(page.getByRole("button", { name: "Review your decisions", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Turn guidance", exact: true })).toHaveCount(0);
   let session = await saved(page), count = 0;
   while (session.hand.phase !== "complete" && count++ < 100) { await move(page, session); session = await saved(page); }
   expect(session.hand.phase).toBe("complete");
   await expect(page.getByLabel("Barbu's melds", { exact: true })).toBeVisible();
+  const review = page.getByRole("region", { name: "Your hand in review", exact: true });
+  await expect(review).toHaveCount(0);
+  const unchanged = await page.evaluate(key => localStorage.getItem(key), ginSaveKey);
+  await page.getByRole("button", { name: "Review your decisions", exact: true }).click();
+  await expect(review).toBeVisible();
+  const decisions = await review.getByRole("heading", { level: 3 }).allTextContents();
+  expect(decisions.length).toBeGreaterThan(0);
+  expect(decisions.length).toBeLessThanOrEqual(3);
+  expect(await page.evaluate(key => localStorage.getItem(key), ginSaveKey)).toBe(unchanged);
+  expect(await page.evaluate(() => localStorage.getItem("barbu.courseProgress.v1"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
+  await page.screenshot({ path: info.outputPath("gin-independent-review.png"), fullPage: true });
+  await page.getByRole("button", { name: "Hide decision review", exact: true }).click();
+  await expect(review).toHaveCount(0);
+  await page.reload();
+  await page.getByRole("button", { name: "Continue Gin Rummy", exact: true }).click();
+  await page.getByRole("button", { name: "Review your decisions", exact: true }).click();
+  expect(await review.getByRole("heading", { level: 3 }).allTextContents()).toEqual(decisions);
+  await page.getByRole("region", { name: "Suggested next lesson", exact: true }).getByRole("button").click();
+  await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
+  expect(await saved(page)).toEqual(session);
+  await page.getByRole("button", { name: "Table", exact: true }).first().click();
+  await page.getByRole("tab", { name: "Play", exact: true }).click();
+  await page.getByRole("button", { name: "Continue Gin Rummy", exact: true }).click();
+  await expect(review).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("gin-result.png"), fullPage: true });
   await page.getByRole("button", { name: "Next hand", exact: true }).click();
   expect((await saved(page)).handNumber).toBe(2);
@@ -140,14 +167,16 @@ test("Gin game completion is announced and survives reload", async ({ page }) =>
   await page.addInitScript(() => { (window as any).ginCompletions = []; window.addEventListener("barbu:game-completed", event => (window as any).ginCompletions.push((event as CustomEvent).detail)); });
   await seed(page, session);
   await expect(page.getByRole("button", { name: "New game", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Review your decisions", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Your hand in review", exact: true })).toBeVisible();
   expect(await page.evaluate(() => (window as any).ginCompletions)).toHaveLength(1);
   await page.getByRole("button", { name: "Replay hand", exact: true }).click();
   expect(ginComplete(await saved(page))).toBe(false);
   await expect(page.getByLabel("Your Gin Rummy hand", { exact: true })).toBeVisible();
 });
 
-test("Gin teaches twenty-one decisions and persists progress separately from play", async ({ page }, info) => {
-  test.setTimeout(60_000);
+test("Gin teaches every authored decision and persists progress separately from play", async ({ page }, info) => {
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 320, height: 568 });
   await seed(page);
   const before = await saved(page);
@@ -173,7 +202,7 @@ test("Gin teaches twenty-one decisions and persists progress separately from pla
       const step = steps[index];
       const choices = ginExerciseChoices(topic, step);
       const correct = choices.find(choice => ginExerciseAnswer(topic, step, choice.id).good)!;
-      await expect(page.locator(".contract-status")).toContainText(`Decision ${index + 1} of 3`);
+      await expect(page.locator(".contract-status")).toContainText(`Decision ${index + 1} of ${steps.length}`);
       if (ginSelectsCard(topic, step)) {
         const card = step.hand.find(card => card.id === correct.id)!;
         await page.getByLabel("Your Gin Rummy exercise hand").getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();
@@ -183,12 +212,12 @@ test("Gin teaches twenty-one decisions and persists progress separately from pla
       await expect(page.locator(".outcome")).toHaveText("Good");
       await expect(page.getByRole("region", { name: ginFeedbackBreakdown(topic, step, correct.id).label, exact: true })).toBeVisible();
       if (index === 0) await page.screenshot({ path: info.outputPath(`gin-${topic}.png`), fullPage: true });
-      await page.getByRole("button", { name: index === 2 ? "Finish topic" : "Next decision", exact: true }).click();
+      await page.getByRole("button", { name: index === steps.length - 1 ? "Finish topic" : "Next decision", exact: true }).click();
     }
-    await expect(page.getByRole("status")).toHaveText(topic === "settlement" ? "Gin Rummy learning path complete." : "Topic complete.");
+    await expect(page.getByRole("status")).toHaveText(topic === "match-pressure" ? "Gin Rummy learning path complete." : "Topic complete.");
     await expect(page.getByRole("button", { name: "Go to Play", exact: true })).toBeVisible();
-    await expect(page.getByLabel("Learning summary")).toContainText("3 of 3 decisions");
-    if (topic === "settlement") {
+    await expect(page.getByLabel("Learning summary")).toContainText(`${steps.length} of ${steps.length} decisions`);
+    if (topic === "match-pressure") {
       await expect(page.getByRole("button", { name: "Next lesson", exact: true })).toHaveCount(0);
       await page.getByRole("button", { name: "Go to Play", exact: true }).click();
       await page.getByRole("button", { name: "Continue Gin Rummy", exact: true }).click();
@@ -262,6 +291,7 @@ test("a new Gin player can finish a lesson, try guidance and resume independent 
   await actions.getByRole("button", { name: "Continue", exact: true }).click();
   await actions.getByRole("button", { name: "Table", exact: true }).click();
   expect(await page.evaluate(key => localStorage.getItem(key), ginSaveKey)).toBeNull();
+  await page.getByRole("tab", { name: "Learn", exact: true }).click();
   await expect(page.getByLabel("Gin Rummy course progress")).toContainText(`1 / ${lessonCount} complete`);
   await page.getByRole("tab", { name: "Play", exact: true }).click();
   await page.getByRole("button", { name: "Play Gin Rummy", exact: true }).click();
@@ -366,7 +396,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }
       await page.screenshot({ path: info.outputPath(`gin-settlement-${index}.png`), scale: "css" });
       await page.getByRole("button", { name: index === 2 ? "Finish topic" : "Next decision", exact: true }).click();
     }
-    await expect(page.getByRole("status")).toHaveText("Gin Rummy learning path complete.");
+    await expect(page.getByRole("status")).toHaveText("Topic complete.");
     await page.getByText("Review decisions", { exact: true }).click();
     await page.locator(".decision-review > summary").first().click();
     const review = page.getByRole("region", { name: "Decision 1 review", exact: true });

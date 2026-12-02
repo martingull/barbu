@@ -4,7 +4,7 @@ import { ginRulesFor, type GinSettings } from "../domain/ginRummyRules";
 import { ginProfileNames } from "../presentation/ginRummyDisplay";
 
 export const ginSkillId = (id: string, settings: GinSettings) =>
-  settings.profile === "american" && id === "gin-settlement" ? "gin-american-settlement" : id;
+  settings.profile === "american" && ["gin-settlement", "gin-finish-score", "gin-match-pressure"].includes(id) ? id.replace("gin-", "gin-american-") : id;
 
 export const ginTopics = [
   { id: "gin-melds", action: "melds", title: "Sets and runs", summary: "Find combinations and reduce unmatched points." },
@@ -13,7 +13,14 @@ export const ginTopics = [
   { id: "gin-turn", action: "turn", title: "Complete a turn", summary: "Draw a card, choose your discard, then count what is left." },
   { id: "gin-knock", action: "knock", title: "Knock or keep playing", summary: "Check whether your remaining points allow a knock." },
   { id: "gin-gin", action: "gin", title: "Go gin", summary: "Choose a final discard that leaves every card in a meld." },
-  { id: "gin-settlement", action: "settlement", title: "Layoffs and undercuts", summary: "Lay off unmatched cards and see why a legal knock can lose." }
+  { id: "gin-settlement", action: "settlement", title: "Layoffs and undercuts", summary: "Lay off unmatched cards and see why a legal knock can lose." },
+  { id: "gin-overlap", action: "overlap", title: "Choose between competing melds", summary: "One card cannot belong to a set and a run at the same time." },
+  { id: "gin-connections", action: "connections", title: "Count possible completions", summary: "Compare unfinished combinations using the cards you have seen." },
+  { id: "gin-defence", action: "defence", title: "Read opponent pickups", summary: "When discards leave equal deadwood, consider which might help Barbu." },
+  { id: "gin-finish-score", action: "finish-score", title: "Score a winning finish", summary: "Compare a successful knock with gin and the scoring agreement." },
+  { id: "gin-knock-timing", action: "knock-timing", title: "When to knock or wait", summary: "Balance immediate settlement, gin opportunities and undercut risk." },
+  { id: "gin-late-stock", action: "late-stock", title: "Play near the end of the stock", summary: "Recognise the last draw and the choice between a finish and a drawn hand." },
+  { id: "gin-match-pressure", action: "match-pressure", title: "Play to the game score", summary: "Calculate how a knock, gin or undercut could end the game." }
 ] as const;
 
 export const ginRunMiniHand = {

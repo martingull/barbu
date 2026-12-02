@@ -7,7 +7,8 @@
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
-  import GinGuidedRecap from "./GinGuidedRecap.svelte";
+  import GinHandRecap from "./GinHandRecap.svelte";
+  import GinIndependentReview from "./GinIndependentReview.svelte";
   import { ginGuidance, ginGuidedReview } from "./ginGuidance";
   import { ginObservation } from "../../domain/ginRummyPolicy";
   import type { GinGuidedSession } from "../../domain/ginRummyLearning";
@@ -18,12 +19,13 @@
   import { formatCardText } from "../../presentation/cardDisplay";
   import { compareGinCardsForDisplay, formatGinCardList, formatRummyMeld } from "../../presentation/rummyDisplay";
 
-  let { session, selectedCardId, error, guided, miniHand, onContinue, onSelect, onAction, onBack, onNext, onReplay, onNew, recommendation }: {
+  let { session, selectedCardId, error, guided, miniHand, onContinue, onSelect, onAction, onBack, onNext, onReplay, onNew, recommendation, onReviewLesson }: {
     guided?: GinGuidedSession; onContinue?: () => void;
     miniHand?: { title: string; turn: string; reviewing: boolean; done: boolean; goalMet: boolean; message: string; detail?: string };
     session: GinSession; selectedCardId: string; error: string; onSelect: (id: string) => void;
     onAction: (action: GinAction) => void; onBack: () => void; onNext?: () => void; onReplay?: () => void; onNew?: () => void;
     recommendation?: GuidedHandRecommendation;
+    onReviewLesson?: (action: string) => void;
   } = $props();
   let hand = $derived(session.hand);
   let ginRules = $derived(ginRulesFor(session.settings));
@@ -94,7 +96,7 @@
           : `${hand.result.winner === 0 ? "You score" : "Barbu scores"} ${hand.result.points} points ${hand.result.kind === "gin" ? "for gin" : hand.result.kind === "undercut" ? "for an undercut" : "after knocking"}.`} />
       {#if handCalculation}<p class="hand-calculation">{handCalculation}</p>{/if}
       {#if guided}
-        <GinGuidedRecap moments={guided.moments} />
+        <GinHandRecap moments={guided.moments} result={hand.result} />
       {/if}
       {#if gameOver}
         <section class="gin-settlement" aria-label="Gin Rummy final scoring">
@@ -120,6 +122,11 @@
           <p>Deadwood: {final.deadwood.length ? formatGinCardList(final.deadwood) : "None"}</p>
         </section>
       {/each}
+      {#if !guided}
+        {#key hand}
+          <GinIndependentReview {session} onLesson={onReviewLesson} />
+        {/key}
+      {/if}
       {#if guided && onReplay && onNext}
         <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNext} />
       {:else}<div class="action-row">
