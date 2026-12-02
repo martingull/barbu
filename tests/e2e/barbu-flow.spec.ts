@@ -8,6 +8,7 @@ import { trickTakingSeats } from "../../src/domain/trickTakingScore";
 import { whistOddProgress } from "../../src/features/whist/whistPresentation";
 import { whistLearningSteps } from "../../src/lessons/whist/learning";
 import { spadesChoiceSteps } from "../../src/lessons/spades/choices";
+import { spadesDef } from "../../src/games/spades";
 import { legacyBridgePreference } from "../fixtures/legacyBridgePreference";
 
 async function finishGuidedLesson(page: Page) {
@@ -1755,7 +1756,7 @@ test("Spades learn path opens course content before scripted practice", async ({
   await page.getByRole("button", { name: /Open Spades/ }).click();
   await page.getByRole("tab", { name: "Learn" }).click();
 
-  await expect(page.getByLabel("Spades course progress")).toContainText("0 / 10 complete");
+  await expect(page.getByLabel("Spades course progress")).toContainText(`0 / ${spadesDef.learnSteps.length} complete`);
   await expect(page.getByLabel("Continue learning")).toContainText("Win your books");
 
   await page.locator('[data-skill="spades-object"] .lesson-topic').click();

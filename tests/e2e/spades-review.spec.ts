@@ -91,7 +91,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
   });
 }
 
-for (const action of ["object", "score", "settle", "lead"]) {
+for (const action of ["object", "score", "settle", "lead", "bid-risk", "bid-pressure", "counting", "cover-nil", "attack-nil", "match-plan"]) {
   test(`a clean ${action} review clears only its Spades recommendation`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     const topic = spadesDef.learnSteps.find(step => step.action === action)!;
@@ -104,10 +104,10 @@ for (const action of ["object", "score", "settle", "lead"]) {
     await expect(page.getByRole("status")).toHaveText("Review complete.");
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
     await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toHaveCount(0);
-    await expect(page.locator(`[data-skill="${topic.id}"]`)).toContainText("Review 3/3");
+    await expect(page.locator(`[data-skill="${topic.id}"]`)).toContainText(`Review ${plan.length}/${plan.length}`);
     const after = await stored(page);
     expect(after.progress).toBe(before.progress); expect(after.save).toBe(before.save); expect(after.history).toBe(before.history);
-    expect(after.evidence[topic.id]).toEqual({ ...weak, review: { attempts: 1, correct: 3, total: 3, nextPosition: 3 } });
+    expect(after.evidence[topic.id]).toEqual({ ...weak, review: { attempts: 1, correct: plan.length, total: plan.length, nextPosition: plan.length } });
     await open(page); await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toHaveCount(0);
   });
 }

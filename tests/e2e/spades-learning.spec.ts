@@ -4,6 +4,7 @@ import { formatCardText } from "../../src/presentation/cardDisplay";
 import { createSpadesSession } from "../../src/domain/spadesSession";
 import { saveSpadesSession } from "../../src/persistence/spadesSave";
 import { spadesChoiceSteps } from "../../src/lessons/spades/choices";
+import { spadesDef } from "../../src/games/spades";
 
 const saveKey = "barbu.savedSpadesRun.v1";
 async function learn(page: Page) {
@@ -108,7 +109,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       await page.getByRole("button", { name: "Table", exact: true }).first().click();
     }
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    await expect(page.getByLabel("Spades course progress")).toContainText("0 / 10 complete");
+    await expect(page.getByLabel("Spades course progress")).toContainText(`0 / ${spadesDef.learnSteps.length} complete`);
     expect(await page.evaluate(key => localStorage.getItem(key), saveKey)).toBe(saved);
     expect(errors).toEqual([]);
   });

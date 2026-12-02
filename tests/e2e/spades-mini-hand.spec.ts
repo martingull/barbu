@@ -20,7 +20,7 @@ test("Spades mini-hand changes the next lead without changing saved matches or r
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
   const step = page.locator('[data-skill="spades-save-trump"]');
   await expect(step.getByText("Mini-hand", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Spades course progress")).toContainText("9 / 10 complete");
+  await expect(page.getByLabel("Spades course progress")).toContainText(`${spadesDef.learnSteps.length - 1} / ${spadesDef.learnSteps.length} complete`);
   await expect(page.getByLabel("Continue learning")).toContainText(spadesPartnerMiniHand.title);
   await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
   const hand = page.getByLabel("Your mini-hand", { exact: true });
@@ -57,7 +57,7 @@ test("Spades mini-hand changes the next lead without changing saved matches or r
     else expect(await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.courseProgress.v1")!))).toEqual(prior);
   }
   await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-  await expect(page.getByLabel("Spades course progress")).toContainText("10 / 10 complete");
+  await expect(page.getByLabel("Spades course progress")).toContainText(`${spadesDef.learnSteps.length} / ${spadesDef.learnSteps.length} complete`);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.courseProgress.v1")!))).toEqual({ ...prior, [spadesPartnerMiniHand.id]: true });
   expect(await page.evaluate(key => localStorage.getItem(key), spadesSaveKey)).toBe(saved);
   expect(await page.evaluate(key => localStorage.getItem(key), learningEvidenceKey)).toBeNull();

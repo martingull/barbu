@@ -7,7 +7,9 @@ import type { CompletedHandTrick, Seat } from "../../src/domain/types";
 import { spadesLearningSteps } from "../../src/lessons/spades/learning";
 import { drillDecision, drillTableCards } from "../../src/lessons/drillDecision";
 import { drillDecisionReview } from "../../src/lessons/decisionReview";
-import { spadesChoiceSteps } from "../../src/lessons/spades/choices";
+import { isSpadesChoiceTopic, spadesChoiceSteps } from "../../src/lessons/spades/choices";
+import { spadesDef } from "../../src/games/spades";
+import type { SpadesLearningTopic } from "../../src/lessons/spades/learning";
 
 const card = (id: string) => standardDeck().find(card => card.id === id)!;
 const history: CompletedHandTrick[] = [{
@@ -15,12 +17,13 @@ const history: CompletedHandTrick[] = [{
   winner: "Tutor", winnerIndex: 0, penalty: 1, outcome: "won_clean_trick"
 }];
 
-test("Spades has 27 unique base decisions and 27 bounded reinforcements", () => {
-  const steps = [...(["object", "bid", "score", "settle"] as const).flatMap(topic => spadesChoiceSteps(topic)),
-    ...(["follow", "trump", "bags", "nil", "lead"] as const).flatMap(topic => spadesLearningSteps(topic))];
-  expect(steps).toHaveLength(27);
+test("Spades has 47 unique base decisions and 47 bounded reinforcements", () => {
+  const topics = spadesDef.learnSteps.filter(step => step.kind !== "mini-hand");
+  const steps = [...topics.filter(topic => isSpadesChoiceTopic(topic.action)).flatMap(topic => spadesChoiceSteps(topic.action as Parameters<typeof spadesChoiceSteps>[0])),
+    ...topics.filter(topic => !isSpadesChoiceTopic(topic.action)).flatMap(topic => spadesLearningSteps(topic.action as SpadesLearningTopic))];
+  expect(steps).toHaveLength(47);
   const ids = steps.flatMap(step => [step, step.followUp!]).map(step => "id" in step ? step.id : step.scenarioId);
-  expect(new Set(ids).size).toBe(54);
+  expect(new Set(ids).size).toBe(94);
   expect(steps.every(step => step.followUp && !step.followUp.followUp)).toBe(true);
 });
 

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { spadesLearningSteps } from "../../src/lessons/spades/learning";
+import { spadesDef } from "../../src/games/spades";
 import { createSpadesSession } from "../../src/domain/spadesSession";
 import { saveSpadesSession, spadesSaveKey } from "../../src/persistence/spadesSave";
 import type { DrillStep } from "../../src/lessons/drillDecision";
@@ -19,7 +20,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       await page.goto("/");
       await page.getByRole("button", { name: "Open Spades", exact: true }).click();
       await page.getByRole("tab", { name: "Learn", exact: true }).click();
-      await expect(page.getByLabel("Spades course progress")).toContainText("6 / 10 complete");
+      await expect(page.getByLabel("Spades course progress")).toContainText(`6 / ${spadesDef.learnSteps.length} complete`);
       const skill = topic === "lead" ? "spades-leading" : "spades-nil";
       await page.locator(`[data-skill="${skill}"] .exercise-shortcut`).click();
       const steps = spadesLearningSteps(topic);

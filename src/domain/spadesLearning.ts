@@ -40,9 +40,11 @@ export function spadesLearningRecap(tricks: CompletedHandTrick[], bids: SpadesBi
 }
 
 export function spadesLearningRecommendation(tricks: CompletedHandTrick[], bids: SpadesBidState) {
-  if (bids.You === 0 || bids.Tutor === 0) return "nil";
+  if (bids.You === 0) return "nil";
+  if (bids.Tutor === 0) return "cover-nil";
   const books = spadesBooksForSide(spadesTrickCounts(tricks), bids, ["You", "Tutor"]);
   if (books.won < books.bid) return "bid";
+  if (bids.Left === 0 || bids.Right === 0) return "attack-nil";
   if (books.extra > 0) return "bags";
   return "score";
 }

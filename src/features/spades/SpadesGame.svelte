@@ -8,7 +8,8 @@
   import SpadesGuidedHand from "./SpadesGuidedHand.svelte";
   import SpadesMiniHand from "./SpadesMiniHand.svelte";
   import SpadesChoiceExercise from "./SpadesChoiceExercise.svelte";
-  import { spadesDef, spadesPartnerMiniHand, type SpadesLearnPathAction } from "../../games/spades";
+  import { spadesDef, spadesPartnerMiniHand } from "../../games/spades";
+  import { isSpadesChoiceTopic } from "../../lessons/spades/choices";
   import { spadesMatchTarget } from "../../domain/spadesScoring";
   import { spadesLearningSteps, spadesTakeaway, type SpadesLearningTopic } from "../../lessons/spades/learning";
   import { spadesReviewAdapter } from "../../lessons/spades/review";
@@ -22,7 +23,7 @@
     learningFixed = false; feature.openTable(tab);
   }));
   $effect(() => { services.onSurfaceChange($guided.seed !== null || $feature.view === "hand" || learningFixed); });
-  const names: Record<SpadesLearnPathAction, string> = { object: "win your books", follow: "follow suit", trump: "trump or discard", bid: "bid books", bags: "avoid bags", score: "score a hand", lead: "lead spades legally", nil: "play nil", settle: "nil and set bids", "save-trump": "save your trump" };
+  const names = new Map(spadesDef.learnSteps.map(step => [step.action as string, step.title]));
 </script>
 
 {#if $guided.seed !== null}
@@ -39,8 +40,8 @@
     reviewAdapter={spadesReviewAdapter}
     onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     onTab={feature.openTable} onSurfaceChange={fixed => { learningFixed = fixed; }}
-    loadExercise={action => ["object", "bid", "score", "settle", spadesPartnerMiniHand.action].includes(action) ? { seed: 0 } : spadesLearningSteps(action as SpadesLearningTopic)}
-    exerciseTitle={action => `Spades practice: ${names[action as SpadesLearnPathAction]}`} drillTitle={() => "Spades lesson"} drillEyebrow="Spades"
+    loadExercise={action => isSpadesChoiceTopic(action) || action === spadesPartnerMiniHand.action ? { seed: 0 } : spadesLearningSteps(action as SpadesLearningTopic)}
+    exerciseTitle={action => `Spades practice: ${names.get(action)?.toLowerCase() ?? "Spades"}`} drillTitle={() => "Spades lesson"} drillEyebrow="Spades"
     resultMessage={(_clean, action) => action === spadesPartnerMiniHand.action ? spadesMiniHandTakeaway : spadesTakeaway(action)}>
     {#snippet customExercise(context)}
       {#if context.action === spadesPartnerMiniHand.action}<SpadesMiniHand {context} />

@@ -30,7 +30,7 @@
   }
 </script>
 
-<TablePlaySurface flowLayout stableFeedback showTable={step.table.length > 0} surfaceClassName="learning-play-surface"
+<TablePlaySurface flowLayout stableFeedback showTable={step.table.length > 0} surfaceClassName="learning-play-surface spades-choice-surface"
   ariaLabel="Spades choice exercise" title={step.title} eyebrow={context.review ? "Practise what you missed" : "Spades"} onBack={context.onBack}
   statusLabel="Decision" statusValue={`${(context.review?.index ?? session.index) + 1} of ${context.review?.total ?? session.steps.length}`}
   tableAriaLabel="Completed Spades trick" tableCards={step.table} panelAriaLabel="Spades exercise choices">
@@ -42,6 +42,19 @@
           <div><span>{seat === "Tutor" ? "Barbu" : "You"}</span><span>{step.score.bids[seat] === 0 ? "Nil" : step.score.bids[seat]}</span><span>{step.score.tricks[seat]}</span></div>
         {/each}
         <p>Bags carried in: {step.score.carriedBags}</p>
+      </div>
+    {:else if step.tableBids}
+      <div class="bid-position" aria-label="Spades table bids">
+        {#each (["You", "Tutor", "Left", "Right"] as const) as seat}
+          <div><span>{seat === "Tutor" ? "Barbu" : seat}</span><strong>{step.tableBids[seat]}</strong></div>
+        {/each}
+      </div>
+    {:else if step.comparison}
+      <div class="score-position comparison-position" aria-label="Spades final-book position">
+        <div><strong>Side</strong><strong>Bid</strong><strong>Won</strong><strong>Bags in</strong></div>
+        {#each [{ name: "Us", ...step.comparison.player }, { name: "Them", ...step.comparison.opponents }] as side}
+          <div><span>{side.name}</span><span>{side.bid}</span><span>{side.won}</span><span>{side.bags}</span></div>
+        {/each}
       </div>
     {/if}
   {/snippet}
@@ -73,7 +86,15 @@
   .score-position { font-size: 0.8rem; color: #f7faf3; }
   .score-position > div { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; padding: 3px 0; }
   .score-position p { margin: 5px 0 0; }
+  .comparison-position > div { grid-template-columns: 1.2fr repeat(3,minmax(0,1fr)); gap: 4px; }
+  .bid-position { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; color: #f7faf3; }
+  .bid-position > div { display: grid; gap: 2px; padding: 5px; border: 1px solid #a9b7a34d; border-radius: 5px; }
+  .bid-position span { font-size: 0.72rem; }
+  .bid-position strong { font-size: 0.9rem; }
   .spades-choice-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+  :global(.app-shell.fixed-play-screen .table-play-surface.flow-play.compact-play.spades-choice-surface.table-hidden .table-play-panel .full-hand-cards) { margin-top: auto; }
+  :global(.full-hand-cards) + .spades-choice-options { margin-top: 0; }
+  :global(.app-shell.fixed-play-screen .table-play-surface.flow-play.compact-play.spades-choice-surface .action-row) { margin-top: 0; }
   button { min-width: 0; min-height: 44px; white-space: normal; }
   button[aria-pressed="true"] { background: #f5f1cf; color: #173728; }
 </style>

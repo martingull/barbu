@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { courseCatalog } from "../../src/lessons/courses";
 import { spadesLearningSteps, type SpadesLearningTopic } from "../../src/lessons/spades/learning";
-import { spadesChoiceSteps, type SpadesChoiceTopic } from "../../src/lessons/spades/choices";
+import { isSpadesChoiceTopic, spadesChoiceSteps } from "../../src/lessons/spades/choices";
 import { spadesDef, spadesPartnerMiniHand } from "../../src/games/spades";
 
 test("Spades bidding survives other games and every guided lesson", async ({ page }, info) => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   const key = "barbu.savedSpadesRun.v1";
@@ -28,7 +28,7 @@ test("Spades bidding survives other games and every guided lesson", async ({ pag
   const courses = courseCatalog.filter(course => course.game === "spades");
   let completed = 0;
   for (const [index, course] of courses.entries()) {
-    if (course.pathStepId === "spades-nil") {
+    if (course.pathStepId === "spades-counting") {
       await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
       await expect(page.getByRole("heading", { name: spadesPartnerMiniHand.title, exact: true })).toBeVisible();
       for (const [trick, card] of ["2 C", "5 S"].entries()) {
@@ -44,9 +44,10 @@ test("Spades bidding survives other games and every guided lesson", async ({ pag
     await page.getByRole("button", { name: "See example", exact: true }).click();
     await page.getByRole("button", { name: "Try cards", exact: true }).click();
     const action = (course.practiceTarget as { action: string }).action;
-    const choiceSteps = ["object", "bid", "score", "settle"].includes(action) ? spadesChoiceSteps(action as SpadesChoiceTopic) : null;
+    const choiceSteps = isSpadesChoiceTopic(action) ? spadesChoiceSteps(action) : null;
     const steps = choiceSteps ? null : spadesLearningSteps(action as SpadesLearningTopic);
-    for (let i = 0; i < 3; i++) {
+    const count = choiceSteps?.length ?? steps!.length;
+    for (let i = 0; i < count; i++) {
       if (choiceSteps) {
         const step = choiceSteps[i];
         await page.getByRole("group", { name: "Spades answer choices", exact: true }).getByRole("button", { name: step.options.find(option => option.id === step.correct)!.label, exact: true }).click();
@@ -55,7 +56,7 @@ test("Spades bidding survives other games and every guided lesson", async ({ pag
         await page.getByLabel("Your drill hand").getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();
       }
       await page.getByRole("button", { name: "Check answer", exact: true }).click();
-      await page.getByRole("button", { name: i === 2 ? "Finish topic" : "Next decision", exact: true }).click();
+      await page.getByRole("button", { name: i === count - 1 ? "Finish topic" : "Next decision", exact: true }).click();
     }
     await expect(page.getByRole("status")).toHaveText(index === courses.length - 1 ? "Spades learning path complete." : "Topic complete.");
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();

@@ -2,13 +2,15 @@ import { standardDeck } from "../../domain/deck";
 import { legalSpadesCards } from "../../domain/spadesRules";
 import type { GuidedCardOutcome, Seat } from "../../domain/types";
 import type { DrillStep } from "../drillDecision";
+import { spadesStrategyPositions, type SpadesStrategyCardTopic } from "./strategyPositions";
+import { spadesStrategyTopics } from "../../games/spades";
 
-export type SpadesTacticTopic = "nil" | "lead";
-type Position = {
+export type SpadesTacticTopic = "nil" | "lead" | SpadesStrategyCardTopic;
+export type SpadesTacticPosition = {
   id: string; title: string; hand: string; table?: string; prompt: string;
   good: string[]; feedback: Record<string, string>; penalty?: string[]; broken?: boolean;
 };
-const positions: Record<SpadesTacticTopic, Position[]> = {
+const positions: Record<"nil" | "lead", SpadesTacticPosition[]> = {
   nil: [
     { id: "duck", title: "Duck your dangerous card", hand: "3C QC 8S", table: "9C JC KC",
       prompt: "Your nil is intact: you have no tricks. Clubs were led and all three other players have played. Lose this trick while shedding your higher club.", good: ["QC"],
@@ -37,7 +39,7 @@ const positions: Record<SpadesTacticTopic, Position[]> = {
       feedback: Object.fromEntries(["2S", "5S", "JS", "AS"].map(id => [id, "Every card in this hand is a legal lead. Holding only spades is the exception to waiting for spades to break; it does not guarantee that every spade will win."])) }
   ]
 };
-const companions: Record<SpadesTacticTopic, Position[]> = {
+const companions: Record<"nil" | "lead", SpadesTacticPosition[]> = {
   nil: [
     { id: "duck-again", title: "Shed the higher loser", hand: "4D QD 9S", table: "8D JD KD",
       prompt: "Your nil is still intact. Diamonds were led; you play last. Shed your higher diamond without taking the trick.", good: ["QD"],
@@ -66,14 +68,15 @@ const cards = (ids: string) => ids.split(" ").map(id => {
   if (!card) throw Error(`Unknown Spades teaching card: ${id}`);
   return card;
 });
-function tactic(topic: SpadesTacticTopic, position: Position): DrillStep {
-  const hand = cards(position.hand), lead = topic === "lead";
+function tactic(topic: SpadesTacticTopic, position: SpadesTacticPosition): DrillStep {
+  const hand = cards(position.hand), lead = !position.table;
   const table = position.table ? cards(position.table).map((card, index) => ({ card, seat: (["Left", "Tutor", "Right"] as Seat[])[index] })) : [];
   const legal = legalSpadesCards(hand, table[0]?.card.suit, position.broken ?? false);
-  return { scenarioId: `spades-${topic}-${position.id}`, contract: "Spades", title: lead ? "Lead spades legally" : "Play nil",
+  return { scenarioId: `spades-${topic}-${position.id}`, contract: "Spades", title: topic === "lead" ? "Lead spades legally" : topic === "nil" ? "Play nil" : spadesStrategyTopics.find(step => step.action === topic)!.title,
     ...(lead ? { choiceMode: "select" as const, showTable: false } : {}),
     trick: { title: position.title, beforeResult: position.prompt, afterResult: position.feedback[position.good[0]],
-      emptyExplanation: lead ? "Choose a lead from your remaining cards. No later cards are known." : "Follow suit first, then consider your nil and partner's bid.",
+      emptyExplanation: topic === "lead" ? "Choose a lead from your remaining cards. No later cards are known."
+        : topic === "nil" ? "Follow suit first, then consider your nil and partner's bid." : "",
       hand, tableBeforeChoice: table, tableAfterChoice: [], pendingBySeat: { You: lead ? "Choose a lead" : "Your choice" },
       legalCardIds: legal.map(card => card.id), playedExplanations: position.feedback,
       cardOutcomes: Object.fromEntries(hand.map(card => [card.id, position.good.includes(card.id) ? "good" : position.penalty?.includes(card.id) ? "penalty" : "risky"])) as Record<string, GuidedCardOutcome>,
@@ -81,5 +84,6 @@ function tactic(topic: SpadesTacticTopic, position: Position): DrillStep {
   };
 }
 export function spadesTacticSteps(topic: SpadesTacticTopic): DrillStep[] {
-  return positions[topic].map((position, index) => ({ ...tactic(topic, position), followUp: tactic(topic, companions[topic][index]) }));
+  const [base, followUps] = topic === "nil" || topic === "lead" ? [positions[topic], companions[topic]] : spadesStrategyPositions[topic];
+  return base.map((position, index) => ({ ...tactic(topic, position), followUp: tactic(topic, followUps[index]) }));
 }

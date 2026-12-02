@@ -5,13 +5,15 @@ import { spadesPlayerSideSeats, spadesScoreForSide } from "../../src/domain/spad
 import { trickWinner } from "../../src/domain/trickTakingRules";
 import { createLearningSession, checkLearningAnswer, advanceLearningSession } from "../../src/domain/learningSession";
 import { spadesCourses } from "../../src/lessons/spades/courses";
-import { spadesDef } from "../../src/games/spades";
+import { spadesDef, spadesStrategyTopics } from "../../src/games/spades";
 import type { DrillResult } from "../../src/lessons/drillDecision";
 import type { DecisionReview } from "../../src/lessons/decisionReview";
 
-test("Spades inserts the mini-hand without replacing its nine existing topics", () => {
-  expect(spadesDef.learnSteps.map(step => step.id)).toEqual(["spades-object", "spades-follow-suit", "spades-trump", "spades-leading", "spades-books", "spades-save-trump", "spades-nil", "spades-bags", "spades-scoring", "spades-settlement"]);
-  expect(new Set(spadesCourses.map(course => course.practiceTarget.kind === "practice" && course.practiceTarget.action)).size).toBe(9);
+test("Spades extends its path without replacing the original ten progress keys", () => {
+  const added = new Set<string>(spadesStrategyTopics.map(topic => topic.id));
+  expect(spadesDef.learnSteps.filter(step => !added.has(step.id)).map(step => step.id)).toEqual(["spades-object", "spades-follow-suit", "spades-trump", "spades-leading", "spades-books", "spades-save-trump", "spades-nil", "spades-bags", "spades-scoring", "spades-settlement"]);
+  expect(spadesDef.learnSteps).toHaveLength(16);
+  expect(new Set(spadesCourses.map(course => course.practiceTarget.kind === "practice" && course.practiceTarget.action)).size).toBe(15);
   expect(spadesCourses.map(course => course.pathStepId)).toEqual(spadesDef.learnSteps.filter(step => step.kind !== "mini-hand").map(step => step.id));
 });
 

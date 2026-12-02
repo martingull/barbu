@@ -73,7 +73,9 @@ export function spadesGuidedReview(tricks: CompletedHandTrick[], bids: SpadesBid
 
 export function spadesGuidedRecommendation(tricks: CompletedHandTrick[], bids: SpadesBidState) {
   const action = spadesLearningRecommendation(tricks, bids);
-  const summary = action === "nil" ? "Your side played a nil bid. Practise separating personal nil safety from the partnership's positive bid."
+  const summary = action === "nil" ? "You bid nil. Practise separating personal nil safety from the partnership's positive bid."
+    : action === "cover-nil" ? "Barbu bid nil. Practise taking dangerous tricks away from partner and preserving cover when it is safe."
+    : action === "attack-nil" ? "An opponent bid nil. Practise spotting when you can leave that player winning without risking your own bid."
     : action === "bid" ? "Your side fell short of its bid. Revisit estimating winners; missing a bid does not prove the original estimate was unreasonable."
     : action === "bags" ? "Your side collected extra books. Explore when avoiding a winner helps and when protecting nil is worth a bag."
     : "Your side covered its bid. Practise connecting bid points, bags and any nil bonus to the hand score.";

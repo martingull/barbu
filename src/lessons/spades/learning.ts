@@ -7,6 +7,8 @@ import { drillTableCards, type DrillStep } from "../drillDecision";
 import { teachingStages } from "../learningPresentation";
 import { spadesFollowSuitDrillPool, spadesTrumpOrDiscardDrillPool, spadesAvoidBagsDrillPool } from "./exercises";
 import { spadesTacticSteps, type SpadesTacticTopic } from "./tactics";
+import { spadesStrategyCardPrinciples } from "./strategyPositions";
+import { spadesStrategyChoicePrinciples } from "./strategyChoices";
 
 export type SpadesLearningTopic = "follow" | "trump" | "bags" | SpadesTacticTopic;
 type ExistingTopic = Exclude<SpadesLearningTopic, SpadesTacticTopic>;
@@ -20,7 +22,9 @@ const principles = {
   settle: "Score nil separately: +100 for no tricks, even if partner is set. A missed positive bid loses ten points per bid book.",
   nil: "Avoid every trick while nil is intact. Shed dangerous winners when void. After failure, your tricks are bags; leave partner's needed books with partner.",
   lead: "Before spades break, lead another suit if you have one. After a spade is played, or when only spades remain, a spade lead is legal.",
-  bags: "Once the partnership bid is covered, extra tricks become bags. Protecting partner's intact nil can be worth an extra trick."
+  bags: "Once the partnership bid is covered, extra tricks become bags. Protecting partner's intact nil can be worth an extra trick.",
+  ...spadesStrategyCardPrinciples,
+  ...spadesStrategyChoicePrinciples
 };
 export const spadesTakeaway = (action: string) => principles[action as keyof typeof principles] ?? principles.follow;
 
@@ -74,13 +78,13 @@ function withBreakdown(step: DrillStep): DrillStep {
   })) };
 }
 export function spadesLearningSteps(topic: SpadesLearningTopic): DrillStep[] {
-  const source = topic === "nil" || topic === "lead" ? spadesTacticSteps(topic)
-    : pools[topic].map((step, index) => ({ ...step, followUp: companionStep(companions[topic][index], topic, index) }));
+  const source = topic === "follow" || topic === "trump" || topic === "bags"
+    ? pools[topic].map((step, index) => ({ ...step, followUp: companionStep(companions[topic][index], topic, index) })) : spadesTacticSteps(topic);
   return source.map((original, index) => {
     const step = withBreakdown(original);
     const answer = step.trick.hand.find(card => step.trick.cardOutcomes?.[card.id] === "good")!;
     return { ...step, teaching: { stage: teachingStages[index], guidance: index === 0
-      ? `Try ${formatCardLabel(answer)}. ${step.trick.playedExplanations[answer.id]}`
+      ? `Try ${formatCardLabel(answer)}.${topic in spadesStrategyCardPrinciples ? "" : ` ${step.trick.playedExplanations[answer.id]}`}`
       : index === 1 ? principles[topic] : undefined },
       followUp: { ...withBreakdown(original.followUp!), teaching: { stage: "reinforcement" } } };
   });

@@ -213,9 +213,9 @@ engine. Hearts practice uses `src/domain/heartsPractice.ts` with structured temp
 in `content/hearts-practice.json`. Its legality and points reuse full-play rules;
 frozen native outputs verify all 18 decisions and both passing patterns.
 Spades uses the same hand, review and save factories, with bidding and settlement
-in domain modules. Its twenty-seven authored decisions and twenty-seven bounded
-follow-ups live in `src/lessons/spades/exercises.ts`, `learning.ts`, `choices.ts`
-and `tactics.ts`. `spadesRules.ts` supplies the same lead/follow legality to hands
+in domain modules. Its forty-seven authored decisions and forty-seven bounded
+follow-ups live under `src/lessons/spades/`, including the strategy modules.
+`spadesRules.ts` supplies the same lead/follow legality to hands
 and lessons; illegal unbroken-spade leads retain an `illegal_lead` reason rather
 than being described as failures to follow suit.
 `spadesBooksForSide` supplies the same positive-bid book count to settlement,
@@ -309,10 +309,10 @@ Whist, Hearts, Spades, Bridge and Barbu have isolated frontends under their resp
   game adapter. Retrying creates a fresh session, and leaving early cannot mark
   the session complete. Other custom game exercises retain their current controllers
   until migrated; this is not yet a catalog-wide custom-exercise migration.
-- `SpadesGame.svelte` uses that Learn flow for nine distinct courses. Five tactical
+- `SpadesGame.svelte` uses that Learn flow for fifteen distinct courses. Eight tactical
   pools use `lessons/spades/learning.ts`; foundations, thirteen-card bid estimates
   and scoring use `choices.ts` through `SpadesChoiceExercise` and `learningSession`.
-  There are twenty-seven base decisions and twenty-seven fresh bounded reinforcements,
+  There are forty-seven base decisions and forty-seven fresh bounded reinforcements,
   with shared worked/supported/independent stages and decision review. Foundations
   identify winner, partnership and next leader without playing a fictitious fifth
   card. Numeric questions reuse the live bidding estimate and scorer. The five
@@ -325,6 +325,10 @@ Whist, Hearts, Spades, Bridge and Barbu have isolated frontends under their resp
   when the question asks only for legality. Personal nil covers ducking, shedding
   a dangerous ace and leaving partner's needed book ahead after failure. Scoring
   covers successful nil with both made and missed partner bids, not only failed nil.
+  `strategyChoices.ts`, `strategyPositions.ts` and `strategyCourses.ts` extend
+  bidding risk, table pressure, public card reading, nil cover/attack and last-book
+  scoring without adding a new exercise renderer. Both sides' last-book scores
+  derive from the live scorer. Review position counts come from the lesson pools.
   `SpadesHandView.svelte` and `SpadesBids.svelte`
   preserve the deal-first table, bid toggle, player-only adjustment and hand review.
   Its feature controller delegates bid locking, nil, bags and completion to
@@ -487,7 +491,7 @@ Each participating game supplies a `LearningReviewAdapter` under `lessons/<game>
 with action capacities and a loader. Hearts reuses generated companion tricks,
 five foundation companions and its three passing companions; Gin reuses its
 three authored companions per topic and the chosen scoring profile. Spades uses
-its nine existing topic pools: card decisions use `DrillScreen`, while bidding,
+its fifteen topic pools: card decisions use `DrillScreen`, while bidding,
 book identification and scoring use single-position `SpadesChoiceExercise`
 instances through `CustomExerciseContext.review`. All use the existing graders;
 no Spades branches or curriculum lists are added to the shared shell. Whist's

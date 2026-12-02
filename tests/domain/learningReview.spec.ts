@@ -124,7 +124,7 @@ test("Gin review covers all seven topics and both profiles, including independen
   }
 });
 
-test("Spades review covers all nine topics with independently graded companion positions", () => {
+test("Spades review covers every topic with independently graded companion positions", () => {
   const topics = spadesDef.learnSteps.filter(step => step.kind !== "mini-hand");
   expect(Object.keys(spadesReviewAdapter.positions).sort()).toEqual(topics.map(step => step.action).sort());
   for (const topic of topics) for (let position = 0; position < spadesReviewAdapter.positions[topic.action]; position++) {

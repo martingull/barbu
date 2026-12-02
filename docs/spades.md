@@ -42,17 +42,43 @@ deuces-high packs and alternative bag/failed-nil conventions are not included.
 
 ## Learning And Computer Play
 
-Nine topics each have three worked/supported/independent decisions and one fresh
-companion per missed decision: foundations, following suit, trumping, legal leads,
-bidding, personal nil, bags, hand scoring, and nil/set settlement. There are
-27 base decisions plus 27 bounded follow-ups. Foundations ask for the winning seat, partnership
+Fifteen topics have worked/supported/independent decisions and one fresh
+companion per missed decision. There are 47 base decisions plus 47 bounded follow-ups,
+with three or four decisions per topic,
+and the two-trick mini-hand. Foundations ask for the winning seat, partnership
 and next leader. Bid questions show thirteen actual cards and use the same
 estimate as Play. Scoring questions call the live scorer, including ordinary set
 contracts and successful nil with both made and missed partner bids. All six
 existing lesson keys remain. New topics use `spades-leading`, `spades-nil` and
 `spades-settlement`; no prior learning evidence or match saves are reset.
 
-The numbered **Save your trump** mini-hand follows **Count books**. It starts
+The six additional topics extend the self-contained path from rules into
+club decisions, following the Bridge curriculum's separate skill approach:
+
+- **Judge bidding risk:** recognise unbeatable trump, long low trump, exposed
+  kings and useful voids on actual thirteen-card hands. The estimate remains a guide, not an expert bid.
+- **Read the total bids:** compare positive partnership targets with thirteen
+  books; distinguish guaranteed pressure from possible outcomes.
+- **Read the played cards:** recognise a promoted top trump, an observed void,
+  and drawing the last outstanding trump. No unplayed opponent cards are assumed.
+- **Cover partner's nil:** overtake partner's dangerous winner, retain cover when
+  another player already beats it, and overtrump when legally void.
+- **Challenge an opponent's nil:** duck or discard to leave an opposing nil ahead;
+  change back to making the positive contract once nil has failed.
+- **Set or avoid bags:** compare two possible last-book outcomes using
+  the live scorer for both partnerships, including when setting the other side is
+  worth crossing the ten-bag threshold. These exercises
+  optimise the hand's score difference, not an assumed match-winning strategy.
+
+Instructional inspiration: [Spades Tactics and Trickery: Playing](https://www.sharkfeeder.com/spadsbook/playing.html)
+separates ordinary contract play from nil, nil cover and bag-avoidance tactics.
+[Pagat's partnership profile](https://www.pagat.com/auctionwhist/spades.html)
+provides the rules/scoring boundary and records alternate club agreements.
+The exercises and wording are original; the new topics do not adopt different
+trump ranks, scoring, sequential bidding or signalling conventions. The practice
+and review capacities are derived from the registered lesson pools.
+
+The numbered **Save your trump** mini-hand follows the bidding lessons. It starts
 after the bids are locked, with Barbu winning and the learner last to play.
 Trumping Barbu or letting him win both earn the team a book, but the winner leads
 the next trick. Letting Barbu lead keeps the learner's spades available when
@@ -64,7 +90,7 @@ settling the deal, scoring review evidence, or touching a saved match.
 
 Learn also offers **Practise what you missed** for completed topics whose latest
 scored attempt missed a goal. The shared review planner selects three to five
-independent decisions from the existing companion pools across all nine topics,
+independent decisions from the companion pools across all fifteen topics,
 mixing weaker topics without showing worked answers or inserting more questions.
 These are bounded authored positions, not unlimited generated puzzles. Completing
 a review updates only review evidence; lesson scores/completion, exercise history
@@ -86,6 +112,9 @@ and attacking stop once the nil bidder has won a trick; protecting an intact
 partner nil takes priority over avoiding bags. Failed-nil tricks do not advance
 the displayed or coached partnership contract. The policy remains a deterministic
 heuristic, not an expert solver or a model of every club signalling convention.
+Guided recommendations distinguish a personal nil from covering a partner's nil
+or attacking an opposing nil after the positive bid was made. They describe the
+hand's circumstances, not proof of a player's weakness.
 
 ## Boundaries And Compatibility
 

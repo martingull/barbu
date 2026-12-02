@@ -1,6 +1,8 @@
 import type { CourseContent } from "../courseTypes";
+import { spadesDef } from "../../games/spades";
+import { spadesStrategyCourses } from "./strategyCourses";
 
-export const spadesCourses: CourseContent[] = [
+const foundationalCourses: CourseContent[] = [
   {
     id: "spades-object",
     game: "spades",
@@ -338,3 +340,6 @@ export const spadesCourses: CourseContent[] = [
     }
   }
 ];
+
+const bySkill = new Map([...foundationalCourses, ...spadesStrategyCourses].map(course => [course.pathStepId, course]));
+export const spadesCourses = spadesDef.learnSteps.filter(step => step.kind !== "mini-hand").map(step => bySkill.get(step.id)!);

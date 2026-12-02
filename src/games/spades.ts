@@ -2,7 +2,17 @@ import type { GameDefinition } from "./gameRegistry";
 import { createGameTableDefinition, gameRulesCopy, type LearnPathStep } from "./tableFactory";
 
 export type SpadesLearnPathAction = "object" | SpadesPracticeAction | "save-trump";
-export type SpadesPracticeAction = "follow" | "trump" | "bid" | "bags" | "score" | "lead" | "nil" | "settle";
+export type SpadesPracticeAction = "follow" | "trump" | "bid" | "bags" | "score" | "lead" | "nil" | "settle"
+  | "bid-risk" | "bid-pressure" | "counting" | "cover-nil" | "attack-nil" | "match-plan";
+
+export const spadesStrategyTopics = [
+  { id: "spades-bid-risk", step: "Bidding", title: "Judge bidding risk", action: "bid-risk", summary: "Distinguish reliable winners, vulnerable kings and dangerous nil hands.", decisionFirst: false },
+  { id: "spades-bid-pressure", step: "Bidding", title: "Read the total bids", action: "bid-pressure", summary: "Compare both partnerships' promises with thirteen available books.", decisionFirst: false },
+  { id: "spades-counting", step: "Tactic", title: "Read the played cards", action: "counting", summary: "Track outstanding trumps and suits players have shown they cannot follow.", decisionFirst: false },
+  { id: "spades-cover-nil", step: "Partnership", title: "Cover partner's nil", action: "cover-nil", summary: "Take a dangerous trick away from partner, or save your cover when it is safe.", decisionFirst: false },
+  { id: "spades-attack-nil", step: "Tactic", title: "Challenge an opponent's nil", action: "attack-nil", summary: "Leave a nil bidder winning when you can, without forgetting your own bid.", decisionFirst: false },
+  { id: "spades-match-plan", step: "Scoring", title: "Set or avoid bags", action: "match-plan", summary: "Compare both sides' scores before deciding whether an extra book is worth taking.", decisionFirst: false }
+] as const satisfies readonly LearnPathStep<SpadesLearnPathAction>[];
 
 export const spadesPartnerMiniHand = {
   id: "spades-save-trump", step: "Mini-hand", kind: "mini-hand", action: "save-trump",
@@ -33,14 +43,14 @@ export const spadesDef: GameDefinition<SpadesLearnPathAction | SpadesPracticeAct
       pathTitle: "Learn the Spades table",
       progressAriaLabel: "Spades course progress",
       nextSummary: "Start by seeing your hand, estimating a bid, then playing to the partnership target.",
-      completeSummary: "You have tried partnership books, following suit, trump, bidding, nil, bags and hand scoring.",
+      completeSummary: "Bring your bids, card reading, nil tactics and score decisions into a guided hand.",
     },
     tabIntros: {
       learn: {
         eyebrow: "Learn",
         title: "Learn fixed-trump trick play.",
         summary:
-          "Spades starts from Whist-family table habits, then makes one thing constant: spades are always trump."
+          "Learn how tricks work, bid with your partner and play toward your shared target. Spades are always trump."
       },
       play: {
         eyebrow: "Play",
@@ -98,11 +108,14 @@ export const spadesDef: GameDefinition<SpadesLearnPathAction | SpadesPracticeAct
       summary: "Each trick is a book. Estimate your bid from visible winners and realistic nil chances.",
       action: "bid"
     },
+    ...spadesStrategyTopics.slice(0, 2),
     spadesPartnerMiniHand,
+    spadesStrategyTopics[2],
     {
       id: "spades-nil", step: "Tactic", title: "Play nil",
       summary: "Duck, shed dangerous winners and help partner after a failed nil.", action: "nil"
     },
+    ...spadesStrategyTopics.slice(3, 5),
     {
       id: "spades-bags",
       step: "Tactic",
@@ -120,7 +133,8 @@ export const spadesDef: GameDefinition<SpadesLearnPathAction | SpadesPracticeAct
     {
       id: "spades-settlement", step: "Scoring", title: "Nil and set bids",
       summary: "Score a missed bid and successful nil, including when partner is set.", action: "settle"
-    }
+    },
+    spadesStrategyTopics[5]
   ],
   practiceGroups: [
     {
@@ -181,7 +195,8 @@ export const spadesDef: GameDefinition<SpadesLearnPathAction | SpadesPracticeAct
         {
           id: "nil-settlement", label: "Scoring", title: "Nil and set bids",
           summary: "Separate nil success from partner's made or missed contract.", action: "settle", group: "fixed-drills"
-        }
+        },
+        ...spadesStrategyTopics.map(topic => ({ ...topic, label: topic.title, group: "fixed-drills" }))
       ]
     }
   ],

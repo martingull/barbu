@@ -9,13 +9,19 @@ import { formatSignedScore, scoreSeatLabel } from "../../presentation/scorePrese
 import type { DrillResult } from "../drillDecision";
 import type { DecisionReview } from "../decisionReview";
 import { teachingStages, type Teaching, type FeedbackBreakdown } from "../learningPresentation";
+import { spadesStrategyChoicePairs, spadesStrategyChoicePrinciples, type SpadesStrategyChoiceTopic } from "./strategyChoices";
 
-export type SpadesChoiceTopic = "object" | "bid" | "score" | "settle";
+export const spadesChoiceTopics = ["object", "bid", "score", "settle", "bid-risk", "bid-pressure", "match-plan"] as const;
+export type SpadesChoiceTopic = typeof spadesChoiceTopics[number];
+export const isSpadesChoiceTopic = (action: string): action is SpadesChoiceTopic => (spadesChoiceTopics as readonly string[]).includes(action);
 export type SpadesChoiceStep = {
   id: string; title: string; prompt: string; hand: Card[]; table: TableCard[];
   options: { id: string; label: string }[]; correct: string; explanation: string;
   breakdown: FeedbackBreakdown; teaching?: Teaching; followUp?: SpadesChoiceStep;
+  reason?: DrillResult["reason"];
   score?: { bids: SpadesBidState; tricks: Record<Seat, number>; carriedBags: number };
+  tableBids?: SpadesBidState;
+  comparison?: { player: { bid: number; won: number; bags: number }; opponents: { bid: number; won: number; bags: number } };
 };
 const cards = (ids: string) => ids.split(" ").map(id => {
   const card = standardDeck().find(card => card.id === id);
@@ -75,6 +81,11 @@ function scoring(id: string, title: string, bid: [number, number], won: [number,
 }
 
 export function spadesChoiceSteps(topic: SpadesChoiceTopic): SpadesChoiceStep[] {
+  if (topic in spadesStrategyChoicePrinciples) {
+    const strategyTopic = topic as SpadesStrategyChoiceTopic;
+    const [base, companions] = spadesStrategyChoicePairs(strategyTopic);
+    return teachChoices(base, companions, spadesStrategyChoicePrinciples[strategyTopic], false);
+  }
   const base = topic === "object" ? [
     foundation("spades-object-winner", "9C KC 4C 3C", "winner"),
     foundation("spades-object-side", "AH 4S KH 7S", "side"),
@@ -112,10 +123,14 @@ export function spadesChoiceSteps(topic: SpadesChoiceTopic): SpadesChoiceStep[] 
   const principle = topic === "object" ? "The highest spade wins; without a spade, compare the led suit. Partners share books, and the winner leads next."
     : topic === "bid" ? "Count side aces, protected side kings, high spades and spades beyond three. Check nil separately; this is an estimate."
     : "Separate contract points, bags and nil. Failed-nil tricks are bags, not partner's bid books. Apply the ten-bag penalty last.";
+  return teachChoices(base, companions, principle);
+}
+
+function teachChoices(base: SpadesChoiceStep[], companions: SpadesChoiceStep[], principle: string, explainWorked = true): SpadesChoiceStep[] {
   return base.map((step, index) => {
     const options = [...step.options.slice(index), ...step.options.slice(0, index)];
-    return { ...step, options, teaching: { stage: teachingStages[index], guidance: index === 0
-      ? `Choose ${step.options.find(option => option.id === step.correct)!.label}. ${step.explanation}` : index === 1 ? principle : undefined },
+    return { ...step, options, teaching: { stage: teachingStages[Math.min(index, teachingStages.length - 1)], guidance: index === 0
+      ? `Choose ${step.options.find(option => option.id === step.correct)!.label}.${explainWorked ? ` ${step.explanation}` : ""}` : index === 1 ? principle : undefined },
       followUp: { ...companions[index], teaching: { stage: "reinforcement" } } };
   });
 }
@@ -126,9 +141,11 @@ export function spadesChoiceDecision(step: SpadesChoiceStep, selected: string) {
   const good = selected === step.correct;
   const explanation = `${good ? "Correct." : "Not quite."} ${step.explanation}`;
   const result: DrillResult = { contract: "Spades", cardLabel: choice.label, outcome: good ? "good" : "risky", clean: good,
-    reason: step.hand.length ? "bid_selection" : step.score ? "contract_target" : "trick_winner" };
+    reason: step.reason ?? (step.hand.length ? "bid_selection" : step.score ? "contract_target" : "trick_winner") };
   const review: DecisionReview = { title: step.title, prompt: step.prompt, explanation, breakdown: step.breakdown,
-    context: step.score ? `You bid ${step.score.bids.You}, took ${step.score.tricks.You}; Barbu bid ${step.score.bids.Tutor}, took ${step.score.tricks.Tutor}. Bags carried in: ${step.score.carriedBags}.` : undefined,
+    context: step.score ? `You bid ${step.score.bids.You}, took ${step.score.tricks.You}; Barbu bid ${step.score.bids.Tutor}, took ${step.score.tricks.Tutor}. Bags carried in: ${step.score.carriedBags}.`
+      : step.tableBids ? `You bid ${step.tableBids.You}, Barbu ${step.tableBids.Tutor}, Left ${step.tableBids.Left}, Right ${step.tableBids.Right}.`
+        : step.comparison ? `Us: bid ${step.comparison.player.bid}, won ${step.comparison.player.won}, carried ${step.comparison.player.bags} bags. Them: bid ${step.comparison.opponents.bid}, won ${step.comparison.opponents.won}, carried ${step.comparison.opponents.bags} bags.` : undefined,
     groups: step.hand.length ? [{ label: "Your bidding hand", cards: step.hand }]
       : step.table.length ? [{ label: "Completed trick", cards: step.table.map(play => play.card),
         captions: Object.fromEntries(step.table.map(play => [play.card.id, scoreSeatLabel(play.seat)])) }] : [] };
