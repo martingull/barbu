@@ -129,6 +129,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }
         }
       }
       await expect(page.getByRole("heading", { name: "Guided hand complete", exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Next guided hand", exact: true })).toBeVisible();
       if (contract === "Domino") {
         await expect(page.getByLabel("Domino finishing order")).toContainText("+45");
         await expect(page.getByRole("region", { name: "Your Domino placements", exact: true })).toContainText("You");
@@ -154,7 +155,13 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }
         await suggestion.getByRole("button").click();
         await expect(page.getByRole("button", { name: "See example", exact: true })).toBeVisible();
         await page.getByRole("button", { name: "Table", exact: true }).first().click();
-      } else await page.getByRole("button", { name: "Back to table", exact: true }).click();
+      } else {
+        await page.getByRole("button", { name: "Next guided hand", exact: true }).click();
+        await expect(page.getByRole("heading", { name: "Guided hand complete", exact: true })).toHaveCount(0);
+        await expect(hand.locator("button").first()).toBeVisible();
+        expect(await hand.locator("button").evaluateAll(cards => cards.map(card => card.getAttribute("aria-label")))).not.toEqual(opening);
+        await page.getByRole("button", { name: "Table", exact: true }).first().click();
+      }
       await page.getByRole("tab", { name: "Learn", exact: true }).click();
       await expect(page.getByLabel("Barbu course progress")).toContainText("0 / 8 complete");
       expect(await page.evaluate(() => localStorage.getItem("barbu.savedPlayRun.v1"))).toBe(saved);

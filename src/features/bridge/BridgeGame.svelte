@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuidedHandRun from "../../components/GuidedHandRun.svelte";
   import { untrack } from "svelte";
   import { createGuidedLearningNavigation } from "../guidedHandFeature";
   import GameLearning from "../GameLearning.svelte";
@@ -34,8 +35,10 @@
 </script>
 
 {#if $guided.seed !== null}
-  <BridgeGuidedHand seed={$guided.seed} system={$systemChoice} onBack={guided.back} onLesson={guided.lesson}
-    onIndependentPlay={guided.play} onSurfaceChange={fixed => { guidedFixed = fixed; }} />
+  <GuidedHandRun seed={$guided.seed} onNext={guided.start}>
+    <BridgeGuidedHand seed={$guided.seed} system={$systemChoice} onBack={guided.back} onLesson={guided.lesson}
+      onIndependentPlay={guided.play} onSurfaceChange={fixed => { guidedFixed = fixed; }} />
+  </GuidedHandRun>
 {:else if $feature.view === "hand" && $feature.session}
   {#if $feature.session.view === "bridgeAuction"}
     <BridgeAuction session={$feature.session} error={$feature.error} dealing={$feature.dealing}

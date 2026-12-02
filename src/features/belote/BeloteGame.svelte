@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuidedHandRun from "../../components/GuidedHandRun.svelte";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
   import BeloteHandView from "./BeloteHandView.svelte";
@@ -17,7 +18,9 @@
   $effect(() => { services.onSurfaceChange($guided.seed !== null || $feature.view === "hand" || learningFixed); });
 </script>
 {#if $guided.seed !== null}
-  <BeloteGuidedHand seed={$guided.seed} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
+  <GuidedHandRun seed={$guided.seed} onNext={guided.start}>
+    <BeloteGuidedHand seed={$guided.seed} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
+  </GuidedHandRun>
 {:else if $feature.view === "hand" && $feature.session}
   <BeloteHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error} onSelect={feature.select} onAction={feature.act}
     onBack={() => feature.openTable()} onNext={() => void feature.start(true)} onReplay={feature.replay} onNew={() => void feature.start()} />

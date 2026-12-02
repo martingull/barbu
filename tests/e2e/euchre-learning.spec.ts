@@ -149,6 +149,7 @@ test("guided Euchre explains every decision, keeps the board stable and does not
   await page.getByRole("button", { name: "Table", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
   await startGuidedHand(page);
+  const opening = await page.getByLabel("Your Euchre hand", { exact: true }).getByRole("button").evaluateAll(cards => cards.map(card => card.getAttribute("aria-label")));
   await expect(page.getByLabel("Turn guidance", { exact: true })).toContainText("Rule:");
   if (await page.getByRole("button", { name: "Order up", exact: true }).isVisible()) {
     await page.getByRole("button", { name: "Order up", exact: true }).click();
@@ -175,7 +176,14 @@ test("guided Euchre explains every decision, keeps the board stable and does not
   await expect(page.getByLabel("Your hand in review", { exact: true })).toBeVisible();
   await expect(page.locator(".table-play-panel")).not.toContainText(/saved match is unchanged/i);
   expect(await page.evaluate(key => localStorage.getItem(key), euchreSaveKey)).toBe(saved);
-  await page.getByRole("button", { name: "Play without guidance", exact: true }).click();
+  await page.getByRole("button", { name: "Next guided hand", exact: true }).click();
+  await expect(page.getByLabel("Turn guidance", { exact: true })).toContainText("Rule:");
+  await expect(page.getByRole("button", { name: "Next guided hand", exact: true })).toHaveCount(0);
+  expect(await page.getByLabel("Your Euchre hand", { exact: true }).getByRole("button").evaluateAll(cards => cards.map(card => card.getAttribute("aria-label")))).not.toEqual(opening);
+  expect(await page.evaluate(key => localStorage.getItem(key), euchreSaveKey)).toBe(saved);
+  await page.getByRole("button", { name: "Table", exact: true }).first().click();
+  await expect(page.getByRole("tab", { name: "Guided", exact: true })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Play", exact: true }).click();
   await expect(page.getByRole("tab", { name: "Play", exact: true })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("button", { name: "Continue Euchre", exact: true }).click();
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).events, euchreSaveKey)).toEqual(JSON.parse(saved!).events);

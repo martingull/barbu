@@ -99,6 +99,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     }
     expect(state.session.hand.phase).toBe("complete");
     await expect(page.getByRole("heading", { name: "Guided hand complete", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next guided hand", exact: true })).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("region", { name: "Your Canasta decisions", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Next hand", exact: true })).toHaveCount(0);
     const suggestion = page.getByRole("region", { name: "Suggested next lesson", exact: true });

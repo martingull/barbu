@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuidedHandRun from "../../components/GuidedHandRun.svelte";
   import { untrack } from "svelte";
   import { createGuidedLearningNavigation, guidedLessonRecommendation } from "../guidedHandFeature";
   import type { HeartsGuidedSuggestion } from "./heartsGuidance";
@@ -61,8 +62,10 @@
 </script>
 
 {#if $guided.seed !== null}
-  <HeartsGuidedHand seed={$guided.seed} onBack={suggestion => leaveGuided("learn", suggestion)}
-    onIndependentPlay={suggestion => leaveGuided("play", suggestion)} onLesson={openGuidedLesson} />
+  <GuidedHandRun seed={$guided.seed} onNext={guided.start}>
+    <HeartsGuidedHand seed={$guided.seed} onBack={suggestion => leaveGuided("learn", suggestion)}
+      onIndependentPlay={suggestion => leaveGuided("play", suggestion)} onLesson={openGuidedLesson} />
+  </GuidedHandRun>
 {:else if $feature.view === "hand" && $feature.session}
   {#if $feature.session.phase === "passing"}
     <HeartsPassing session={$feature.session} error={$feature.error} onBack={() => feature.openTable()}

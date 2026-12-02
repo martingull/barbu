@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuidedHandRun from "../../components/GuidedHandRun.svelte";
   import { untrack } from "svelte";
   import { createGuidedLearningNavigation } from "../guidedHandFeature";
   import GameLearning from "../GameLearning.svelte";
@@ -27,7 +28,9 @@
 </script>
 
 {#if $guided.seed !== null}
-  <WhistGuidedHand seed={$guided.seed} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
+  <GuidedHandRun seed={$guided.seed} onNext={guided.start}>
+    <WhistGuidedHand seed={$guided.seed} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
+  </GuidedHandRun>
 {:else if $feature.view === "hand" && $feature.session}
   <WhistHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error}
     dealing={$feature.dealing} onBack={() => feature.openTable()} onSelect={feature.select} onPlay={() => feature.play()}

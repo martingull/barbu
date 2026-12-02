@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuidedHandRun from "../../components/GuidedHandRun.svelte";
   import { untrack } from "svelte";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
@@ -39,6 +40,9 @@
     practice = { contract, seed: services.nextSeed() };
     route = "hand";
   }
+  function nextGuidedHand() {
+    if (practice?.guided) practice = { ...practice, seed: services.nextSeed() };
+  }
 </script>
 
 {#snippet dominoTable(cards)}
@@ -58,13 +62,15 @@
       table();
     }} />
 {:else if route === "hand" && practice}
-  <BarbuPracticeHand initialContract={practice.contract} initialSeed={practice.seed} nextSeed={services.nextSeed}
-    guided={practice.guided} onBack={table}
-    onIndependentPlay={() => leaveGuided("play")}
-    onLesson={action => {
-      const step = barbuDef.learnSteps.find(step => step.lessonId === action);
-      if (step) learn({ kind: "step", id: step.id });
-    }} />
+  <GuidedHandRun seed={practice.seed} onNext={nextGuidedHand}>
+    <BarbuPracticeHand initialContract={practice.contract} initialSeed={practice.seed} nextSeed={services.nextSeed}
+      guided={practice.guided} onBack={table}
+      onIndependentPlay={() => leaveGuided("play")}
+      onLesson={action => {
+        const step = barbuDef.learnSteps.find(step => step.lessonId === action);
+        if (step) learn({ kind: "step", id: step.id });
+      }} />
+  </GuidedHandRun>
 {:else if $feature.view === "hand"}
   <BarbuPlay {feature} onBack={table} onStandaloneHand={standalone} />
 {:else}

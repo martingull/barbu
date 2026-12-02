@@ -102,6 +102,7 @@ for (const { width, height, role } of [
     await expect(recap.locator("details[open] img")).toHaveCount(4);
     await expect(recap.locator("details[open]")).toContainText("North");
     await expect(page.getByRole("button", { name: "Next board", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Next guided hand", exact: true })).toBeVisible();
     await expect(page.getByRole("region", { name: "Suggested next lesson", exact: true })).toBeVisible();
     await page.screenshot({ path: info.outputPath("bridge-guided-result.png"), fullPage: true });
     await page.getByRole("button", { name: "Replay", exact: true }).click();
@@ -125,6 +126,20 @@ test("passed-out guided auction has working replay and independent play exits", 
   await auction(page, false);
   await page.getByRole("button", { name: "Play without guidance", exact: true }).click();
   await expect(page.getByRole("button", { name: "Play Bridge", exact: true })).toBeVisible();
+  expect(await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey)).toBeNull();
+});
+
+test("a passed-out guided auction can start a fresh board without saving", async ({ page }) => {
+  await page.addInitScript(seed => localStorage.setItem("barbu.practiceSeed.v1", String(seed)), seedFor("passed"));
+  await learn(page);
+  await startGuidedHand(page);
+  const cards = page.getByLabel("Your Bridge auction hand").getByRole("img");
+  const opening = await cards.evaluateAll(images => images.map(image => image.getAttribute("alt")));
+  await auction(page, false);
+  await page.getByRole("button", { name: "Next guided hand", exact: true }).click();
+  await expect(cards).toHaveCount(13);
+  expect(await cards.evaluateAll(images => images.map(image => image.getAttribute("alt")))).not.toEqual(opening);
+  await expect(page.getByRole("button", { name: "Next guided hand", exact: true })).toHaveCount(0);
   expect(await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey)).toBeNull();
 });
 

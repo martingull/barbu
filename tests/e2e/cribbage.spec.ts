@@ -222,6 +222,7 @@ test("guided Cribbage reviews actual choices, replays the same deal and links to
     }
   }
   await expect(page.getByText("Guided hand complete", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next guided hand", exact: true })).toBeVisible();
   await expect(page.getByLabel("Your hand in review", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Suggested next lesson", { exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath("guided-recap-320.png"), fullPage: true });

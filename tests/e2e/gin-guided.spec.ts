@@ -76,8 +76,9 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     }
     expect(state.session.hand.phase).toBe("complete");
     await expect(page.getByRole("heading", { name: "Guided hand complete", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next guided hand", exact: true })).toBeVisible();
     await expect(page.getByRole("region", { name: "Your hand in review", exact: true })).toContainText("Deadwood:");
-    await expect(page.locator(".table-play-panel .action-row button")).toHaveText(["Replay", "Play without guidance"]);
+    await expect(page.locator(".table-play-panel .action-row button")).toHaveText(["Replay", "Next guided hand"]);
     await expect(page.getByRole("button", { name: "Next hand", exact: true })).toHaveCount(0);
     const suggested = page.getByRole("region", { name: "Suggested next lesson", exact: true });
     await expect(suggested).toContainText("From this hand");

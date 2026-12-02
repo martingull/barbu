@@ -187,6 +187,7 @@ test("guided Belote explains selections and reviews, then links to Learn without
     }
   }
   await expect(page.getByText("Guided deal complete", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next guided hand", exact: true })).toBeVisible();
   expect(await page.evaluate(key => localStorage.getItem(key), beloteSaveKey)).toBeNull();
   await expect(page.getByLabel("Your hand in review", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Suggested next lesson", { exact: true })).toBeVisible();

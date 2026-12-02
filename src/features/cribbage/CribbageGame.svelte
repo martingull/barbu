@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuidedHandRun from "../../components/GuidedHandRun.svelte";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
   import CribbageHandView from "./CribbageHandView.svelte";
@@ -21,7 +22,9 @@
 </script>
 
 {#if $guided.seed !== null}
-  <CribbageGuidedHand seed={$guided.seed} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
+  <GuidedHandRun seed={$guided.seed} onNext={guided.start}>
+    <CribbageGuidedHand seed={$guided.seed} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
+  </GuidedHandRun>
 {:else if $feature.view === "hand" && $feature.session}
   <CribbageHandView session={$feature.session} selectedCardId={$feature.selectedCardId} discards={$savedDiscards} error={$feature.error}
     onSelect={feature.select} onAction={feature.act} onBack={() => feature.openTable()} onNew={() => void feature.start()} />

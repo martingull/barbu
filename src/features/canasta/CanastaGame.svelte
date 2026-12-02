@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GuidedHandRun from "../../components/GuidedHandRun.svelte";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
   import CanastaHandView from "./CanastaHandView.svelte";
@@ -17,7 +18,9 @@
   $effect(() => { services.onSurfaceChange($guided.seed !== null || $feature.view === "hand" && $feature.session?.hand.phase !== "complete" || learningFixed); });
 </script>
 {#if $guided.seed !== null}
-  <CanastaGuidedHand seed={$guided.seed} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
+  <GuidedHandRun seed={$guided.seed} onNext={guided.start}>
+    <CanastaGuidedHand seed={$guided.seed} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
+  </GuidedHandRun>
 {:else if $feature.view === "hand" && $feature.session}
   <CanastaHandView session={$feature.session} error={$feature.error} onAction={feature.act} onBack={() => feature.openTable()}
     onNext={() => void feature.start(true)} onReplay={feature.replay} onNew={() => void feature.start()} />

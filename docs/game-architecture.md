@@ -754,6 +754,11 @@ the full hand keeps its coaching throughout.
 | **Mini-hand** | Play a short stretch of one deal. Your choices change what follows. | Non-interactive marker on a numbered `kind: "mini-hand"` step; the row opens the exercise directly, so it has no shortcut. |
 | **Start guided hand** | Play a full deal with coaching through its normal stages. | Only in Guided. Learn contains the course and review, while Play starts or resumes independent matches. |
 
+Guided results offer **Next guided hand** for a fresh deal and **Replay** for
+the original deal. The shared `GuidedHandRun` keys the isolated guided session
+by its seed. Starting another deal resets its review and selection state, keeps
+the chosen game rules, and does not advance an independent saved match.
+
 Use these meanings across games. A mini-hand should teach one concrete skill
 through a few connected tricks or turns, not bundle unrelated quiz positions.
 Use the normal game engine to carry moves and consequences forward, and use
