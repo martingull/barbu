@@ -115,7 +115,8 @@ companions reuse the shared drill, legality, scoring and review mechanisms.
 Recap comparisons resolve to the registered spade, exit, moon or match-score
 lesson; public master-card checks use the domain learning helper. The existing
 progress and saved-session schema are unchanged.
-Independent Play reviews in Hearts, Whist, Spades, Bridge, Gin Rummy, Belote and Euchre compose
+Independent Play reviews in Hearts, Whist, Spades, Bridge, Gin Rummy, Barbu,
+Belote, Euchre, Canasta and Cribbage compose
 `components/IndependentHandReview.svelte`. Each game supplies a completed-hand
 loader, a recap snippet and a recommendation resolver using its registered
 lesson steps. The shared component owns the accessible expand/collapse control,
@@ -193,9 +194,15 @@ starter and opponent cards. Discard estimates use only the six known cards;
 pegging previews separate running count from combinations without guessing go.
 Decision-time facts are retained for move review before opponents advance, using
 actual engine awards rather than later hand-count totals. Same-seed replay and
-the final recap never update a match or award lesson credit. Its six-topic path
-now opens with deal/crib/starter/pegging/counting foundations; progress keys are
-unchanged. Coaching copy lives in `features/cribbage`.
+the final recap never update a match or award lesson credit. Its eight-topic path
+opens with deal/crib/starter/pegging/counting foundations and adds kept-hand
+potential and immediate pegging comparisons. Previous progress keys are unchanged.
+Independent Play reconstructs the current completed deal from accepted actions
+at the final counting row or match result, without rerunning opponent policy.
+Alternatives compare hand-count averages across 46 possible starters or immediate
+combination points, excluding unknown crib/pegging consequences and uncertain go.
+Only counted rows are shown at a 121-point finish. Coaching copy lives in
+`features/cribbage`.
 Coached card decisions can opt into `TablePlaySurface.stableFeedback` paired with
 `ExerciseFeedback.reserveSpace`. This reserves a viewport-responsive feedback
 height plus the hand/action area across turns and reviews. Longer text scrolls
@@ -580,7 +587,7 @@ Belote reuses the three companions for each of its ten topics through its
 existing exercise renderer and domain grader. Complete-trick questions keep four
 cards; legality questions retain only the public partial trick. Recaps preserve
 anticlockwise compass labels and the active trump's jack/nine ranking.
-Cribbage reuses three companions per topic through its existing choice exercise,
+Cribbage reuses three companions for each of its eight topics through its existing choice exercise,
 with the same counting engine and discard heuristic. Running-count arithmetic
 and the optional points sheet remain available; answer explanations and scored
 hand breakdowns appear after selection. Recaps retain pegging chronology, separate

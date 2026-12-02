@@ -38,13 +38,21 @@ five-card game, partnership play or multi-game/skunk settlement is implemented.
   card from combinations and from the later hand count. Counting stays in order;
   the guided deal stops at the last count. Replay restores the original deal.
   A short visual recap offers one registered lesson via the shared recommendation
-  slot without awarding progress or changing saved games. Copy lives in
+  slot without awarding progress or changing saved games. Independent Play offers
+  the same recap at the final counting row and match result, reconstructing the
+  current deal from the accepted action log without running the opponent again.
+  Comparisons use only decision-time information: the average kept-hand count
+  over the 46 possible starters or guaranteed immediate combination points.
+  They do not predict the crib, go or later scoring. A game ending at 121 shows
+  only the actual counted rows. Copy lives in
   `features/cribbage/cribbageGuidance.ts`, not in the engine.
-- Six topics each have three staged decisions and three distinct bounded
+- Eight topics each have three staged decisions and three distinct bounded
   reinforcements. Scoring examples use the same counter as Play. Discard advice
   is labelled as a heuristic, not the only legal choice.
   The values lesson starts with a self-contained explanation of the deal, crib,
-  starter, pegging and counting order. All six progress keys are unchanged.
+  starter, pegging and counting order. **Keep a stronger hand** and **Choose a
+  scoring play** compare alternatives against an explicit goal; equal-scoring
+  legal choices are accepted. All six earlier progress keys are unchanged.
 - Optional **Practise what you missed** uses the shared review planner and the
   three existing companions per topic through `lessons/cribbage/review.ts`.
   Three to five independent decisions revisit recorded mistakes in completed
@@ -73,5 +81,5 @@ combinations, end conditions, ordered review, replay and lesson answers; browser
 tests exercise Learn, independent and guided play on compact phone viewports,
 with selected-card/review geometry at 320, 360 and 820 pixels, same-deal replay,
 recommendation routing, and saved-game/progress isolation.
-`tests/e2e/cribbage-review.spec.ts` also covers mixed reviews, all six topics,
+`tests/e2e/cribbage-review.spec.ts` also covers mixed reviews, all eight topics,
 points-sheet continuity, scoring recaps, abandonment, reload and scoped reset.

@@ -5,9 +5,12 @@
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GameResult from "../../components/GameResult.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
+  import IndependentHandReview from "../../components/IndependentHandReview.svelte";
   import CribbageGuidedRecap from "./CribbageGuidedRecap.svelte";
-  import { cribbageGuidance } from "./cribbageGuidance";
-  import { cribbageGuidedComplete, type CribbageGuidedSession } from "../../domain/cribbageLearning";
+  import { cribbageGuidance, cribbageGuidedRecommendation } from "./cribbageGuidance";
+  import { cribbageCompletedReview, cribbageReviewDeal, cribbageGuidedComplete, type CribbageGuidedSession } from "../../domain/cribbageLearning";
+  import { guidedLessonRecommendation } from "../guidedHandFeature";
+  import { cribbageDef } from "../../games/cribbage";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import CribbageScoreTable from "./CribbageScoreTable.svelte";
   import { cribbageCards, cribbageComplete, cribbageDealer, cribbageName, cribbageLegalCards, cribbageScores, cribbageScoreParts,
@@ -15,9 +18,10 @@
   import { formatCardText } from "../../presentation/cardDisplay";
   import { compareCribbageCardsForDisplay } from "../../presentation/cardOrdering";
 
-  let { session, selectedCardId, discards, error, guided, recommendation, onSelect, onAction, onBack, onNew, onIndependentPlay }:
+  let { session, selectedCardId, discards, error, guided, recommendation, onSelect, onAction, onBack, onNew, onIndependentPlay, onReviewLesson }:
     { session: CribbageSession; selectedCardId: string; discards: string[]; error: string; guided?: CribbageGuidedSession; recommendation?: GuidedHandRecommendation;
-      onSelect: (id: string) => void; onAction: (action: CribbageAction) => void; onBack: () => void; onNew: () => void; onIndependentPlay?: () => void } = $props();
+      onSelect: (id: string) => void; onAction: (action: CribbageAction) => void; onBack: () => void; onNew: () => void; onIndependentPlay?: () => void;
+      onReviewLesson?: (action: string) => void } = $props();
   let review = $derived(session.review);
   let row = $derived(review?.rows[review.index]);
   let complete = $derived(cribbageComplete(session));
@@ -27,6 +31,8 @@
   let starter = $derived(cribbageCards(review ? [review.starter] : session.game.starter ? [session.game.starter] : [])[0]);
   let legal = $derived(cribbageLegalCards(session));
   let finishedGuided = $derived(Boolean(guided && cribbageGuidedComplete(guided)));
+  let lastCount = $derived(!guided && review !== null && review.index === review.rows.length - 1);
+  let finished = $derived(complete || finishedGuided || lastCount);
   let guidance = $derived(guided ? cribbageGuidance(session, selectedCardId, discards, guided.review) : null);
   let prompt = $derived(row ? `${cribbageName(session, row.seat)}: ${row.label.toLowerCase()}, ${row.count.total} points. ${cribbageScoreParts(row.count)}.`
     : crib ? `Choose two cards for ${cribbageDealer(session) === session.player ? "your" : "Barbu's"} crib. Keep the other four.`
@@ -34,7 +40,7 @@
 </script>
 
 <TablePlaySurface flowLayout stableFeedback={Boolean(guided)} surfaceClassName="cribbage-surface" title="Cribbage"
-  mode={complete || finishedGuided ? "result" : "play"} showTable={!complete && !finishedGuided}
+  mode={finished ? "result" : "play"} showTable={!finished}
   ariaLabel="Cribbage hand" statusLabel={row ? "Counting" : complete ? "Finished" : guided ? "Guided" : "Target"} statusValue={row ? `${review!.index + 1} / ${review!.rows.length}` : "121"}
   {onBack} tableCards={[]} useCustomTable tableAriaLabel="Cribbage table" panelAriaLabel="Cribbage hand and actions">
   {#snippet summary()}
@@ -66,12 +72,31 @@
   {#snippet panel()}
     {#if finishedGuided && guided}
       <GameResult game="Cribbage" completion={null} title="Guided hand complete" summary="You chose the crib cards, pegged combinations and counted the hands in order." />
-      <CribbageGuidedRecap {guided} />
+      <CribbageGuidedRecap {session} moments={guided.moments} counting={session.review} />
       <GuidedHandActions onReplay={onNew} onIndependentPlay={onIndependentPlay ?? onBack} {onBack} {recommendation} />
-    {:else if complete}
-      <GameResult game="Cribbage" completion="game" title={scores[0] >= 121 ? "You reached 121" : "Barbu reached 121"} summary={`You ${scores[0]} - Barbu ${scores[1]}. The game ends as soon as a player reaches 121.`} />
-      <button type="button" class="primary-action" onclick={onNew}>New game</button>
-      <button type="button" class="secondary-action" onclick={onBack}>Table</button>
+    {:else if complete || lastCount}
+      {#if complete}
+        <GameResult game="Cribbage" completion="game" title={scores[0] >= 121 ? "You reached 121" : "Barbu reached 121"} summary={`You ${scores[0]} - Barbu ${scores[1]}. The game ends as soon as a player reaches 121.`} />
+      {:else if row}
+        <GameResult game="Cribbage" completion={null} title="Counting complete" summary={prompt} />
+        <div class="counted-cards" aria-label={row.label}>
+          {#each cribbageCards([...row.cards, review!.starter]) as card, index}<div><CardFace {card} />{#if index === 4}<span>Starter</span>{/if}</div>{/each}
+        </div>
+        <CribbageScoreTable count={row.count} />
+      {/if}
+      {#if onReviewLesson}
+        {#key `${session.seed}:${cribbageReviewDeal(session)}`}
+          <IndependentHandReview loadReview={() => cribbageCompletedReview(session)}
+            recommendationFor={result => guidedLessonRecommendation(cribbageDef.learnSteps, cribbageGuidedRecommendation(result), onReviewLesson)}>
+            {#snippet recap(result)}<CribbageGuidedRecap {session} moments={result.moments} counting={result.counting} />{/snippet}
+          </IndependentHandReview>
+        {/key}
+      {/if}
+      <div class="action-row">
+        <button type="button" class="secondary-action" onclick={onBack}>Table</button>
+        {#if complete}<button type="button" class="primary-action" onclick={onNew}>New game</button>
+        {:else}<button type="button" class="primary-action" onclick={() => onAction({ type: "continue" })}>{session.game.phase === "over" ? "See result" : "Next deal"}</button>{/if}
+      </div>
     {:else}
       {#if guidance}<ExerciseFeedback coach="barbu" reserveSpace eyebrow={guided?.review ? "Move review" : "Cribbage"} title={row ? "Count the hand" : crib ? "Choose the crib" : "Peg combinations"} result={guidance.result} explanation={guidance.explanation} />
       {:else}<p class="instruction">{prompt}</p>{/if}
@@ -112,6 +137,9 @@
   .pegging-area > p { font-size: 0.8rem; line-height: 1.4; color: #e4efdf; margin: 0; }
   .instruction { margin: 0; min-height: 48px; font-size: 0.8rem; line-height: 1.35; color: #f2f6ee; }
   .last-plays { height: 40px; overflow: auto; font-size: 0.7rem; line-height: 1.3; color: #cddbd0; flex: none; }
+  .counted-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 58px)); gap: 6px; padding-bottom: 16px; }
+  .counted-cards > div { min-width: 0; aspect-ratio: 1 / 1.452; position: relative; }
+  .counted-cards span { position: absolute; top: 100%; inset-inline: 0; text-align: center; font-size: 0.65rem; }
   :global(.app-shell.fixed-play-screen .table-play-surface.cribbage-surface.flow-play.compact-play) {
     --flow-card-width: min(62px, calc((100vw - 66px) / 6));
     --flow-hand-height: calc(var(--flow-card-width) * 1.452);

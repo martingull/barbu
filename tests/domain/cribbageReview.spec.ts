@@ -8,7 +8,7 @@ import { createLearningSession, checkLearningAnswer, advanceLearningSession } fr
 import { planLearningReview, recordLearningReview } from "../../src/domain/learningReview";
 
 const weak = { attempts: 2, correct: 1, total: 3 };
-test("Cribbage review reuses all 18 companions without advance hints, follow-ups or new scoring", () => {
+test("Cribbage review reuses all 24 companions without advance hints, follow-ups or new scoring", () => {
   expect(Object.keys(cribbageReviewAdapter.positions)).toEqual(cribbageTopics.map(topic => topic.action));
   for (const topic of cribbageTopics) {
     const originals = cribbageLearningSteps(topic.action), before = structuredClone(originals);

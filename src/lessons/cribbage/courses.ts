@@ -5,7 +5,7 @@ import type { CourseContent } from "../courseTypes";
 
 export const cribbageCourses: CourseContent[] = cribbageTopics.map(topic => {
   const question = cribbageLearningSteps(topic.action)[0].question;
-  const ids = question.kind === "peg" ? [...question.run, question.card] : question.kind === "count" ? [...question.hand, question.starter] : question.hand;
+  const ids = question.kind === "peg" ? [...question.run, question.card] : question.kind === "peg-choice" ? [...question.run, ...question.hand] : question.kind === "count" ? [...question.hand, question.starter] : question.hand;
   return {
   id: `${topic.id}-course`, game: "cribbage", pathStepId: topic.id, practiceTarget: { kind: "practice", game: "cribbage", action: topic.action },
   contract: "Cribbage", title: topic.title,
@@ -16,6 +16,22 @@ export const cribbageCourses: CourseContent[] = cribbageTopics.map(topic => {
       { marker: "Starter", text: "After both discards, one separate card is turned up. It is not played in pegging; it joins each four-card hand and the crib when counting. A jack starter gives the dealer 2 for heels immediately." },
       { marker: "Peg", text: "Non-dealer plays first. Take turns adding card values to a running count of at most 31. Ace adds 1, numbers their number and picture cards 10. Score combinations as they appear; suits do not restrict play." },
       { marker: "Count", text: "After all eight kept cards are played, count non-dealer's hand, dealer's hand, then dealer's crib. The same starter joins each. Played cards still count in their original hand. Dealer alternates next deal; reaching 121 ends the game immediately." }
+    ]
+  } : topic.action === "keep-choice" ? {
+    heading: "Keep four cards with scoring potential",
+    body: "Compare the points the four cards could score with every possible starter. The starter is not known when you choose.",
+    points: [
+      { marker: "Pairs", text: "Retain pairs and cards that can make several fifteens or repeated runs." },
+      { marker: "Estimate", text: "Exclude the six known cards and count the kept four with each of the 46 possible starters. The average compares their hand-scoring potential." },
+      { marker: "Trade-off", text: "This estimate excludes the crib and pegging. A different discard can make sense depending on who deals and the match score." }
+    ]
+  } : topic.action === "peg-choice" ? {
+    heading: "Choose your scoring play",
+    body: "Compare the legal cards in your remaining hand against the current count and the most recent cards.",
+    points: [
+      { marker: "Legal", text: "Do not pass 31. A card that does not fit is not an option." },
+      { marker: "Compare", text: "Look for fifteens, 31, pairs and runs. Some plays score more immediate points than others." },
+      { marker: "Later", text: "Immediate points are not a prediction of what Barbu will play. Go and the last-card point depend on the actual remaining cards." }
     ]
   } : topic.action === "pegging" ? {
     heading: "The count is not your score",
@@ -56,6 +72,12 @@ export const cribbageCourses: CourseContent[] = cribbageTopics.map(topic => {
     { label: "Add", text: "The ten is already down: the count is 10. You play a five, so 10 + 5 = 15." },
     { label: "Check", text: "Your play reached exactly fifteen. That scoring combination earns 2 points." },
     { label: "Peg", text: "Add 2 to your score, not 15. The running count stays at 15 for the next card; it does not restart when you score." }
+  ] : topic.action === "keep-choice" ? [
+    { label: "Compare", text: "Keep the pair of fives and the neighbouring ranks rather than breaking up the scoring group." },
+    { label: "Estimate", text: "Count the four kept cards with every possible starter, not just a lucky draw." }
+  ] : topic.action === "peg-choice" ? [
+    { label: "Count", text: "The ten is already down; a five takes the count to 15." },
+    { label: "Compare", text: "That earns 2 points immediately. A three or king earns none in this position." }
   ] : [
     { label: "Crib", text: "Each player lays away two. The dealer owns all four crib cards." },
     { label: "Pegging", text: "Non-dealer leads. Add values to at most 31 and score combinations as they appear." },

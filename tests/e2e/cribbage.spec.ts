@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { startGuidedHand } from "../fixtures/startGuidedHand";
-import { cribbageTopics } from "../../src/games/cribbage";
+import { cribbageDef, cribbageTopics } from "../../src/games/cribbage";
 import { cribbageLearningSteps, cribbageQuestionAnswer, cribbageAnswerLabel } from "../../src/lessons/cribbage/exercises";
 import { cribbageSaveKey, restoreCribbageSession } from "../../src/persistence/cribbageSave";
 import { cribbageCards, cribbageSuggestion, cribbageComplete } from "../../src/domain/cribbage";
@@ -106,7 +106,7 @@ test("the pegging explanation teaches count versus score before its worked examp
     await expect(page.getByRole("region", { name: "Running count arithmetic", exact: true })).toContainText("10 + 5 = 15");
   }
 });
-test("Cribbage Learn completes six staged topics and records review on a small phone", async ({ page }, info) => {
+test("Cribbage Learn completes eight staged topics and records review on a small phone", async ({ page }, info) => {
   test.setTimeout(60000);
   await page.setViewportSize({ width: 320, height: 568 });
   const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
@@ -121,7 +121,7 @@ test("Cribbage Learn completes six staged topics and records review on a small p
     for (const [index, step] of cribbageLearningSteps(topic.action).entries()) {
       await expect(page.getByLabel("Cribbage exercise", { exact: true })).toBeVisible();
       await fits(page);
-      if (topic.action === "hand" && index === 0) await page.screenshot({ path: info.outputPath("learn-320.png") });
+      if (["hand", "keep-choice", "peg-choice"].includes(topic.action) && index === 0) await page.screenshot({ path: info.outputPath(`learn-${topic.action}-320.png`) });
       await page.getByLabel("Cribbage answer choices", { exact: true }).getByRole("button", { name: cribbageAnswerLabel(cribbageQuestionAnswer(step.question), step.question), exact: true }).click();
       await page.getByRole("button", { name: "Check answer", exact: true }).click();
       await expect(page.locator(".coach-feedback")).toContainText("Good");
@@ -134,7 +134,7 @@ test("Cribbage Learn completes six staged topics and records review on a small p
     await expect(page.getByText("Your choice", { exact: false }).first()).toBeVisible();
     await page.goto(learn);
   }
-  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText("6 / 7 complete");
+  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText(`${cribbageTopics.length} / ${cribbageDef.learnSteps.length} complete`);
   await expect(page.getByLabel("Continue learning")).toContainText("Peg fifteen and thirty-one");
   expect(errors).toEqual([]);
 });
@@ -239,7 +239,7 @@ test("guided Cribbage reviews actual choices, replays the same deal and links to
   await expect(page.getByRole("button", { name: "Lay away two", exact: true })).toBeDisabled();
   await page.locator("header").getByRole("button", { name: "Table", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText("0 / 7 complete");
+  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText(`0 / ${cribbageDef.learnSteps.length} complete`);
   expect(errors).toEqual([]);
 });
 
@@ -262,7 +262,7 @@ test("guided Cribbage recommendation opens an exercise and independent Play stay
   await expect(page.getByLabel("Cribbage exercise", { exact: true })).toBeVisible();
   expect(await page.evaluate(key => localStorage.getItem(key), cribbageSaveKey)).toBeNull();
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
-  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText("0 / 7 complete");
+  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText(`0 / ${cribbageDef.learnSteps.length} complete`);
   await startGuidedHand(page);
   // Independent play remains a deliberate route, never an implicit save of the guided deal.
   await page.locator("header").getByRole("button", { name: "Table", exact: true }).click();

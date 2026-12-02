@@ -27,7 +27,7 @@
   </GuidedHandRun>
 {:else if $feature.view === "hand" && $feature.session}
   <CribbageHandView session={$feature.session} selectedCardId={$feature.selectedCardId} discards={$savedDiscards} error={$feature.error}
-    onSelect={feature.select} onAction={feature.act} onBack={() => feature.openTable()} onNew={() => void feature.start()} />
+    onSelect={feature.select} onAction={feature.act} onBack={() => feature.openTable()} onNew={() => void feature.start()} onReviewLesson={guided.lesson} />
 {:else}
   <GameLearning {...services} definition={cribbageDef} gameName="Cribbage" tab={$feature.tab}
     reviewAdapter={cribbageReviewAdapter} compareCards={compareCribbageCardsForDisplay}

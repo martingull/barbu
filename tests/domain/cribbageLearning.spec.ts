@@ -131,7 +131,7 @@ test("a last-card point that reaches 121 is not relabelled go or followed by a h
 
 test("the six stable progress keys now start with a self-contained deal explanation", () => {
   expect(cribbageDef.learnSteps[0]).toMatchObject({ id: "cribbage-values", decisionFirst: false });
-  expect(cribbageTopics.map(topic => topic.id)).toEqual(["cribbage-values", "cribbage-discard", "cribbage-pegging", "cribbage-go", "cribbage-hand", "cribbage-crib"]);
+  expect(cribbageTopics.map(topic => topic.id)).toEqual(["cribbage-values", "cribbage-discard", "cribbage-pegging", "cribbage-go", "cribbage-hand", "cribbage-crib", "cribbage-keep-choice", "cribbage-peg-choice"]);
   expect(cribbageCourses[0].concept.body).toContain("52-card");
   expect(cribbageCourses[0].concept.body).toContain("no partnerships or trumps");
   expect(cribbageCourses[0].concept.points.map(point => point.text).join(" ")).toContain("Non-dealer plays first");

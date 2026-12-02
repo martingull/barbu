@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { cribbageTopics } from "../../src/games/cribbage";
+import { cribbageDef, cribbageTopics } from "../../src/games/cribbage";
 import { cribbageReviewAdapter, cribbageReviewStep } from "../../src/lessons/cribbage/review";
 import { cribbageLearningSteps, cribbageExerciseGroups, cribbageQuestionAnswer, cribbageQuestionChoices, cribbageAnswerLabel } from "../../src/lessons/cribbage/exercises";
 import { planLearningReview, type ReviewDecision } from "../../src/domain/learningReview";
@@ -155,7 +155,7 @@ test("Cribbage review respects clean and legacy results, abandonment, reload and
   await page.getByRole("button", { name: "Practise what you missed", exact: true }).click();
   for (const [index, decision] of plan.entries()) { await answer(page, decision); await next(page, index === 2); }
   await page.reload();
-  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText("7 / 7 complete");
+  await expect(page.getByLabel("Cribbage progress", { exact: true })).toContainText(`${cribbageDef.learnSteps.length} / ${cribbageDef.learnSteps.length} complete`);
   await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Reset lessons", exact: true }).click();
   const after = await stored(page);

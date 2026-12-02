@@ -144,8 +144,8 @@ test("save validation rejects malformed actions and recomputes cached values", (
     expect(normalizeCribbageSave({ ...saved, ...changed })).toBeNull();
   }
 });
-test("six topics provide three decisions plus bounded distinct reinforcement with engine-derived answers", () => {
-  expect(cribbageTopics).toHaveLength(6);
+test("eight topics provide three decisions plus bounded distinct reinforcement with engine-derived answers", () => {
+  expect(cribbageTopics).toHaveLength(8);
   for (const topic of cribbageTopics) {
     const steps = cribbageLearningSteps(topic.action);
     expect(steps).toHaveLength(3);

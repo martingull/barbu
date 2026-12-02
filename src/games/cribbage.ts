@@ -7,7 +7,9 @@ export const cribbageTopics = [
   { id: "cribbage-pegging", action: "pegging", title: "Peg for combinations", summary: "Score fifteens, pairs and runs without passing 31." },
   { id: "cribbage-go", action: "go", title: "Go, 31 and last card", summary: "Know when the count resets and who scores the final point." },
   { id: "cribbage-hand", action: "hand", title: "Count your hand", summary: "Count every fifteen, pair and run; add flushes and nobs." },
-  { id: "cribbage-crib", action: "crib", title: "Count the dealer's crib", summary: "Apply the stricter crib flush and count in the right order." }
+  { id: "cribbage-crib", action: "crib", title: "Count the dealer's crib", summary: "Apply the stricter crib flush and count in the right order." },
+  { id: "cribbage-keep-choice", action: "keep-choice", title: "Keep a stronger hand", summary: "Compare the potential of four kept cards before seeing the starter." },
+  { id: "cribbage-peg-choice", action: "peg-choice", title: "Choose a scoring play", summary: "Compare legal cards and take immediate pegging combinations." }
 ] as const;
 export const cribbagePegMiniHand = {
   id: "cribbage-peg-fifteen", action: "peg-fifteen", step: "Mini-hand", kind: "mini-hand",
