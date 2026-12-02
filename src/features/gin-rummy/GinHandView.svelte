@@ -94,7 +94,6 @@
           : `${hand.result.winner === 0 ? "You score" : "Barbu scores"} ${hand.result.points} points ${hand.result.kind === "gin" ? "for gin" : hand.result.kind === "undercut" ? "for an undercut" : "after knocking"}.`} />
       {#if handCalculation}<p class="hand-calculation">{handCalculation}</p>{/if}
       {#if guided}
-        <p class="hand-calculation">Your saved match is unchanged.</p>
         <GinGuidedRecap moments={guided.moments} />
       {/if}
       {#if gameOver}

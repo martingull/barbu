@@ -82,7 +82,6 @@
       {/if}
       {#if guided}
         {#if hand.completedTricks.length}<GuidedTrickRecap moments={beloteGuidedRecap(position)} seatLabels={compassSeatLabels} />{/if}
-        <p class="explanation">Your saved match is unchanged.</p>
         <GuidedHandActions {onBack} {onReplay} onIndependentPlay={onNext} {recommendation} />
       {:else}
         <div class="action-row">{#if !gameOver}<button class="secondary-action" type="button" onclick={onReplay}>Replay deal</button>{/if}

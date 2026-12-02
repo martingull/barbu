@@ -20,6 +20,6 @@
   { label: "You + Barbu", value: points(score.tricks.playerSide, score.points.playerSide) },
   { label: "Left + Right", value: points(score.tricks.opponentSide, score.points.opponentSide) },
   { label: "Honours", value: "Not scored at this table" },
-  { label: "In Play", value: "First to 5 points wins a game; a rubber is first to two games. This guided hand does not change your saved match." }
+  { label: "In Play", value: "First to 5 points wins a game; a rubber is first to two games." }
 ] }} />
 <GuidedTrickRecap {moments} />

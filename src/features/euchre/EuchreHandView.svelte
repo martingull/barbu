@@ -90,7 +90,6 @@
         </div>
       {/if}
       {#if guided}
-        <p class="explanation">Your saved match is unchanged.</p>
         <GuidedTrickRecap moments={euchreGuidedRecap(position)} seatLabels={compassSeatLabels} />
         <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNext} />
       {:else}<div class="action-row">

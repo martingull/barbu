@@ -16,7 +16,7 @@ export function beloteGuidance(position: BelotePosition, selectedId = "") {
         ? `Taking ${beloteSuitNames[suit].toLowerCase()} is the estimate: you hold ${trumps} trumps before receiving the upcard and two unknown cards. Your side must outscore the defenders; this is advice, not a guarantee.`
         : "Pass is the cautious estimate. Taking is still legal. The taker receives the upcard and two unknown cards; everyone else receives three. No one discards." };
   }
-  if (!position.contract) return { rule: "Eight passes mean a new dealer and no score.", tip: "Your saved match is unchanged." };
+  if (!position.contract) return { rule: "Eight passes mean a new dealer and no score.", tip: "On the next deal, judge your five cards before deciding to take." };
   if (position.phase === "review" || position.phase === "complete") {
     const review = beloteGuidedReview(position);
     return { rule: review?.winning ?? "The deal is complete.", tip: review ? `${review.choice} ${review.next}` : "Count card points before settling the contract." };

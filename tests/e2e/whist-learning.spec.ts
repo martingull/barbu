@@ -127,6 +127,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       }
     }
     await expect(page.getByRole("heading", { name: "Guided hand complete", exact: true })).toBeVisible();
+    await expect(page.locator(".table-play-panel")).not.toContainText(/does not change your saved match/i);
     await expect(page.getByLabel("Whist hand scoring", { exact: true })).toContainText("Honours");
     const recap = page.getByRole("region", { name: "Your hand in review", exact: true });
     await recap.locator("summary").first().click();

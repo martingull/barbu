@@ -15,6 +15,6 @@
 
 <FeedbackBreakdown breakdown={{ label: "Bridge guided board", rows: [
   { label: "Target", value: `Six base tricks + level ${hand.bridgeContract!.level} = ${hand.bridgeContract!.target}` },
-  { label: "In Play", value: "Duplicate points are recorded by board. This guided board does not change your saved game or learning progress." }
+  { label: "In Play", value: "Duplicate points are recorded by board." }
 ] }} />
 <GuidedTrickRecap {moments} seatLabels={compassSeatLabels} />

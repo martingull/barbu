@@ -137,6 +137,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
       }
     }
     await expect(page.getByRole("heading", { name: "Guided hand complete", exact: true })).toBeVisible();
+    await expect(page.locator(".table-play-panel")).not.toContainText(/saved match is unchanged/i);
     await expect(page.locator(".table-play-panel .action-row button")).toHaveText(["Replay", "Play without guidance"]);
     await expect(page.getByRole("button", { name: "Next hand", exact: true })).toHaveCount(0);
     const recap = page.getByRole("region", { name: "Your hand in review", exact: true });

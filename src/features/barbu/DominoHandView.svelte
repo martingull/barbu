@@ -164,7 +164,7 @@
                 <FeedbackBreakdown breakdown={{ label: "Domino finishing order", rows: [
                   ...dominoHand.outOrder.map((seat, index) => ({ label: `${index + 1}. ${scoreSeatRunLabel(seat as Seat)}`,
                     value: `${formatSignedScore(dominoScoreMap[seat as Seat])} points` })),
-                  { label: "In Play", value: "Domino is the final contract of the seven-contract training session. This guided hand leaves your saved session unchanged." }
+                  { label: "In Play", value: "Domino is the final contract of the seven-contract training session." }
                 ] }} />
               {/if}
             {/if}

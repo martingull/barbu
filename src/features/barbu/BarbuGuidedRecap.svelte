@@ -20,6 +20,6 @@
   { label: "Your tricks", value: String(hand.completedTricks.filter(trick => trick.winner === "You").length) },
   { label: hand.contract === "Hearts Trumps" ? "Reward points" : "Penalty points", value: String(hand.playerPenalty) },
   { label: "Contract score", value: formatSignedScore(contractRunScore(hand.contract, hand.playerPenalty)) },
-  { label: "In Play", value: "The seven-contract training session combines contract scores. This guided hand leaves your saved session unchanged." }
+  { label: "In Play", value: "The seven-contract training session combines contract scores." }
 ] }} />
 <GuidedTrickRecap {moments} />

@@ -26,6 +26,7 @@ test("all full games use the same Guided tab without changing Learn or independe
     const guided = page.getByRole("tabpanel", { name: "Guided", exact: true });
     await expect(guided.getByText(goal, { exact: false })).toBeVisible();
     await expect(guided.getByText(firstDecision, { exact: false })).toBeVisible();
+    await expect(guided.getByText("Your saved game stays separate.", { exact: true })).toBeVisible();
     await expect(guided.getByRole("button", { name: "Start guided hand", exact: true })).toBeVisible();
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
     await expect(page.getByRole("tabpanel", { name: "Learn", exact: true })

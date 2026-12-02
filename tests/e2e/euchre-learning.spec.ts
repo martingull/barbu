@@ -173,6 +173,7 @@ test("guided Euchre explains every decision, keeps the board stable and does not
   }
   await expect(page.getByText("Guided hand complete", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Your hand in review", { exact: true })).toBeVisible();
+  await expect(page.locator(".table-play-panel")).not.toContainText(/saved match is unchanged/i);
   expect(await page.evaluate(key => localStorage.getItem(key), euchreSaveKey)).toBe(saved);
   await page.getByRole("button", { name: "Play without guidance", exact: true }).click();
   await expect(page.getByRole("tab", { name: "Play", exact: true })).toHaveAttribute("aria-selected", "true");

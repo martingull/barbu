@@ -69,7 +69,7 @@
   {#snippet panel()}
     {#if complete}
       <GameResult game="Spades" completion={!guided && matchComplete ? "match" : null} title={guided ? "Guided hand complete" : result.heading}
-        summary={guided ? "All 13 tricks are played. Each side scores its bid, extra books and nil separately. Your saved match is unchanged." : result.summary} />
+        summary={guided ? "All 13 tricks are played. Each side scores its bid, extra books and nil separately." : result.summary} />
       {#if guided}<SpadesGuidedRecap {session} />{:else}
       <div class="hearts-result-stack" aria-label="Spades hand score">
         <div class="hearts-hand-breakdown" aria-label="Spades partnership breakdown">

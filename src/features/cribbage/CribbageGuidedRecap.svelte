@@ -29,7 +29,6 @@
       </details>
     {/each}
   {/if}
-  <p>Your saved game and lesson progress are unchanged.</p>
 </section>
 
 <style>

@@ -38,9 +38,9 @@
   let moonShooter = $derived(heartsMoonShooter(raw));
   let heartsCurrentScoredSeatPenalties = $derived(heartsScoredSeatPenalties(raw));
   let fullHandSeatTrickCounts = $derived(seatTricksWonForTricks(hand.completedTricks));
-  let guidedSummary = $derived(`${moonShooter ? heartsMoonResultText(moonShooter)
+  let guidedSummary = $derived(moonShooter ? heartsMoonResultText(moonShooter)
     : raw.You === 0 ? fullHandSeatTrickCounts.You === 0 ? "You took no tricks and scored 0 penalty points." : "You finished with 0 penalty points."
-    : "Each heart counts 1 point; Q♠ counts 13. Lowest score wins."} Your saved match is unchanged.`);
+    : "Each heart counts 1 point; Q♠ counts 13. Lowest score wins.");
   let results = $derived(settlement.result ? [...session.results, settlement.result] : session.results);
   let heartsVisibleHandCount = $derived(results.length);
   let heartsMatchIsComplete = $derived(settlement.complete);
