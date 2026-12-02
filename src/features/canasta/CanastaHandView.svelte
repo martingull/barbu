@@ -5,22 +5,27 @@
   import GameResult from "../../components/GameResult.svelte";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
+  import IndependentHandReview from "../../components/IndependentHandReview.svelte";
+  import CanastaHandRecap from "./CanastaHandRecap.svelte";
+  import { canastaDef } from "../../games/canasta";
+  import { guidedLessonRecommendation } from "../guidedHandFeature";
   import CanastaCards from "./CanastaCards.svelte";
   import CanastaMeldEditor from "./CanastaMeldEditor.svelte";
   import { canastaComplete, canastaNeedsThrees, canastaPickupBlockReason, legalCanastaDiscards, type CanastaAction, type CanastaSession } from "../../domain/canastaSession";
   import { completedCanastas, initialCanastaMinimum, isCanastaWild, canastaSpecial } from "../../domain/canastaRules";
   import { canastaObservation } from "../../domain/canastaPolicy";
-  import { canastaGuidedRecap, type CanastaGuidedSession } from "../../domain/canastaLearning";
-  import { canastaGuidance, canastaGuidedReview } from "./canastaGuidance";
+  import { canastaCompletedMoments, type CanastaGuidedSession } from "../../domain/canastaLearning";
+  import { canastaGuidance, canastaGuidedReview, canastaGuidedRecommendation } from "./canastaGuidance";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import { formatCardList, formatCardText } from "../../presentation/cardDisplay";
   import { formatSignedScore } from "../../presentation/scorePresentation";
   import { canastaScoreRows, canastaMeldChangeText } from "./canastaScorePresentation";
-  let { session, error, guided, onContinue, onAction, onBack, onNext, onReplay, onNew, recommendation }: {
+  let { session, error, guided, onContinue, onAction, onBack, onNext, onReplay, onNew, recommendation, onReviewLesson }: {
     guided?: CanastaGuidedSession; onContinue?: () => void;
     session: CanastaSession; error: string; onAction: (action: CanastaAction) => boolean;
     onBack: () => void; onNext: () => void; onReplay: () => void; onNew: () => void;
     recommendation?: GuidedHandRecommendation;
+    onReviewLesson?: (action: string) => void;
   } = $props();
   let selected = $state(""), team = $state(0), editor = $state<"meld" | "pickup" | null>(null);
   const hand = $derived(session.hand), cards = $derived(hand.hands[0]), top = $derived(hand.discards.at(-1));
@@ -95,15 +100,18 @@
         </tbody>
       </table>
       {#if guided}
-        <section class="guided-recap" aria-label="Your Canasta decisions">
-          <h2>Your decisions</h2>
-          {#each canastaGuidedRecap(guided.moments) as { moment, decision }}
-            {@const item = canastaGuidedReview(moment)}
-            <article><h3>Decision {decision}: {item.title}</h3><p>{item.explanation}</p><p>{item.facts}</p></article>
-          {/each}
-        </section>
+        <CanastaHandRecap moments={guided.moments} />
         <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNext} />
-      {:else}<div class="action-row"><button class="secondary-action" onclick={onReplay} type="button">Replay hand</button>
+      {:else}
+        {#if onReviewLesson}
+          {#key session.handNumber}
+            <IndependentHandReview loadReview={() => canastaCompletedMoments(session)}
+              recommendationFor={moments => guidedLessonRecommendation(canastaDef.learnSteps, canastaGuidedRecommendation(moments), onReviewLesson)}>
+              {#snippet recap(moments)}<CanastaHandRecap {moments} />{/snippet}
+            </IndependentHandReview>
+          {/key}
+        {/if}
+        <div class="action-row"><button class="secondary-action" onclick={onReplay} type="button">Replay hand</button>
         <button class="primary-action" onclick={complete ? onNew : onNext} type="button">{complete ? "New match" : "Next hand"}</button></div>{/if}
     {:else}
       {#if guided && guidance}
@@ -162,8 +170,6 @@
   .no-melds, .threes { margin: 0; font-size: 0.72rem; padding: 6px 0; grid-column: 1 / -1; }
   .canasta-prompt { height: 70px; overflow-y: auto; }
   .last-action { font-size: 0.72rem; color: #d0dfd4; margin: 4px 0; }
-  .guided-recap h2 { font-size: 1rem; }.guided-recap h3 { font-size: 0.85rem; }.guided-recap p { font-size: 0.8rem; line-height: 1.4; }
-  .guided-recap article { border-top: 1px solid #ffffff30; padding: 4px 0; }
   .score-breakdown { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
   .score-breakdown th, .score-breakdown td { border-bottom: 1px solid #ffffff30; padding: 8px 4px; text-align: right; overflow-wrap: anywhere; }
   .score-breakdown th:first-child { text-align: left; width: 60%; font-weight: 500; }

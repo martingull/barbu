@@ -6,7 +6,7 @@ import { createLearningSession, checkLearningAnswer, advanceLearningSession } fr
 import { planLearningReview, recordLearningReview } from "../../src/domain/learningReview";
 
 const weak = { attempts: 2, correct: 1, total: 3 };
-test("Canasta review reuses all 24 independent companions and their existing engine-backed graders", () => {
+test("Canasta review reuses all 30 independent companions and their existing engine-backed graders", () => {
   expect(Object.keys(canastaReviewAdapter.positions)).toEqual(canastaTopics.map(topic => topic.action));
   for (const topic of canastaTopics) {
     const originals = canastaLearningSteps(topic.action), before = structuredClone(originals);

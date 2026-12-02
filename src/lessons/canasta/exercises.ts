@@ -1,8 +1,10 @@
-import { canastaDeck, canastaValue, initialCanastaMinimum, scoreCanastaSide, completedCanastas } from "../../domain/canastaRules";
+import { canastaDeck, canastaValue, initialCanastaMinimum, scoreCanastaSide, completedCanastas, canastaSpecial } from "../../domain/canastaRules";
 import { createCanastaSession, transitionCanastaSession, type CanastaAction, type CanastaSession } from "../../domain/canastaSession";
 import { teachingStages, type Teaching, type FeedbackBreakdown } from "../learningPresentation";
 import { canastaMeldDecision, type CanastaMeldGoal } from "../../domain/canastaMeldPreview";
 import { canastaObservation } from "../../domain/canastaPolicy";
+import { canastaDiscardLearning, canastaDiscardGoalMet, type CanastaDiscardGoal } from "../../domain/canastaLearning";
+import { formatCardLabel } from "../../presentation/cardDisplay";
 
 export function canastaCards(ids: string) {
   const deck = canastaDeck(0);
@@ -14,6 +16,7 @@ export function canastaCards(ids: string) {
 }
 export type CanastaExercise = { title: string; prompt: string; session: CanastaSession; action?: CanastaAction; explanation: string;
   teaching?: Teaching; followUp?: CanastaExercise; options?: string[];
+  discardGoal?: CanastaDiscardGoal;
   strategy?: { goal: CanastaMeldGoal; choices: { id: string; label: string; action: Extract<CanastaAction, { type: "meld" }>; explanation: string }[] } };
 function position(ids: string, opened = true, phase: "draw" | "play" = "play") {
   const session = createCanastaSession(3);
@@ -66,7 +69,33 @@ function risk(title: string, prompt: string, ids: string, goal: CanastaMeldGoal,
     action: { type: "meld" as const, groups: [{ rank, cardIds: selected.split(" ") }] } }));
   return { title, prompt, session, explanation: moves[workedChoice].explanation, strategy: { goal, choices: moves } };
 }
+function discardPlan(title: string, ids: string, goal: CanastaDiscardGoal, prompt: string, explanation: string, closed?: [string, string]): CanastaExercise {
+  const session = position(ids);
+  if (closed) session.hand.sides[1] = { opened: true, threes: [], melds: [{ rank: closed[0], cards: canastaCards(closed[1]) }] };
+  return { title, session, discardGoal: goal, prompt, explanation };
+}
+function specialHand(title: string, ids: string, explanation: string, opened = false): CanastaExercise {
+  const session = position(ids, opened);
+  session.hand.drewStock = true;
+  return { title, session, action: { type: "special" }, prompt: `Your team ${opened ? "has already opened" : "has not opened"}. You drew from stock. Can you declare this special hand now?`, explanation };
+}
 export const canastaExercises: Record<string, CanastaExercise[]> = {
+  "discard-plan": [
+    discardPlan("Keep a natural pair", "0-QC 0-QD 0-4C 0-2D", "keep-support", "The pile is not empty. Keep your natural queen pair and wild card. Choose an isolated natural discard.",
+      "4♣ has no matching card. Keeping the two queens preserves a potential meld or pile pickup; the wild is not an ordinary discard."),
+    discardPlan("Discard a closed rank", "1-9S 0-QC 0-QD 0-5C", "closed-rank", "The opponents have a completed nines canasta. The pile is not empty. Choose a card whose rank cannot be used to take the pile.",
+      "9♠ belongs to a closed rank. Nobody can take the pile on a nine. The other ranks are still live.", ["9", "0-9C 0-9D 0-9H 0-9S 1-9C 1-9D 1-9H"]),
+    discardPlan("Reduce held-card danger", "0-7C 0-7D 0-7H 0-KC", "held-danger", "The pile is not empty. Three sevens in your hand would cost 1500 extra points if the hand ended now. Which discard removes that exposure?",
+      "Any seven leaves only two sevens in hand and removes that conditional 1500-point penalty. Keeping the group might help later, but the goal here is to reduce exposure now.")
+  ],
+  special: [
+    specialHand("A straight", "0-AC 0-2D 0-3H 0-4S 0-5C 0-6D 0-7H 0-8S 0-9C 0-10D 0-JH 0-QS 0-KC 0-JR",
+      "One of every rank from ace through king plus a joker makes a straight. Declaring ends the hand for 3000 points instead of ordinary team scoring."),
+    specialHand("Pairs with a missing rank", "0-2C 0-2D 0-4C 0-4D 0-5C 0-5D 0-6C 0-6D 0-8C 0-8D 0-9C 0-9D 0-AC 0-AD",
+      "Seven natural pairs without twos earn 2500. With a pair of twos, you also need pairs of aces and sevens (2000 points); this hand lacks sevens."),
+    specialHand("Garbage", "0-4C 0-4D 0-4H 0-5C 0-5D 0-5H 0-8C 0-8D 0-8H 0-8S 0-9C 0-9D 0-9H 0-9S",
+      "Two groups of three and two groups of four, with no threes, twos or jokers, make garbage for 2000 points.")
+  ],
   values: [
     values("Start with ordinary cards", "0-4C 0-7D 0-8H 0-QS", ["20", "30", "40"], "The four and seven count 5 each. The eight and queen count 10 each: 5 + 5 + 10 + 10 = 30 points."),
     values("Count wild cards at their own value", "0-AC 0-2D 0-JR", ["60", "70", "90"], "The ace counts 20, the two counts 20, and the joker counts 50: 20 + 20 + 50 = 90 points. Wilds keep their own point value."),
@@ -122,6 +151,22 @@ export const canastaExercises: Record<string, CanastaExercise[]> = {
 };
 
 const companions: Record<string, CanastaExercise[]> = {
+  "discard-plan": [
+    discardPlan("Keep another pair", "0-JC 0-JD 0-6D 1-JB", "keep-support", "The pile is not empty. Keep the jacks and wild. Choose an isolated natural discard.",
+      "6♦ has no natural match. Keeping the jacks gives you a potential natural pair for a later pile pickup."),
+    discardPlan("Another closed rank", "1-10S 0-KC 0-KD 0-6D", "closed-rank", "The opponents have completed tens. The pile is not empty. Discard the rank that cannot be picked up.",
+      "10♠ is closed. The remaining ranks are live, regardless of what opponents might hold.", ["10", "0-10C 0-10D 0-10H 0-10S 1-10C 1-10D 1-10H"]),
+    discardPlan("Reduce ace exposure", "0-AC 0-AD 0-AH 0-6C", "held-danger", "The pile is not empty. Reduce the 1500-point held-ace penalty if the hand ends before your next turn.",
+      "Any ace leaves fewer than three aces. The six would leave the whole penalty commitment.")
+  ],
+  special: [
+    specialHand("Seven natural pairs", "0-4C 0-4D 0-5C 0-5D 0-6C 0-6D 0-7C 0-7D 0-8C 0-8D 0-9C 0-9D 0-AC 0-AD",
+      "Seven pairs without twos, jokers or threes qualify for 2500 points."),
+    specialHand("Pairs with twos", "0-2C 0-2D 0-5C 0-5D 0-6C 0-6D 0-7C 0-7D 0-8C 0-8D 0-9C 0-9D 0-AC 0-AD",
+      "Seven pairs including twos, aces and sevens qualify for 2000 points."),
+    specialHand("Already opened", "0-6C 0-6D 0-6H 0-7C 0-7D 0-7H 0-JC 0-JD 0-JH 0-JS 0-QC 0-QD 0-QH 0-QS",
+      "The shape qualifies as garbage, but your team already opened. Special hands must be declared before either partner opens.", true)
+  ],
   values: [
     values("Count another four cards", "0-5D 0-6S 0-9C 0-KH", ["20", "30", "40"], "The five and six count 5 each; the nine and king count 10 each: 5 + 5 + 10 + 10 = 30 points."),
     values("Another wild-card total", "1-AD 1-2C 1-2S 1-JB", ["60", "90", "110"], "The ace and both twos count 20 each; the joker counts 50: 20 + 20 + 20 + 50 = 110 points."),
@@ -178,11 +223,13 @@ const companions: Record<string, CanastaExercise[]> = {
 
 export function canastaExerciseChoices(topic: string, step: CanastaExercise) {
   if (step.strategy) return step.strategy.choices.map(({ id, label }) => ({ id, label }));
-  if (topic === "discard") return step.session.hand.hands[0].map(card => ({ id: card.id, label: card.label }));
+  if (isCanastaDiscardTopic(topic)) return step.session.hand.hands[0].map(card => ({ id: card.id, label: card.label }));
+  if (topic === "special") return [{ id: "yes", label: "Declare" }, { id: "no", label: "Keep playing" }];
   if (topic === "score" || topic === "values") return step.options!.map(id => ({ id, label: `${id} points` }));
   return [{ id: "yes", label: topic === "pile" ? "Take pile" : topic === "finish" ? "Go out" : "Meld" },
     { id: "no", label: topic === "pile" ? "Draw stock" : "Keep cards" }];
 }
+export function isCanastaDiscardTopic(topic: string) { return topic === "discard" || topic === "discard-plan"; }
 
 export function canastaLearningSteps(topic: string): CanastaExercise[] {
   return canastaExercises[topic].map((step, index) => ({ ...step,
@@ -205,6 +252,19 @@ export function canastaFeedbackBreakdown(topic: string, step: CanastaExercise): 
     ...hand.hands[0].map(card => ({ label: card.rank === "Joker" ? "Joker" : card.rank, value: `${canastaValue(card)} points` })),
     { label: "Total", value: `${hand.hands[0].reduce((sum, card) => sum + canastaValue(card), 0)} points` }
   ] };
+  if (step.discardGoal) return { label: "Legal discard comparison", rows: hand.hands[0].map(card => {
+    const facts = canastaDiscardLearning(canastaObservation(step.session), card.id)!;
+    return { label: formatCardLabel(card), value: !facts.legal ? "Illegal" : step.discardGoal === "held-danger"
+      ? `Conditional held penalty: ${facts.heldPenaltyAfter} points` : step.discardGoal === "closed-rank"
+        ? facts.closedRank ? "Closed rank" : "Live rank"
+        : facts.matchingLeft === 1 ? "Breaks a pair" : facts.matchingLeft > 1 ? "Reduces a matching group"
+          : facts.meldChanges.length ? "Could add to a meld" : "No matching cards given up" };
+  }) };
+  if (topic === "special") {
+    const special = canastaSpecial(hand.hands[0]);
+    return { label: "Special hand check", rows: [{ label: "Shape", value: special ? `${special.name} (${special.points} points)` : "Not a special hand" },
+      { label: "Stock draw", value: hand.drewStock ? "Yes" : "No" }, { label: "Team opened", value: hand.sides[0].opened ? "Yes" : "No" }] };
+  }
   if (topic === "score") {
     const score = scoreCanastaSide(hand.sides[0], [hand.hands[0], hand.hands[2]], false);
     return { label: "Partnership hand score", rows: [
@@ -226,6 +286,10 @@ export function answerCanastaExercise(topic: string, step: CanastaExercise, answ
     const choice = step.strategy.choices.find(choice => choice.id === answer)!;
     const result = canastaMeldDecision(canastaObservation(step.session), choice.action, step.strategy.goal);
     return { good: result.correct, illegal: !result.legal, text: choice.explanation };
+  }
+  if (step.discardGoal) {
+    const facts = canastaDiscardLearning(canastaObservation(step.session), answer)!;
+    return { good: canastaDiscardGoalMet(facts, step.discardGoal), illegal: !facts.legal, text: step.explanation };
   }
   if (topic === "values") return { good: answer === String(step.session.hand.hands[0].reduce((sum, card) => sum + canastaValue(card), 0)), illegal: false, text: step.explanation };
   if (topic === "score") return { good: answer === String(scoreCanastaSide(step.session.hand.sides[0], [step.session.hand.hands[0], step.session.hand.hands[2]], false).total), illegal: false, text: step.explanation };

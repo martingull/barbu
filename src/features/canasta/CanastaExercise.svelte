@@ -4,7 +4,7 @@
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import CanastaCards from "./CanastaCards.svelte";
   import type { CustomExerciseContext } from "../featureServices";
-  import { canastaLearningSteps, answerCanastaExercise, canastaExerciseChoices, canastaFeedbackBreakdown, type CanastaExercise } from "../../lessons/canasta/exercises";
+  import { canastaLearningSteps, answerCanastaExercise, canastaExerciseChoices, canastaFeedbackBreakdown, isCanastaDiscardTopic, type CanastaExercise } from "../../lessons/canasta/exercises";
   import { createLearningSession, checkLearningAnswer, advanceLearningSession } from "../../domain/learningSession";
   import type { DrillResult } from "../../lessons/drillDecision";
   import type { DecisionReview } from "../../lessons/decisionReview";
@@ -15,9 +15,11 @@
     ? [canastaReviewStep(context.action, context.review.position)] : canastaLearningSteps(context.action))));
   const step = $derived(session.steps[session.index]), checked = $derived(session.phase !== "answer");
   const feedback = $derived(checked ? answerCanastaExercise(context.action, step, selected) : null);
+  const discardTopic = $derived(isCanastaDiscardTopic(context.action));
   const groups = $derived([
-    ...(context.action === "pile" ? [{ label: "Top discard", cards: step.session.hand.discards.slice(-1) }] : []),
+    ...(context.action === "pile" || step.discardGoal ? [{ label: "Top discard", cards: step.session.hand.discards.slice(-1) }] : []),
     ...step.session.hand.sides[0].melds.map(meld => ({ label: `${meld.rank} meld (${meld.cards.length}/7)`, cards: meld.cards })),
+    ...(step.discardGoal ? step.session.hand.sides[1].melds.map(meld => ({ label: `Opponents: ${meld.rank} canasta`, cards: meld.cards })) : []),
     ...(step.session.hand.sides[0].threes.length ? [{ label: "Exposed threes", cards: step.session.hand.sides[0].threes }] : []),
     ...(step.action?.type === "meld" ? step.action.groups.map(group => ({ label: `Proposed ${group.rank} group`, cards: step.session.hand.hands[0].filter(card => group.cardIds.includes(card.id)) })) : []),
     ...(step.strategy?.choices.map(choice => ({ label: choice.label, cards: step.session.hand.hands[0].filter(card => choice.action.groups.some(group => group.cardIds.includes(card.id))) })) ?? [])
@@ -28,7 +30,7 @@
     session = checkLearningAnswer(session, { contract: "Canasta", cardLabel: canastaExerciseChoices(context.action, step).find(choice => choice.id === selected)!.label,
       outcome: answer.good ? "good" : answer.illegal ? "illegal" : "risky", clean: answer.good, reason: step.strategy ? "meld_risk" : "meld_count" },
       { title: step.title, prompt: step.prompt, explanation: answer.text, context: step.teaching?.guidance,
-        breakdown: canastaFeedbackBreakdown(context.action, step), selectedCardIds: context.action === "discard" ? [selected]
+        breakdown: canastaFeedbackBreakdown(context.action, step), selectedCardIds: discardTopic ? [selected]
           : step.strategy?.choices.find(choice => choice.id === selected)?.action.groups.flatMap(group => group.cardIds) ?? [],
         groups: [...groups, { label: "Your hand", cards: step.session.hand.hands[0] }] });
   }
@@ -51,11 +53,11 @@
     <ExerciseFeedback coach={context.coach} reserveSpace eyebrow={context.review ? "Practise what you missed" : "Canasta"} title={step.title} result={checked ? "" : step.prompt}
       teaching={!checked ? step.teaching : undefined} breakdown={checked ? canastaFeedbackBreakdown(context.action, step) : undefined}
       explanation={feedback?.text} outcome={feedback ? feedback.good ? "Good" : feedback.illegal ? "Illegal" : "Risky" : ""} warning={feedback ? !feedback.good : false} />
-    <CanastaCards cards={step.session.hand.hands[0]} readonly={checked || context.action !== "discard"}
-      selected={context.action === "discard" && selected ? [selected] : []}
-      onSelect={card => { if (!checked && context.action === "discard") selected = card.id; }} label="Canasta exercise hand" />
+    <CanastaCards cards={step.session.hand.hands[0]} readonly={checked || !discardTopic}
+      selected={discardTopic && selected ? [selected] : []}
+      onSelect={card => { if (!checked && discardTopic) selected = card.id; }} label="Canasta exercise hand" />
     <div class="choices" aria-label="Canasta choices">
-      {#if context.action !== "discard"}{#each canastaExerciseChoices(context.action, step) as choice}
+      {#if !discardTopic}{#each canastaExerciseChoices(context.action, step) as choice}
         <button class="secondary-action" disabled={checked} aria-pressed={selected === choice.id} onclick={() => { selected = choice.id; }} type="button">{choice.label}</button>
       {/each}{/if}
     </div>

@@ -226,7 +226,7 @@ Standard single-deck shuffle outputs and all existing save identifiers are kept.
 
 Completed lessons with recorded mistakes offer **Practise what you missed** through
 the shared review planner. `lessons/canasta/review.ts` reuses three independent
-companions for each of the eight topics, with the existing engine-backed choice,
+companions for each of the ten topics, with the existing engine-backed choice,
 discard, scoring and meld-risk graders. Reviews mix three to five decisions;
 worked hints and additional reinforcement are absent. Public cards and proposed
 groups remain visible, and recaps retain rank-first ordering. Only a completed
@@ -235,6 +235,21 @@ history or saved matches. Older unscored completions and clean results do not
 create a recommendation. Guided hands and normal Play do not record mistakes
 for this review, and the feature does not change Canasta's access/release gates.
 
+**Protect useful cards** compares legal discards against a stated objective:
+preserving a natural pair, discarding a closed rank, or reducing the conditional
+1500-point penalty for holding three or more aces or sevens. **Recognise special
+hands** teaches the supported straight, pairs, pairs with twos and garbage
+patterns, their replacement awards, and the stock-draw/unopened-team conditions.
+The normal rules and scoring functions grade both topics.
+
+Independent completed hands now offer **Review your decisions** using the same
+recap and recommendation as guided play. The accepted action log reconstructs
+the latest completed hand, including its prior match score; opponent policy is
+not rerun. Discard comparisons use only the player's cards and public information
+at decision time. They are conditional tactical alternatives, not predictions
+of the final score. Opening the review or its suggested lesson does not award
+progress, change the match, or record a mistake.
+
 ## Boundaries And Verification
 
 Local play only, with one computer partner and two opponents. Optional partner
@@ -242,10 +257,10 @@ permission dialogue, verbal/table signals, expert search and CLA-specific specia
 hands are not included. Suggestions are legal candidate groups, not a claim of
 optimal strategy. Invalid attempts do not incur physical-table procedural penalties.
 Manual card exposure beyond the rules is not simulated.
-The eight topics teach foundations, not a complete advanced Canasta curriculum.
-Special-hand construction, partnership strategy, and more nuanced discard choices
-still need dedicated lessons and club-player feedback before selling this as an
-advanced course. Guidance explains legal possibilities, not optimal strategy.
+The ten topics and linked mini-hand teach foundations and selected tactics, not
+a complete advanced Canasta curriculum. More complex special-hand construction,
+partnership strategy and club-player feedback remain valuable before selling
+this as an advanced course. Guidance explains legal possibilities, not optimal strategy.
 
 The hand area scrolls independently when a pile pickup creates many rows; neither
 card count nor selection changes board geometry. On short viewports the hand
@@ -265,7 +280,7 @@ npm run build
 
 Verify complete matches, 108-card conservation, hidden-information independence,
 initial meld and pickup edge cases, target completion, exact replay/resume,
-blocked storage, twenty-four base decisions and twenty-four bounded companions,
+blocked storage, thirty base decisions and thirty bounded companions,
 full guided-hand review/replay, narrow-screen layout and a 48-card
 hand. Physical-device testing is required before including this game in a store
 release; browser coverage does not replace that check.

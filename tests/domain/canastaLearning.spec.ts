@@ -155,7 +155,7 @@ test("guided reviews distinguish replacement cards, regular draws and terminal m
 });
 
 test("Canasta topics have staged decisions and bounded, different companions", () => {
-  expect(canastaTopics).toHaveLength(8);
+  expect(canastaTopics).toHaveLength(10);
   for (const { action } of canastaTopics) {
     const steps = canastaLearningSteps(action);
     expect(steps.map(step => step.teaching?.stage)).toEqual(["worked", "supported", "independent"]);
@@ -183,7 +183,7 @@ test("Canasta topics have staged decisions and bounded, different companions", (
 });
 
 test("Canasta introduces card values before melds and preserves existing progress ids", () => {
-  expect(canastaTopics.map(topic => topic.id)).toEqual(["canasta-values", "canasta-melds", "canasta-opening", "canasta-risk", "canasta-pile", "canasta-discard", "canasta-finish", "canasta-score"]);
+  expect(canastaTopics.map(topic => topic.id)).toEqual(["canasta-values", "canasta-melds", "canasta-opening", "canasta-risk", "canasta-pile", "canasta-discard", "canasta-finish", "canasta-score", "canasta-discard-plan", "canasta-special"]);
   expect(canastaDef.learnSteps[0].decisionFirst).toBe(false);
   expect(canastaCourses.map(course => course.pathStepId)).toEqual(canastaTopics.map(topic => topic.id));
   expect(canastaCourses[0].practiceTarget).toEqual({ kind: "practice", game: "canasta", action: "values" });

@@ -2,10 +2,14 @@ import { expect, test, type Page } from "@playwright/test";
 import { createCanastaSession, transitionCanastaSession, type CanastaSession } from "../../src/domain/canastaSession";
 import { advanceCanastaOpponents, canastaObservation, chooseCanastaAction, suggestedCanastaMelds } from "../../src/domain/canastaPolicy";
 import { canastaSaveKey, restoreCanastaSession, saveCanastaSession } from "../../src/persistence/canastaSave";
-import { canastaExercises, canastaLearningSteps, canastaExerciseChoices, answerCanastaExercise } from "../../src/lessons/canasta/exercises";
+import { canastaLearningSteps, canastaExerciseChoices, answerCanastaExercise, isCanastaDiscardTopic } from "../../src/lessons/canasta/exercises";
+import { canastaDef, canastaTopics } from "../../src/games/canasta";
 import { formatCardLabel } from "../../src/presentation/cardDisplay";
 import { compareCanastaCardsForDisplay, sortCardsForDisplay } from "../../src/presentation/cardOrdering";
 import { canastaCourses } from "../../src/lessons/canasta/courses";
+import { canastaCompletedMoments, canastaDiscardComparison } from "../../src/domain/canastaLearning";
+import { canastaGuidedRecommendation, canastaDiscardComparisonText } from "../../src/features/canasta/canastaGuidance";
+import { legalCanastaDiscards } from "../../src/domain/canastaSession";
 test.skip(process.env.VITE_CANASTA_PREVIEW !== "1" && process.env.BARBU_PACKAGED_PREVIEW !== "1", "Run a Canasta preview configuration.");
 
 test("Canasta preview opens without purchasing or granting Premium", async ({ page }) => {
@@ -29,7 +33,7 @@ test("Canasta puts rules first and teaches card values before opening points", a
     await expect(resources.locator("small")).toHaveText("Read the rules, scoring and variations.");
     expect(await page.locator(".learn-panel > section").first().getAttribute("aria-label")).toBe("Learning resources");
     await expect(page.getByLabel("Continue learning")).toContainText("Count card points");
-    await expect(page.getByLabel("Canasta course progress")).toContainText("1 / 9 complete");
+    await expect(page.getByLabel("Canasta course progress")).toContainText(`1 / ${canastaDef.learnSteps.length} complete`);
     await page.screenshot({ path: info.outputPath(`canasta-learn-values-${size.width}.png`), fullPage: true });
     await resources.getByRole("button", { name: /^Game rules/ }).click();
     const sections = page.getByLabel("Canasta rules sections").locator("article");
@@ -185,12 +189,12 @@ test("Canasta crowded hands scroll without shifting the board or controls", asyn
   }
 });
 
-test("Canasta teaches twenty-four decisions without changing a saved match", async ({ page }, info) => {
+test("Canasta teaches thirty decisions without changing a saved match", async ({ page }, info) => {
   await page.setViewportSize({ width: 360, height: 740 }); await seed(page);
   const before = await saved(page);
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  for (const topic of Object.keys(canastaExercises)) {
+  for (const { action: topic } of canastaTopics) {
     const steps = canastaLearningSteps(topic);
     await page.locator(`[data-skill="canasta-${topic}"] .lesson-topic`).click();
     if (topic === "values") {
@@ -201,11 +205,16 @@ test("Canasta teaches twenty-four decisions without changing a saved match", asy
       expect(await page.getByLabel("Canasta example", { exact: true }).locator("img").evaluateAll(images => images.map(image => image.getAttribute("alt")))).toEqual(ordered(example).map(formatCardLabel));
       await page.getByRole("button", { name: "Try cards", exact: true }).click();
     }
+    if (topic === "special") {
+      await expect(page.getByRole("heading", { name: "Recognise a special 14-card hand.", exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "See example", exact: true }).click();
+      await page.getByRole("button", { name: "Try cards", exact: true }).click();
+    }
     for (let index = 0; index < steps.length; index++) {
       const step = steps[index], choices = canastaExerciseChoices(topic, step), answers = choices.map(choice => choice.id);
       const correct = answers.find(answer => answerCanastaExercise(topic, step, answer).good)!;
-      if (topic !== "discard") expect(await page.getByLabel("Canasta exercise hand", { exact: true }).locator("img").evaluateAll(images => images.map(image => image.getAttribute("alt")))).toEqual(ordered(step.session.hand.hands[0]).map(formatCardLabel));
-      if (topic === "discard") await page.getByLabel("Canasta exercise hand", { exact: true }).getByRole("button", { name: label(step.session.hand.hands[0].find(card => card.id === correct)!), exact: true }).click();
+      if (!isCanastaDiscardTopic(topic)) expect(await page.getByLabel("Canasta exercise hand", { exact: true }).locator("img").evaluateAll(images => images.map(image => image.getAttribute("alt")))).toEqual(ordered(step.session.hand.hands[0]).map(formatCardLabel));
+      if (isCanastaDiscardTopic(topic)) await page.getByLabel("Canasta exercise hand", { exact: true }).getByRole("button", { name: label(step.session.hand.hands[0].find(card => card.id === correct)!), exact: true }).click();
       else await page.getByLabel("Canasta choices").getByRole("button", { name: choices.find(choice => choice.id === correct)!.label, exact: true }).click();
       await page.getByRole("button", { name: "Check answer", exact: true }).click();
       await expect(page.locator(".outcome")).toHaveText("Good");
@@ -220,7 +229,7 @@ test("Canasta teaches twenty-four decisions without changing a saved match", asy
     }
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   }
-  await expect(page.getByLabel("Canasta course progress")).toContainText("8 / 9 complete");
+  await expect(page.getByLabel("Canasta course progress")).toContainText(`${canastaTopics.length} / ${canastaDef.learnSteps.length} complete`);
   expect(await saved(page)).toEqual(before);
   await page.getByRole("button", { name: /^Game rules/ }).click();
   await expect(page.getByRole("heading", { name: "Canasta rules", exact: true })).toBeVisible();
@@ -235,4 +244,44 @@ test("Canasta hand completion scores once and advances", async ({ page }, info) 
   await page.screenshot({ path: info.outputPath("canasta-result.png"), fullPage: true });
   await page.getByRole("button", { name: "Next hand", exact: true }).click();
   expect((await saved(page)).handNumber).toBe(2); expect((await saved(page)).scores).toEqual(session.scores);
+});
+
+test("Canasta independent review compares recorded legal alternatives and leaves the save intact", async ({ page }, info) => {
+  test.setTimeout(60_000);
+  let session = createCanastaSession(2), count = 0;
+  while (session.hand.phase !== "complete" && count++ < 1000) {
+    const observation = canastaObservation(session);
+    const action = chooseCanastaAction(observation);
+    const alternative = session.hand.turn === 0 && action.type === "discard"
+      ? legalCanastaDiscards(session.hand).find(card => canastaDiscardComparison(observation, card.id)) : undefined;
+    session = transitionCanastaSession(session, alternative ? { type: "discard", cardId: alternative.id } : action);
+  }
+  const moments = canastaCompletedMoments(session);
+  const comparison = moments.find(moment => moment.comparison?.kind === "held-danger")?.comparison
+    ?? moments.find(moment => moment.comparison?.kind === "closed-rank")?.comparison
+    ?? moments.find(moment => moment.comparison)?.comparison;
+  expect(comparison).toBeDefined();
+  const lesson = canastaDef.learnSteps.find(step => step.action === canastaGuidedRecommendation(moments).action)!;
+  await page.setViewportSize({ width: 320, height: 568 });
+  await seed(page, session);
+  const stored = await page.evaluate(key => localStorage.getItem(key), canastaSaveKey);
+  const review = page.getByRole("button", { name: "Review your decisions", exact: true });
+  const recap = page.getByRole("region", { name: "Your Canasta decisions", exact: true });
+  await expect(recap).toHaveCount(0);
+  await review.click();
+  await expect(recap).toContainText(canastaDiscardComparisonText(comparison!));
+  await page.screenshot({ path: info.outputPath("canasta-independent-review.png"), fullPage: true });
+  await page.getByRole("button", { name: "Hide decision review", exact: true }).click();
+  await expect(recap).toHaveCount(0);
+  await review.click();
+  await page.getByRole("button", { name: `Practise ${lesson.title}`, exact: true }).click();
+  await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
+  expect(await page.evaluate(key => localStorage.getItem(key), canastaSaveKey)).toBe(stored);
+  expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
+  await page.getByRole("button", { name: "Table", exact: true }).first().click();
+  await page.getByRole("tab", { name: "Play", exact: true }).click();
+  await page.getByRole("button", { name: "Continue Canasta", exact: true }).click();
+  await expect(review).toBeVisible();
+  await page.getByRole("button", { name: "Next hand", exact: true }).click();
+  await expect(review).toHaveCount(0);
 });

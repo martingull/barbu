@@ -93,8 +93,9 @@ test("Canasta reviews retain discard-time support even after opponents act", () 
 test("Canasta recap recommendations resolve to existing topics without grading a legal discard", () => {
   const session = discardPosition("0-9C 0-9D 0-KC");
   const state = transitionCanastaGuidedSession({ session, review: null, moments: [] }, { type: "discard", cardId: "0-9C" });
-  const base = state.moments[0];
+  const compared = state.moments[0], base = { ...compared, comparison: undefined };
   const examples: [string, CanastaGuidedMoment[]][] = [
+    ["discard-plan", [compared]],
     ["discard", [base]],
     ["risk", [{ ...base, discard: { ...base.discard!, heldPenaltyBefore: 1500 } }]],
     ["pile", [{ ...base, discard: null, action: { type: "pickup", pair: [], groups: [] } }]],

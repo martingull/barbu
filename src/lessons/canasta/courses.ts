@@ -33,7 +33,19 @@ const content = [
   { heading: "Count the whole partnership.", body: "The hand score combines bonuses, meld values, threes, penalties and cards still held by both partners.",
     points: ["Add canasta bonuses and meld values with at least one canasta. Without a canasta, meld values count against you.", "Exposed threes are negative with no canasta, zero with one, and positive with at least two. Expose and replace them during play; never discard them.", "Subtract held cards and incomplete-meld penalties. Going out adds 100, but a stock-ended hand has no going-out bonus."],
     example: "Seven natural eights give 500 bonus plus 70 card points. A king still in hand costs 10: the total is 560.", cards: "0-8C 0-8D 0-8H 0-8S 1-8C 1-8D 1-8H",
-    review: "Your team can lose points even after building melds. Threes and unfinished high-penalty melds make completed canastas important." }
+    review: "Your team can lose points even after building melds. Threes and unfinished high-penalty melds make completed canastas important." },
+  { heading: "Choose between legal discards.", body: "After checking legality, compare what you give up and what you retain. Opponents' held cards are unknown, so a legal discard is not automatically safe.",
+    points: ["Two matching natural cards can help you take a pile later; an isolated rank does not give you that same support.",
+      "A completed canasta closes its rank. Where legal, discarding that rank prevents the next player taking the pile.",
+      "Holding three or more aces or sevens costs an extra 1500 points per rank if the hand ends. Removing the third card eliminates this current exposure."],
+    example: "With two queens, a four and a two, the four is an isolated natural discard. Keep the queen pair and the wild.", cards: "0-QC 0-QD 0-4C 0-2D",
+    review: "Choose a discard to suit the visible position. Preserve useful cards and keep an eye on both teams' completed canastas." },
+  { heading: "Recognise a special 14-card hand.", body: "Before your partnership opens, a qualifying hand obtained after a stock draw may be declared instead of normal melding. The award replaces your team's normal hand score.",
+    points: ["Straight: one of every rank from ace to king plus one joker (3000 points). Retain one three before opening if pursuing this shape.",
+      "Pairs: seven natural pairs (2500). With a pair of twos, the hand must also include pairs of aces and sevens (2000). No threes or jokers.",
+      "Garbage: two groups of three and two groups of four without threes, twos or jokers (2000). You cannot declare after taking the pile or after your team opens."],
+    example: "One ace, two, three, every other rank through king and a joker form a straight. You need all 14 ranks; suits do not matter.", cards: "0-AC 0-2D 0-3H 0-4S 0-5C 0-6D 0-7H 0-8S 0-9C 0-10D 0-JH 0-QS 0-KC 0-JR",
+    review: "Check the exact rank pattern, a stock draw and whether the partnership opened before declaring." }
 ];
 export const canastaCourses: CourseContent[] = canastaTopics.map((topic, index) => {
   const copy = content[index], points = copy.points.map((text, i) => ({ marker: String(i + 1), text }));

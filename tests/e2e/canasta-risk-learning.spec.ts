@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { createCanastaSession } from "../../src/domain/canastaSession";
 import { canastaSaveKey, saveCanastaSession } from "../../src/persistence/canastaSave";
+import { canastaDef } from "../../src/games/canasta";
 
 test.skip(process.env.VITE_CANASTA_PREVIEW !== "1" && process.env.BARBU_PACKAGED_PREVIEW !== "1", "Run a Canasta preview configuration.");
 
@@ -17,7 +18,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     await page.reload();
     await page.getByRole("button", { name: "Open Canasta", exact: true }).click();
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    await expect(page.getByLabel("Canasta course progress")).toContainText("7 / 9 complete");
+    await expect(page.getByLabel("Canasta course progress")).toContainText(`7 / ${canastaDef.learnSteps.length} complete`);
     await expect(page.getByLabel("Continue learning")).toContainText("Manage meld risk");
     await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
     const guidance = page.getByRole("region", { name: "Turn guidance", exact: true });
@@ -76,7 +77,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     await expect(review.getByRole("region", { name: "Visible meld consequences", exact: true })).toBeVisible();
     await expect(review.getByRole("group", { name: "Your hand", exact: true }).locator(".chosen")).toHaveCount(3);
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-    await expect(page.getByLabel("Canasta course progress")).toContainText("8 / 9 complete");
+    await expect(page.getByLabel("Canasta course progress")).toContainText(`8 / ${canastaDef.learnSteps.length} complete`);
     await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toBeVisible();
     expect(await page.evaluate(key => localStorage.getItem(key), canastaSaveKey)).toBe(saved);
     const after = await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.courseProgress.v1")!));

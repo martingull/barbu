@@ -23,7 +23,7 @@
   </GuidedHandRun>
 {:else if $feature.view === "hand" && $feature.session}
   <CanastaHandView session={$feature.session} error={$feature.error} onAction={feature.act} onBack={() => feature.openTable()}
-    onNext={() => void feature.start(true)} onReplay={feature.replay} onNew={() => void feature.start()} />
+    onNext={() => void feature.start(true)} onReplay={feature.replay} onNew={() => void feature.start()} onReviewLesson={guided.lesson} />
 {:else}
   <GameLearning {...services} definition={canastaDef} gameName="Canasta" tab={$feature.tab}
     reviewAdapter={canastaReviewAdapter}

@@ -1,5 +1,5 @@
-import { canastaDiscardLearning, canastaLearningRecommendation, type CanastaGuidedMoment } from "../../domain/canastaLearning";
-import { formatCardList } from "../../presentation/cardDisplay";
+import { canastaDiscardLearning, canastaDiscardComparison, canastaLearningRecommendation, type CanastaGuidedMoment, type CanastaDiscardComparison } from "../../domain/canastaLearning";
+import { formatCardList, formatCardLabel } from "../../presentation/cardDisplay";
 import { completedCanastas, initialCanastaMinimum, canastaValue, isCanastaWild, canastaSpecial } from "../../domain/canastaRules";
 import { canastaMeldChanges, type CanastaMeldChange } from "../../domain/canastaMeldPreview";
 import { canastaNeedsThrees, canastaPickupBlockReason, legalCanastaDiscards, transitionCanastaSession } from "../../domain/canastaSession";
@@ -19,6 +19,14 @@ export function canastaDiscardAdvice(facts: NonNullable<ReturnType<typeof canast
     : facts.closedRank ? "A completed canasta closes this rank, so the next player cannot pick up this top discard."
     : "Opponents still need a natural pair and a legal pickup; their held cards are unknown.";
   return `${facts.points} card points leave your hand. ${connection}${penalty} ${pile}`;
+}
+
+export function canastaDiscardComparisonText(comparison: CanastaDiscardComparison) {
+  const actual = formatCardLabel(comparison.actual.card), other = formatCardLabel(comparison.alternative.card);
+  const tradeOff = comparison.kind === "held-danger" ? `would reduce your held-card penalty exposure from ${comparison.actual.heldPenaltyAfter} to ${comparison.alternative.heldPenaltyAfter} points if the hand ended now.`
+    : comparison.kind === "closed-rank" ? "belongs to a completed rank and prevents a pile pickup on that discard."
+    : "would retain more matching or meldable cards in your hand.";
+  return `Compared with ${actual}, ${other} is also legal: it ${tradeOff} This compares the known position, not the final score.`;
 }
 
 // This projection contains the learner's hand and public information, never the deal.
@@ -57,12 +65,13 @@ export function canastaGuidance(observation: CanastaObservation, selectedId = ""
     tip: "Two canastas are the minimum, not a guarantee of profit. Going out adds 100 points; unfinished penalty melds and cards left with Barbu still count against your team." };
   if (selected) {
     const discard = canastaDiscardLearning(observation, selected.id)!;
+    const comparison = canastaDiscardComparison(observation, selected.id);
     return { facts, title: "3. Choose a discard",
       rule: discard.legal ? `Discard ${selected.label} to end your turn.`
         : isCanastaWild(selected) ? "Keep this wild card. It cannot be discarded in this position."
         : cards.length === 1 ? "You cannot discard your last card before your team can go out."
         : "This card cannot start the empty pile while a permitted alternative remains.",
-      tip: discard.legal ? canastaDiscardAdvice(discard)
+      tip: discard.legal ? `${canastaDiscardAdvice(discard)}${comparison ? ` ${canastaDiscardComparisonText(comparison)}` : ""}`
         : "Choose a highlighted legal discard instead, or build on your team's melds. Going out normally needs two canastas and a final discard." };
   }
   const groups = suggestedCanastaMelds(observation);
@@ -86,6 +95,8 @@ export function canastaGuidance(observation: CanastaObservation, selectedId = ""
 export function canastaGuidedRecommendation(moments: readonly CanastaGuidedMoment[]) {
   const action = canastaLearningRecommendation(moments);
   const summaries = {
+    special: "You declared a special hand. Revisit the exact patterns and when they may be declared.",
+    "discard-plan": "Compare a fresh position where more than one discard is legal. Preserve useful cards, use closed ranks and reduce held-card penalty exposure.",
     risk: "This hand involved penalty exposure. Compare holding cards, starting a risky meld and completing one; legal does not always mean low-risk.",
     discard: "A discarded card had matching support in your hand or a legal place in a shared meld. Revisit that trade-off; it is not automatically a mistake.",
     pile: "You took a discard pile. Revisit the natural pair, opening requirement and extra cards you must manage.",
@@ -119,7 +130,7 @@ export function canastaGuidedReview(moment: CanastaGuidedMoment) {
     case "discard": return { title: `You discarded ${cards}.`, explanation: moment.endedHand
       ? "Your final discard went out: your partnership had at least two canastas."
       : `${moment.nextPhase === "complete" ? "Your discard ended your turn. Another player then ended the hand."
-        : "That ended your turn. The other players have now played; look again at the pile and both teams' melds."} ${moment.discard ? `At decision time: ${canastaDiscardAdvice(moment.discard)}` : ""}`, facts, next };
+        : "That ended your turn. The other players have now played; look again at the pile and both teams' melds."} ${moment.discard ? `At decision time: ${canastaDiscardAdvice(moment.discard)}` : ""}${moment.comparison ? ` ${canastaDiscardComparisonText(moment.comparison)}` : ""}`, facts, next };
     case "special": return { title: "You declared a special hand.", explanation: "Your special-hand award replaces your team's ordinary hand score.", facts, next };
   }
 }

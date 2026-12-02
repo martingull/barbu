@@ -9,13 +9,15 @@ export const canastaTopics = [
   { id: "canasta-pile", action: "pile", title: "Take the pile", summary: "Use a natural pair and meet your opening requirement." },
   { id: "canasta-discard", action: "discard", title: "Choose a discard", summary: "Keep useful cards and respect the empty-pile rules." },
   { id: "canasta-finish", action: "finish", title: "Go out together", summary: "Complete two canastas before going out." },
-  { id: "canasta-score", action: "score", title: "Score a hand", summary: "Count bonuses, exposed threes, and cards left in hand." }
+  { id: "canasta-score", action: "score", title: "Score a hand", summary: "Count bonuses, exposed threes, and cards left in hand." },
+  { id: "canasta-discard-plan", action: "discard-plan", title: "Protect useful cards", summary: "Preserve pairs, use closed ranks, and reduce held-card penalty exposure." },
+  { id: "canasta-special", action: "special", title: "Recognise special hands", summary: "Identify straights, pairs and garbage before opening." }
 ] as const;
 export const canastaPileMiniHand = {
   id: "canasta-open-pile", action: "open-pile", step: "Mini-hand", kind: "mini-hand",
   title: "Open and take the pile", summary: "Match the discard, then build your opening from the cards in your hand."
 } satisfies LearnPathStep;
-const steps = canastaTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: topic.action !== "values" }));
+const steps = canastaTopics.map((topic, index) => ({ ...topic, step: String(index + 1), decisionFirst: topic.action !== "values" && topic.action !== "special" }));
 export const canastaDef: GameDefinition = {
   catalog: { group: "rummy", title: "Canasta", card: { rank: "2", suit: "H" },
     summary: "Build canastas with your partner. Take the pile at the right moment." },

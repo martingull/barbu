@@ -559,10 +559,17 @@ trick prefix; comparisons are not predictions about the remainder of the hand.
 Review is read-only and does not award progress. Domino retains its actual guided
 placement recap and a lesson link from independent results; old saved layouts
 do not record placement order, so no move history is invented.
-Canasta loads independent companions for all eight topics into its existing
+Canasta loads independent companions for all ten topics into its existing
 choice/card exercise. Legality, points and meld-risk grading use the normal
 exercise evaluators, not a second rules engine. The shared result screen receives
 the game's card comparator, preserving rank-first order in Canasta recaps.
+Canasta replays the accepted actions in the latest completed hand to reconstruct
+the same visible decisions as guided play, without running opponent policy again.
+Legal discard comparisons use only own cards, public melds and pile state:
+preserving matching support, discarding a closed rank, or reducing conditional
+held-card penalties. The two new topics cover these tactical choices and special
+hand declarations, with three staged decisions and three independent companions
+each. Saved matches and evidence remain separate.
 Euchre reuses three independent companions for each of its ten topics. Its
 call-to-first-trick review checkpoints are unlinked: a review discard does not
 change a later independent question. Complete-trick questions retain four cards,

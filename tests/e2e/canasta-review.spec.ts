@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { canastaTopics } from "../../src/games/canasta";
 import { canastaReviewAdapter, canastaReviewStep } from "../../src/lessons/canasta/review";
-import { canastaExerciseChoices, answerCanastaExercise } from "../../src/lessons/canasta/exercises";
+import { canastaExerciseChoices, answerCanastaExercise, isCanastaDiscardTopic } from "../../src/lessons/canasta/exercises";
 import { planLearningReview, type ReviewDecision } from "../../src/domain/learningReview";
 import type { LearningEvidence } from "../../src/domain/learningEvidence";
 import { createCanastaSession } from "../../src/domain/canastaSession";
@@ -46,7 +46,7 @@ async function answer(page: Page, decision: ReviewDecision, good = true) {
   await expect(page.locator(".explanation")).toHaveCount(0);
   const hand = page.getByLabel("Canasta exercise hand", { exact: true });
   const cards = sortCardsForDisplay(step.session.hand.hands[0], compareCanastaCardsForDisplay);
-  if (decision.action === "discard") {
+  if (isCanastaDiscardTopic(decision.action)) {
     expect(await hand.getByRole("button").evaluateAll(buttons => buttons.map(button => button.getAttribute("aria-label"))))
       .toEqual(cards.map(card => `${formatCardLabel(card)}, pack ${Number(card.id[0]) + 1}`));
     const card = step.session.hand.hands[0].find(card => card.id === choice.id)!;
