@@ -2,6 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { createBridgeSession, transitionBridgeSession } from "../../src/domain/bridgeSession";
 import { bridgeAuctionStatus, bridgeFinalizeContract } from "../../src/domain/bridgeAuction";
+import { bridgeCompletedReview } from "../../src/domain/bridgeDecisionReview";
+import { bridgeLearningPosition } from "../../src/domain/bridgeLearning";
+import { bridgeBoardRecommendation } from "../../src/features/bridge/bridgeGuidance";
+import { bridgeDefinitionFor } from "../../src/games/bridge";
 import { saveBridgeSession, bridgeSaveKey } from "../../src/persistence/bridgeSave";
 import type { BridgeBiddingSystemId } from "../../src/domain/bridgeSystems";
 
@@ -120,6 +124,8 @@ for (const system of ["acol-foundation", "standard-american"] as const) {
     }
     expect(sawDummy).toBe(true);
     await expect(page.getByRole("heading", { name: "Guided board complete", exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Your auction in review", exact: true })).toContainText("HCP");
+    await expect(page.getByRole("region", { name: "Your hand in review", exact: true })).toBeVisible();
     const recommendation = page.getByRole("region", { name: "Suggested next lesson", exact: true });
     const lesson = recommendation.getByRole("button");
     await lesson.scrollIntoViewIfNeeded();
@@ -153,4 +159,79 @@ test("a passed-out guided auction recommends a system-aware bidding lesson witho
   await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("barbu.courseProgress.v1"))).toBeNull();
   expect(await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey)).toBeNull();
+});
+
+for (const system of ["acol-foundation", "standard-american"] as const) {
+  test(`independent Bridge ${system} reviews a completed board and returns to the saved match`, async ({ page }, info) => {
+    await page.setViewportSize({ width: system === "acol-foundation" ? 320 : 820, height: system === "acol-foundation" ? 568 : 1180 });
+    let session = createBridgeSession(seedFor(system), 1, system);
+    while (!bridgeAuctionStatus(session.auctionCalls, 0).complete) session = transitionBridgeSession(session, { type: "make-call" });
+    session = transitionBridgeSession(session, { type: "start-play" });
+    while (session.fullHand.status !== "complete") {
+      session = transitionBridgeSession(session, { type: "play-card", cardId: bridgeLearningPosition(session.fullHand).legalCardIds[0] });
+      session = transitionBridgeSession(session, { type: "next-trick" });
+    }
+    const saved = JSON.stringify(saveBridgeSession(session, "2026-12-02"));
+    const action = bridgeBoardRecommendation(session, bridgeCompletedReview(session)).action;
+    const title = bridgeDefinitionFor(system).learnSteps.find(step => step.action === action)!.title;
+    await page.addInitScript(({ saved, key, system }) => {
+      if (!localStorage.getItem(key)) localStorage.setItem(key, saved);
+      localStorage.setItem("barbu.bridgeBiddingSystem.v1", JSON.stringify(system));
+    }, { saved, key: bridgeSaveKey, system });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open Bridge", exact: true }).click();
+    await page.getByRole("tab", { name: "Play", exact: true }).click();
+    await page.getByRole("button", { name: "Continue Bridge", exact: true }).click();
+    const before = await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey);
+    const reviewButton = page.getByRole("button", { name: "Review your decisions", exact: true });
+    const auction = page.getByRole("region", { name: "Your auction in review", exact: true });
+    const recap = page.getByRole("region", { name: "Your hand in review", exact: true });
+    await expect(recap).toHaveCount(0);
+    await reviewButton.click();
+    await expect(auction).toBeVisible();
+    await expect(recap).toBeVisible();
+    await auction.getByText("See bidding decision", { exact: true }).click();
+    await expect(auction.getByRole("region", { name: "Bridge auction history" })).toBeVisible();
+    await recap.locator("summary").first().click();
+    await expect(recap.locator("details[open] img")).toHaveCount(4);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: info.outputPath("bridge-independent-review.png"), fullPage: true, scale: "css" });
+    await page.getByRole("button", { name: "Hide decision review", exact: true }).click();
+    await expect(recap).toHaveCount(0);
+    await reviewButton.click();
+    await page.getByRole("button", { name: `Practise ${title}`, exact: true }).click();
+    await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
+    expect(await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey)).toBe(before);
+    expect(await page.evaluate(() => localStorage.getItem("barbu.courseProgress.v1"))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
+    await page.getByRole("button", { name: "Table", exact: true }).first().click();
+    await page.getByRole("tab", { name: "Play", exact: true }).click();
+    await page.getByRole("button", { name: "Continue Bridge", exact: true }).click();
+    await expect(reviewButton).toBeVisible();
+    await page.getByRole("button", { name: "Next board", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Bridge auction", exact: true })).toBeVisible();
+    await expect(reviewButton).toHaveCount(0);
+    const next = JSON.parse((await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey))!);
+    expect(next.results).toHaveLength(1);
+  });
+}
+
+test("independent Bridge reviews a passed-out auction and advances without points", async ({ page }) => {
+  let session = createBridgeSession(seedFor("acol-foundation", true), 1, "acol-foundation");
+  while (!bridgeAuctionStatus(session.auctionCalls, 0).complete) session = transitionBridgeSession(session, { type: "make-call" });
+  await page.addInitScript(({ key, saved }) => {
+    localStorage.setItem(key, saved);
+    localStorage.setItem("barbu.bridgeBiddingSystem.v1", JSON.stringify("acol-foundation"));
+  }, { key: bridgeSaveKey, saved: JSON.stringify(saveBridgeSession(session, "2026-12-02")) });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open Bridge", exact: true }).click();
+  await page.getByRole("tab", { name: "Play", exact: true }).click();
+  await page.getByRole("button", { name: "Continue Bridge", exact: true }).click();
+  await page.getByRole("button", { name: "Review your decisions", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Your auction in review" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Your hand in review" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Deal again", exact: true }).click();
+  const next = JSON.parse((await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey))!);
+  expect(next.scores).toEqual({ ns: 0, ew: 0 });
+  expect(next.results[0]).toMatchObject({ passedOut: true, score: 0 });
 });

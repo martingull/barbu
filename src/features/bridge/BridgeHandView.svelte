@@ -7,6 +7,8 @@
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import BridgeGuidedRecap from "./BridgeGuidedRecap.svelte";
+  import BridgeIndependentReview from "./BridgeIndependentReview.svelte";
+  import type { BridgeBoardReview } from "../../domain/bridgeDecisionReview";
   import { bridgeLearningPosition } from "../../domain/bridgeLearning";
   import { bridgeGuidance, bridgeGuidedReview } from "./bridgeGuidance";
   import { bridgeSessionSettlement, type BridgeSession } from "../../domain/bridgeSession";
@@ -14,11 +16,12 @@
   import { bridgeSideForSeat } from "../../domain/bridgeAuction";
   import { formatSignedScore } from "../../presentation/scorePresentation";
   import { bridgeActiveHand, bridgeSeatLabel, bridgeResultCopy, bridgeReviewFeedback } from "./bridgePresentation";
-  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, recommendation }: {
+  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, recommendation, boardReview, onReviewLesson }: {
     session: BridgeSession; selectedCardId: string; error: string; dealing: boolean; guided?: boolean;
     onBack: () => void; onSelect: (id: string) => void; onPlay: () => void;
     onNextTrick: () => void; onNextHand: () => void; onReplay: () => void;
     recommendation?: GuidedHandRecommendation;
+    boardReview?: BridgeBoardReview; onReviewLesson?: (action: string) => void;
   } = $props();
   let hand = $derived(session.fullHand);
   let contract = $derived(hand.bridgeContract!);
@@ -91,7 +94,8 @@
           <div><dt>EW total</dt><dd>{formatSignedScore(settlement.scores.ew)}</dd></div>
         </dl>
       </div>
-      {#if guided}<BridgeGuidedRecap {hand} />{/if}
+      {#if guided && boardReview}<BridgeGuidedRecap {session} review={boardReview} />
+      {:else if !guided}{#key hand.id}<BridgeIndependentReview {session} onLesson={onReviewLesson} />{/key}{/if}
     {:else if review}
       {#if guided}
         <ExerciseFeedback coach="barbu" reserveSpace eyebrow="Trick complete" title="Why this trick ended this way"

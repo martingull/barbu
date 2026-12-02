@@ -8,7 +8,8 @@
   import BridgeHandView from "./BridgeHandView.svelte";
   import { defaultBridgeSystem, type BridgeBiddingSystemId } from "../../domain/bridgeSystems";
   import { bridgeDefinitionFor } from "../../games/bridge";
-  import { bridgeGuidedRecommendation } from "./bridgeGuidance";
+  import { bridgeBoardRecommendation } from "./bridgeGuidance";
+  import { bridgeCompletedReview } from "../../domain/bridgeDecisionReview";
   let { seed, system = defaultBridgeSystem, onBack, onIndependentPlay, onSurfaceChange, onLesson }: {
     system?: BridgeBiddingSystemId;
     seed: number; onBack: () => void; onIndependentPlay: () => void; onSurfaceChange: (fixed: boolean) => void;
@@ -26,9 +27,9 @@
       }
     });
   });
+  let boardReview = $derived(bridgeCompletedReview($feature.session));
   let recommendation = $derived(guidedLessonRecommendation(bridgeDefinitionFor(system).learnSteps,
-    bridgeGuidedRecommendation($feature.session.fullHand.completedTricks,
-      $feature.session.view === "fullHand" ? $feature.session.fullHand.bridgeContract : undefined), onLesson));
+    bridgeBoardRecommendation($feature.session, boardReview), onLesson));
   $effect(() => { onSurfaceChange($feature.session.view === "fullHand"); });
   function confirm() {
     const status = bridgeAuctionStatus($feature.session.auctionCalls, bridgeDealerIndex($feature.session.fullHand));
@@ -39,10 +40,10 @@
 {#if $feature.session.view === "bridgeAuction"}
   <BridgeAuction session={$feature.session} error={$feature.error} dealing={false} guided {onBack}
     onSelectCall={call => feature.dispatch({ type: "select-call", call })} onConfirm={confirm}
-    onReplay={feature.replay} {onIndependentPlay} {recommendation} />
+    onReplay={feature.replay} {onIndependentPlay} {recommendation} {boardReview} />
 {:else}
   <BridgeHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error}
-    dealing={false} guided {onBack} {recommendation} onSelect={feature.select}
+    dealing={false} guided {onBack} {recommendation} {boardReview} onSelect={feature.select}
     onPlay={() => feature.dispatch({ type: "play-card", cardId: $feature.selectedCardId })}
     onNextTrick={() => feature.dispatch({ type: "next-trick" })} onNextHand={onIndependentPlay} onReplay={feature.replay} />
 {/if}

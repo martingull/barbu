@@ -30,7 +30,7 @@
   const guided = untrack(() => createGuidedLearningNavigation(() => services.nextSeed(), tab => {
     guidedFixed = false; learningFixed = false; feature.openTable(tab);
   }));
-  $effect(() => { services.onSurfaceChange($guided.seed !== null ? guidedFixed : $feature.view === "hand" ? $feature.session?.view === "fullHand" : learningFixed); });
+  $effect(() => { services.onSurfaceChange($guided.seed !== null ? guidedFixed : $feature.view === "hand" ? $feature.session?.view === "fullHand" && $feature.session.fullHand.status !== "complete" : learningFixed); });
 </script>
 
 {#if $guided.seed !== null}
@@ -41,11 +41,13 @@
 {:else if $feature.view === "hand" && $feature.session}
   {#if $feature.session.view === "bridgeAuction"}
     <BridgeAuction session={$feature.session} error={$feature.error} dealing={$feature.dealing}
-      onBack={() => feature.openTable()} onSelectCall={feature.selectCall} onConfirm={() => void feature.confirmAuction()} />
+      onBack={() => feature.openTable()} onSelectCall={feature.selectCall} onConfirm={() => void feature.confirmAuction()}
+      onReviewLesson={$systemChoice === $feature.session.biddingSystem ? guided.lesson : undefined} />
   {:else}
     <BridgeHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error} dealing={$feature.dealing}
       onBack={() => feature.openTable()} onSelect={feature.select} onPlay={() => feature.play()}
-      onNextTrick={feature.nextTrick} onNextHand={() => void feature.start(true)} onReplay={feature.replay} />
+      onNextTrick={feature.nextTrick} onNextHand={() => void feature.start(true)} onReplay={feature.replay}
+      onReviewLesson={$systemChoice === $feature.session.biddingSystem ? guided.lesson : undefined} />
   {/if}
 {:else}
   {#key $systemChoice}

@@ -238,6 +238,35 @@ at `barbu.bridgeBiddingSystem.v1`; the saved board retains its own agreement.
 These topics are foundations, not comprehensive competitive bidding, signaling,
 or expert declarer play; the lead problems teach specific partnership agreements.
 
+## Learning-to-play transfer
+
+Guided and independent board review use `domain/bridgeDecisionReview.ts`. The
+review reconstructs South's original auction hand and each controlled hand at
+the moment of play from recorded calls and tricks, without rerunning opponents.
+Dummy enters the visible observation only after the opening lead. North's
+automatic declarer plays are not treated as the learner's choices when South is
+dummy. The same public-only card comparison also supplies selected-card hints.
+
+| Skill | Review evidence |
+| --- | --- |
+| Bidding | Actual South call, preceding auction, HCP/shape and the teaching policy under the saved agreement |
+| Card economy and partnership | Last-seat alternatives that win the same trick or leave the other hand ahead |
+| Entries | A lead toward a high card in the other visible declaring hand; a possible entry, not a guaranteed plan |
+| Trump management | Count trumps outside the visible hands when leading trump |
+| Contract pressure | Compare last-seat alternatives when a single trick can make or defeat the contract |
+
+The recap selects one auction decision and up to two specific card decisions,
+with factual opening/contract/final-trick review as a fallback. A legal call
+that differs from the teaching policy is not automatically wrong; the review
+does not claim expert or double-dummy analysis. **Review your decisions** is
+optional after a played board or passed-out auction in Play. Guided includes
+the recap automatically. The suggested existing lesson respects the board's
+agreement; if the current Learn preference differs, do not silently change it
+or link to a different bidding agreement. Starting a review or opening a lesson
+does not change the board, settlement or learning evidence. No new save fields
+or automatic mastery credit are written. Actual learning transfer still needs
+learner testing across comparable unassisted decisions.
+
 `newBridgeSystem` selects the default for newly created UI tables, the shared
 game registry and the default course catalog. Existing
 low-level APIs with omitted system arguments retain `defaultBridgeSystem`

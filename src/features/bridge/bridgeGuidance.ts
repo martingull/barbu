@@ -7,6 +7,9 @@ import { formatCardLabel, suitSymbol } from "../../presentation/cardDisplay";
 import { bridgeSeatLabel } from "./bridgePresentation";
 import { explainBridgeCall } from "./bridgeBidExplanation";
 import { bridgeBiddingSystems } from "../../domain/bridgeSystems";
+import { bridgeCardDecision, bridgeReviewMoments, type BridgeBoardReview, type BridgeCardMoment } from "../../domain/bridgeDecisionReview";
+import type { BridgeSession } from "../../domain/bridgeSession";
+import { bridgeDefinitionFor } from "../../games/bridge";
 
 const suitName = (suit: Suit) => ({ C: "clubs", D: "diamonds", H: "hearts", S: "spades" })[suit];
 export function bridgeAuctionGuidance(position: BridgeAuctionLearningPosition, selectedCall: string, includeSuggestion = true) {
@@ -70,6 +73,10 @@ export function bridgeGuidance(position: BridgeLearningPosition, selectedId = ""
     : winner.seat === currentPlayer ? `${label} ${trumped ? previousWinner?.card.suit === contract.strain ? "overtrumps" : "wins with trump" : "beats the led-suit cards shown"}.`
     : `${label} leaves ${name}'s ${formatCardLabel(winner.card)} ahead${trumped ? " with trump" : " in the led suit"}.`;
   if (!playerLed) choice += `${last ? "" : " Players still to act may change the winner."} ${ours ? "Your partnership" : "The other partnership"} would take ${last ? "this trick." : "the trick if this winner holds."}`;
+  const moment = bridgeCardDecision(position, selectedId);
+  if (moment?.alternative) choice += ` ${formatCardLabel(moment.alternative)} would ${moment.kind === "partner-ahead" ? "leave your partnership ahead" : "win this trick for your side"} instead.`;
+  else if (moment?.kind === "entry") choice += ` ${formatCardLabel(moment.entry!)} in the other hand offers a possible entry.`;
+  else if (moment?.kind === "trump-lead") choice += ` ${moment.outsideTrumps} trumps remain outside the visible hands.`;
   const control = contract.dummy === "You" ? "North directs dummy at a club; here you choose South's cards. "
     : currentPlayer === contract.dummy ? "Choose from North dummy, not your South hand. " : "";
   return { rule: guidance.rule, tip: `${control}${choice} ${target}` };
@@ -101,4 +108,32 @@ export function bridgeGuidedRecommendation(tricks: CompletedHandTrick[], contrac
     : action === "defense" ? "You defended as South with North as partner. Explore supporting partner's winners and using dummy's exposed cards."
     : "You played the declaring side. Practise preserving entries between declarer and dummy while building the tricks needed for the contract.";
   return { action, summary };
+}
+
+export function bridgeCardReviewCopy(moment: BridgeCardMoment) {
+  const played = `${bridgeSeatLabel(moment.seat)}'s ${formatCardLabel(moment.played)}`;
+  const alternative = moment.alternative ? formatCardLabel(moment.alternative) : "";
+  switch (moment.kind) {
+    case "target": return { title: "Contract pressure", summary: moment.alternative
+      ? `${played} lost the trick. ${alternative} would have won it for your side, at a point where one more trick could make or defeat the contract. Later tricks still affect the score.`
+      : `${played} left your side with the trick needed to ${moment.targetSide === "declarer" ? "make" : "defeat"} the contract. Further tricks still affect the score.` };
+    case "missed-win": return { title: "A winning alternative", summary: `${played} left East-West winning. As last to play, ${alternative} would have won this trick for North-South. Keeping it for later may still be a reasonable plan.` };
+    case "cheaper-win": return { title: "Win with enough", summary: `${played} won. ${alternative} would also have won as the last card, leaving the higher card for another trick.` };
+    case "partner-ahead": return { title: "Keep the other hand ahead", summary: `${played} overtook the other North-South hand. ${alternative} would have left your side winning, with the other hand on lead. Taking control yourself might still be useful.` };
+    case "trump-lead": return { title: "Trump management", summary: `${played} led trump with ${moment.outsideTrumps} trumps outside the visible hands. ${moment.outsideTrumps ? "Trump holders must follow; consider whether drawing trumps helps your plan." : "There were no unseen trumps left to draw."}` };
+    case "entry": return { title: "Reach the other hand", summary: `${played} led towards ${formatCardLabel(moment.entry!)} in the other visible hand, which also held a high card in another suit. This offers a possible entry; the actual trick and remaining trumps matter.` };
+  }
+}
+
+export function bridgeBoardRecommendation(session: BridgeSession, review: BridgeBoardReview) {
+  const { auction, preferred } = bridgeReviewMoments(review);
+  const fallback = bridgeGuidedRecommendation(session.fullHand.completedTricks,
+    session.view === "fullHand" ? session.fullHand.bridgeContract : undefined);
+  const useAuction = auction && (auction.call !== auction.suggested || !preferred && session.view === "fullHand");
+  const recommendation = useAuction ? { action: auction.action, summary: `Auction call ${auction.number}: compare your ${bridgeCallLongLabel(auction.call)} with the teaching policy under the selected agreement.` }
+    : preferred ? { action: preferred.action, summary: `Trick ${preferred.number}: ${bridgeCardReviewCopy(preferred).title}. Practise this skill in a new position.` } : fallback;
+  const available = bridgeDefinitionFor(session.biddingSystem).learnSteps;
+  const legacy = useAuction ? auction.action === "notrump-choice" ? "responding" : "bidding"
+    : preferred?.action === "suit-declarer" ? "declarer" : preferred?.action === "suit-defense" ? "defense" : fallback.action;
+  return { ...recommendation, action: available.some(step => step.action === recommendation.action) ? recommendation.action : legacy };
 }

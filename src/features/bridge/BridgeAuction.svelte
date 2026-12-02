@@ -5,6 +5,9 @@
   import CharacterPortrait from "../../components/CharacterPortrait.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
   import BridgeAuctionHistory from "./BridgeAuctionHistory.svelte";
+  import BridgeBoardReviewView from "./BridgeBoardReview.svelte";
+  import BridgeIndependentReview from "./BridgeIndependentReview.svelte";
+  import type { BridgeBoardReview } from "../../domain/bridgeDecisionReview";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import { bridgeAuctionGuidance, bridgeControlSummary } from "./bridgeGuidance";
   import { bridgeSystemAgreement } from "../../domain/bridgeSystems";
@@ -15,11 +18,12 @@
     bridgeBidOptions, bridgeCallLongLabel, type BridgeCallOption } from "../../domain/bridgeAuction";
   import type { BridgeSession } from "../../domain/bridgeSession";
   import { bridgeSeatLabel, bridgeDealerSeat, bridgeDealerIndex, bridgeVulnerabilityForHand } from "./bridgePresentation";
-  let { session, error, dealing, guided = false, onReplay, onIndependentPlay, onBack, onSelectCall, onConfirm, recommendation }: {
+  let { session, error, dealing, guided = false, onReplay, onIndependentPlay, onBack, onSelectCall, onConfirm, recommendation, boardReview, onReviewLesson }: {
     session: BridgeSession; error: string; dealing: boolean; onBack: () => void;
     onSelectCall: (call: BridgeCallOption) => void; onConfirm: () => void;
     guided?: boolean; onReplay?: () => void; onIndependentPlay?: () => void;
     recommendation?: GuidedHandRecommendation;
+    boardReview?: BridgeBoardReview; onReviewLesson?: (action: string) => void;
   } = $props();
   let fullHand = $derived(session.fullHand);
   let bridgeAuctionCalls = $derived(session.auctionCalls);
@@ -232,6 +236,11 @@
 
     {#if error}
       <p class="outcome warning">{error}</p>
+    {/if}
+
+    {#if bridgeAuctionCurrentStatus.passedOut}
+      {#if guided && boardReview}<BridgeBoardReviewView {session} review={boardReview} />
+      {:else if !guided}{#key fullHand.id}<BridgeIndependentReview {session} onLesson={onReviewLesson} />{/key}{/if}
     {/if}
 
     {#if !guided && bridgeAuctionSelectedCallExplanation && !bridgeAuctionReadyToPlay && bridgeAuctionCurrentStatus.currentSeat === "You"}

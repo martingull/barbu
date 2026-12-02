@@ -380,9 +380,15 @@ Whist, Hearts, Spades, Bridge and Barbu have isolated frontends under their resp
   South declarer directs North dummy; when North declares, North plays automatically
   and the learner chooses South dummy's cards. Guidance explains this training
   convention rather than implying that club dummy chooses independently.
-  `GuidedTrickRecap` accepts compass labels and reviews actual opening, decisive
-  and final tricks. Replay restarts the same auction and deal; exit opens Learn
-  or the Play menu. Guided boards never write saves or completion evidence.
+  `bridgeDecisionReview.ts` reconstructs actual auction and controlled-card
+  observations from the completed board, not a rerun of the opponent policy.
+  `BridgeBoardReview` shares the auction history and compass `GuidedTrickRecap`
+  between Guided and optional independent review, including passed-out boards.
+  Recommendations route to the selected profile's registered lessons without
+  changing the current Learn preference or saved board. Factual opening,
+  decisive and final tricks provide fallback review. Replay restarts the same
+  auction and deal; exit opens Learn or the Play menu. Guided boards and review
+  never write saves or completion evidence.
   This remains basic natural bidding and introductory coaching, not expert-strength
   auction analysis, a complete bidding curriculum or a new rules variant.
 - `BarbuPlay.svelte` owns contract introductions, trick hands, Domino and session
