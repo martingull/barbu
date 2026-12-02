@@ -2,9 +2,15 @@ import type { Card, CompletedHandTrick, FullHandState, Suit, TableCard } from ".
 import { heartsPoints, legalHeartsCards } from "./heartsRules";
 import { cardRank, trickWinner } from "./trickTakingRules";
 import { trickLearningSelection } from "./trickTakingLearning";
+import { standardDeck } from "./deck";
 
 export type HeartsLearningPosition = Pick<FullHandState,
   "playerHand" | "legalCardIds" | "currentTrick" | "completedTricks" | "trickNumber">;
+
+export function heartsMasterCard(card: Card, playedCards: readonly Card[]) {
+  const played = new Set(playedCards.map(item => item.id));
+  return !standardDeck().some(other => other.suit === card.suit && cardRank(other) > cardRank(card) && !played.has(other.id));
+}
 
 export function heartsLearningPass(hand: readonly Card[], selectedIds: readonly string[]) {
   const selected = hand.filter(card => selectedIds.includes(card.id));

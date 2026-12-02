@@ -3,7 +3,9 @@
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GameResult from "../../components/GameResult.svelte";
-  import HeartsGuidedRecap from "./HeartsGuidedRecap.svelte";
+  import HeartsHandRecap from "./HeartsHandRecap.svelte";
+  import HeartsIndependentReview from "./HeartsIndependentReview.svelte";
+  import type { HeartsDecisionMoment } from "../../domain/heartsDecisionReview";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
   import GuidedPracticeLink from "../../components/GuidedPracticeLink.svelte";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
@@ -13,13 +15,14 @@
   import { heartsDef } from "../../games/hearts";
   import { scoreSeats, scoreSeatLabel, scoreSeatRunLabel, formatOrdinal, seatTricksWonForTricks } from "../../presentation/scorePresentation";
   import { heartsScorecardStandings, heartsResultCopy, heartsPlayerHandResult, heartsHandResultLabel, heartsTrickFeedback, heartsMoonResultText } from "./heartsPresentation";
-  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, recommendation, prioritisePractice = false }: {
+  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, recommendation, prioritisePractice = false, decisions = [], preferredNumber, onReviewLesson }: {
     guided?: boolean;
     session: HeartsSession; selectedCardId: string; error: string; dealing: boolean;
     onBack: () => void; onSelect: (id: string) => void; onPlay: () => void;
     onNextTrick: () => void; onNextHand: () => void; onReplay: () => void;
     recommendation?: GuidedHandRecommendation;
     prioritisePractice?: boolean;
+    decisions?: HeartsDecisionMoment[]; preferredNumber?: number; onReviewLesson?: (action: string) => void;
   } = $props();
   const heartsScorecardMeta = heartsDef.table.scorecard;
   let hand = $derived(session.fullHand);
@@ -108,8 +111,9 @@
     {#if complete}
       <GameResult game="Hearts" completion={settlement.complete ? "match" : null} title={guided ? "Guided hand complete" : heartsResult.heading} summary={guided ? guidedSummary : heartsResult.summary} />
       {#if guided}
+        {#if !recommendation}<GuidedHandActions {onReplay} {onBack} onIndependentPlay={onNextHand} />{/if}
         {#if prioritisePractice && recommendation}<GuidedPracticeLink {recommendation} primary />{/if}
-        <HeartsGuidedRecap tricks={hand.completedTricks} />
+        <HeartsHandRecap tricks={hand.completedTricks} {decisions} {preferredNumber} />
       {/if}
       <div class="hearts-result-stack" aria-label="Hearts hand score">
         {#if !guided}{@render heartsScorecard("Hearts final scorecard")}{/if}
@@ -149,6 +153,8 @@
         </div>
       {/if}
 
+      {#if !guided}{#key hand.id}<HeartsIndependentReview {session} onLesson={onReviewLesson} />{/key}{/if}
+
     {:else if review}
       {#if guided}
         <ExerciseFeedback coach="queen" reserveSpace eyebrow="Trick complete" title="Why this trick ended this way"
@@ -169,7 +175,7 @@
     {/if}
     {#if error && (review || complete)}<p class="outcome warning">{error}</p>{/if}
     {#if guided && complete}
-      <GuidedHandActions {onReplay} {onBack} recommendation={prioritisePractice ? undefined : recommendation} onIndependentPlay={onNextHand} />
+      {#if recommendation}<GuidedHandActions {onReplay} {onBack} recommendation={prioritisePractice ? undefined : recommendation} onIndependentPlay={onNextHand} />{/if}
     {:else}
     <div class="action-row">
       <button class="secondary-action" onclick={onBack} type="button">Table</button>

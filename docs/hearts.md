@@ -50,7 +50,7 @@ These replace the two legacy exercises that both required QS, KH and AH.
 
 ## Guided Learning
 
-The nine-lesson Hearts path includes two mini-hands after **Avoid hearts**:
+The Hearts path includes two mini-hands after **Avoid hearts**:
 
 - **Play your first tricks** highlights the legal clubs on the opening trick,
   then offers a lighter hint about the exposed queen. Finishing earns credit,
@@ -82,6 +82,46 @@ the usual recap suggestions instead. A zero-penalty result offers independent
 play without a lesson recommendation. Shooting the moon still gets its own
 explanation and exercise, even if the learner did not win a trick. The guided hand does not change lesson
 progress, personalised review evidence, or the saved match.
+
+## Learning-to-play transfer
+
+`domain/heartsDecisionReview.ts` reconstructs the player's remaining post-pass
+cards and visible trick prefix from the completed hand. Guided selection and
+both result reviews compare legal last-seat choices using the same rules.
+The comparison distinguishes taking or avoiding the queen and hearts, sending
+different penalty cards away when void, and changing the next leader on a
+point-free trick. Ordinary avoidance comparisons require two distinct penalty
+collectors before the decision. When an opponent alone has collected points,
+the analysis instead identifies an alternative that would stop their possible
+moon; it does not assume their intention. Earlier-seat outcomes and forced
+plays are not graded by hindsight.
+
+The result highlights one specific comparison and up to two factual recap
+tricks, retaining the queen example. Independent Play offers **Review your
+decisions** after a hand, using the shared recap and a registered lesson link.
+Guided retains its fresh-trick recommendation and in-session Learn link.
+Successful zero-point hands do not receive unnecessary remedial lessons; an
+opponent's moon still merits explanation. Review neither modifies the saved
+match nor adds automatic mastery or review evidence. No new save fields are
+needed. Passing advice remains live because completed saves do not record the
+pre-pass cards and the exchanged cards; the review does not infer them from
+the seed or run the opponents' passing policy again.
+
+Six strategy topics extend the original nine steps: **Shape your passing hand**,
+**Manage dangerous spades**, **Save your low exits**, **Remember played cards**,
+**Read a moon attempt**, and **Play to the match score**. Each includes a
+concept, a worked example, three graded decisions (worked, supported,
+independent), and one distinct companion per decision. The same companions
+feed **Practise what you missed**. The original progress ids are retained.
+Passing decisions complete an explicitly specified three-card plan rather than
+claiming a universally optimal pass. Public card-memory situations teach
+promoted ranks and known voids, not hidden-hand prediction. Match-score feedback
+applies the actual moon settlement once all 26 points are allocated; otherwise
+it shows minimum projected totals only in positions where a moon is impossible.
+Guided leads identify known master cards from public play; completed-hand
+comparisons recommend the relevant new strategy topic. When both alternatives
+allocate all points and change whether or how the match ends, the comparison
+uses the real match settlement. The existing single fresh-trick route remains.
 
 The extra opening exercise is labelled "Opening trick rules". Its three goals
 are following clubs, leaving the next lead to another player, and choosing a legal

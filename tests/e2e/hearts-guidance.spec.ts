@@ -1,9 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { startGuidedHand } from "../fixtures/startGuidedHand";
-import { createHeartsSession } from "../../src/domain/heartsSession";
+import { createHeartsSession, transitionHeartsSession } from "../../src/domain/heartsSession";
 import { heartsSaveKey, saveHeartsSession } from "../../src/persistence/heartsSave";
 import { createHeartsGuidedSession, transitionHeartsGuidedSession } from "../../src/domain/heartsGuidedSession";
 import { heartsAvoidanceExample } from "../../src/domain/heartsLearning";
+import { heartsCompletedDecisions } from "../../src/domain/heartsDecisionReview";
+import { heartsHandRecommendation } from "../../src/features/hearts/heartsGuidance";
+import { heartsDef } from "../../src/games/hearts";
 
 for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 820, height: 1180 }]) {
   test(`Hearts guidance responds to selections and opens its recommended lesson at ${size.width}px`, async ({ page }, info) => {
@@ -63,8 +66,9 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     await expect(lesson).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: info.outputPath("guided-next-lesson.png") });
     await lesson.click();
-    await expect(page.locator(".contract-status")).toContainText("Decision");
-    await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
+    const miniHand = heartsDef.learnSteps.some(step => step.title === lessonTitle && step.kind === "mini-hand");
+    await expect(page.locator(".contract-status")).toContainText(miniHand ? "Trick" : "Decision");
+    await expect(page.getByRole("button", { name: miniHand ? "Play card" : "Check answer", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Table", exact: true }).first().click();
     await expect(page.getByRole("region", { name: "Choose a topic", exact: true }).getByText(lessonTitle, { exact: true })).toBeVisible();
     await expect(page.getByRole("region", { name: "From your guided hand", exact: true })).toHaveCount(0);
@@ -161,3 +165,54 @@ test("zero tricks and zero points lead to independent Hearts play, not the intro
   await expect(page.getByRole("button", { name: "Continue Hearts", exact: true })).toBeVisible();
   expect(await page.evaluate(key => localStorage.getItem(key), heartsSaveKey)).toBe(saved);
 });
+
+for (const size of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) {
+  test(`independent Hearts review preserves the finished match hand at ${size.width}px`, async ({ page }, info) => {
+    await page.setViewportSize(size);
+    let session = createHeartsSession(23);
+    for (const card of session.fullHand.playerHand.slice(0, 3)) session = transitionHeartsSession(session, { type: "select-pass", cardId: card.id });
+    session = transitionHeartsSession(session, { type: "pass" });
+    while (session.fullHand.status !== "complete") {
+      const hand = session.fullHand;
+      const choice = hand.legalCardIds.find(id => heartsAvoidanceExample(hand, id)) ?? hand.legalCardIds[0];
+      session = transitionHeartsSession(session, { type: "play-card", cardId: choice });
+      session = transitionHeartsSession(session, { type: "next-trick" });
+    }
+    const suggestion = heartsHandRecommendation(session.fullHand.completedTricks, heartsCompletedDecisions(session))!;
+    const lesson = heartsDef.learnSteps.find(step => step.action === suggestion.action)!;
+    const saved = JSON.stringify(saveHeartsSession(session, "2026-12-02"));
+    await page.addInitScript(({ key, saved }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, saved); }, { key: heartsSaveKey, saved });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open Hearts", exact: true }).click();
+    await page.getByRole("tab", { name: "Play", exact: true }).click();
+    await page.getByRole("button", { name: "Continue Hearts", exact: true }).click();
+    const before = await page.evaluate(key => localStorage.getItem(key), heartsSaveKey);
+    const button = page.getByRole("button", { name: "Review your decisions", exact: true });
+    const recap = page.getByRole("region", { name: "Your hand in review", exact: true });
+    await expect(recap).toHaveCount(0);
+    await button.click();
+    await expect(recap).toBeVisible();
+    await expect(recap).toContainText("Q♠ (13)");
+    await recap.locator("summary").first().click();
+    await expect(recap.locator("details[open] img")).toHaveCount(4);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: info.outputPath("hearts-independent-review.png"), fullPage: true, scale: "css" });
+    await page.getByRole("button", { name: "Hide decision review", exact: true }).click();
+    await expect(recap).toHaveCount(0);
+    await button.click();
+    await page.getByRole("button", { name: `Practise ${lesson.title}`, exact: true }).click();
+    await expect(page.getByRole("button", { name: suggestion.action === "use-void" ? "Play card" : "Check answer", exact: true })).toBeVisible();
+    expect(await page.evaluate(key => localStorage.getItem(key), heartsSaveKey)).toBe(before);
+    expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem("barbu.courseProgress.v1"))).toBeNull();
+    await page.getByRole("button", { name: "Table", exact: true }).first().click();
+    await page.getByRole("tab", { name: "Play", exact: true }).click();
+    await page.getByRole("button", { name: "Continue Hearts", exact: true }).click();
+    await expect(button).toBeVisible();
+    await page.getByRole("button", { name: "Next hand", exact: true }).click();
+    await expect(page.getByLabel("Your Hearts passing hand")).toBeVisible();
+    await expect(button).toHaveCount(0);
+    const next = JSON.parse((await page.evaluate(key => localStorage.getItem(key), heartsSaveKey))!);
+    expect(next.results).toHaveLength(1);
+  });
+}

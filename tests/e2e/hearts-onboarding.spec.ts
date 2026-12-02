@@ -1,3 +1,4 @@
+import { heartsDef } from "../../src/games/hearts";
 import { expect, test, type Page } from "@playwright/test";
 import { startGuidedHand } from "../fixtures/startGuidedHand";
 
@@ -45,7 +46,7 @@ test("the last missed answer adds a bounded follow-up before completing the intr
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   expect(await page.evaluate(key => localStorage.getItem(key), saveKey)).toBeNull();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Hearts course progress")).toContainText("0 / 9 complete");
+  await expect(page.getByLabel("Hearts course progress")).toContainText(`0 / ${heartsDef.learnSteps.length} complete`);
 });
 
 test("a missed answer gets a different example; winner questions do not add cards", async ({ page }, info) => {
@@ -156,7 +157,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     await expect(page.getByRole("tab", { name: "Play", exact: true })).toHaveAttribute("aria-selected", "true");
     expect(await page.evaluate(key => localStorage.getItem(key), saveKey)).toBe(saved);
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    await expect(page.getByLabel("Hearts course progress")).toContainText("0 / 9 complete");
+    await expect(page.getByLabel("Hearts course progress")).toContainText(`0 / ${heartsDef.learnSteps.length} complete`);
     await page.getByRole("tab", { name: "Play", exact: true }).click();
     await page.getByRole("button", { name: "Continue Hearts", exact: true }).click();
     await expect(page.getByLabel("Your Hearts passing hand").locator('[aria-pressed="true"]')).toHaveCount(1);
@@ -253,5 +254,5 @@ test("replaying a guided hand restores its deal and opening guidance without sav
   expect(await page.evaluate(key => localStorage.getItem(key), saveKey)).toBeNull();
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Hearts course progress")).toContainText("0 / 9 complete");
+  await expect(page.getByLabel("Hearts course progress")).toContainText(`0 / ${heartsDef.learnSteps.length} complete`);
 });

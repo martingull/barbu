@@ -16,6 +16,7 @@
   import { isHeartsGuidedFollowUp, type HeartsPracticeFocus } from "../../domain/heartsPractice";
   import { heartsGuidedFollowUpStep, heartsPracticeSteps } from "../../lessons/hearts/exercises";
   import { heartsReviewAdapter } from "../../lessons/hearts/review";
+  import { heartsStrategySteps, isHeartsStrategyAction } from "../../lessons/hearts/strategy";
   import { savedHeartsRunSummary } from "../../persistence/heartsSave";
   import type { FeatureServices, LearningEntry } from "../featureServices";
   import type { HeartsFeature } from "./heartsFeature";
@@ -38,7 +39,7 @@
     if ((practice?.followUp ?? practice?.action) === action) practice = undefined;
     guided.lesson(action);
   }
-  $effect(() => { services.onSurfaceChange($guided.seed !== null || $feature.view === "hand" || learningFixed); });
+  $effect(() => { services.onSurfaceChange($guided.seed !== null || $feature.view === "hand" && $feature.session?.fullHand.status !== "complete" || learningFixed); });
   function consumeEntry() {
     if ($guided.entry) guided.consumeEntry();
     else onEntryConsumed?.();
@@ -53,6 +54,7 @@
   function loadExercise(action: string, nextSeed: () => number) {
     if (heartsMiniHands.some(hand => hand.action === action)) return { seed: 0 };
     if (isHeartsGuidedFollowUp(action)) return [heartsGuidedFollowUpStep(action)];
+    if (isHeartsStrategyAction(action)) return heartsStrategySteps(action);
     const seed = nextSeed();
     if (action === "introduction" || action === "object") return heartsIntroductionSteps(seed);
     if (action === "pass") return { seed };
@@ -73,7 +75,7 @@
   {:else}
     <HeartsHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error}
       dealing={$feature.dealing} onBack={() => feature.openTable()} onSelect={feature.select} onPlay={() => feature.play()}
-      onNextTrick={feature.nextTrick} onNextHand={() => void feature.start(true)} onReplay={feature.replay} />
+      onNextTrick={feature.nextTrick} onNextHand={() => void feature.start(true)} onReplay={feature.replay} onReviewLesson={openGuidedLesson} />
   {/if}
 {:else}
   <GameLearning {...services} definition={heartsDef} gameName="Hearts" tab={$feature.tab}
@@ -84,7 +86,7 @@
     introductionRecommendation={onExploreBarbu ? { ...heartsIntroduction.recommendation, onOpen: onExploreBarbu } : undefined}
     onTab={feature.openTable} onSurfaceChange={fixed => { learningFixed = fixed; }}
     {loadExercise} exerciseTitle={action => isHeartsGuidedFollowUp(action) ? "From your guided hand"
-      : action === "object" ? "Hearts basics" : `Hearts practice: ${names[action as HeartsPracticeAction]}`}
+      : action === "object" ? "Hearts basics" : isHeartsStrategyAction(action) ? heartsDef.learnSteps.find(step => step.action === action)!.title : `Hearts practice: ${names[action as HeartsPracticeAction]}`}
     drillTitle={step => step.title}
     resultMessage={(clean, action) => heartsLessonTakeaway(isHeartsGuidedFollowUp(action) ? action === "guided-avoid" ? "avoid" : "queen" : action, clean)}>
     {#snippet customExercise(context)}

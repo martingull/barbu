@@ -101,6 +101,20 @@ through the normal drill screen. It uses the shared Hearts grader, distinguishin
 a heart penalty, an exposed queen and playing your own queen. This standalone
 exercise does not award course credit or add evidence to **Practise what you missed**.
 Whole-hand Replay and ordinary lesson links are unchanged.
+`heartsDecisionReview.ts` reconstructs legal last-seat decisions from the
+completed post-pass hand. Guided and optional independent review use
+`HeartsHandRecap` to explain avoidance, safe discards, next-lead choices and
+moon-defense alternatives, preserving the existing fresh-trick link. Passing
+advice remains live; the completed save does not record exchanged cards.
+Zero-penalty hands do not receive remedial recommendations unless moon scoring
+requires an explanation. The review never changes a save or awards progress.
+Hearts' six advanced topics live in `lessons/hearts/strategy.ts` and
+`strategyCourses.ts`, registered through the existing Hearts definition,
+course catalog and review adapter. Their 18 decisions and 18 distinct
+companions reuse the shared drill, legality, scoring and review mechanisms.
+Recap comparisons resolve to the registered spade, exit, moon or match-score
+lesson; public master-card checks use the domain learning helper. The existing
+progress and saved-session schema are unchanged.
 Gin Rummy, Whist and Spades use that same recommendation slot and
 `createGuidedLearningNavigation` to open a registered Learn exercise without
 awarding credit for the guided hand. Hearts also uses this navigation helper;

@@ -90,7 +90,7 @@ test("leaving the course after one decision does not complete the topic", async 
   await expect(page.getByLabel("Drill decision")).toBeVisible();
   await expect(page.getByText("Decision 1 of 3", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
-  await expect(page.getByLabel("Hearts course progress")).toContainText("1 / 9 complete");
+  await expect(page.getByLabel("Hearts course progress")).toContainText(`1 / ${heartsDef.learnSteps.length} complete`);
 });
 
 for (const [game, definition, saveKey] of [

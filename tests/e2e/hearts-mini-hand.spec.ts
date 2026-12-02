@@ -64,7 +64,7 @@ test("Hearts mini-hand fades coaching, reviews actual plays and can be replayed"
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   await expect(first).toContainText(/Mini-hand ·\s*Complete/);
   await expect(second).not.toContainText("Complete");
-  await expect(page.getByLabel("Hearts course progress")).toContainText("1 / 9 complete");
+  await expect(page.getByLabel("Hearts course progress")).toContainText(`1 / ${heartsDef.learnSteps.length} complete`);
   expect(await page.evaluate(() => localStorage.getItem("barbu.savedHeartsRun.v1"))).toBeNull();
   expect(errors).toEqual([]);
 });
@@ -117,7 +117,7 @@ test("both mini-hands extend an existing completed course without changing its s
   expect(saved).not.toBeNull();
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Hearts course progress")).toContainText("7 / 9 complete");
+  await expect(page.getByLabel("Hearts course progress")).toContainText(`${heartsDef.learnSteps.length - 2} / ${heartsDef.learnSteps.length} complete`);
   await expect(page.getByLabel("Continue learning")).toContainText("Play your first tricks");
   await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
   const hand = page.getByLabel("Your mini-hand");
@@ -164,7 +164,7 @@ test("both mini-hands extend an existing completed course without changing its s
   await page.getByRole("button", { name: "Finish mini-hand", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("Hearts learning path complete.");
   await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
-  await expect(page.getByLabel("Hearts course progress")).toContainText("9 / 9 complete");
+  await expect(page.getByLabel("Hearts course progress")).toContainText(`${heartsDef.learnSteps.length} / ${heartsDef.learnSteps.length} complete`);
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), keys[1]))
     .toEqual({ ...legacy, "hearts-mini-hand": true, "hearts-mini-hand-void": true });
   expect(await page.evaluate(key => localStorage.getItem(key), keys[0])).toBe(saved);

@@ -1,4 +1,7 @@
+import { heartsStrategyTakeaways } from "./strategyCourses";
+
 const takeaways: Record<string, string> = {
+  ...heartsStrategyTakeaways,
   object: "Follow suit when you can. Its highest card wins and collects the points, not the player who discarded them.",
   first: "Open with 2♣. Follow clubs, or discard without points if possible. Playing low is a tactic, not a rule.",
   queen: "Q♠ costs its trick winner 13 points. Check who will win before deciding whether the queen can leave safely.",

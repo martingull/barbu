@@ -2,9 +2,11 @@ import type { Card, CompletedHandTrick, FullHandState } from "../../domain/types
 import { formatCardLabel, formatCardList } from "../../presentation/cardDisplay";
 import { scoreSeatLabel } from "../../presentation/scorePresentation";
 import { heartsHaveBeenBroken, heartsPoints } from "../../domain/heartsRules";
-import { heartsLearningPass, heartsLearningSelection, heartsLearningTrick, heartsLearningRecommendation, type heartsAvoidanceExample, type HeartsLearningPosition } from "../../domain/heartsLearning";
+import { heartsLearningPass, heartsLearningSelection, heartsLearningTrick, heartsLearningRecommendation, heartsMasterCard, type heartsAvoidanceExample, type HeartsLearningPosition } from "../../domain/heartsLearning";
 import type { HeartsGuidedFollowUpAction } from "../../domain/heartsPractice";
 import type { GuidedLessonSuggestion } from "../../presentation/guidedLearning";
+import { heartsDecisionMoment, heartsOwnPenalty, heartsPreferredDecision, type HeartsDecisionMoment } from "../../domain/heartsDecisionReview";
+import type { Seat } from "../../domain/types";
 
 const suits = { C: "clubs", D: "diamonds", H: "hearts", S: "spades" };
 export type HeartsGuidedSuggestion = GuidedLessonSuggestion & { followUp?: HeartsGuidedFollowUpAction };
@@ -45,7 +47,10 @@ export function heartsGuidance(hand: FullHandState, selectedId = "") {
   let tip: string;
   if (playerLed) {
     tip = `${label} sets ${suits[card.suit]} as the suit to follow. ${contributedPoints
-      ? "It puts 1 heart point into the trick." : "It adds no points, but later discards may."} The lead alone cannot guarantee who wins.`;
+      ? `It puts ${contributedPoints} penalty point${contributedPoints === 1 ? "" : "s"} into the trick.` : "It adds no points, but later discards may."}`;
+    const master = heartsMasterCard(card, hand.completedTricks.flatMap(trick => trick.cards.map(play => play.card)));
+    const promoted = card.rank !== "A" && master;
+    tip += master ? ` ${promoted ? "Higher cards have already gone. " : ""}This is the highest remaining card of its suit, so it wins the trick.` : " The lead alone cannot guarantee who wins.";
   } else if (!followedSuit) {
     tip = `${label} cannot win this ${suits[selected.lead.card.suit]} trick. ${contributedPoints
       ? `Its ${contributedPoints} point${contributedPoints === 1 ? "" : "s"} ${last ? contributedPoints === 1 ? "goes" : "go" : "would go"} to ${name}`
@@ -56,6 +61,10 @@ export function heartsGuidance(hand: FullHandState, selectedId = "") {
   } else {
     tip = `${label} stays below ${formatCardLabel(winner.card)}. ${name} ${last ? "takes" : "would take"} the ${pointsLabel} currently in this trick.${pending}`;
   }
+  const moment = heartsDecisionMoment(hand, selectedId);
+  if (moment?.kind === "moon") tip += ` ${scoreSeatLabel(moment.moonThreat!)} has all penalty points taken so far. ${formatCardLabel(moment.alternative.card)} changes whether the moon is still possible on this trick.`;
+  else if (moment && heartsOwnPenalty(moment.actual) > heartsOwnPenalty(moment.alternative)) tip += ` ${formatCardLabel(moment.alternative.card)} would avoid those points.`;
+  else if (moment?.kind === "discard") tip += ` ${formatCardLabel(moment.alternative.card)} would also leave the same player winning, but sends a different number of points.`;
   return { ...guidance, tip };
 }
 
@@ -86,6 +95,40 @@ export function heartsGuidedRecommendation(tricks: readonly CompletedHandTrick[]
     avoid: "You collected heart points in this hand. Try comparing a winning card with a lower legal card, when one is available."
   };
   return { action, summary: summaries[action] };
+}
+
+export function heartsDecisionCopy(moment: HeartsDecisionMoment) {
+  const played = formatCardLabel(moment.played), other = formatCardLabel(moment.alternative.card);
+  const comparison = `${played} left ${scoreSeatLabel(moment.actual.winner.seat)} winning; ${other} would have left ${scoreSeatLabel(moment.alternative.winner.seat)} winning.`;
+  switch (moment.kind) {
+    case "queen":
+    case "avoid": {
+      const actual = heartsOwnPenalty(moment.actual), alternative = heartsOwnPenalty(moment.alternative);
+      return { action: moment.kind === "queen" ? "spade-safety" : "low-exits", title: moment.kind === "queen" ? "Queen danger" : "Avoid heart points", summary: `${comparison} Your penalty on this trick was ${actual}, versus ${alternative} with the alternative. A moon was already impossible.` };
+    }
+    case "moon": {
+      const stops = moment.actual.points > 0 && moment.actual.winner.seat !== moment.moonThreat;
+      return { action: "moon-plan", title: "Break a possible moon", summary: `${comparison} ${scoreSeatLabel(moment.moonThreat!)} had collected every penalty point so far. ${stops ? "Your choice made a moon impossible on this hand." : "The alternative would have made a moon impossible."} Taking points may be worthwhile to prevent the other player collecting all 26.` };
+    }
+    case "discard": return { action: moment.played.id === "QS" || moment.alternative.card.id === "QS" ? "spade-safety" : "low-exits", title: "Use a safe discard", summary: `${comparison} Both cards are off-suit and cannot win. ${played} sends ${heartsPoints(moment.played)} points to the winner, compared with ${heartsPoints(moment.alternative.card)} for ${other}. A moon was already impossible; consider what danger remains in your hand.` };
+    case "exit": return { action: "low-exits", title: "Choose who leads next", summary: `${comparison} Neither choice takes penalty points. Losing the lead can help you avoid later danger, but winning a clean trick is not a mistake.` };
+    case "match-pressure": {
+      const totals = (scores: Record<Seat, number>) => Object.entries(scores).map(([seat, score]) => `${scoreSeatLabel(seat as Seat)} ${score}`).join(", ");
+      return { action: "match-pressure", title: "Play to the match score", summary: `${comparison} All 26 points were allocated with either choice. Settled match totals: ${totals(moment.matchComparison!.actual)}. With ${other}: ${totals(moment.matchComparison!.alternative)}. The match ends only after the hand finishes.` };
+    }
+  }
+}
+
+export function heartsHandRecommendation(tricks: readonly CompletedHandTrick[], moments: HeartsDecisionMoment[], example?: ReturnType<typeof heartsAvoidanceExample>): HeartsGuidedSuggestion | undefined {
+  if (example) return heartsGuidedRecommendation(tricks, example);
+  const fallback = heartsGuidedRecommendation(tricks);
+  // A successful zero-penalty hand should not be sent back to basic lessons.
+  if (!fallback) return undefined;
+  const preferred = heartsPreferredDecision(moments);
+  if (fallback.action === "moon" && preferred?.kind !== "match-pressure") return { ...fallback, action: "moon-plan" };
+  if (!preferred) return { ...fallback, action: fallback.action === "queen" ? "spade-safety" : "low-exits" };
+  const copy = heartsDecisionCopy(preferred);
+  return { action: copy.action, summary: `Trick ${preferred.number}: ${copy.title}. Practise this skill in a new position.` };
 }
 
 export function heartsGuidedReview(trick: CompletedHandTrick, final = false) {

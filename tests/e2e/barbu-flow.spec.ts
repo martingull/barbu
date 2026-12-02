@@ -1,3 +1,4 @@
+import { heartsDef } from "../../src/games/hearts";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { chooseBrowserOpponentCardForState } from "../../src/domain/trickTakingHand";
@@ -1671,7 +1672,7 @@ test("Hearts table reuses the shared avoid-hearts drill", async ({ page }, testI
   await page.getByRole("tab", { name: "Learn" }).click();
   await expect(page.getByLabel("Learning resources")).toContainText("Game rules");
   await expect(page.getByLabel("Learning resources")).not.toContainText("Hearts scorecard");
-  await expect(page.getByLabel("Hearts course progress")).toContainText("0 / 9 complete");
+  await expect(page.getByLabel("Hearts course progress")).toContainText(`0 / ${heartsDef.learnSteps.length} complete`);
   await expect(page.getByLabel("Hearts lesson path")).not.toContainText("Quick drill");
   await expect(page.getByLabel("Hearts lesson path")).toContainText("Object of Hearts");
   await expect(page.getByLabel("Hearts lesson path")).toContainText("Queen of Spades");
@@ -1719,7 +1720,7 @@ test("Hearts learn start advances through learning stages instead of play loop",
 
   await page.getByRole("button", { name: "Read lesson: Object of Hearts", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Object of Hearts" })).toBeVisible();
-  await expect(page.getByLabel("Hearts course content")).toContainText("trick-avoidance game");
+  await expect(page.getByLabel("Hearts course content")).toContainText("Take as few penalty points as possible.");
   await expect(page.getByRole("heading", { name: "Pass cards" })).toHaveCount(0);
 
   await page.getByRole("button", { name: "See example" }).click();
@@ -1739,7 +1740,7 @@ test("Hearts learn start advances through learning stages instead of play loop",
 
   await page.getByRole("button", { name: "Back to Learn" }).click();
   await expect(page.getByRole("heading", { name: "Hearts table", exact: true })).toBeVisible();
-  await expect(page.getByLabel("Hearts course progress")).toContainText("1 / 9 complete");
+  await expect(page.getByLabel("Hearts course progress")).toContainText(`1 / ${heartsDef.learnSteps.length} complete`);
 
   await page.locator('[data-skill="hearts-queen"] .lesson-topic').click();
   await expect(page.getByRole("heading", { name: "Queen of Spades" })).toBeVisible();
@@ -1878,7 +1879,7 @@ test("Hearts pass lesson completes and advances to rule lesson", async ({ page }
   await expect(page.getByText("Passing shapes the hand before the first trick.")).toBeVisible();
   await page.getByRole("button", { name: "Back to Learn" }).click();
   await expect(page.getByRole("heading", { name: "Hearts table", exact: true })).toBeVisible();
-  await expect(page.getByLabel("Hearts course progress")).toContainText("1 / 9 complete");
+  await expect(page.getByLabel("Hearts course progress")).toContainText(`1 / ${heartsDef.learnSteps.length} complete`);
 });
 
 test("Hearts passing feedback stays beside the hand on compact and wide screens", async ({ page }, testInfo) => {

@@ -1,4 +1,5 @@
 import type { CourseContent } from "../courseTypes";
+import { heartsStrategyCourses } from "./strategyCourses";
 
 export const heartsCourses: CourseContent[] = [
   {
@@ -315,5 +316,6 @@ export const heartsCourses: CourseContent[] = [
         { marker: "OK", text: "Lowest match score leads." }
       ]
     }
-  }
+  },
+  ...heartsStrategyCourses
 ];

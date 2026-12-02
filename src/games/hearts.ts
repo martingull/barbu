@@ -2,7 +2,16 @@ import type { GameDefinition } from "./gameRegistry";
 import { createGameTableDefinition, gameRulesCopy, type LearnPathStep } from "./tableFactory";
 import type { HeartsMiniHandId } from "../domain/heartsMiniHand";
 
-export type HeartsLearnPathAction = "object" | "queen" | "avoid" | "pass" | "break" | "moon" | "score" | HeartsMiniHandId;
+export const heartsStrategyTopics = [
+  { id: "hearts-pass-plan", action: "pass-plan", title: "Shape your passing hand", summary: "Keep low exits and create a useful void before receiving cards." },
+  { id: "hearts-spade-safety", action: "spade-safety", title: "Manage dangerous spades", summary: "Preserve low spades, unload the queen safely and recognise when its danger is gone." },
+  { id: "hearts-low-exits", action: "low-exits", title: "Save your low exits", summary: "Use the highest safe loser and decide who should lead next." },
+  { id: "hearts-card-memory", action: "card-memory", title: "Remember played cards", summary: "Recognise promoted high cards and use known voids without guessing hidden hands." },
+  { id: "hearts-moon-plan", action: "moon-plan", title: "Read a moon attempt", summary: "Distinguish ordinary avoidance from collecting all points or stopping a moon." },
+  { id: "hearts-match-pressure", action: "match-pressure", title: "Play to the match score", summary: "Compare where penalties go and whether the next settlement ends the match." }
+] as const;
+export type HeartsStrategyAction = typeof heartsStrategyTopics[number]["action"];
+export type HeartsLearnPathAction = "object" | "queen" | "avoid" | "pass" | "break" | "moon" | "score" | HeartsMiniHandId | HeartsStrategyAction;
 export type HeartsPracticeAction = "pass" | "first" | "avoid" | "queen" | "break" | "moon" | "score";
 
 export const heartsMiniHands: LearnPathStep<HeartsMiniHandId>[] = [
@@ -123,7 +132,8 @@ export const heartsDef: GameDefinition<HeartsLearnPathAction | HeartsPracticeAct
       title: "Score a hand",
       summary: "Find why Queen of Spades makes a trick much more expensive.",
       action: "score"
-    }
+    },
+    ...heartsStrategyTopics.map(topic => ({ ...topic, step: "Strategy" }))
   ],
   practiceGroups: [
     {

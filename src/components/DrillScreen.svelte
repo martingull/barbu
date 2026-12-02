@@ -20,6 +20,7 @@
   let checked = $derived(trick.hand.find(card => card.id === checkedCardId));
   let decision = $derived(checked ? drillDecision(step, checked) : null);
   let tableCards = $derived(drillTableCards(step, checked));
+  let contextSummary = $derived((checked && step.contextSummaryAfterByCard?.[checked.id]) || step.contextSummary);
   let last = $derived(index >= total - 1);
 </script>
 
@@ -36,10 +37,10 @@
         <CardChoiceHand cards={step.referenceHand.cards.filter(card => !tableCards.some(play => play.card.id === card.id))}
           readonly onSelect={() => {}} ariaLabel="Reference cards" />
       </div>
-    {:else if step.contextSummary}
+    {:else if contextSummary}
       <div class="full-hand-summary grouped-play-summary" aria-label="Decision context">
-        <div class="full-hand-summary-row current-hand" style:grid-template-columns={`repeat(${step.contextSummary.length}, minmax(0, 1fr))`}>
-          {#each step.contextSummary as item}<div><span>{item.label}</span><strong>{item.value}</strong></div>{/each}
+        <div class="full-hand-summary-row current-hand" style:grid-template-columns={`repeat(${contextSummary.length}, minmax(0, 1fr))`}>
+          {#each contextSummary as item}<div><span>{item.label}</span><strong>{item.value}</strong></div>{/each}
         </div>
       </div>
     {:else}

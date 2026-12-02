@@ -1,3 +1,4 @@
+import { heartsDef } from "../../src/games/hearts";
 import { expect, test, type Page } from "@playwright/test";
 import { bridgeCourses } from "../../src/lessons/bridge/courses";
 import { bridgeDef, bridgeDefinitionFor } from "../../src/games/bridge";
@@ -217,7 +218,7 @@ test("existing progress survives the merged menu and short hands stay beside act
     await page.goto("/");
     await page.getByRole("button", { name: "Open Hearts", exact: true }).click();
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    await expect(page.getByLabel("Hearts course progress")).toContainText("1 / 9 complete");
+    await expect(page.getByLabel("Hearts course progress")).toContainText(`1 / ${heartsDef.learnSteps.length} complete`);
     await expect(page.getByRole("button", { name: "Continue lesson", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Try cards: Avoid hearts", exact: true }).click();
     await expectLearningLayout(page);
