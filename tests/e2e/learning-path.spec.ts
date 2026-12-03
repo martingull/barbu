@@ -21,14 +21,14 @@ async function noOverflow(page: Page) {
 
 test("learning guides use full logo portraits with stable dimensions", async ({ page }, info) => {
   for (const [game, name, source] of [
-    ["Barbu", "Barbu", "128x128@2x.png"],
-    ["Hearts", "Queen of Spades", "/characters/queen-of-spades.png"],
-    ["Card Counting I", "Jack of Clubs", "/characters/jack-of-clubs.png"]
-  ]) {
+    ["Barbu", "Barbu", /\/128x128@2x(?:-[\w-]+)?\.png$/],
+    ["Hearts", "Queen of Spades", /\/characters\/queen-of-spades\.png$/],
+    ["Card Counting I", "Jack of Clubs", /\/characters\/jack-of-clubs\.png$/]
+  ] as const) {
     await openLearn(page, game);
     const portrait = page.locator(".learn-start .character-portrait");
     const img = portrait.getByRole("img", { name, exact: true });
-    await expect(img).toHaveAttribute("src", new RegExp(source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    await expect(img).toHaveAttribute("src", source);
     await expect.poll(() => img.evaluate((image: HTMLImageElement) => image.naturalWidth > 0)).toBe(true);
     const geometry = await img.evaluate(image => {
       const outer = image.parentElement!.getBoundingClientRect();

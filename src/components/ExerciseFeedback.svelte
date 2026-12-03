@@ -81,6 +81,11 @@
       {@render feedback()}
     </div>
   </div>
+{:else if reserveSpace}
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable feedback needs keyboard access.) -->
+  <div class="reserved" bind:this={feedbackRegion} role="region" aria-label="Turn feedback" tabindex="0">
+    {@render feedback()}
+  </div>
 {:else}
   {@render feedback()}
 {/if}

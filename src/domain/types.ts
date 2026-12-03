@@ -1,3 +1,5 @@
+import type { OpponentProfile } from "./opponentProfiles";
+
 export type Suit = "C" | "D" | "H" | "S";
 
 export type Card = {
@@ -174,6 +176,7 @@ export type FullHandState = {
   status: HandStatus;
   prompt: string;
   trumpSuit?: Suit | null;
+  heartsOpponentProfile?: OpponentProfile;
   spadesBids?: Record<Seat, number>;
   whistDealer?: number;
   whistTurnedTrump?: Card;

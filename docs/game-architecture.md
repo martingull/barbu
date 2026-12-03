@@ -48,6 +48,31 @@ src/
 ```
 
 Keep domain imports within `domain/` or structured JSON under `content/`.
+Opponent difficulty uses shared `jack`, `dame` and `barbu` profile IDs (displayed
+as Jack of Clubs, Black Lady and Barbu), portrait
+presentation, a preference store and a Play-tab picker. Games opt in through
+their feature and save adapters, and implement the actual policies in their own
+domain modules. The choice applies to a new match, stays fixed throughout that
+match (including replay and resume), and does not change the shuffle or rules.
+Hearts is the first adapter; guided hands and legacy saves retain the original
+policy. Do not advertise difficulty options for games that lack distinct policies.
+The shared match-record adapter aggregates compact completion records by game
+and opponent, including best stars and best winning score in the game's score
+direction. Each game supplies its own terminal performance and highlight counts.
+Use a stable match identity through save, resume, and replay; record the final
+match before clearing its active save, and deduplicate by identity. The shared
+Play picker and records panel render these totals. Guided hands never write
+independent match records. Hearts is the first adopter.
+Milestones compare a newly accepted match with its prior records in the same
+profile. The shared notice is a transient result presentation, not another
+score or a persisted achievement that could fire twice. Shared character
+reactions cover final win/tie/loss; game-specific hand reactions use settled
+domain facts rather than inferred skill or intent.
+Haptic feedback is a shared device preference and event adapter, initially
+used by Hearts independent and guided hands. Emit from accepted interactions,
+not table renders or domain transitions; resume, replay and automatic review
+advance must not buzz. Tauri's mobile haptics plugin is restricted to selection,
+light impact and success feedback. Unsupported devices remain fully playable.
 Reviewed algorithm dependencies may be explicitly allowlisted: `rummyMelds.ts`
 uses `javascript-lp-solver` for non-overlapping meld and layoff selection.
 `domain/cribbage.ts` wraps the pinned, MIT-licensed Toranpu Cribbage module for
@@ -831,6 +856,38 @@ Game definitions do not override this copy; the destination page is named
 `<Game> rules`. Internal reference ids and routes remain unchanged. Do not add
 game-specific resource-position branches.
 Card Counting currently has no separate rules reference and supplies no resources.
+
+### Independent Table Playback
+
+Hearts is the first opt-in game-feel pass. `CardTable` supports short, keyed
+card-arrival animations and an actual winning-card highlight via
+`TablePlaySurface`. The animations are presentation-only, preserve seat and
+card geometry, and respect reduced-motion preferences. Do not change the
+deal, opponent decisions or saved hand to animate presentation.
+
+`createTrickPacePreference` stores an optional automatic trick-advance setting
+per game, separately from saves and learning evidence. Manual pacing is the
+default. Choose the pace on the Play tab, not during the active hand. The
+shared `SettingToggle` and `autoAdvanceReview` action allow a
+review to advance after 2.4 seconds using its existing Next trick command.
+Leaving the review, backgrounding the page or switching back to manual cancels
+the timer. Guided hands retain manual progression. Hearts keeps the remaining
+hand visible but read-only during review, and `TableReaction` shows short,
+game-owned end-of-hand copy based on the actual result. Keep animations and
+reactions optional via feature adapters, not game-id branches in shared UI.
+
+`AchievementSummary` renders a game's completed-hand or match rating and earned highlights;
+it does not award progress or choose game-specific goals. Hearts derives these
+from settled hands and final standings in `domain/heartsAchievements.ts`. Hand
+stars depend only on settled points, match stars on placement; named
+achievements remain separate. Its version-1 hand results optionally include
+the human's trick count and moon-defense evidence, derived from actual
+completed tricks and committed only when advancing the hand. Legacy scores
+remain usable, but missing trick counts or defense evidence do not qualify for
+those highlights. A completed guided or independent hand displays its own result
+stars; guided hands, replays of uncommitted hands and abandoned matches do not
+add match-level achievements. Timing is not currently tracked and is not part
+of the rating.
 
 ### Shared Learning Formats
 

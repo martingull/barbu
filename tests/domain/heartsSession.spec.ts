@@ -162,6 +162,7 @@ test("Hearts saves round trip during passing, review, completion and after advan
   const review = transitionHeartsSession(playing, { type: "play-card", cardId: playing.fullHand.legalCardIds[0] });
   const complete = finish(review);
   const advanced = transitionHeartsSession(complete, { type: "next-hand", seed: 9 });
+  expect(advanced.results[0].playerTricks).toBe(complete.fullHand.completedTricks.filter(trick => trick.winner === "You").length);
   for (const state of [session, review, complete, advanced]) {
     const saved = saveHeartsSession(state, "now")!;
     const normalized = normalizeHeartsSave(JSON.parse(JSON.stringify(saved)))!;
@@ -170,6 +171,7 @@ test("Hearts saves round trip during passing, review, completion and after advan
     expect(gameplay(restored.fullHand)).toEqual(gameplay(state.fullHand));
     expect(restored.selectedPassCardIds).toEqual(state.selectedPassCardIds);
     expect(restored.fullHandReviewTrickCount).toBe(state.fullHandReviewTrickCount);
+    expect(restored.results).toEqual(state.results);
     expect(heartsSessionSettlement(restored)).toEqual(heartsSessionSettlement(state));
   }
 });

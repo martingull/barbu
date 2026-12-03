@@ -6,11 +6,13 @@
   import { formatCardList } from "../../presentation/cardDisplay";
   import { heartsPassDirectionLabel, heartsPassTargetLabel, heartsPassReceiveLabel } from "./heartsPresentation";
   import type { HeartsSession } from "../../domain/heartsSession";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   let { session, error: heartsPassError, guided = false, onBack, onSelect, onPass }: {
     guided?: boolean;
     session: HeartsSession; error: string; onBack: () => void; onSelect: (id: string) => void; onPass: () => void;
   } = $props();
   let heartsPassingHand = $derived(session.fullHand);
+  let opponent = $derived(opponentProfilePresentation(heartsPassingHand.heartsOpponentProfile));
   let heartsPassDirection = $derived(session.passDirection);
   let heartsPassSelectedCardIds = $derived(session.selectedPassCardIds);
   let heartsPassCanSubmit = $derived(heartsPassSelectedCardIds.length === 3);
@@ -25,7 +27,7 @@
   stableFeedback={guided}
   title="Pass cards"
   eyebrow="Hearts"
-  statusLabel={heartsPassDirectionLabel(heartsPassDirection)}
+  statusLabel={`${heartsPassDirectionLabel(heartsPassDirection)}${guided ? "" : ` · ${opponent.difficulty}`}`}
   statusValue={`${heartsPassSelectedCardIds.length} of 3`}
   tableAriaLabel="Hearts passing table"
   tableCards={[]}
@@ -39,11 +41,11 @@
         <span class="summary-row-label">Passing</span>
         <div>
           <span>You pass</span>
-          <strong>{heartsPassTargetLabel(heartsPassDirection)}</strong>
+          <strong>{heartsPassTargetLabel(heartsPassDirection, opponent.name)}</strong>
         </div>
         <div>
           <span>You receive</span>
-          <strong>{heartsPassReceiveLabel(heartsPassDirection)}</strong>
+          <strong>{heartsPassReceiveLabel(heartsPassDirection, opponent.name)}</strong>
         </div>
         <div>
           <span>Cards</span>
@@ -64,8 +66,8 @@
     </div>
 
     <p class="result">
-      Choose exactly three cards to pass to {heartsPassTargetLabel(heartsPassDirection)}. You will receive three cards
-      from {heartsPassReceiveLabel(heartsPassDirection)}.
+      Choose exactly three cards to pass to {heartsPassTargetLabel(heartsPassDirection, opponent.name)}. You will receive three cards
+      from {heartsPassReceiveLabel(heartsPassDirection, opponent.name)}.
     </p>
     {#if heartsPassSelectedCards.length}
       <p class="explanation">

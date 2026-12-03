@@ -62,6 +62,10 @@
   --flow-panel-space: calc(var(--flow-feedback-height) + 68px);
 }
 
+.app-shell.fixed-play-screen .table-play-surface.flow-play.compact-play.stable-feedback.compact-feedback {
+  --flow-feedback-height: clamp(76px, 10dvh, 88px);
+}
+
 .app-shell.fixed-play-screen .table-play-surface.flow-play.bridge-play-surface:not(.stable-feedback) {
   --flow-panel-space: 106px;
 }

@@ -8,10 +8,14 @@ import { generateHeartsPracticeSet, generateHeartsPassPractice, heartsPassPracti
 const key = "barbu.savedHeartsRun.v1";
 
 async function mockNative(page: Page) {
-  await page.addInitScript(() => Object.assign(window, { isTauri: true, structuredClone: undefined, nativeCommands: [] as string[],
-    __TAURI_INTERNALS__: { invoke: async (command: string, args?: { operation?: string }) => {
+  await page.addInitScript(() => Object.assign(window, { isTauri: true, structuredClone: undefined, nativeCommands: [] as string[], hapticCommands: [] as unknown[],
+    __TAURI_INTERNALS__: { invoke: async (command: string, args?: { operation?: string; style?: string; type?: string }) => {
       if (command === "plugin:barbu-purchases|request" && args?.operation === "availability")
         return { available: false, purchasesEnabled: false };
+      if (["plugin:haptics|selection_feedback", "plugin:haptics|impact_feedback", "plugin:haptics|notification_feedback"].includes(command)) {
+        (window as unknown as { hapticCommands: unknown[] }).hapticCommands.push({ command, args: args ?? {} });
+        return;
+      }
       (window as unknown as { nativeCommands: string[] }).nativeCommands.push(command);
       throw Error(`Unexpected native command: ${command}`);
     } }
@@ -79,6 +83,12 @@ test("Hearts passes, plays and resumes review in TypeScript with a native runtim
   await page.getByRole("button", { name: "Play card", exact: true }).click();
   await expect(page.getByRole("button", { name: "Next trick", exact: true })).toBeVisible();
   expect(await commands(page)).toEqual([]);
+  expect(await page.evaluate(() => (window as unknown as { hapticCommands: unknown[] }).hapticCommands)).toEqual([
+    ...Array(3).fill({ command: "plugin:haptics|selection_feedback", args: {} }),
+    { command: "plugin:haptics|impact_feedback", args: { style: "light" } },
+    { command: "plugin:haptics|selection_feedback", args: {} },
+    { command: "plugin:haptics|impact_feedback", args: { style: "light" } }
+  ]);
   await page.screenshot({ path: info.outputPath("hearts-shared-engine.png"), fullPage: true });
   await page.reload();
   await openHearts(page);
@@ -87,6 +97,7 @@ test("Hearts passes, plays and resumes review in TypeScript with a native runtim
   await page.getByRole("button", { name: "Next trick", exact: true }).click();
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).fullHandReviewTrickCount, key)).toBe(0);
   expect(await commands(page)).toEqual([]);
+  expect(await page.evaluate(() => (window as unknown as { hapticCommands: unknown[] }).hapticCommands)).toEqual([]);
 });
 
 for (const passing of [true, false]) {

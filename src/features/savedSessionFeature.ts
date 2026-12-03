@@ -15,6 +15,7 @@ export type SessionFeatureOptions<Session, Saved> = {
   next?: (session: Session, seed: number) => Session;
   save: (session: Session, at: string) => Saved | null;
   restore: (saved: Saved) => Session;
+  onAccepted?: (session: Session) => void;
 };
 
 // Save and navigation plumbing shared by matches and multi-contract sessions.
@@ -31,7 +32,11 @@ export function createSavedSessionFeature<Session, Saved>(options: SessionFeatur
     lastTap = { id: "", at: 0 };
     const saved = options.save(session, new Date(now()).toISOString());
     update({ session, saved, selectedCardId: "", error: "" });
-    try { options.store.write(saved); }
+    try {
+      // Record a completed match before removing its active save.
+      options.onAccepted?.(session);
+      options.store.write(saved);
+    }
     catch { update({ error: "Progress could not be saved on this device." }); }
   }
   function change(transition: (session: Session) => Session) {

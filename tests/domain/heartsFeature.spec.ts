@@ -2,7 +2,10 @@ import { expect, test } from "@playwright/test";
 import { get } from "svelte/store";
 import { createHeartsFeature } from "../../src/features/hearts/heartsFeature";
 import { createWhistFeature } from "../../src/features/whist/whistFeature";
-import { heartsSaveKey } from "../../src/persistence/heartsSave";
+import { heartsSaveKey, saveHeartsSession } from "../../src/persistence/heartsSave";
+import { createHeartsSession, heartsSessionSettlement } from "../../src/domain/heartsSession";
+import { startBrowserHeartsHand, playBrowserHeartsCard } from "../../src/domain/trickTakingHand";
+import { heartsCompletedMatchRecord } from "../../src/domain/heartsAchievements";
 import { generateHeartsPracticeSet } from "../../src/domain/heartsPractice";
 import { drillStepFromGeneratedScenario } from "../../src/lessons/generatedDrill";
 import { drillDecision } from "../../src/lessons/drillDecision";
@@ -70,6 +73,69 @@ test("Hearts can resume in memory when storage is unavailable", async () => {
   feature.openTable();
   feature.resume();
   expect(get(feature).session).toEqual(session);
+});
+
+test("automatic trick pace is optional, persistent, and independent of saved matches", async () => {
+  const { feature, data, options } = setup();
+  await feature.start();
+  const saved = data.get(heartsSaveKey);
+  expect(get(feature.trickPace)).toBe(false);
+  feature.trickPace.set(true);
+  expect(get(createHeartsFeature(options).trickPace)).toBe(true);
+  expect(data.get(heartsSaveKey)).toBe(saved);
+  feature.trickPace.set(false);
+  expect(get(createHeartsFeature(options).trickPace)).toBe(false);
+  const unavailable = createHeartsFeature({ storage: () => { throw Error("unavailable"); }, nextSeed: () => 3 });
+  unavailable.trickPace.set(true);
+  expect(get(unavailable.trickPace)).toBe(true);
+});
+
+test("opponent choice applies to new matches, not existing saves", async () => {
+  const { feature, data, options } = setup();
+  feature.opponentPreference.set("jack");
+  await feature.start();
+  expect(get(feature).session!.fullHand.heartsOpponentProfile).toBe("jack");
+  const saved = data.get(heartsSaveKey);
+  feature.openTable("play");
+  feature.opponentPreference.set("dame");
+  expect(data.get(heartsSaveKey)).toBe(saved);
+  const restored = createHeartsFeature(options);
+  expect(get(restored.opponentPreference)).toBe("dame");
+  restored.resume();
+  expect(get(restored).session!.fullHand.heartsOpponentProfile).toBe("jack");
+  await restored.start();
+  expect(get(restored).session!.fullHand.heartsOpponentProfile).toBe("dame");
+});
+
+test("only settled independent matches count, including a recovered terminal save", async () => {
+  const { data, options } = setup();
+  let hand = startBrowserHeartsHand(8, "jack");
+  for (let i = 0; i < 12; i++) hand = playBrowserHeartsCard(hand, hand.legalCardIds[0]);
+  const complete = playBrowserHeartsCard(hand, hand.legalCardIds[0]);
+  const starting = { ...createHeartsSession(8, "jack"), matchId: "test-match", phase: "playing" as const, fullHand: hand };
+  const points = heartsSessionSettlement({ ...starting, fullHand: complete }).result!.seatPenalties;
+  const session = { ...starting, scores: { You: 0, Tutor: 100 - points.Tutor, Left: 40, Right: 40 } };
+  expect(heartsCompletedMatchRecord(session)).toBeNull();
+  expect(heartsCompletedMatchRecord({ ...starting, fullHand: complete })).toBeNull();
+  data.set(heartsSaveKey, JSON.stringify(saveHeartsSession(session, "now")));
+  const normalStorage = options.storage();
+  const failClear = { ...normalStorage, removeItem(key: string) { if (key === heartsSaveKey) throw Error("blocked"); normalStorage.removeItem(key); } };
+  const feature = createHeartsFeature({ ...options, storage: () => failClear });
+  feature.opponentPreference.set("dame");
+  feature.resume();
+  feature.play(hand.legalCardIds[0]);
+  const performance = heartsCompletedMatchRecord(get(feature).session!)!;
+  expect(performance.profile).toBe("jack");
+  expect(get(feature.records).jack).toMatchObject({ matches: 1, wins: Number(performance.won), bestStars: performance.stars });
+  expect(get(feature.records).dame.matches).toBe(0);
+  const restored = createHeartsFeature(options);
+  restored.resume();
+  restored.play(hand.legalCardIds[0]);
+  expect(get(restored.records).jack.matches).toBe(1);
+  expect(data.has(heartsSaveKey)).toBe(false);
+  await restored.start(true);
+  expect(get(restored).session!.matchId).not.toBe(session.matchId);
+  expect(get(restored.records).jack.matches).toBe(1);
 });
 
 test("generated lesson adapter preserves every Hearts decision and explanation", () => {

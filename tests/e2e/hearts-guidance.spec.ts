@@ -156,6 +156,9 @@ test("zero tricks and zero points lead to independent Hearts play, not the intro
   await page.setViewportSize({ width: 320, height: 568 });
   const saved = await playSeededGuidedHand(page, 235);
   await expect(page.getByText("You took no tricks and scored 0 penalty points.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Hand achievements" }).getByRole("img", { name: "3 of 3 stars" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Match achievements" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "New milestone" })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Suggested next lesson" })).toHaveCount(0);
   const play = page.getByRole("button", { name: "Play without guidance", exact: true });
   await expect(play).toBeInViewport({ ratio: 1 });
@@ -164,6 +167,7 @@ test("zero tricks and zero points lead to independent Hearts play, not the intro
   await expect(page.getByRole("tab", { name: "Play", exact: true })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("button", { name: "Continue Hearts", exact: true })).toBeVisible();
   expect(await page.evaluate(key => localStorage.getItem(key), heartsSaveKey)).toBe(saved);
+  expect(await page.evaluate(() => localStorage.getItem("barbu.matchRecords.hearts.v1"))).toBeNull();
 });
 
 for (const size of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) {

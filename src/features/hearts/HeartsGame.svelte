@@ -5,6 +5,11 @@
   import type { HeartsGuidedSuggestion } from "./heartsGuidance";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
+  import SettingToggle from "../../components/SettingToggle.svelte";
+  import OpponentProfilePicker from "../../components/OpponentProfilePicker.svelte";
+  import MatchRecordsPanel from "../../components/MatchRecordsPanel.svelte";
+  import { heartsPersonalRecords } from "./heartsPresentation";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   import HeartsPassing from "./HeartsPassing.svelte";
   import HeartsHandView from "./HeartsHandView.svelte";
   import HeartsPassExercise from "./HeartsPassExercise.svelte";
@@ -25,6 +30,12 @@
     feature: HeartsFeature; initialEntry?: LearningEntry; onEntryConsumed?: () => void; onExploreBarbu?: () => void;
   } = $props();
   let learningFixed = $state(false);
+  const trickPace = untrack(() => feature.trickPace);
+  const haptics = untrack(() => feature.haptics);
+  const opponentPreference = untrack(() => feature.opponentPreference);
+  const matchRecords = untrack(() => feature.records);
+  const latestMilestone = untrack(() => feature.records.latestMilestone);
+  let savedOpponent = $derived(opponentProfilePresentation(($feature.saved?.fullHand ?? $feature.saved?.heartsPassingHand)?.heartsOpponentProfile));
   const guided = untrack(() => createGuidedLearningNavigation(() => services.nextSeed(), tab => {
     learningFixed = false; feature.openTable(tab);
   }));
@@ -65,7 +76,7 @@
 
 {#if $guided.seed !== null}
   <GuidedHandRun seed={$guided.seed} onNext={guided.start}>
-    <HeartsGuidedHand seed={$guided.seed} onBack={suggestion => leaveGuided("learn", suggestion)}
+    <HeartsGuidedHand seed={$guided.seed} {haptics} onBack={suggestion => leaveGuided("learn", suggestion)}
       onIndependentPlay={suggestion => leaveGuided("play", suggestion)} onLesson={openGuidedLesson} />
   </GuidedHandRun>
 {:else if $feature.view === "hand" && $feature.session}
@@ -74,7 +85,8 @@
       onSelect={feature.selectPass} onPass={feature.pass} />
   {:else}
     <HeartsHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error}
-      dealing={$feature.dealing} onBack={() => feature.openTable()} onSelect={feature.select} onPlay={() => feature.play()}
+      milestone={$latestMilestone?.matchId === $feature.session.matchId ? $latestMilestone?.milestone : undefined}
+      dealing={$feature.dealing} automatic={$trickPace} onBack={() => feature.openTable()} onSelect={feature.select} onPlay={() => feature.play()}
       onNextTrick={feature.nextTrick} onNextHand={() => void feature.start(true)} onReplay={feature.replay} onReviewLesson={openGuidedLesson} />
   {/if}
 {:else}
@@ -98,8 +110,16 @@
     {#snippet play()}
       <PlayTabPanel table={heartsDef.table} {...heartsDef.playTabConfig}
         primaryDisabled={$feature.dealing} primaryWarning={$feature.error} onPrimary={() => void feature.start()}
-        resumeLabel={$feature.saved ? "Continue Hearts" : undefined} resumeNote={$feature.saved ? savedHeartsRunSummary($feature.saved) : undefined}
-        onResume={$feature.saved ? feature.resume : undefined} />
+        resumeLabel={$feature.saved ? "Continue Hearts" : undefined} resumeNote={$feature.saved ? `${savedHeartsRunSummary($feature.saved)} · ${savedOpponent.name} (${savedOpponent.difficulty})` : undefined}
+        onResume={$feature.saved ? feature.resume : undefined}>
+        <OpponentProfilePicker selected={$opponentPreference} onChange={opponentPreference.set} records={$matchRecords} />
+        <SettingToggle enabled={$trickPace} label="Auto advance tricks" ariaLabel="Automatically continue tricks" onChange={trickPace.set} />
+        <SettingToggle enabled={$haptics} label="Haptic feedback" onChange={haptics.set} />
+        {#snippet afterActions()}
+          <MatchRecordsPanel opponent={opponentProfilePresentation($opponentPreference).title}
+            entries={heartsPersonalRecords($matchRecords[$opponentPreference])} />
+        {/snippet}
+      </PlayTabPanel>
     {/snippet}
   </GameLearning>
 {/if}

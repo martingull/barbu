@@ -1,4 +1,5 @@
 import type { FullHandContract, FullHandState, Seat } from "./types";
+import type { OpponentProfile } from "./opponentProfiles";
 import { barbuTrickContracts } from "./barbuRules";
 import { startBarbuHand, playBarbuCard, replayBarbuHand } from "./trickTakingHand";
 import { applyBrowserHeartsPass, playBrowserHeartsCard, replayHeartsHand, startBrowserHeartsHand, startBrowserHeartsPassingHand,
@@ -6,7 +7,7 @@ import { applyBrowserHeartsPass, playBrowserHeartsCard, replayHeartsHand, startB
   playBrowserSpadesCard, replaySpadesHand, startBrowserSpadesHand, startSpadesBiddingHand, beginSpadesHand,
   playBrowserBridgeCard, replayBridgeHand, startBrowserBridgeHand } from "./trickTakingHand";
 
-export type HandStartOptions = { seed: number; dealer?: number; boardNumber?: number };
+export type HandStartOptions = { seed: number; dealer?: number; boardNumber?: number; heartsOpponentProfile?: OpponentProfile };
 export type HandAction = { type: "play-card"; cardId: string } | { type: "replay" };
 
 // No UI, storage or native calls. Transitions leave the previous state untouched.
@@ -28,7 +29,7 @@ export const whistHandEngine = createHandEngine("Whist",
   ({ seed, dealer }) => startBrowserWhistHand(seed, dealer), playBrowserWhistCard, replayWhistHand);
 
 export const heartsHandEngine = {
-  ...createHandEngine("Hearts", ({ seed }) => startBrowserHeartsHand(seed), playBrowserHeartsCard, replayHeartsHand),
+  ...createHandEngine("Hearts", ({ seed, heartsOpponentProfile }) => startBrowserHeartsHand(seed, heartsOpponentProfile), playBrowserHeartsCard, replayHeartsHand),
   startPassing: startBrowserHeartsPassingHand,
   pass(state: FullHandState, cardIds: string[], direction: number) {
     if (state.contract !== "Hearts") throw new Error("Expected a Hearts hand");

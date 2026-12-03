@@ -1,8 +1,8 @@
 Barbu - Third-Party Software Notices
 
 Generated from Cargo.lock and package-lock.json by scripts/generate-ios-notices.mjs.
-Cargo.lock SHA256: 1fac1a96c98958dfd20861b6db6c0e729597a4cafce3aa668dbf3f6542c73aaf
-package-lock.json SHA256: e2ebf098c726192a06e003498894f3bff137e7de9c4431785e727844ec9a57e6
+Cargo.lock SHA256: 40424e499a0aae386b2852e58e665ca11a5aeaad9743c670417ba72206b0c943
+package-lock.json SHA256: 8d6d95e25f153e39a28658e3b93a5c9b7bced917314ea4f072d9caeddffc4b48
 Scope: the resolved iOS Rust graph (including build tools) and non-development npm dependencies.
 This is a conservative inventory, not a claim that every listed package is linked into the executable.
 
@@ -1049,6 +1049,11 @@ tauri-plugin@2.6.3
 License: Apache-2.0 OR MIT
 Source: https://crates.io/api/v1/crates/tauri-plugin/2.6.3/download
 License texts: 4bf96504d6e83ce5, 89ff9689dcf9dd53, 7c667b0cf9860e6a
+
+tauri-plugin-haptics@2.3.0
+License: Apache-2.0 OR MIT
+Source: https://crates.io/api/v1/crates/tauri-plugin-haptics/2.3.0/download
+License texts: 4bf96504d6e83ce5, 89ff9689dcf9dd53, eb8a6c84630461b3
 
 tauri-plugin-opener@2.5.5
 License: Apache-2.0 OR MIT

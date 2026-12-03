@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { heartsResultCopy, heartsScorecardStandings, heartsTrickFeedback } from "../../src/features/hearts/heartsPresentation";
+import { heartsResultCopy, heartsScorecardStandings, heartsTrickFeedback, heartsTableReaction } from "../../src/features/hearts/heartsPresentation";
 import { startBrowserHeartsHand } from "../../src/domain/trickTakingHand";
 import { trickTakingSeats } from "../../src/domain/trickTakingScore";
 import type { CompletedHandTrick, Seat } from "../../src/domain/types";
@@ -32,6 +32,39 @@ test("completed matches retain final placement and tied winner wording", () => {
   const result = heartsResultCopy(true, standings, { seat: "You", score: 100 }, undefined, 6, 13);
   expect(result.heading).toBe("You finished 4th");
   expect(result.summary).toContain("Barbu and Left tie with 10");
+});
+
+test("Barbu reacts to actual clean hands, moon shots and final standings", () => {
+  const clean = { You: 0, Tutor: 13, Left: 8, Right: 5 };
+  expect(heartsTableReaction(false, heartsScorecardStandings(clean), clean)).toContain("Not a single penalty");
+  const moon = { You: 26, Tutor: 0, Left: 0, Right: 0 };
+  expect(heartsTableReaction(false, heartsScorecardStandings(clean), moon)).toContain("All 26");
+  const opposingMoon = { You: 0, Tutor: 26, Left: 0, Right: 0 };
+  expect(heartsTableReaction(false, heartsScorecardStandings(clean), opposingMoon)).toContain("moon shot");
+  expect(heartsTableReaction(true, heartsScorecardStandings({ ...clean, Tutor: 100 }), clean)).toContain("You beat the table");
+  expect(heartsTableReaction(true, heartsScorecardStandings({ ...clean, You: 100 }), clean)).toContain("table got you");
+  expect(heartsTableReaction(true, heartsScorecardStandings({ ...clean, Right: 0 }), clean)).toContain("shared victory");
+});
+
+test("Hearts personalities respond differently to factual hand and match outcomes", () => {
+  const clean = { You: 0, Tutor: 13, Left: 8, Right: 5 };
+  const won = heartsScorecardStandings({ ...clean, Tutor: 100 });
+  const lost = heartsScorecardStandings({ ...clean, You: 100 });
+  const tie = heartsScorecardStandings({ ...clean, Right: 0 });
+  const scenarios = [
+    { complete: true, standings: won, raw: clean },
+    { complete: true, standings: lost, raw: clean },
+    { complete: true, standings: tie, raw: clean },
+    { complete: false, standings: won, raw: clean },
+    { complete: false, standings: won, raw: { You: 26, Tutor: 0, Left: 0, Right: 0 } },
+    { complete: false, standings: won, raw: { You: 0, Tutor: 26, Left: 0, Right: 0 } },
+    { complete: false, standings: won, raw: { You: 13, Tutor: 8, Left: 5, Right: 0 } }
+  ];
+  for (const scenario of scenarios) {
+    const reactions = ["jack", "dame", "barbu"].map(profile => heartsTableReaction(scenario.complete, scenario.standings, scenario.raw, profile));
+    expect(new Set(reactions).size).toBe(3);
+  }
+  expect(heartsTableReaction(false, won, { You: 13, Tutor: 13, Left: 0, Right: 0 }, "jack", true)).toContain("stopped a possible moon");
 });
 
 function reviewed(winner: Seat, penalty: number, queen = false) {

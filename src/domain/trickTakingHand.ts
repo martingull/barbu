@@ -10,6 +10,7 @@ import { heartsPoints, legalHeartsCards, heartsHaveBeenBroken } from "./heartsRu
 import { chooseWhistCard, whistPositionFromHand } from "./whistPolicy";
 import { bridgeBoardConditions } from "./bridgeBoard";
 import { chooseHeartsCard, chooseHeartsPass, heartsPositionFromHand } from "./heartsPolicy";
+import { defaultOpponentProfile, normalizeOpponentProfile, type OpponentProfile } from "./opponentProfiles";
 import type {
   Card,
   BridgeAuctionCall,
@@ -44,8 +45,8 @@ const rankOrder: Record<Rank, number> = {
 const suitOrder: Record<Suit, number> = { C: 0, D: 1, S: 2, H: 3 };
 const playerNames: Array<Seat> = ["Tutor", "Right", "You", "Left"];
 
-export function startBrowserHeartsHand(seed: number): FullHandState {
-  return startBrowserFullHand("Hearts", seed, { startAtTwoOfClubs: true });
+export function startBrowserHeartsHand(seed: number, profile: OpponentProfile = defaultOpponentProfile): FullHandState {
+  return startBrowserFullHand("Hearts", seed, { startAtTwoOfClubs: true, heartsOpponentProfile: profile });
 }
 
 export function startBrowserWhistHand(seed: number, dealer?: number): FullHandState {
@@ -218,7 +219,7 @@ export function replaySpadesHand(state: FullHandState): FullHandState {
   return replayTrickTakingHand(state, leader);
 }
 
-export function startBrowserHeartsPassingHand(seed: number): FullHandState {
+export function startBrowserHeartsPassingHand(seed: number, profile: OpponentProfile = defaultOpponentProfile): FullHandState {
   const deck = shuffledDeck(seed);
   const hands: Card[][] = [[], [], [], []];
   deck.forEach((card, index) => hands[index % 4].push(card));
@@ -227,6 +228,7 @@ export function startBrowserHeartsPassingHand(seed: number): FullHandState {
   return hydrateFullHandState({
     id: `browser-hearts-passing-hand-${seed}`,
     contract: "Hearts",
+    heartsOpponentProfile: profile,
     hands,
     currentPlayerIndex: 2,
     currentPlayer: "You",
@@ -269,7 +271,7 @@ export function applyBrowserHeartsPass(state: FullHandState, cardIds: string[], 
 
   nextState.hands.forEach((hand, player) => {
     if (player !== 2) {
-      passedCards[player] = chooseHeartsPassCards(hand);
+      passedCards[player] = chooseHeartsPass(hand, normalizeOpponentProfile(state.heartsOpponentProfile));
     }
   });
 
@@ -305,7 +307,7 @@ export function replayBarbuHand(state: FullHandState): FullHandState {
 function startBrowserFullHand(
   contract: FullHandContract,
   seed: number,
-  options: { startAtTwoOfClubs?: boolean; startingPlayerIndex?: number } = {}
+  options: { startAtTwoOfClubs?: boolean; startingPlayerIndex?: number; heartsOpponentProfile?: OpponentProfile } = {}
 ): FullHandState {
   const deck = shuffledDeck(seed);
   const hands: Card[][] = [[], [], [], []];
@@ -319,6 +321,7 @@ function startBrowserFullHand(
     hydrateFullHandState({
       id,
       contract,
+      ...(options.heartsOpponentProfile ? { heartsOpponentProfile: options.heartsOpponentProfile } : {}),
       hands,
       currentPlayerIndex,
       currentPlayer: playerNames[currentPlayerIndex],
@@ -632,7 +635,7 @@ function chooseOpponentCard(state: FullHandState) {
     state.currentTrick, playerNames[state.currentPlayerIndex], state.completedTricks.length);
   if (state.contract === "Whist") return chooseWhistCard(whistPositionFromHand(state));
   const legal = legalCardsForState(state, state.currentPlayerIndex);
-  if (state.contract === "Hearts") return chooseHeartsCard(heartsPositionFromHand(state, legal));
+  if (state.contract === "Hearts") return chooseHeartsCard(heartsPositionFromHand(state, legal), normalizeOpponentProfile(state.heartsOpponentProfile));
   if (!legal.length) return undefined;
   const led = ledSuit(state);
   if (state.contract === "Bridge") {
@@ -918,10 +921,6 @@ function lowestCardFromLongestSuit(candidates: Card[], fullHand: Card[]) {
 
 function suitCount(cards: Card[], suit: Suit) {
   return cards.filter((card) => card.suit === suit).length;
-}
-
-function chooseHeartsPassCards(hand: Card[]) {
-  return chooseHeartsPass(hand);
 }
 
 function removeCardFromHand(hand: Card[], card: Card) {

@@ -28,6 +28,8 @@
     table?: Snippet;
     tableAriaLabel: string;
     tableCards: DisplayTableCard[];
+    animateCards?: boolean;
+    winningCardId?: string;
     tableVariant?: "default" | "bridge";
     title: string;
     track?: Snippet;
@@ -56,6 +58,8 @@
     table,
     tableAriaLabel,
     tableCards,
+    animateCards = false,
+    winningCardId,
     tableVariant = "default",
     title,
     track,
@@ -119,19 +123,21 @@
     {#snippet board()}
       {#if useCustomTable && table}
         {@render table()}
-      {:else if onSurfaceClick}
+      {:else if onSurfaceClick || animateCards}
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex (The wrapper is focusable only while it is a button.) -->
         <div
           class="table-tap-target"
-          onclick={onSurfaceClick}
+          class:passive={!onSurfaceClick}
+          onclick={() => onSurfaceClick?.()}
           onkeydown={handleSurfaceKeydown}
-          role="button"
-          tabindex="0"
-          aria-label="Continue to next trick"
+          role={onSurfaceClick ? "button" : "presentation"}
+          tabindex={onSurfaceClick ? 0 : undefined}
+          aria-label={onSurfaceClick ? "Continue to next trick" : undefined}
         >
-          <CardTable ariaLabel={tableAriaLabel} {pendingBySeat} {tableCards} {seatLabels} />
+          <CardTable ariaLabel={tableAriaLabel} {pendingBySeat} {tableCards} {seatLabels} {animateCards} {winningCardId} />
         </div>
       {:else}
-        <CardTable ariaLabel={tableAriaLabel} {pendingBySeat} {tableCards} {seatLabels} />
+        <CardTable ariaLabel={tableAriaLabel} {pendingBySeat} {tableCards} {seatLabels} {winningCardId} />
       {/if}
     {/snippet}
 
@@ -146,3 +152,7 @@
     {@render panel()}
   </section>
 </section>
+
+<style>
+  .table-tap-target.passive { cursor: default; }
+</style>

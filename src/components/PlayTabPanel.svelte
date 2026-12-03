@@ -20,6 +20,7 @@
     primaryDisabled?: boolean;
     primaryWarning?: string;
     children?: Snippet;
+    afterActions?: Snippet;
   };
 
   let {
@@ -38,7 +39,8 @@
     footerNote,
     primaryDisabled = false,
     primaryWarning = "",
-    children
+    children,
+    afterActions
   }: Props = $props();
 
   let hasResume = $derived(Boolean(resumeLabel && onResume));
@@ -83,4 +85,5 @@
     </section>
 
   </div>
+  {#if afterActions}{@render afterActions()}{/if}
 </div>

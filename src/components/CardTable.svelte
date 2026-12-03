@@ -11,6 +11,7 @@
     seatRoleLabels?: Partial<Record<Seat, string>>;
     winningCardId?: string;
     penaltyCardIds?: readonly string[];
+    animateCards?: boolean;
   };
 
   let {
@@ -20,7 +21,8 @@
     seatLabels = {},
     seatRoleLabels = {},
     winningCardId,
-    penaltyCardIds = []
+    penaltyCardIds = [],
+    animateCards = false
   }: Props = $props();
 
   function cardAt(seat: Seat) {
@@ -43,7 +45,7 @@
   ];
 </script>
 
-<section class="card-table compass-table" aria-label={ariaLabel}>
+<section class="card-table compass-table" class:motion={animateCards} aria-label={ariaLabel}>
   {#each seats as { seat, slot } (seat)}
     {@const card = cardAt(seat)}
     {@const winning = !!card && card.id === winningCardId}
@@ -51,10 +53,13 @@
     <div class={`played-slot ${slot}-slot`}>
       <div class:active={Boolean(pendingBySeat[seat]) || Boolean(card)} class:occupied={Boolean(card)} class="cardholder">
         {#if card}
+          {#key card.id}
           <div class:heart={"suit" in card && card.suit === "H"} class:penalty class:winning class="table-card"
+            style:--arrival-delay={`${Math.max(0, tableCards.findIndex(play => play.seat === seat)) * 65}ms`}
             role={winning || penalty ? "group" : undefined} aria-label={winning && penalty ? "Winning and penalty card" : winning ? "Winning card" : penalty ? "Penalty card" : undefined}>
             <CardFace {card} />
           </div>
+          {/key}
         {/if}
         <span class="cardholder-label" class:winning>
           <span>{seatLabel(seat)}</span>
@@ -152,6 +157,21 @@
 
   .table-card.heart {
     color: #a83232;
+  }
+
+  .motion .tutor-slot { --arrival-y: -12px; }
+  .motion .you-slot { --arrival-y: 12px; }
+  .motion .left-slot { --arrival-x: -12px; }
+  .motion .right-slot { --arrival-x: 12px; }
+  .motion .table-card {
+    animation: card-arrive 220ms ease-out var(--arrival-delay, 0ms) both;
+  }
+  @keyframes card-arrive {
+    from { transform: translate(var(--arrival-x, 0), var(--arrival-y, 0)) scale(.94); opacity: .35; }
+    to { transform: translate(0, 0) scale(1); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .motion .table-card { animation: none; }
   }
 
   .table-card.penalty { outline: 2px solid #f8a894; }

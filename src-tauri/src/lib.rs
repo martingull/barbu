@@ -26,6 +26,7 @@ async fn open_card_clubs(app: tauri::AppHandle) -> Result<(), String> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_barbu_purchases::init())
+        .plugin(tauri_plugin_haptics::init())
         .plugin(
             tauri_plugin_opener::Builder::new()
                 .open_js_links_on_click(false)

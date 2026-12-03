@@ -1,4 +1,5 @@
 import type { Card, FullHandState } from "./types";
+import { defaultOpponentProfile, type OpponentProfile } from "./opponentProfiles";
 
 type PublicPlay = { player: number; card: Card };
 export type HeartsPosition = {
@@ -16,8 +17,25 @@ const penalty = (card: Card) => card.id === "QS" ? 13 : card.suit === "H" ? 1 : 
 const low = (cards: Card[]) => [...cards].sort((a, b) => rank(a) - rank(b) || suit(a) - suit(b))[0];
 const high = (cards: Card[]) => [...cards].sort((a, b) => rank(b) - rank(a) || suit(b) - suit(a))[0];
 
+function chooseBasicCard(p: HeartsPosition, profile: "jack" | "dame") {
+  const led = p.trick[0]?.card.suit;
+  if (!led) return low(p.legal.filter(card => !penalty(card))) ?? low(p.legal);
+  if (!p.legal.some(card => card.suit === led)) {
+    return profile === "jack" ? high(p.legal) : high(p.legal.filter(card => card.id === "QS"))
+      ?? high(p.legal.filter(card => card.suit === "H")) ?? high(p.legal);
+  }
+  if (profile === "jack") return low(p.legal);
+  if (p.trick.length === 3 && !p.trick.some(play => penalty(play.card))) {
+    const safe = high(p.legal.filter(card => !penalty(card)));
+    if (safe) return safe;
+  }
+  const currentHigh = Math.max(...p.trick.filter(play => play.card.suit === led).map(play => rank(play.card)));
+  return high(p.legal.filter(card => rank(card) < currentHigh)) ?? low(p.legal);
+}
+
 // Shared browser/native policy, checked against golden tactical fixtures.
-export function chooseHeartsCard(p: HeartsPosition): Card | undefined {
+export function chooseHeartsCard(p: HeartsPosition, profile: OpponentProfile = defaultOpponentProfile): Card | undefined {
+  if (profile !== "barbu") return chooseBasicCard(p, profile);
   const seen = (id: string) => [...p.history.flatMap(t => t.cards), ...p.trick].some(play => play.card.id === id);
   const queenOutside = !p.hand.some(card => card.id === "QS") && !seen("QS");
   const master = (card: Card) => ranks.filter(r => ranks.indexOf(r) + 2 > rank(card))
@@ -67,7 +85,12 @@ export function chooseHeartsCard(p: HeartsPosition): Card | undefined {
     ?? (p.trick.length === 3 ? high(p.legal) : low(p.legal.filter(card => !penalty(card))) ?? low(p.legal));
 }
 
-export function chooseHeartsPass(hand: Card[]): Card[] {
+export function chooseHeartsPass(hand: Card[], profile: OpponentProfile = defaultOpponentProfile): Card[] {
+  if (profile === "jack") return [...hand].sort((a, b) => rank(b) - rank(a) || suit(b) - suit(a)).slice(0, 3);
+  if (profile === "dame") {
+    const value = (card: Card) => card.id === "QS" ? 100 : card.suit === "H" ? rank(card) + 2 : rank(card);
+    return [...hand].sort((a, b) => value(b) - value(a) || suit(b) - suit(a)).slice(0, 3);
+  }
   let remaining = [...hand];
   const passed: Card[] = [];
   for (let i = 0; i < 3; i++) {

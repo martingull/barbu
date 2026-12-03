@@ -97,9 +97,10 @@ export function heartsGuidedRecommendation(tricks: readonly CompletedHandTrick[]
   return { action, summary: summaries[action] };
 }
 
-export function heartsDecisionCopy(moment: HeartsDecisionMoment) {
+export function heartsDecisionCopy(moment: HeartsDecisionMoment, opponent = "Barbu") {
+  const seatLabel = (seat: Seat) => seat === "Tutor" ? opponent : scoreSeatLabel(seat);
   const played = formatCardLabel(moment.played), other = formatCardLabel(moment.alternative.card);
-  const comparison = `${played} left ${scoreSeatLabel(moment.actual.winner.seat)} winning; ${other} would have left ${scoreSeatLabel(moment.alternative.winner.seat)} winning.`;
+  const comparison = `${played} left ${seatLabel(moment.actual.winner.seat)} winning; ${other} would have left ${seatLabel(moment.alternative.winner.seat)} winning.`;
   switch (moment.kind) {
     case "queen":
     case "avoid": {
@@ -108,12 +109,12 @@ export function heartsDecisionCopy(moment: HeartsDecisionMoment) {
     }
     case "moon": {
       const stops = moment.actual.points > 0 && moment.actual.winner.seat !== moment.moonThreat;
-      return { action: "moon-plan", title: "Break a possible moon", summary: `${comparison} ${scoreSeatLabel(moment.moonThreat!)} had collected every penalty point so far. ${stops ? "Your choice made a moon impossible on this hand." : "The alternative would have made a moon impossible."} Taking points may be worthwhile to prevent the other player collecting all 26.` };
+      return { action: "moon-plan", title: "Break a possible moon", summary: `${comparison} ${seatLabel(moment.moonThreat!)} had collected every penalty point so far. ${stops ? "Your choice made a moon impossible on this hand." : "The alternative would have made a moon impossible."} Taking points may be worthwhile to prevent the other player collecting all 26.` };
     }
     case "discard": return { action: moment.played.id === "QS" || moment.alternative.card.id === "QS" ? "spade-safety" : "low-exits", title: "Use a safe discard", summary: `${comparison} Both cards are off-suit and cannot win. ${played} sends ${heartsPoints(moment.played)} points to the winner, compared with ${heartsPoints(moment.alternative.card)} for ${other}. A moon was already impossible; consider what danger remains in your hand.` };
     case "exit": return { action: "low-exits", title: "Choose who leads next", summary: `${comparison} Neither choice takes penalty points. Losing the lead can help you avoid later danger, but winning a clean trick is not a mistake.` };
     case "match-pressure": {
-      const totals = (scores: Record<Seat, number>) => Object.entries(scores).map(([seat, score]) => `${scoreSeatLabel(seat as Seat)} ${score}`).join(", ");
+      const totals = (scores: Record<Seat, number>) => Object.entries(scores).map(([seat, score]) => `${seatLabel(seat as Seat)} ${score}`).join(", ");
       return { action: "match-pressure", title: "Play to the match score", summary: `${comparison} All 26 points were allocated with either choice. Settled match totals: ${totals(moment.matchComparison!.actual)}. With ${other}: ${totals(moment.matchComparison!.alternative)}. The match ends only after the hand finishes.` };
     }
   }
@@ -131,11 +132,11 @@ export function heartsHandRecommendation(tricks: readonly CompletedHandTrick[], 
   return { action: copy.action, summary: `Trick ${preferred.number}: ${copy.title}. Practise this skill in a new position.` };
 }
 
-export function heartsGuidedReview(trick: CompletedHandTrick, final = false) {
+export function heartsGuidedReview(trick: CompletedHandTrick, final = false, opponent = "Barbu") {
   const facts = heartsLearningTrick(trick);
   if (!facts) return null;
   const { winner, player, lead, hearts, queen, points, playerLed, followedSuit } = facts;
-  const name = scoreSeatLabel(winner.seat);
+  const name = winner.seat === "Tutor" ? opponent : scoreSeatLabel(winner.seat);
   const winning = `${name} ${winner.seat === "You" ? "win" : "wins"} with ${formatCardLabel(winner.card)}, the highest card in ${suits[lead.card.suit]}.`;
   const source = [hearts ? `${hearts} heart${hearts === 1 ? "" : "s"}` : "", queen ? "Q♠ (13)" : ""].filter(Boolean).join(" + ");
   const scoring = points ? `${source} = ${points} point${points === 1 ? "" : "s"} for ${name}.`

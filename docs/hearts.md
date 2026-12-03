@@ -26,7 +26,7 @@ trick history. It does not expose other concealed hands or distinguish a human
 opponent from a computer opponent. Publicly demonstrated voids and played high
 cards inform leads and danger management.
 
-The policy ducks loaded tricks where possible, disposes of high cards safely in
+Barbu's policy ducks loaded tricks where possible, disposes of high cards safely in
 fourth seat, avoids exposing high spades while the queen is outside its hand,
 and discards the queen against any opponent. Passing considers suit length,
 unprotected high spades, high hearts, and opportunities to create a void instead
@@ -37,6 +37,25 @@ at least eight points. A computer player pursues its own possible moon only with
 at least two controlling hearts or at least 20 captured points. These thresholds
 are teaching heuristics, not rules or evidence of expert strength. Authored
 passing exercises retain their scenario-specific recommendations.
+
+### Opponent difficulty
+
+Independent Play offers Jack of Clubs (Easy), Black Lady (Medium), and Barbu
+(Hard). Jack generally plays low cards and discards high ones; Lady also ducks with the
+highest losing card, sheds penalties when void, and uses safe last-seat exits.
+Barbu retains the public card-memory, suit-length, queen-risk and moon policy
+above. All three computer seats use the selected policy. Deals, legal moves,
+scoring, and learning exercises remain unchanged. Difficulty is fixed for the
+match and older saves use Barbu. A deterministic comparison against the same
+player policy over 64 starting deals checks relative difficulty; this is not
+an expert-strength rating or a guarantee for any particular hand.
+Live and final score displays identify that match's difficulty without changing
+the official penalty totals or star goals.
+The Play tab also exposes a persistent device haptics switch (on by default).
+Card selections, accepted passes and plays use brief feedback; clean hands,
+moon accomplishments and first-place matches use success feedback. Guided
+hands share the setting. Resume, replay, illegal moves, and automatic trick
+advance do not vibrate; unsupported hardware is harmless.
 
 ## Passing Practice
 
@@ -146,6 +165,39 @@ establish whether a new player understood the lesson.
 
 The rules support a complete local match, but the deterministic opponents should
 not yet be described as expert or validated club-strength players.
+
+## Match achievements
+
+Both ordinary and guided hand results show the official penalty score and
+one star for completion, two for 1--5 points, or three for zero points
+(including shooting the moon). The threshold of five is a product choice
+below the ordinary 6.5-point per-seat average; clean tricks are not penalised
+in the rating. Independent match results instead award three stars for first,
+two for second, and one for third or fourth; tied places use the same rating.
+
+Separate earned highlights recognise Untouchable (no tricks and no points),
+Clean hand (zero points without a moon), Moonshot (all 26 penalties captured),
+Moon defender (capture a penalty when one opponent has every previously
+captured penalty and at least 13), Perfect match (zero match points), and
+King of Hearts (first place, including shared first). Moon defense records
+the observable prevention of a possible moon, not the opponent's intent.
+A trickless hand conceding a moon does not earn successful avoidance credit.
+Earlier saved hands without trick counts or defense evidence do not get
+inferred highlights. These accomplishments do not alter the official score.
+Play records retain the best match stars, completed matches, first places
+(including tied first), lowest winning score, and accumulated clean hands,
+Untouchable hands, moonshots and moon defenses separately for each opponent.
+Only a terminal independent match is recorded. Unfinished or replayed hands
+and guided feedback do not count. Legacy saved matches can contribute on
+completion, but previous completed matches are not reconstructed. Records
+are local to the device. Time spent is deliberately not scored.
+The completed-match result celebrates the initial first-place finish (including
+shared first), a strictly lower winning score, or an improved best star rating
+against that opponent. Recovered matches already recorded in the ledger do not
+repeat celebrations. Jack reacts encouragingly, Lady with tactical perspective,
+and Barbu competitively; hand reactions use actual penalties and moon defense,
+not guesses about player intent. These messages do not change the legal moves,
+points, or guided teaching feedback.
 
 ## Implementation And Verification
 
