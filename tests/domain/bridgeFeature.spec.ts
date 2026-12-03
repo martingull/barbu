@@ -81,7 +81,9 @@ test("Bridge feature advances a passed-out board once and retains its score", as
   expect(bridgeAuctionStatus(get(feature).session!.auctionCalls, bridgeDealerIndex(passed.fullHand)).passedOut).toBe(true);
   await Promise.all([feature.confirmAuction(), feature.confirmAuction()]);
   const next = get(feature).session!;
-  expect(next).toEqual(transitionBridgeSession(passed, { type: "next-hand", seed: 8 }));
+  expect(next).toEqual({ ...transitionBridgeSession(passed, { type: "next-hand", seed: 8 }), matchId: expect.any(String) });
+  expect(next.matchId).not.toBe(get(feature.records[passed.biddingSystem].latestCompletion)?.matchId);
+  expect(get(feature.records[passed.biddingSystem]).barbu.matches).toBe(0);
   expect(next.results).toHaveLength(1);
   expect(next.scores).toEqual(passed.scores);
 });

@@ -4,6 +4,14 @@
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GameResult from "../../components/GameResult.svelte";
+  import AchievementSummary from "../../components/AchievementSummary.svelte";
+  import MatchMilestoneNotice from "../../components/MatchMilestoneNotice.svelte";
+  import TableReaction from "../../components/TableReaction.svelte";
+  import type { MatchMilestone } from "../../domain/matchRecords";
+  import { bridgeBoardPerformance } from "../../domain/bridgeAchievements";
+  import { bridgeBoardAchievements, bridgeBoardReaction, bridgeMilestonePresentation } from "./bridgeProgression";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+  import { autoAdvanceReview } from "../../presentation/trickPlayback";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import BridgeGuidedRecap from "./BridgeGuidedRecap.svelte";
@@ -16,7 +24,8 @@
   import { bridgeSideForSeat } from "../../domain/bridgeAuction";
   import { formatSignedScore } from "../../presentation/scorePresentation";
   import { bridgeActiveHand, bridgeSeatLabel, bridgeResultCopy, bridgeReviewFeedback } from "./bridgePresentation";
-  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, recommendation, boardReview, onReviewLesson }: {
+  let { session, selectedCardId, error, dealing, guided = false, automatic = false, milestone, completedChallenges = [], onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, recommendation, boardReview, onReviewLesson }: {
+    automatic?: boolean; milestone?: MatchMilestone; completedChallenges?: readonly string[];
     session: BridgeSession; selectedCardId: string; error: string; dealing: boolean; guided?: boolean;
     onBack: () => void; onSelect: (id: string) => void; onPlay: () => void;
     onNextTrick: () => void; onNextHand: () => void; onReplay: () => void;
@@ -31,6 +40,9 @@
   let review = $derived(!complete && session.fullHandReviewTrickCount > 0
     ? hand.completedTricks[session.fullHandReviewTrickCount - 1] : undefined);
   let tableCards = $derived(review?.cards ?? (hand.currentTrick.length ? hand.currentTrick : complete ? hand.completedTricks.at(-1)?.cards ?? [] : []));
+  let winningCardId = $derived(review?.cards.find(play => play.seat === review?.winner)?.card.id);
+  let opponent = $derived(opponentProfilePresentation(hand.opponentProfile));
+  let performance = $derived(bridgeBoardPerformance(session));
   let pending = $derived(!review && !complete ? hand.currentPlayer === "You" ? { You: "You" }
     : hand.currentPlayer === "Tutor" ? { Tutor: "Dummy" } : {} : {});
   let tricks = $derived(bridgeDeclarerTrickCounts(hand));
@@ -45,15 +57,15 @@
   let guidedReview = $derived(guided && review ? bridgeGuidedReview(hand.completedTricks.slice(0, session.fullHandReviewTrickCount), contract) : null);
 </script>
 
-<TablePlaySurface flowLayout stableFeedback={guided} mode={complete ? "result" : "play"} ariaLabel="Bridge full hand"
-  title={guided ? "Guided Bridge" : "Bridge hand"} eyebrow="Play Bridge" statusLabel={complete ? `Board ${hand.bridgeBoardNumber ?? session.results.length + 1}` : "Contract"} statusValue={contract.label}
-  tableAriaLabel="Bridge hand table" pendingBySeat={pending} surfaceClassName="bridge-play-surface"
+<TablePlaySurface flowLayout stableFeedback mode={complete ? "result" : "play"} ariaLabel="Bridge full hand"
+  title={guided ? "Guided Bridge" : "Bridge hand"} eyebrow="Play Bridge" statusLabel={complete ? `Board ${hand.bridgeBoardNumber ?? session.results.length + 1}` : guided ? "Contract" : `Contract · ${opponent.difficulty}`} statusValue={contract.label}
+  tableAriaLabel="Bridge hand table" pendingBySeat={pending} surfaceClassName={guided ? "bridge-play-surface" : "bridge-play-surface compact-feedback"}
   showTable={!complete} {tableCards} tableVariant="bridge" panelAriaLabel="Bridge hand decision"
   {onBack} onSurfaceClick={review ? onNextTrick : undefined} useCustomTable>
   {#snippet table()}
     <BridgeTable ariaLabel="Bridge hand table" dummyHand={hand.dummyHand} playerHand={hand.playerHand}
       dummySeat={active.dummySeat} declarerSeat={active.declarerSeat} isDummyTurn={active.isDummyTurn}
-      isReviewing={!!review} pendingBySeat={pending} {tableCards} />
+      isReviewing={!!review} showRemainingHand={!guided} pendingBySeat={pending} {tableCards} {winningCardId} animateCards={!guided} />
   {/snippet}
   {#snippet summary()}
     {#if !complete}
@@ -76,6 +88,16 @@
   {#snippet panel()}
     {#if complete}
       <GameResult game="Bridge" completion={guided ? null : "board"} title={guided ? "Guided board complete" : result.heading} summary={result.summary} />
+      {#if !guided && milestone}
+        <MatchMilestoneNotice {...bridgeMilestonePresentation(milestone, hand.opponentProfile)}
+          note={completedChallenges.length ? `${completedChallenges.length} ${completedChallenges.length === 1 ? "challenge" : "challenges"} completed` : undefined} />
+      {:else if !guided && completedChallenges.length}
+        <MatchMilestoneNotice title={completedChallenges.length === 1 ? "Challenge complete" : "Challenges complete"} detail={completedChallenges.join(". ")} ariaLabel="Challenge complete" />
+      {/if}
+      {#if performance}
+        {#if !guided}<TableReaction character={opponent.character} name={opponent.name} message={bridgeBoardReaction(performance)} />{/if}
+        <AchievementSummary {...bridgeBoardAchievements(performance)} difficulty={guided ? undefined : opponent.difficulty} />
+      {/if}
       <div class="hearts-result-stack" aria-label="Bridge hand score">
         <div class="hearts-hand-breakdown" aria-label="Bridge contract breakdown">
           <div class="hearts-hand-breakdown-row whist-score-row header">
@@ -102,14 +124,17 @@
           result={guidedReview?.winning} resultAriaLabel="Trick winner explained"
           explanation={guidedReview ? `${guidedReview.scoring} ${guidedReview.choice}` : ""} outcome={guidedReview?.next} />
       {:else}
-      <div class="lesson-heading"><p class="eyebrow">Trick complete</p><h2>Read the table</h2></div>
-      <p class="outcome">{bridgeReviewFeedback(review, contract)}</p>
-      <p class="explanation">Check who won and press Next trick when ready.</p>
+        <div class="bridge-play-feedback">
+          <ExerciseFeedback reserveSpace eyebrow="Trick complete" title="Read the table" outcome={bridgeReviewFeedback(review, contract)} {error} />
+          <div class="bridge-active-hand-label">Next: {activeLabel}</div>
+        </div>
+        <CardChoiceHand cards={active.cards} ariaLabel="Remaining Bridge hand" className="hand full-hand-cards bridge-thumb-hand"
+          cardClassName="card hand-card full-hand-card" readonly onSelect={() => {}} />
       {/if}
     {:else}
       <div class:bridge-dummy-turn-feedback={active.isDummyTurn} class="bridge-play-feedback">
         <ExerciseFeedback eyebrow="Your turn" title={active.isDummyTurn ? "Play from dummy" : active.declares ? "Play as declarer" : "Defend the contract"}
-          coach={guided ? "barbu" : undefined} reserveSpace={guided}
+          coach={guided ? "barbu" : undefined} reserveSpace
           result={guidance ? `Rule: ${guidance.rule}` : prompt} explanation={guidance ? `Tactic: ${guidance.tip}` : ""} {error} />
         {#if !guided}<div class="bridge-active-hand-label">{activeLabel}</div>{/if}
       </div>
@@ -118,7 +143,7 @@
         getCardClasses={card => ({ heart: card.suit === "H", legal: legal.has(card.id), illegal: !legal.has(card.id), selected: selectedCardId === card.id })}
         isPressed={card => selectedCardId === card.id} onSelect={card => onSelect(card.id)} />
     {/if}
-    {#if error && (complete || review)}<p class="outcome warning">{error}</p>{/if}
+    {#if error && (complete || guided && review)}<p class="outcome warning">{error}</p>{/if}
     {#if guided && complete}
       <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNextHand} />
     {:else}<div class="action-row">
@@ -127,7 +152,8 @@
         <button class="secondary-action" onclick={onReplay} type="button">Replay</button>
         <button class="primary-action" disabled={dealing} onclick={onNextHand} type="button">Next board</button>
       {:else if review}
-        <button class="primary-action" onclick={onNextTrick} type="button">Next trick</button>
+        <button class="primary-action" onclick={onNextTrick} type="button"
+          use:autoAdvanceReview={{ automatic: !guided && automatic && !dealing && !error, key: `${hand.id}:${session.fullHandReviewTrickCount}` }}>Next trick</button>
       {:else}
         <button class="primary-action" disabled={dealing || !legal.has(selectedCardId)} onclick={onPlay} type="button">Play card</button>
       {/if}

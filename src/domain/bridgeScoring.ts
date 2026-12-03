@@ -72,7 +72,7 @@ export function bridgeScoreTotalsWith(result: BridgeHandResult | null, scores: B
   };
 }
 
-function bridgeContractTrickPoints(contract: BridgeContractState) {
+export function bridgeContractTrickPoints(contract: BridgeContractState) {
   const base = contract.strain === "C" || contract.strain === "D" ? 20 : 30;
   const noTrumpBonus = contract.strain === "NT" ? 10 : 0;
   const undoubled = contract.level * base + noTrumpBonus;

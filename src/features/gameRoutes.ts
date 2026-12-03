@@ -65,7 +65,7 @@ export function createGameRoutes(options: FeatureOptions, settings = createAppSe
       save => `${savedWhistRunSummary(save)} · ${opponentProfilePresentation(save.fullHand.opponentProfile).difficulty}`),
     match("spades", createSpadesFeature(options, settings.haptics, settings.pace.spades), () => import("./spades/SpadesGame.svelte"),
       savedSpadesRunSummary),
-    match("bridge", createBridgeFeature(options), () => import("./bridge/BridgeGame.svelte"),
+    match("bridge", createBridgeFeature(options, settings.haptics, settings.pace.bridge), () => import("./bridge/BridgeGame.svelte"),
       savedBridgeRunSummary),
     match("gin-rummy", createGinRummyFeature(options, settings.haptics), () => import("./gin-rummy/GinRummyGame.svelte"),
       s => `Hand ${s.handNumber}, You ${s.scores[0]} - ${opponentProfilePresentation(s.opponentProfile).name} ${s.scores[1]} · ${opponentProfilePresentation(s.opponentProfile).difficulty}`),

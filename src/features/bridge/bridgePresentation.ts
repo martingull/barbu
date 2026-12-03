@@ -8,6 +8,7 @@ import { trickTakingSeats } from "../../domain/trickTakingScore";
 import { formatSignedScore } from "../../presentation/scorePresentation";
 import type { SavedBridgeRun } from "../../persistence/bridgeSave";
 import { bridgeBiddingSystems } from "../../domain/bridgeSystems";
+import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
 
 export const bridgeSeatLabel = (seat: Seat | "Unknown") => seat === "Unknown" ? seat : compassSeatLabels[seat];
 
@@ -66,7 +67,7 @@ export function bridgePartnershipLabel(side: "NS" | "EW") {
 
 export function savedBridgeRunSummary(savedRun: SavedBridgeRun) {
   const handNumber = savedRun.fullHand.bridgeBoardNumber ?? savedRun.results.length + 1;
-  const score = `NS ${formatSignedScore(savedRun.scores.ns)}, EW ${formatSignedScore(savedRun.scores.ew)}; ${bridgeBiddingSystems[savedRun.biddingSystem].name}`;
+  const score = `NS ${formatSignedScore(savedRun.scores.ns)}, EW ${formatSignedScore(savedRun.scores.ew)}; ${bridgeBiddingSystems[savedRun.biddingSystem].name} · ${opponentProfilePresentation(savedRun.fullHand.opponentProfile).difficulty}`;
   const finalContract = savedRun.fullHand.bridgeContract?.label;
 
   if (savedRun.view === "bridgeAuction") {

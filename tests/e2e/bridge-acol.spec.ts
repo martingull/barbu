@@ -68,7 +68,7 @@ test("Acol lessons use shared learning, separate bidding progress, and retain ol
   await page.getByRole("button", { name: "Continue Bridge", exact: true }).click();
   await expect(page.getByLabel("Bridge bidding agreement")).toContainText("Barbu Natural");
   const resumed = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), bridgeSaveKey);
-  expect({ ...resumed, savedAt: "2026-11-21" }).toEqual(JSON.parse(saved));
+  expect({ ...resumed, savedAt: "2026-11-21" }).toEqual({ ...JSON.parse(saved), matchId: expect.stringMatching(/^legacy:/) });
   expect(errors).toEqual([]);
 });
 

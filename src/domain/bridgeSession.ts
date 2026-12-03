@@ -7,8 +7,10 @@ import { applyBrowserBridgeAuction } from "./trickTakingHand";
 import { trickTakingSeats as seats } from "./trickTakingScore";
 import { transitionReviewedHand, type ReviewedHandEvent } from "./reviewedHand";
 import { defaultBridgeSystem, type BridgeBiddingSystemId } from "./bridgeSystems";
+import { defaultOpponentProfile, type OpponentProfile } from "./opponentProfiles";
 
 export type BridgeSession = {
+  matchId?: string;
   biddingSystem: BridgeBiddingSystemId;
   view: "bridgeAuction" | "fullHand";
   scores: BridgeScoreState;
@@ -22,8 +24,8 @@ export type BridgeSessionEvent = ReviewedHandEvent
   | { type: "select-call"; call: BridgeCallOption } | { type: "make-call" } | { type: "start-play" }
   | { type: "replay" } | { type: "next-hand"; seed: number };
 
-export function createBridgeSession(seed: number, boardNumber = 1, biddingSystem: BridgeBiddingSystemId = defaultBridgeSystem): BridgeSession {
-  const fullHand = bridgeHandEngine.start({ seed, boardNumber });
+export function createBridgeSession(seed: number, boardNumber = 1, biddingSystem: BridgeBiddingSystemId = defaultBridgeSystem, opponentProfile: OpponentProfile = defaultOpponentProfile): BridgeSession {
+  const fullHand = bridgeHandEngine.start({ seed, boardNumber, opponentProfile });
   const auctionCalls = bridgeAutoAdvanceAuction([], fullHand, biddingSystem);
   return { biddingSystem, view: "bridgeAuction", scores: { ns: 0, ew: 0 }, results: [], fullHand, auctionCalls,
     selectedCall: bridgeSuggestedCallForHand(fullHand, auctionCalls, "You", biddingSystem), fullHandReviewTrickCount: 0 };
@@ -69,7 +71,7 @@ export function transitionBridgeSession(session: BridgeSession, event: BridgeSes
             vulnerability: hand.bridgeVulnerability ?? "None", target: 0, tricks: 0, defenders: 0, score: 0, made: false }
         : settlement.result;
       if (!result) return session;
-      return { ...createBridgeSession(event.seed, boardNumber + 1, session.biddingSystem), scores: settlement.scores,
+      return { ...createBridgeSession(event.seed, boardNumber + 1, session.biddingSystem, hand.opponentProfile), scores: settlement.scores,
         results: [...session.results, result] };
     }
   }

@@ -18,6 +18,7 @@
     bridgeBidOptions, bridgeCallLongLabel, type BridgeCallOption } from "../../domain/bridgeAuction";
   import type { BridgeSession } from "../../domain/bridgeSession";
   import { bridgeSeatLabel, bridgeDealerSeat, bridgeDealerIndex, bridgeVulnerabilityForHand } from "./bridgePresentation";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   let { session, error, dealing, guided = false, onReplay, onIndependentPlay, onBack, onSelectCall, onConfirm, recommendation, boardReview, onReviewLesson }: {
     session: BridgeSession; error: string; dealing: boolean; onBack: () => void;
     onSelectCall: (call: BridgeCallOption) => void; onConfirm: () => void;
@@ -74,7 +75,7 @@
     <h1>Bridge auction</h1>
   </div>
   <div class="contract-status">
-    <span>Dealer</span>
+    <span>{guided ? "Dealer" : `Dealer · ${opponentProfilePresentation(fullHand.opponentProfile).difficulty}`}</span>
     <strong>{bridgeSeatLabel(bridgeDealerSeat(fullHand))}</strong>
   </div>
 </header>
@@ -83,6 +84,7 @@
   <section class="lesson-panel bridge-auction-panel" class:guided-auction={guided} aria-label="Bridge bidding box">
     {#if bridgeAuctionCurrentStatus.passedOut}
       <GameResult game="Bridge" completion={guided ? null : "board"} title="Auction complete" summary="All four players passed. No contract was played and neither side scores." />
+      {#if !guided}<p class="explanation">Passed-out boards do not earn stars.</p>{/if}
     {:else if !guided}
     <div class="lesson-heading">
       <p class="eyebrow">Before dummy appears</p>

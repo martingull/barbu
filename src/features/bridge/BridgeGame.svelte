@@ -4,6 +4,11 @@
   import { createGuidedLearningNavigation } from "../guidedHandFeature";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
+  import OpponentProfilePicker from "../../components/OpponentProfilePicker.svelte";
+  import MatchChallengesPanel from "../../components/MatchChallengesPanel.svelte";
+  import MatchRecordsPanel from "../../components/MatchRecordsPanel.svelte";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+  import { bridgeChallengeProgress, bridgeNewChallenges, bridgePersonalRecords } from "./bridgeProgression";
   import BridgeAuction from "./BridgeAuction.svelte";
   import BridgeHandView from "./BridgeHandView.svelte";
   import BridgeChoiceExercise from "./BridgeChoiceExercise.svelte";
@@ -22,6 +27,12 @@
   import type { BridgeFeature } from "./bridgeFeature";
   let { feature, ...services }: FeatureServices & { feature: BridgeFeature } = $props();
   const systemChoice = untrack(() => feature.biddingSystem);
+  const { haptics, trickPace, opponentPreference, records } = untrack(() => feature);
+  let activeRecords = $derived(records[$systemChoice]);
+  let boardRecords = $derived(records[$feature.session?.biddingSystem ?? $systemChoice]);
+  let latestCompletion = $derived(boardRecords.latestCompletion);
+  let completion = $derived($latestCompletion?.matchId === $feature.session?.matchId ? $latestCompletion : null);
+  let completedChallenges = $derived(completion ? bridgeNewChallenges(completion.before, $boardRecords).map(challenge => challenge.title) : []);
   let definition = $derived(bridgeDefinitionFor($systemChoice));
   let courses = $derived(bridgeCoursesFor($systemChoice));
   let reviewAdapter = $derived(bridgeReviewAdapterFor($systemChoice));
@@ -35,7 +46,7 @@
 
 {#if $guided.seed !== null}
   <GuidedHandRun seed={$guided.seed} onNext={guided.start}>
-    <BridgeGuidedHand seed={$guided.seed} system={$systemChoice} onBack={guided.back} onLesson={guided.lesson}
+    <BridgeGuidedHand seed={$guided.seed} system={$systemChoice} {haptics} onBack={guided.back} onLesson={guided.lesson}
       onIndependentPlay={guided.play} onSurfaceChange={fixed => { guidedFixed = fixed; }} />
   </GuidedHandRun>
 {:else if $feature.view === "hand" && $feature.session}
@@ -45,6 +56,7 @@
       onReviewLesson={$systemChoice === $feature.session.biddingSystem ? guided.lesson : undefined} />
   {:else}
     <BridgeHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error} dealing={$feature.dealing}
+      automatic={$trickPace} milestone={completion?.milestone ?? undefined} {completedChallenges}
       onBack={() => feature.openTable()} onSelect={feature.select} onPlay={() => feature.play()}
       onNextTrick={feature.nextTrick} onNextHand={() => void feature.start(true)} onReplay={feature.replay}
       onReviewLesson={$systemChoice === $feature.session.biddingSystem ? guided.lesson : undefined} />
@@ -69,7 +81,14 @@
         footerNote={bridgeSystemAgreement($systemChoice)}
         primaryDisabled={$feature.dealing} primaryWarning={$feature.error} onPrimary={() => void feature.start()}
         resumeLabel={$feature.saved ? "Continue Bridge" : undefined} resumeNote={$feature.saved ? savedBridgeRunSummary($feature.saved) : undefined}
-        onResume={$feature.saved ? feature.resume : undefined} />
+        onResume={$feature.saved ? feature.resume : undefined}>
+        <OpponentProfilePicker unit="board" selected={$opponentPreference} onChange={opponentPreference.set} records={$activeRecords} />
+        <small class="saved-run-note">Difficulty applies to East and West's card play. All seats use the selected bidding system. Continuing a table keeps its original choices.</small>
+        {#snippet afterActions()}
+          <MatchChallengesPanel unit="board" {...bridgeChallengeProgress($activeRecords)} />
+          <MatchRecordsPanel unit="board" opponent={opponentProfilePresentation($opponentPreference).title} entries={bridgePersonalRecords($activeRecords[$opponentPreference])} />
+        {/snippet}
+      </PlayTabPanel>
     {/snippet}
   </GameLearning>
   {/key}

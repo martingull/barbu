@@ -28,6 +28,7 @@ async function mockNative(page: Page) {
       if (command === "plugin:barbu-purchases|request" && args?.operation === "availability") {
         return { available: false, purchasesEnabled: false };
       }
+      if (["plugin:haptics|selection_feedback", "plugin:haptics|impact_feedback", "plugin:haptics|notification_feedback"].includes(command)) return;
       (window as unknown as { nativeCommands: string[] }).nativeCommands.push(command);
       throw Error(`Unexpected native command: ${command}`);
     } }

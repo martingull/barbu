@@ -1,7 +1,8 @@
 <script lang="ts">
   import Check from "@lucide/svelte/icons/check";
   import Circle from "@lucide/svelte/icons/circle";
-  let { items, completed, total }: {
+  let { items, completed, total, unit = "match" }: {
+    unit?: "match" | "board";
     items: readonly { id: string; title: string; detail?: string; complete: boolean }[];
     completed: number; total: number;
   } = $props();
@@ -12,7 +13,7 @@
     <h2>Challenges</h2>
     <span aria-label={`${completed} of ${total} challenges complete`}>{completed}/{total}</span>
   </div>
-  <p class="challenge-note">Recorded when the match ends.</p>
+  <p class="challenge-note">{unit === "board" ? "Recorded on the first completed play of each board." : "Recorded when the match ends."}</p>
   <ul>
     {#each items as item (item.id)}
       <li class:complete={item.complete} data-complete={item.complete}>

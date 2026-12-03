@@ -4,12 +4,13 @@
   import { opponentProfiles, type OpponentProfile } from "../domain/opponentProfiles";
   import type { OpponentMatchRecord } from "../domain/matchRecords";
   import { opponentProfilePresentation } from "../presentation/opponentProfiles";
-  let { selected, onChange, records }: { selected: OpponentProfile; onChange: (profile: OpponentProfile) => void;
+  let { selected, onChange, records, unit = "match" }: { selected: OpponentProfile; onChange: (profile: OpponentProfile) => void;
+    unit?: "match" | "board";
     records?: Record<OpponentProfile, OpponentMatchRecord> } = $props();
 </script>
 
 <fieldset class="opponent-picker">
-  <legend>New match opponents</legend>
+  <legend>New {unit} opponents</legend>
   <div class="opponents">
     {#each opponentProfiles as profile}
       {@const persona = opponentProfilePresentation(profile)}
@@ -23,8 +24,8 @@
         {#if records}
           {@const record = records[profile]}
           <span class="opponent-progress" aria-label={`${persona.title} progress`}>
-            <MatchStars stars={record.bestStars} size={15} label={`Best match: ${record.bestStars} of 3 stars`} />
-            <small class:beaten={record.wins > 0}>{record.wins ? "Beaten" : record.matches ? "Not beaten" : "Not played"}</small>
+            <MatchStars stars={record.bestStars} size={15} label={`Best ${unit}: ${record.bestStars} of 3 stars`} />
+            <small class:beaten={record.wins > 0}>{record.wins ? unit === "board" ? "Successful board" : "Beaten" : record.matches ? unit === "board" ? "Keep practising" : "Not beaten" : "Not played"}</small>
           </span>
         {/if}
       </label>

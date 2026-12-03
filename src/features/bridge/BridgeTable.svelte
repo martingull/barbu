@@ -14,6 +14,8 @@
     isDummyTurn?: boolean;
     isReviewing?: boolean;
     winningCardId?: string;
+    animateCards?: boolean;
+    showRemainingHand?: boolean;
     pendingBySeat?: Partial<Record<Seat, string>>;
     tableCards: TableCard[];
   };
@@ -27,12 +29,14 @@
     isDummyTurn = false,
     isReviewing = false,
     winningCardId,
+    animateCards = false,
+    showRemainingHand = false,
     pendingBySeat = {},
     tableCards
   }: Props = $props();
 
   // Keep the other visible hand above the table, never a second copy of the active hand.
-  const showDeclarerHand = $derived(isDummyTurn && !isReviewing && dummySeat === "Tutor");
+  const showDeclarerHand = $derived(isDummyTurn && (!isReviewing || showRemainingHand) && dummySeat === "Tutor");
   const referenceSeat = $derived(showDeclarerHand ? "You" : dummySeat === "You" ? "Tutor" : dummySeat);
   const referenceCards = $derived(showDeclarerHand ? playerHand : dummySeat === "You" ? [] : dummyHand);
   const bridgeTableSeatLabels: Record<Seat, string> = $derived({
@@ -110,6 +114,7 @@
       seatRoleLabels={bridgeTableRoleLabels}
       {tableCards}
       {winningCardId}
+      {animateCards}
     />
   </div>
 </section>

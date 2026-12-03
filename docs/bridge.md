@@ -286,6 +286,39 @@ course completion, exercise history or a saved board, and changing systems does
 not rewrite another profile's evidence. These are bounded topic-review pools,
 not spaced repetition or an assessment of mistakes made during normal Play.
 
+## Independent Play Progression
+
+Play offers Jack of Clubs (Easy), Black Lady (Medium) and Barbu (Hard).
+Both East and West use the selected card-play policy, while automatic
+North-South play retains the original policy. Jack takes high winners even
+when a partner is winning. Black Lady uses cheaper winners and partnership
+awareness. Hard retains the original sequence leads, public-card memory,
+trump drawing and finesse decisions. Each level uses only its acting hand
+and permitted visible information, and all seats retain the selected bidding
+agreement. Difficulty never alters the deal, legal calls or duplicate scoring.
+Guided and legacy boards retain the original policy.
+
+The completion unit is a played board, not a target-score match. Earn one star
+for finishing thirteen tricks, two for making North-South's contract or
+defeating East-West's contract, and three for making game or an overtrick as
+declarer, or defeating the contract by at least two tricks as defender.
+Successful contracts, games, slams and defenses are counted in personal
+records and six automatic challenges. These ratings describe local objectives;
+they are not measures of bidding accuracy, matchpoints, IMPs or tournament
+standing. Passed-out auctions score zero and do not earn stars or records.
+Records are separated by bidding agreement and opponent difficulty. Do not
+compare raw duplicate points from unrelated deals as a personal best.
+
+Each independent board receives a stable identity. Only its first completed
+play earns progression; replay remains available to study the same deal, and
+the existing score settlement still applies when moving to the next board.
+The continuing table retains difficulty and bidding agreement, even if the
+player changes preferences for new tables. Guided play does not write records.
+Independent play uses shared winning-card highlighting, read-only remaining
+hands during trick review, haptics and optional automatic advancement; guided
+play remains manual. The shared preference and record factories need no
+Bridge-specific storage or native gameplay route.
+
 ## Remaining Strength Boundaries
 
 The table is local practice, not an expert-strength partner or duplicate event.

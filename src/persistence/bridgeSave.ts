@@ -7,6 +7,7 @@ import { trickTakingSeats as seats } from "../domain/trickTakingScore";
 import { createSaveStore, type SaveStorage } from "./saveStore";
 import { isSavedTrickHand, natural, normalizedReviewCount, record, seat } from "./handSaveValidation";
 import { defaultBridgeSystem, isBridgeSystem } from "../domain/bridgeSystems";
+import { isOpponentProfile } from "../domain/opponentProfiles";
 
 export const bridgeSaveKey = "barbu.savedBridgeRun.v1";
 export type SavedBridgeRun = BridgeSession & { version: 1; usingBrowserFullHand: boolean; savedAt: string };
@@ -61,7 +62,9 @@ export function normalizeBridgeSave(value: unknown): SavedBridgeRun | null {
     trumpSuit: contract ? contract.strain === "NT" ? null : contract.strain : null,
     dummySeat: contract?.dummy });
   const selected = normalizeBridgeCall(value.selectedCall);
+  if (!isOpponentProfile(fullHand.opponentProfile)) delete fullHand.opponentProfile;
   return { version: 1, biddingSystem, view: value.view as BridgeSession["view"],
+    ...(typeof value.matchId === "string" && value.matchId ? { matchId: value.matchId } : {}),
     scores: { ns: Number(value.scores.ns), ew: Number(value.scores.ew) }, results: value.results,
     fullHand, auctionCalls: calls, selectedCall: selected ?? "Pass",
     fullHandReviewTrickCount: value.view === "bridgeAuction" ? 0 : normalizedReviewCount(value.fullHandReviewTrickCount, fullHand),

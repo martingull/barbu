@@ -8,6 +8,7 @@ export { spadesHaveBeenBroken } from "./spadesRules";
 import { heartsPoints, legalHeartsCards, heartsHaveBeenBroken } from "./heartsRules";
 import { chooseWhistCard, whistPositionFromHand } from "./whistPolicy";
 import { bridgeBoardConditions } from "./bridgeBoard";
+import { bridgePositionFromHand, chooseBridgeCard } from "./bridgePolicy";
 import { chooseHeartsCard, chooseHeartsPass, heartsPositionFromHand } from "./heartsPolicy";
 import { defaultOpponentProfile, normalizeOpponentProfile, type OpponentProfile } from "./opponentProfiles";
 import type {
@@ -24,8 +25,6 @@ import type {
 
 type Rank = "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "J" | "Q" | "K" | "A";
 
-const suits: Suit[] = ["C", "D", "H", "S"];
-const ranks: Rank[] = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
 const rankOrder: Record<Rank, number> = {
   "2": 2,
   "3": 3,
@@ -99,9 +98,9 @@ function replayTrickTakingHand(state: FullHandState, leader?: number, metadata: 
   });
 }
 
-export function startBrowserBridgeHand(seed: number, boardNumber = 1): FullHandState {
+export function startBrowserBridgeHand(seed: number, boardNumber = 1, profile: OpponentProfile = defaultOpponentProfile): FullHandState {
   const board = bridgeBoardConditions(boardNumber);
-  const hand = startBrowserWhistFamilyHand("Bridge", seed, null, playerNames.indexOf(board.dealer));
+  const hand = startBrowserWhistFamilyHand("Bridge", seed, null, playerNames.indexOf(board.dealer), false, profile);
   return { ...hand, bridgeBoardNumber: boardNumber, bridgeVulnerability: board.vulnerability };
 }
 
@@ -638,10 +637,9 @@ function chooseOpponentCard(state: FullHandState) {
   const legal = legalCardsForState(state, state.currentPlayerIndex);
   if (state.contract === "Hearts") return chooseHeartsCard(heartsPositionFromHand(state, legal), normalizeOpponentProfile(state.heartsOpponentProfile));
   if (!legal.length) return undefined;
-  const led = ledSuit(state);
   if (state.contract === "Bridge") {
-    return !led ? chooseBridgeLeadCard(state, legal)
-      : legal.every(card => card.suit === led) ? chooseBridgeFollowCard(state, legal) : chooseBridgeVoidCard(state, legal);
+    return chooseBridgeCard(bridgePositionFromHand(state), state.currentPlayerIndex % 2 === 0
+      ? defaultOpponentProfile : normalizeOpponentProfile(state.opponentProfile));
   }
   if (state.contract === "Spades") {
     return chooseSpadesCard(spadesPositionFromHand(state), state.currentPlayerIndex % 2 === 0
@@ -654,167 +652,12 @@ export function chooseBrowserOpponentCardForState(state: FullHandState) {
   return chooseOpponentCard(hydrateFullHandState(cloneState(state)));
 }
 
-function chooseBridgeLeadCard(state: FullHandState, legal: Card[]) {
-  const trump = whistTrumpSuitFromState(state);
-  const declarerSide = bridgeDeclarerIndex(state) % 2;
-  const currentSide = state.currentPlayerIndex % 2;
-
-  if (currentSide === declarerSide) {
-    const known = bridgeKnownCards(state);
-    const outstandingTrumps = trump ? 13 - known.filter(card => card.suit === trump).length : 0;
-    if (trump && outstandingTrumps > 0) {
-      const trumpLead = highestCard(legal.filter((card) => card.suit === trump));
-      if (trumpLead) {
-        return trumpLead;
-      }
-    }
-
-    const partner = state.hands[(state.currentPlayerIndex + 2) % 4];
-    // Lead toward an exposed honor combination instead of leading away from it.
-    for (const suit of suits) {
-      if (suit === trump) continue;
-      if (partner.some(card => card.suit === suit && card.rank === "A") && partner.some(card => card.suit === suit && card.rank === "Q") && !known.some(card => card.suit === suit && card.rank === "K")) {
-        const lead = lowestCard(legal.filter(card => card.suit === suit));
-        if (lead) return lead;
-      }
-    }
-    const winners = legal.filter(card => card.suit !== trump && bridgeIsMaster(state, card));
-    return highestCardFromLongestSuit(winners, legal) ?? highestCardFromLongestSuit(legal.filter(card => card.suit !== trump), legal) ?? highestCard(legal);
-  }
-
-  const plain = legal.filter(card => card.suit !== trump);
-  let candidates = plain.length ? plain : legal;
-  if (trump) {
-    const withoutUnsupportedAce = candidates.filter(card => !candidates.some(held => held.suit === card.suit && held.rank === "A") || candidates.some(held => held.suit === card.suit && held.rank === "K"));
-    if (withoutUnsupportedAce.length) candidates = withoutUnsupportedAce;
-  }
-  const longest = lowestCardFromLongestSuit(candidates, legal)!;
-  const holding = legal.filter(card => card.suit === longest.suit).sort((a, b) => rankOrder[b.rank as Rank] - rankOrder[a.rank as Rank]);
-  const sequence = holding.length >= (trump ? 2 : 3) && rankOrder[holding[0].rank as Rank] >= 12 && holding.slice(1, trump ? 2 : 3).every((card, index) => rankOrder[card.rank as Rank] === rankOrder[holding[0].rank as Rank] - index - 1);
-  if (sequence) return holding[0];
-  return !trump && holding.length >= 4 ? holding[3] : holding.at(-1);
-}
-
-function bridgeKnownCards(state: FullHandState): Card[] {
-  const own = state.hands[state.currentPlayerIndex];
-  const declarer = bridgeDeclarerIndex(state);
-  const visible = state.currentPlayerIndex % 2 === declarer % 2
-    ? state.hands[(state.currentPlayerIndex + 2) % 4]
-    : state.currentTrick.length || state.completedTricks.length ? state.hands[(declarer + 2) % 4] : [];
-  return [...own, ...visible, ...state.currentTrick.map(play => play.card), ...state.completedTricks.flatMap(trick => trick.cards.map(play => play.card))];
-}
-
-function bridgeIsMaster(state: FullHandState, card: Card) {
-  const known = bridgeKnownCards(state);
-  const dummy = (bridgeDeclarerIndex(state) + 2) % 4;
-  const opposingDummy = state.currentPlayerIndex % 2 !== dummy % 2 ? state.hands[dummy] : [];
-  return ranks.filter(rank => rankOrder[rank] > rankOrder[card.rank as Rank]).every(rank => known.some(known => known.suit === card.suit && known.rank === rank) && !opposingDummy.some(held => held.suit === card.suit && held.rank === rank));
-}
-
-function chooseBridgeFollowCard(state: FullHandState, legal: Card[]) {
-  if (whistPartnerIsWinning(state)) {
-    return lowestCard(legal);
-  }
-  // Third hand high, but use the cheapest winner when playing last.
-  if (state.currentTrick.length === 2) {
-    const queen = legal.find(card => card.rank === "Q");
-    const declaring = state.currentPlayerIndex % 2 === bridgeDeclarerIndex(state) % 2;
-    if (declaring && queen && legal.some(card => card.rank === "A") && cardWouldWinTrick(state, queen) && !bridgeKnownCards(state).some(card => card.suit === queen.suit && card.rank === "K")) return queen;
-    return highestCard(legal.filter(card => cardWouldWinTrick(state, card))) ?? lowestCard(legal);
-  }
-  if (state.currentTrick.length === 1 && !legal.some(card => bridgeIsMaster(state, card))) return lowestCard(legal);
-  return lowestWinningCard(state, legal) ?? lowestCard(legal);
-}
-
-function chooseBridgeVoidCard(state: FullHandState, legal: Card[]) {
-  const trump = whistTrumpSuitFromState(state);
-  const lowestNonTrump = lowestCard(legal.filter((card) => card.suit !== trump)) ?? lowestCard(legal);
-
-  if (whistPartnerIsWinning(state)) return lowestNonTrump;
-
-  return (
-    lowestCard(legal.filter((card) => trump && card.suit === trump && cardWouldWinTrick(state, card))) ??
-    lowestNonTrump
-  );
-}
-
-function whistPartnerIsWinning(state: FullHandState) {
-  if (!state.currentTrick.length) {
-    return false;
-  }
-
-  return sameWhistPartnership(trickWinnerForState(state, state.currentTrick), state.currentPlayerIndex);
-}
-
-function sameWhistPartnership(left: number, right: number) {
-  return left % 2 === right % 2;
-}
-
-function cardWouldWinTrick(state: FullHandState, card: Card) {
-  const led = ledSuit(state);
-
-  if (!led) {
-    return true;
-  }
-  if (state.contract === "Hearts Trumps" || state.contract === "Whist" || state.contract === "Spades" || state.contract === "Bridge") {
-    const simulated = [...state.currentTrick, { seat: playerNames[state.currentPlayerIndex], card }];
-    return trickWinnerForState(state, simulated) === state.currentPlayerIndex;
-  }
-  if (card.suit !== led) {
-    return false;
-  }
-
-  const currentWinner = state.currentTrick
-    .filter((played) => played.card.suit === led)
-    .reduce((winner, played) =>
-      rankOrder[played.card.rank as Rank] > rankOrder[winner.card.rank as Rank] ? played : winner
-    );
-
-  return rankOrder[card.rank as Rank] > rankOrder[currentWinner.card.rank as Rank];
-}
-
-function lowestCard(cards: Card[]) {
-  return cards.slice().sort(compareByRankThenSuit)[0];
-}
-
-function highestCard(cards: Card[]) {
-  return cards.slice().sort(compareByRankThenSuit).pop();
-}
-
-function lowestWinningCard(state: FullHandState, cards: Card[]) {
-  return lowestCard(cards.filter((card) => cardWouldWinTrick(state, card)));
-}
-
-function highestCardFromLongestSuit(candidates: Card[], fullHand: Card[]) {
-  return candidates.slice().sort((left, right) => {
-    const suitPressure = suitCount(fullHand, right.suit) - suitCount(fullHand, left.suit);
-
-    return suitPressure || rankOrder[right.rank as Rank] - rankOrder[left.rank as Rank] || suitOrder[left.suit] - suitOrder[right.suit];
-  })[0];
-}
-
-function lowestCardFromLongestSuit(candidates: Card[], fullHand: Card[]) {
-  return candidates.slice().sort((left, right) => {
-    const suitPressure = suitCount(fullHand, right.suit) - suitCount(fullHand, left.suit);
-
-    return suitPressure || rankOrder[left.rank as Rank] - rankOrder[right.rank as Rank] || suitOrder[left.suit] - suitOrder[right.suit];
-  })[0];
-}
-
-function suitCount(cards: Card[], suit: Suit) {
-  return cards.filter((card) => card.suit === suit).length;
-}
-
 function removeCardFromHand(hand: Card[], card: Card) {
   const index = hand.findIndex((heldCard) => heldCard.id === card.id);
 
   if (index >= 0) {
     hand.splice(index, 1);
   }
-}
-
-function compareByRankThenSuit(left: Card, right: Card) {
-  return rankOrder[left.rank as Rank] - rankOrder[right.rank as Rank] || suitOrder[left.suit] - suitOrder[right.suit];
 }
 
 function scoreTrick(state: FullHandState, cards: TableCard[]) {

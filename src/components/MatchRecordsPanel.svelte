@@ -1,5 +1,5 @@
 <script lang="ts">
-  let { opponent, entries }: { opponent: string; entries: readonly { label: string; value: string | number }[] } = $props();
+  let { opponent, entries, unit = "match" }: { opponent: string; entries: readonly { label: string; value: string | number }[]; unit?: "match" | "board" } = $props();
 </script>
 
 <section class="match-records" aria-label="Personal records">
@@ -11,7 +11,7 @@
       {/each}
     </dl>
   {:else}
-    <p>No completed matches yet.</p>
+    <p>No completed {unit === "board" ? "boards" : "matches"} yet.</p>
   {/if}
 </section>
 

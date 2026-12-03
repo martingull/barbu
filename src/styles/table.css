@@ -77,6 +77,11 @@
   --flow-feedback-height: clamp(88px, 18dvh, 140px);
 }
 
+.app-shell.fixed-play-screen .table-play-surface.flow-play.bridge-play-surface.stable-feedback.compact-feedback {
+  --flow-feedback-height: clamp(44px, 7dvh, 60px);
+  --flow-panel-space: calc(var(--flow-feedback-height) + 90px);
+}
+
 .flow-play .bridge-play-feedback {
   /* Keep the short turn prompt and hand label stable when control changes seats. */
   min-height: 44px;

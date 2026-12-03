@@ -29,7 +29,9 @@ haptic adapter and registered pace settings. Gin Rummy is the first non-trick
 adapter, sharing the progression factory, the device haptic setting and result
 components, with records scoped to each scoring agreement. Spades reuses the
 partnership integration, with difficulty-dependent bidding and a nil-aware
-Hard policy, exact-bid achievements and winning-margin records. Physical-device
+Hard policy, exact-bid achievements and winning-margin records. Bridge adapts
+the system to completed boards and contract objectives, with bidding-system
+scopes and first-attempt board identities. Physical-device
 acceptance is still pending. Other games already use the shared learning, table and result
 foundations, but do not yet have this complete progression experience.
 Winner highlighting also exists in some mini-hands and the Tarot preview;
@@ -74,7 +76,7 @@ do not confuse that with adoption of the full Play progression system.
 | 1 | Whist | Implemented: reviewed trick playback, difficulty, partnership game/rubber completion and scoped records. See [Whist progression](whist.md#independent-play-progression). |
 | 2 | Gin Rummy | Implemented: draw/discard difficulty, gin/undercut/knock highlights, scoring-agreement records and shared haptics. See [Gin progression](gin-rummy.md#independent-play-progression). |
 | 3 | Spades | Implemented: shared trick-taking integration, difficulty-dependent bidding and card play, bid and nil achievements, and partnership margin records. See [Spades progression](spades.md#independent-play-progression). |
-| 4 | Bridge | Define a fair board/session performance metric before adding match wins or records. Preserve bidding systems, dummy control and duplicate scoring. Do not claim a club tournament ranking from one table. |
+| 4 | Bridge | Implemented: card-play difficulty, objective-based board ratings, bidding-system-scoped records, challenges and shared trick feedback. No tournament ranking is inferred. See [Bridge progression](bridge.md#independent-play-progression). |
 | 5 | Euchre and Belote | Reuse partnership and trick feedback patterns; use their own trump-calling, contract and score outcomes. |
 | 6 | Canasta and Cribbage | Reuse the non-trick progression approach; define meld/go-out and counting/pegging achievements using settled evidence. |
 | 7 | Barbu | Respect the existing seven-contract training session, including Domino; achievements must reflect individual contracts rather than one generic trick objective. |

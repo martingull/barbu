@@ -48,7 +48,7 @@ export const spadesHandEngine = {
 };
 
 export const bridgeHandEngine = createHandEngine("Bridge",
-  ({ seed, boardNumber }) => startBrowserBridgeHand(seed, boardNumber), playBrowserBridgeCard, replayBridgeHand);
+  ({ seed, boardNumber, opponentProfile }) => startBrowserBridgeHand(seed, boardNumber, opponentProfile), playBrowserBridgeCard, replayBridgeHand);
 
 const engines: Partial<Record<FullHandContract, HandEngine>> = {
   ...Object.fromEntries(barbuTrickContracts.map(contract => [contract,
