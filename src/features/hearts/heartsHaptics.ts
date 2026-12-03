@@ -1,7 +1,7 @@
 import type { HeartsSession } from "../../domain/heartsSession";
 import { heartsHandPerformance, heartsMatchPerformance } from "../../domain/heartsAchievements";
-import type { HapticEvent, HapticFeedback } from "../hapticFeedback";
-import { reviewedTrickHapticEvent, withHapticFeedback } from "../reviewedTrickHaptics";
+import { withHapticFeedback, type HapticEvent, type HapticFeedback } from "../hapticFeedback";
+import { reviewedTrickHapticEvent } from "../reviewedTrickHaptics";
 
 type Snapshot = { session: HeartsSession | null; selectedCardId: string };
 

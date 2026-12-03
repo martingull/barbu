@@ -1,9 +1,10 @@
 import { createGinSession, transitionGinSession, type GinAction, type GinSession } from "../domain/ginRummySession";
 import { createSaveStore, type SaveStorage } from "./saveStore";
 import { isGinSettings, type GinSettings } from "../domain/ginRummyRules";
+import { isOpponentProfile, type OpponentProfile } from "../domain/opponentProfiles";
 
 export const ginSaveKey = "barbu.savedGinRummyRun.v1";
-export type SavedGinRun = { version: 1; settings?: GinSettings; initialSeed: number; events: GinAction[]; savedAt: string; scores: [number, number]; handNumber: number };
+export type SavedGinRun = { version: 1; matchId?: string; opponentProfile?: OpponentProfile; settings?: GinSettings; initialSeed: number; events: GinAction[]; savedAt: string; scores: [number, number]; handNumber: number };
 const natural = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) >= 0;
 function action(value: unknown): value is GinAction {
   if (!value || typeof value !== "object") return false;
@@ -14,7 +15,8 @@ function action(value: unknown): value is GinAction {
     || event.type === "next" && natural(event.seed);
 }
 export function restoreGinSession(saved: SavedGinRun): GinSession {
-  return saved.events.reduce(transitionGinSession, createGinSession(saved.initialSeed, saved.settings));
+  const session = createGinSession(saved.initialSeed, saved.settings, isOpponentProfile(saved.opponentProfile) ? saved.opponentProfile : undefined);
+  return saved.events.reduce(transitionGinSession, typeof saved.matchId === "string" && saved.matchId ? { ...session, matchId: saved.matchId } : session);
 }
 export function normalizeGinSave(value: unknown): SavedGinRun | null {
   if (!value || typeof value !== "object") return null;
@@ -25,6 +27,7 @@ export function normalizeGinSave(value: unknown): SavedGinRun | null {
   try { return saveGinSession(restoreGinSession(saved), saved.savedAt); } catch { return null; }
 }
 export function saveGinSession(session: GinSession, savedAt: string): SavedGinRun {
-  return { version: 1, settings: { ...session.settings }, initialSeed: session.initialSeed, events: session.events, savedAt, scores: session.scores, handNumber: session.handNumber };
+  return { version: 1, ...(session.matchId ? { matchId: session.matchId } : {}), ...(session.opponentProfile ? { opponentProfile: session.opponentProfile } : {}),
+    settings: { ...session.settings }, initialSeed: session.initialSeed, events: session.events, savedAt, scores: session.scores, handNumber: session.handNumber };
 }
 export function createGinSaveStore(storage: () => SaveStorage | undefined) { return createSaveStore(ginSaveKey, normalizeGinSave, storage); }

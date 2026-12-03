@@ -164,7 +164,7 @@ test("Gin completes a played hand and advances once without stale points", async
   expect((await saved(page)).scores).toEqual(session.scores);
 });
 
-test("Gin game completion is announced and survives reload", async ({ page }) => {
+test("Gin game completion is announced, survives reload and cannot replay a recorded result", async ({ page }) => {
   let session = createGinSession(1), count = 0;
   while (!ginComplete(session) && count++ < 2000) session = transitionGinSession(session,
     session.hand.phase === "complete" ? { type: "next", seed: count } : chooseGinAction(ginObservation(session)));
@@ -175,7 +175,11 @@ test("Gin game completion is announced and survives reload", async ({ page }) =>
   await page.getByRole("button", { name: "Review your decisions", exact: true }).click();
   await expect(page.getByRole("region", { name: "Your hand in review", exact: true })).toBeVisible();
   expect(await page.evaluate(() => (window as any).ginCompletions)).toHaveLength(1);
-  await page.getByRole("button", { name: "Replay hand", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Replay hand", exact: true })).toHaveCount(0);
+  await page.reload();
+  await page.getByRole("button", { name: "Continue Gin Rummy", exact: true }).click();
+  expect(ginComplete(await saved(page))).toBe(true);
+  await page.getByRole("button", { name: "New game", exact: true }).click();
   expect(ginComplete(await saved(page))).toBe(false);
   await expect(page.getByLabel("Your Gin Rummy hand", { exact: true })).toBeVisible();
 });

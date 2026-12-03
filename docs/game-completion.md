@@ -34,6 +34,9 @@ or network/analytics request. Consumers must not use it to add scores.
 Completed Hearts, Whist, and Spades sessions clear their ongoing save and cannot
 be replayed from pre-deal totals. Whist also blocks replay after an individual
 game within a rubber. New match resets points, bags, and rubber games as relevant.
+Gin retains the settled result for resume and decision review, but no longer
+allows independent replay after recording a completed game. Intermediate hand
+replay remains available; New game starts a new recorded identity.
 
 ## Verification
 

@@ -2,6 +2,7 @@ import type { Card } from "./types";
 import { shuffledDeck } from "./deck";
 import { bestMeldLayout, type MeldLayout } from "./rummyMelds";
 import { defaultGinSettings, ginRulesFor, ginStockExhausted, scoreGinDeadwood, type GinSettings } from "./ginRummyRules";
+import { defaultOpponentProfile, type OpponentProfile } from "./opponentProfiles";
 
 export type GinPlayer = 0 | 1;
 export type GinAction = { type: "pass" } | { type: "draw"; source: "stock" | "discard" }
@@ -13,7 +14,8 @@ export type GinHand = {
   phase: "offer" | "draw" | "discard" | "complete"; passes: number; forcedStock: boolean;
   blockedDiscard: string; known: [Card[], Card[]]; result: GinResult | null; message: string;
 };
-export type GinSession = { settings: GinSettings; initialSeed: number; events: GinAction[]; hand: GinHand; scores: [number, number]; wins: [number, number]; handNumber: number };
+export type GinHighlights = { ginHands: number; knockWins: number; undercuts: number };
+export type GinSession = { matchId?: string; opponentProfile?: OpponentProfile; settings: GinSettings; initialSeed: number; events: GinAction[]; hand: GinHand; scores: [number, number]; wins: [number, number]; handNumber: number; highlights: GinHighlights };
 export const ginRules = ginRulesFor();
 export const otherGinPlayer = (player: GinPlayer): GinPlayer => player === 0 ? 1 : 0;
 export const ginComplete = (session: GinSession) => session.scores.some(score => score >= ginRulesFor(session.settings).target);
@@ -25,9 +27,11 @@ function deal(seed: number, dealer: GinPlayer): GinHand {
   return { hands, stock: deck.slice(21), discards: [deck[20]], dealer, turn: otherGinPlayer(dealer), phase: "offer",
     passes: 0, forcedStock: false, blockedDiscard: "", known: [[], []], result: null, message: "The non-dealer has first choice of the upcard." };
 }
-export function createGinSession(seed: number, settings: GinSettings = defaultGinSettings): GinSession {
+export function createGinSession(seed: number, settings: GinSettings = defaultGinSettings, opponentProfile: OpponentProfile = defaultOpponentProfile): GinSession {
   ginRulesFor(settings);
-  return { settings: { profile: settings.profile }, initialSeed: seed, events: [], hand: deal(seed, seed % 2 as GinPlayer), scores: [0, 0], wins: [0, 0], handNumber: 1 };
+  return { settings: { profile: settings.profile }, ...(opponentProfile !== defaultOpponentProfile ? { opponentProfile } : {}),
+    initialSeed: seed, events: [], hand: deal(seed, seed % 2 as GinPlayer), scores: [0, 0], wins: [0, 0], handNumber: 1,
+    highlights: { ginHands: 0, knockWins: 0, undercuts: 0 } };
 }
 export function ginDiscardLayout(hand: GinHand, cardId: string) {
   if (hand.phase !== "discard" || cardId === hand.blockedDiscard || !hand.hands[hand.turn].some(card => card.id === cardId)) return null;
@@ -108,15 +112,22 @@ export function transitionGinSession(session: GinSession, action: GinAction): Gi
     if (!hand.result) hand.turn = otherGinPlayer(player);
   }
   const scores: [number, number] = [...session.scores], wins: [number, number] = [...session.wins];
+  const highlights = { ...session.highlights };
   if (hand.result?.winner !== null && hand.result?.winner !== undefined) {
     scores[hand.result.winner] += hand.result.points;
     wins[hand.result.winner]++;
+    if (hand.result.winner === 0) {
+      if (hand.result.kind === "gin") highlights.ginHands++;
+      else if (hand.result.kind === "undercut") highlights.undercuts++;
+      else if (hand.result.kind === "knock") highlights.knockWins++;
+    }
   }
-  return { ...session, hand, scores, wins, events: [...session.events, action] };
+  return { ...session, hand, scores, wins, highlights, events: [...session.events, action] };
 }
 
 export function replayGinHand(session: GinSession): GinSession {
   let boundary = -1;
   session.events.forEach((event, index) => { if (event.type === "next") boundary = index; });
-  return session.events.slice(0, boundary + 1).reduce(transitionGinSession, createGinSession(session.initialSeed, session.settings));
+  const opening = createGinSession(session.initialSeed, session.settings, session.opponentProfile);
+  return session.events.slice(0, boundary + 1).reduce(transitionGinSession, session.matchId ? { ...opening, matchId: session.matchId } : opening);
 }

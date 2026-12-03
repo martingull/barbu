@@ -5,6 +5,7 @@ import { ginLearningDiscard, ginLearningDraw, ginLearningRecommendation, ginUnde
 import type { GinResult } from "../../domain/ginRummySession";
 import { formatCardLabel, formatCardText } from "../../presentation/cardDisplay";
 import { formatGinCardList, formatRummyMeld } from "../../presentation/rummyDisplay";
+import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
 
 export function ginGuidance(position: GinObservation & { stockCount?: number }, selected: string, settings: GinSettings = defaultGinSettings) {
   const ginRules = ginRulesFor(settings);
@@ -51,19 +52,19 @@ export const ginReviewLabels: Record<GinReviewFocus, string> = {
   "match-pressure": "Score pressure", turn: "Turn decision"
 };
 
-function ginFinishExplanation(moment: GinGuidedMoment, finalResult?: GinResult) {
+function ginFinishExplanation(moment: GinGuidedMoment, finalResult?: GinResult, opponent = "Barbu") {
   if (moment.action.type !== "discard") return "";
   if (moment.action.knock) {
     if (finalResult?.kind === "undercut" && finalResult.knocker === 0)
-      return `Barbu had ${finalResult.layouts[1].points} deadwood after layoffs and undercut for ${finalResult.points}. A legal knock can lose.`;
+      return `${opponent} had ${finalResult.layouts[1].points} deadwood after layoffs and undercut for ${finalResult.points}. A legal knock can lose.`;
     return finalResult?.knocker === 0 ? `You scored ${finalResult.points} hand points.` : "";
   }
   return ginStockExhausted(moment.stockCount) ? "Two stock cards remained; the hand was drawn without scoring." : "";
 }
 
-function ginPressureExplanation(moment: GinGuidedMoment) {
+function ginPressureExplanation(moment: GinGuidedMoment, opponent = "Barbu") {
   return ginUndercutThreat(moment)
-    ? `At ${moment.scores[0]}–${moment.scores[1]}, even a tied knock would have given Barbu the game.${moment.action.type === "discard" && !moment.action.knock && !ginStockExhausted(moment.stockCount) ? " Waiting avoided that immediate risk, but Barbu could still finish first." : ""}` : "";
+    ? `At ${moment.scores[0]}–${moment.scores[1]}, even a tied knock would have given ${opponent} the game.${moment.action.type === "discard" && !moment.action.knock && !ginStockExhausted(moment.stockCount) ? ` Waiting avoided that immediate risk, but ${opponent} could still finish first.` : ""}` : "";
 }
 
 export function ginGuidedReview(moment: GinGuidedMoment, finalResult?: GinResult) {
@@ -82,15 +83,15 @@ export function ginGuidedReview(moment: GinGuidedMoment, finalResult?: GinResult
     explanation: `Deadwood: ${moment.before} with 11 cards, ${moment.after} with 10 after your discard.${moment.discard ? ` ${ginDiscardExplanation(moment.discard)}` : ""}${ending ? ` ${ending}` : ""}${pressure ? ` ${pressure}` : ""}` };
 }
 
-export function ginRecapReview(moment: GinGuidedMoment, focus: GinReviewFocus, result?: GinResult) {
+export function ginRecapReview(moment: GinGuidedMoment, focus: GinReviewFocus, result?: GinResult, opponent = "Barbu") {
   const { title } = ginGuidedReview(moment);
   const count = `Deadwood: ${moment.after} after discard.`;
   const discard = moment.discard;
   let explanation: string;
   if (focus === "finish" || focus === "stock" || focus === "match-pressure") {
-    explanation = [count, ginFinishExplanation(moment, result), ginPressureExplanation(moment)].filter(Boolean).join(" ");
+    explanation = [count, ginFinishExplanation(moment, result, opponent), ginPressureExplanation(moment, opponent)].filter(Boolean).join(" ");
   } else if (focus === "defence" && discard?.saferAlternative) {
-    explanation = `${formatCardLabel(discard.card)} linked to Barbu's known ${formatGinCardList(discard.opponentConnections)}. ${formatCardLabel(discard.saferAlternative.card)} leaves the same ${discard.points} deadwood with fewer links, not guaranteed safety.`;
+    explanation = `${formatCardLabel(discard.card)} linked to ${opponent}'s known ${formatGinCardList(discard.opponentConnections)}. ${formatCardLabel(discard.saferAlternative.card)} leaves the same ${discard.points} deadwood with fewer links, not guaranteed safety.`;
   } else if (focus === "deadwood" && discard?.alternative) {
     explanation = `${count} ${formatCardLabel(discard.alternative.card)} could leave ${discard.alternative.points} instead. Fewer points are useful, but not the only consideration.`;
   } else if (focus === "preserved-meld" && discard?.keptMelds.length) {
@@ -107,13 +108,14 @@ export function ginRecapReview(moment: GinGuidedMoment, focus: GinReviewFocus, r
 
 export function ginGuidedRecommendation(state: GinGuidedSession) {
   const action = ginLearningRecommendation(state);
+  const opponent = opponentProfilePresentation(state.session.opponentProfile).name;
   const summaries = {
     "match-pressure": "An undercut could have ended the game on one of your turns. Practise comparing the risks using the current score and scoring agreement.",
     "late-stock": "The stock reached its final two cards. Explore when a normal discard draws the hand and when a legal finish can still score.",
     "knock-timing": "You settled with a knock. Compare the certainty of ending the hand now with the chance of improving to gin.",
     settlement: "Your knock was undercut. Explore layoffs and ties; a legal knock is not a guaranteed win.",
     gin: "You went gin. Practise finding a final discard that leaves all ten cards in melds.",
-    defence: "One discard had a link to a known pickup, while another left equal deadwood with fewer links. Practise comparing those choices without assuming Barbu's hidden hand.",
+    defence: `One discard had a link to a known pickup, while another left equal deadwood with fewer links. Practise comparing those choices without assuming ${opponent}'s hidden hand.`,
     melds: "You kept complete melds together. Practise recognising competing arrangements and choosing which cards to retain.",
     turn: "A different legal discard could have left fewer deadwood points on one turn. Compare the draw, discard and final count together.",
     draw: "Compare a visible upcard with the unknown stock, then check what your hand would look like after discarding."

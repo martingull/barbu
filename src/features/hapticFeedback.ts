@@ -39,3 +39,12 @@ export function createHapticFeedback(storage: () => SaveStorage | undefined, sin
 }
 
 export type HapticFeedback = ReturnType<typeof createHapticFeedback>;
+
+// Observe accepted state changes, rather than taps, across game families.
+export function withHapticFeedback<S, T>(feedback: HapticFeedback, snapshot: () => S, eventFor: (before: S, after: S) => HapticEvent | undefined, action: () => T): T {
+  const before = snapshot();
+  const result = action();
+  const event = eventFor(before, snapshot());
+  if (event) feedback.emit(event);
+  return result;
+}

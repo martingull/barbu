@@ -54,11 +54,11 @@ presentation, a preference store and a Play-tab picker. Games opt in through
 their feature and save adapters, and implement the actual policies in their own
 domain modules. The choice applies to a new match, stays fixed throughout that
 match (including replay and resume), and does not change the shuffle or rules.
-Hearts and Whist use these profiles; guided hands and legacy saves retain the original
+Hearts, Whist and Gin Rummy use these profiles; guided hands and legacy saves retain the original
 policy. Do not advertise difficulty options for games that lack distinct policies.
 Whist uses the common `opponentProfile` hand metadata (Hearts retains its
 legacy field). Its partner remains on the original policy while both opposing
-seats use the selected policy.
+seats use the selected policy. Gin stores the profile in the action-log session.
 The shared match-record adapter aggregates compact completion records by game
 and opponent, including best stars and best winning score in the game's score
 direction. Each game supplies its own terminal performance and highlight counts.
@@ -66,9 +66,11 @@ Use a stable match identity through save, resume, and replay; record the final
 match before clearing its active save, and deduplicate by identity. The shared
 Play picker and records panel render these totals. Guided hands never write
 independent match records. `createMatchProgression` shares preference, identity,
-legacy recovery and terminal-record wiring across Hearts and Whist. It supports
-separate comparable scopes (Whist single game vs rubber) without changing the
-existing Hearts record key. Game-specific scoring and goals remain outside it.
+legacy recovery and terminal-record wiring across Hearts, Whist and Gin Rummy.
+Games supply legacy identity extraction; progression does not require a trick
+hand. It supports separate comparable scopes (Whist game/rubber and Gin scoring
+agreements) without changing existing Hearts records. Game-specific scoring and
+goals remain outside it.
 Milestones compare a newly accepted match with its prior records in the same
 profile. The shared notice is a transient result presentation, not another
 score or a persisted achievement that could fire twice. Shared character
@@ -79,10 +81,11 @@ match records (completion, first place or earned highlight). `matchChallenges`
 derives the completion status of every objective and the completed count; the
 shared Play checklist requires no selection and does not alter a saved match.
 No separate mission save or rules variant is introduced. Newly completed
-objectives reuse the result notice. Hearts and Whist supply their own objectives.
-Haptic feedback is a shared device preference and event adapter used by Hearts
-and Whist independent and guided hands. `reviewedTrickHaptics` observes accepted
-selection and trick changes; games supply success criteria and other actions.
+objectives reuse the result notice. Hearts, Whist and Gin supply their own objectives.
+Haptic feedback is a shared device preference and event adapter used by Hearts,
+Whist and Gin independent and guided hands. `withHapticFeedback` observes accepted
+state transitions. `reviewedTrickHaptics` adapts reviewed trick decisions and
+Gin uses action-log growth; games supply success criteria and other actions.
 Emit from accepted interactions,
 not table renders or domain transitions; resume, replay and automatic review
 advance must not buzz. Tauri's mobile haptics plugin is restricted to selection,

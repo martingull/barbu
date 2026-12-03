@@ -16,7 +16,7 @@
 <section class="settings-section" aria-labelledby="feedback-heading">
   <h2 id="feedback-heading">Feedback</h2>
   <SettingToggle enabled={$haptics} label="Haptic feedback" onChange={haptics.set} />
-  <p>Feel card selections and successful plays on supported devices. Currently used in Hearts and Whist.</p>
+  <p>Feel card selections and successful plays on supported devices. Currently used in Hearts, Whist and Gin Rummy.</p>
 </section>
 
 <section class="settings-section" aria-labelledby="pace-heading">

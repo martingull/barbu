@@ -25,8 +25,10 @@ availability of free games.
 
 Hearts is the first complete adapter. Whist is the second implementation, with
 the shared progression factory, separate game/rubber records, shared trick
-haptic adapter and registered pace settings. Physical-device acceptance is still
-pending. Other games already use the shared learning, table and result
+haptic adapter and registered pace settings. Gin Rummy is the first non-trick
+adapter, sharing the progression factory, the device haptic setting and result
+components, with records scoped to each scoring agreement. Physical-device
+acceptance is still pending. Other games already use the shared learning, table and result
 foundations, but do not yet have this complete progression experience.
 Winner highlighting also exists in some mini-hands and the Tarot preview;
 do not confuse that with adoption of the full Play progression system.
@@ -68,7 +70,7 @@ do not confuse that with adoption of the full Play progression system.
 | Order | Game | Main adaptation |
 | --- | --- | --- |
 | 1 | Whist | Implemented: reviewed trick playback, difficulty, partnership game/rubber completion and scoped records. See [Whist progression](whist.md#independent-play-progression). |
-| 2 | Gin Rummy | Validate the same progression and result components with the separate draw/discard engine. Consider gin, undercut and match wins; preserve scoring agreements. |
+| 2 | Gin Rummy | Implemented: draw/discard difficulty, gin/undercut/knock highlights, scoring-agreement records and shared haptics. See [Gin progression](gin-rummy.md#independent-play-progression). |
 | 3 | Spades | Apply the shared trick-taking integration; bid success, nil, bags and partnership outcomes supply game-specific achievements. Difficulty must cover bidding as well as card play. |
 | 4 | Bridge | Define a fair board/session performance metric before adding match wins or records. Preserve bidding systems, dummy control and duplicate scoring. Do not claim a club tournament ranking from one table. |
 | 5 | Euchre and Belote | Reuse partnership and trick feedback patterns; use their own trump-calling, contract and score outcomes. |

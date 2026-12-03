@@ -4,6 +4,11 @@
   import { createGuidedLearningNavigation } from "../guidedHandFeature";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
+  import OpponentProfilePicker from "../../components/OpponentProfilePicker.svelte";
+  import MatchChallengesPanel from "../../components/MatchChallengesPanel.svelte";
+  import MatchRecordsPanel from "../../components/MatchRecordsPanel.svelte";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+  import { ginChallengeProgress, ginNewChallenges, ginPersonalRecords } from "./ginProgression";
   import GinHandView from "./GinHandView.svelte";
   import GinExercise from "./GinExercise.svelte";
   import GinGuidedHand from "./GinGuidedHand.svelte";
@@ -13,12 +18,22 @@
   import { ginCoursesFor } from "../../lessons/gin-rummy/courses";
   import { ginReviewAdapter } from "../../lessons/gin-rummy/review";
   import { defaultGinSettings } from "../../domain/ginRummyRules";
-  import { ginSettingsSummary } from "../../presentation/ginRummyDisplay";
+  import { ginProfileNames, ginSettingsSummary } from "../../presentation/ginRummyDisplay";
   import { compareGinCardsForDisplay } from "../../presentation/rummyDisplay";
   import type { FeatureServices } from "../featureServices";
   import type { GinRummyFeature } from "./ginRummyFeature";
   let { feature, ...services }: FeatureServices & { feature: GinRummyFeature } = $props();
   const settingsChoice = untrack(() => feature.settings);
+  const { haptics, opponentPreference, records } = untrack(() => feature);
+  const { classic: classicRecords, american: americanRecords } = records;
+  const classicCompletion = classicRecords.latestCompletion;
+  const americanCompletion = americanRecords.latestCompletion;
+  let matchRecords = $derived($settingsChoice.profile === "american" ? $americanRecords : $classicRecords);
+  let challengeProgress = $derived(ginChallengeProgress(matchRecords));
+  let completion = $derived($feature.session?.settings.profile === "american" ? $americanCompletion : $classicCompletion);
+  let completedChallenges = $derived(completion && completion.matchId === $feature.session?.matchId
+    ? ginNewChallenges(completion.before, $feature.session.settings.profile === "american" ? $americanRecords : $classicRecords).map(challenge => challenge.title) : []);
+  let savedOpponent = $derived(opponentProfilePresentation($feature.saved?.opponentProfile));
   let definition = $derived(ginDefinitionFor($settingsChoice));
   let courses = $derived(ginCoursesFor($settingsChoice));
   let learningFixed = $state(false);
@@ -30,10 +45,11 @@
 
 {#if $guided.seed !== null}
   <GuidedHandRun seed={$guided.seed} onNext={guided.start}>
-    <GinGuidedHand seed={$guided.seed} settings={$settingsChoice} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
+    <GinGuidedHand seed={$guided.seed} settings={$settingsChoice} {haptics} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
   </GuidedHandRun>
 {:else if $feature.view === "hand" && $feature.session}
   <GinHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error}
+    milestone={completion?.matchId === $feature.session.matchId ? completion?.milestone ?? undefined : undefined} {completedChallenges}
     onSelect={feature.select} onAction={feature.act} onBack={() => feature.openTable()} onNext={() => void feature.start(true)}
     onReplay={feature.replay} onNew={() => void feature.start()}
     onReviewLesson={$settingsChoice.profile === $feature.session.settings.profile ? guided.lesson : undefined} />
@@ -58,8 +74,15 @@
     {#snippet play()}
       <PlayTabPanel table={definition.table} {...definition.playTabConfig} primaryWarning={$feature.error} primaryDisabled={$feature.dealing}
         onPrimary={() => void feature.start()} resumeLabel={$feature.saved ? "Continue Gin Rummy" : undefined}
-        resumeNote={$feature.saved ? ginSettingsSummary($feature.saved.settings ?? defaultGinSettings) : undefined}
-        onResume={$feature.saved ? feature.resume : undefined} />
+        resumeNote={$feature.saved ? `${ginSettingsSummary($feature.saved.settings ?? defaultGinSettings)} · ${savedOpponent.title} (${savedOpponent.difficulty})` : undefined}
+        onResume={$feature.saved ? feature.resume : undefined}>
+        <OpponentProfilePicker selected={$opponentPreference} onChange={opponentPreference.set} records={matchRecords} />
+        {#snippet afterActions()}
+          <MatchChallengesPanel {...challengeProgress} />
+          <MatchRecordsPanel opponent={`${opponentProfilePresentation($opponentPreference).title} · ${ginProfileNames[$settingsChoice.profile]}`}
+            entries={ginPersonalRecords(matchRecords[$opponentPreference])} />
+        {/snippet}
+      </PlayTabPanel>
     {/snippet}
   </GameLearning>
   {/key}

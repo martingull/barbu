@@ -2,6 +2,7 @@ import type { Card } from "./types";
 import { bestMeldLayout, deadwoodValue, rummyRank } from "./rummyMelds";
 import { ginRulesFor, type GinSettings } from "./ginRummyRules";
 import { otherGinPlayer, transitionGinSession, type GinAction, type GinSession } from "./ginRummySession";
+import { defaultOpponentProfile, normalizeOpponentProfile, type OpponentProfile } from "./opponentProfiles";
 
 export type GinObservation = { hand: Card[]; upcard: Card | undefined; opponentKnown: Card[]; blockedDiscard: string;
   phase: "offer" | "draw" | "discard"; forcedStock: boolean };
@@ -27,7 +28,29 @@ function knockThreshold(position: GinOpponentPosition): number {
   return Math.min(rules.knockLimit, rules.knockLimit - caution + matchAdjustment);
 }
 
-export function chooseGinAction(position: GinOpponentPosition): GinAction {
+function basicDiscard(hand: Card[], blocked: string, profile: "jack" | "dame") {
+  const choices = ginDiscardChoices(hand, blocked, []);
+  if (profile === "dame") return choices.sort((a, b) => a.layout.points - b.layout.points || deadwoodValue(b.card) - deadwoodValue(a.card) || a.card.id.localeCompare(b.card.id))[0];
+  const deadwood = new Set(bestMeldLayout(hand).deadwood.map(card => card.id));
+  return choices.sort((a, b) => Number(deadwood.has(b.card.id)) - Number(deadwood.has(a.card.id))
+    || deadwoodValue(b.card) - deadwoodValue(a.card) || a.card.id.localeCompare(b.card.id))[0];
+}
+
+function basicGinAction(position: GinOpponentPosition, profile: "jack" | "dame"): GinAction {
+  if (position.phase === "discard") {
+    const best = basicDiscard(position.hand, position.blockedDiscard, profile);
+    return { type: "discard", cardId: best.card.id, knock: best.layout.points <= ginRulesFor(position.settings).knockLimit };
+  }
+  if (position.upcard && !position.forcedStock) {
+    const next = basicDiscard([...position.hand, position.upcard], position.upcard.id, profile);
+    const current = bestMeldLayout(position.hand);
+    if (next.layout.points < current.points && (profile === "dame" || next.layout.melds.length > current.melds.length)) return { type: "draw", source: "discard" };
+  }
+  return position.phase === "offer" ? { type: "pass" } : { type: "draw", source: "stock" };
+}
+
+export function chooseGinAction(position: GinOpponentPosition, profile: OpponentProfile = defaultOpponentProfile): GinAction {
+  if (profile !== "barbu") return basicGinAction(position, profile);
   if (position.phase === "discard") {
     const best = ginDiscardChoices(position.hand, position.blockedDiscard, position.opponentKnown)[0];
     return { type: "discard", cardId: best.card.id, knock: best.layout.points <= knockThreshold(position) };
@@ -49,7 +72,7 @@ export function advanceGinOpponent(session: GinSession): GinSession {
   let next = session;
   // An opponent turn is at most one opening decision, one draw and one discard.
   for (let count = 0; count < 3 && next.hand.turn === 1 && next.hand.phase !== "complete"; count++) {
-    next = transitionGinSession(next, chooseGinAction(ginObservation(next)));
+    next = transitionGinSession(next, chooseGinAction(ginObservation(next), normalizeOpponentProfile(next.opponentProfile)));
   }
   return next;
 }

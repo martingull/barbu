@@ -164,8 +164,8 @@ function serves both modes and receives only the visible decision-time
 observation and the player's own cards after acting. Independent Play exposes
 an optional **Review your decisions** button only after a hand ends. It
 reconstructs the completed hand from the existing action log using normal
-transitions, not a freshly generated opponent policy; no new save fields or
-learning evidence are written. The recommendation uses an existing lesson
+transitions, not a freshly generated opponent policy; opening the review writes
+no additional save fields or learning evidence. The recommendation uses an existing lesson
 and can be opened without changing the saved match. If the currently selected
 scoring agreement differs from the saved match, the review retains the match's
 agreement and does not silently switch the learning preference.
@@ -179,11 +179,44 @@ Record whether learners can explain their choices; different deals offer
 different opportunities. Automatic mastery credit or long-term transfer
 measurement is deliberately not inferred from these recaps.
 
+## Independent play progression
+
+The shared Play picker offers Jack of Clubs (Easy), Black Lady (Medium) and
+Barbu (Hard). Jack discards high unmatched cards and takes an upcard when it
+forms a new meld and reduces deadwood. Black Lady compares possible discards
+for immediate deadwood reduction. Both knock at the normal legal threshold.
+Hard retains the existing connection-aware, defensive discard and contextual
+knock policy described below. Guided and legacy saves retain that original
+policy. All levels use the same legal turns, deck, settlement and scoring
+agreements. A seeded comparison across 128 common deals per agreement checks
+relative difficulty against the same player policy, not expert strength.
+
+Hand stars reward completion, a hand win, and a gin or undercut win. Game
+stars reward completion, victory, and a victory by at least 50 hand points
+(before final bonuses). A shutout is a separate accomplishment. The displayed
+final score still includes the selected agreement's normal bonuses.
+Achievements count actual successful knocks, gins and undercuts; the counters
+are reconstructed by replaying the existing action log, not separately saved.
+
+Classic and American have distinct personal records and challenge completion
+scopes. The new version-1 save metadata contains a stable match identity and
+the opponent profile; missing profile means Hard. Changing the preferences
+affects a new game only. Records are awarded once when the game finishes,
+never from a guided or abandoned hand. The completed result remains available
+after reload, including decision review; independent replay is disabled once
+the match has been recorded. Unfinished games retain the existing hand replay
+behaviour and reconstruct the actual deal.
+
+The shared device haptic preference covers accepted selections, draws, passes
+and discards in Guided and Play. The exposed upcard has a short arrival animation
+which respects reduced motion. There is no trick winner or automatic trick
+advance setting for Gin; the draw/discard turn remains unchanged.
+
 ## Deliberate boundaries
 
 This is a local classic-Gin table, not certified tournament play. Meld declarations
 and defensive layoffs are automatically optimized; players cannot choose a
-different equally good declaration to restrict layoffs. The deterministic AI
+different equally good declaration to restrict layoffs. The Hard AI
 reduces deadwood, preserves nearby cards and avoids feeding known pickups. It
 usually knocks promptly in Classic. It becomes more cautious if an undercut
 bonus alone would give the opponent the match. With American scoring it also

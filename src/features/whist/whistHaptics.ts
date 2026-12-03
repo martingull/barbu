@@ -1,7 +1,7 @@
 import { whistHandPerformance, whistMatchPerformance } from "../../domain/whistAchievements";
 import type { WhistSession } from "../../domain/whistSession";
-import type { HapticFeedback } from "../hapticFeedback";
-import { reviewedTrickHapticEvent, withHapticFeedback } from "../reviewedTrickHaptics";
+import { withHapticFeedback, type HapticFeedback } from "../hapticFeedback";
+import { reviewedTrickHapticEvent } from "../reviewedTrickHaptics";
 
 type Snapshot = { session: WhistSession | null; selectedCardId: string };
 

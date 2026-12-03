@@ -4,6 +4,14 @@
   import CardBack from "../../components/CardBack.svelte";
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
   import GameResult from "../../components/GameResult.svelte";
+  import AchievementSummary from "../../components/AchievementSummary.svelte";
+  import MatchMilestoneNotice from "../../components/MatchMilestoneNotice.svelte";
+  import TableReaction from "../../components/TableReaction.svelte";
+  import type { MatchMilestone } from "../../domain/matchRecords";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+  import { opponentMatchReaction } from "../../presentation/opponentReactions";
+  import { ginHandPerformance, ginMatchPerformance } from "../../domain/ginAchievements";
+  import { ginHandAchievements, ginMatchAchievements, ginMilestonePresentation } from "./ginProgression";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
@@ -19,8 +27,9 @@
   import { formatCardText } from "../../presentation/cardDisplay";
   import { compareGinCardsForDisplay, formatGinCardList, formatRummyMeld } from "../../presentation/rummyDisplay";
 
-  let { session, selectedCardId, error, guided, miniHand, onContinue, onSelect, onAction, onBack, onNext, onReplay, onNew, recommendation, onReviewLesson }: {
+  let { session, selectedCardId, error, guided, miniHand, milestone, completedChallenges = [], onContinue, onSelect, onAction, onBack, onNext, onReplay, onNew, recommendation, onReviewLesson }: {
     guided?: GinGuidedSession; onContinue?: () => void;
+    milestone?: MatchMilestone; completedChallenges?: readonly string[];
     miniHand?: { title: string; turn: string; reviewing: boolean; done: boolean; goalMet: boolean; message: string; detail?: string };
     session: GinSession; selectedCardId: string; error: string; onSelect: (id: string) => void;
     onAction: (action: GinAction) => void; onBack: () => void; onNext?: () => void; onReplay?: () => void; onNew?: () => void;
@@ -42,6 +51,15 @@
   let canTakeUpcard = $derived(!reviewing && hand.turn === 0 && (hand.phase === "offer" || hand.phase === "draw") && !hand.forcedStock && Boolean(upcard));
   let settlement = $derived(ginScoreBreakdown(session));
   let result = $derived(hand.result);
+  let opponent = $derived(opponentProfilePresentation(coached ? undefined : session.opponentProfile));
+  let handPerformance = $derived(finished ? ginHandPerformance(session) : null);
+  let performance = $derived(!coached ? ginMatchPerformance(session) : null);
+  let reaction = $derived(performance ? opponentMatchReaction(session.opponentProfile, performance.won ? "win" : "loss")
+    : handPerformance?.gin ? "Gin! Every card belongs to a meld."
+    : handPerformance?.undercut ? "You caught my knock. Nicely played."
+    : handPerformance?.won ? "A successful knock. Good timing."
+    : handPerformance?.draw ? "The stock ran out. Time for another deal."
+    : "The points went my way this time. There's another hand ahead.");
   let handCalculation = $derived(result?.knocker == null ? "" : result.kind === "gin"
     ? `${result.layouts[1 - result.knocker].points} opponent deadwood + ${ginRules.ginBonus} gin bonus = ${result.points} points.`
     : result.kind === "undercut"
@@ -50,14 +68,14 @@
   let prompt = $derived(hand.phase === "offer" ? "Take the opening upcard or pass."
     : hand.phase === "draw" ? hand.forcedStock ? "Both players passed. Draw from the stock." : "Draw from the stock or take the upcard."
     : "Choose your discard. Knock with 10 or less, or keep playing.");
-  let resultTitle = $derived(gameOver ? session.scores[0] >= ginRules.target ? "You won the game" : "Barbu won the game"
-    : hand.result?.kind === "draw" ? "Hand drawn" : `${hand.result?.winner === 0 ? "You" : "Barbu"} ${hand.result?.kind === "gin" ? "went gin" : hand.result?.kind === "undercut" ? "undercut" : "won the hand"}`);
+  let resultTitle = $derived(gameOver ? session.scores[0] >= ginRules.target ? "You won the game" : `${opponent.name} won the game`
+    : hand.result?.kind === "draw" ? "Hand drawn" : `${hand.result?.winner === 0 ? "You" : opponent.name} ${hand.result?.kind === "gin" ? "went gin" : hand.result?.kind === "undercut" ? "undercut" : "won the hand"}`);
 </script>
 
 <TablePlaySurface flowLayout stableFeedback={coached} mode={finished ? "result" : "play"}
   title={miniHand?.title ?? (guided ? "Guided Gin Rummy" : "Gin Rummy")} ariaLabel="Gin Rummy hand"
   eyebrow={miniHand ? "Mini-hand" : ginProfileNames[session.settings.profile]}
-  statusLabel={miniHand ? "Turn" : "Hand"} statusValue={miniHand?.turn ?? String(session.handNumber)} {onBack} showTable={!finished} useCustomTable
+  statusLabel={miniHand ? "Turn" : guided ? "Hand" : `Hand · ${opponent.difficulty}`} statusValue={miniHand?.turn ?? String(session.handNumber)} {onBack} showTable={!finished} useCustomTable
   tableAriaLabel="Gin Rummy piles" tableCards={[]} panelAriaLabel="Gin Rummy decisions" surfaceClassName="gin-play-surface">
   {#snippet summary()}
     <div class="full-hand-summary grouped-play-summary" aria-label={coached && !finished ? "Gin Rummy hand summary" : "Gin Rummy score"}>
@@ -68,32 +86,41 @@
         <div><span>Cards</span><strong>{hand.hands[0].length}</strong></div>
         {:else}
         <div><span>You</span><strong>{session.scores[0]}</strong></div>
-        <div><span>Barbu</span><strong>{session.scores[1]}</strong></div>
+        <div><span>{opponent.name}</span><strong>{session.scores[1]}</strong></div>
         <div><span>{guided ? "Format" : "Target"}</span><strong>{guided ? "One hand" : ginRules.target}</strong></div>
         {/if}
-        <div><span>Dealer</span><strong>{hand.dealer === 0 ? "You" : "Barbu"}</strong></div>
+        <div><span>Dealer</span><strong>{hand.dealer === 0 ? "You" : opponent.name}</strong></div>
       </div>
     </div>
   {/snippet}
   {#snippet table()}
     <div class="gin-table" class:guided-table={coached}>
-      <p class="opponent">Barbu <span>10 cards</span></p>
+      <p class="opponent">{opponent.name} <span>10 cards</span></p>
       <div class="piles">
         <button class="pile" disabled={!canDrawStock} onclick={() => onAction({ type: "draw", source: "stock" })} aria-label="Draw stock" type="button">
           <span class="stock-back"><CardBack decorative /></span><strong>Stock <span>{hand.stock.length}</span></strong>
         </button>
         <button class="pile" disabled={!canTakeUpcard} onclick={() => onAction({ type: "draw", source: "discard" })} aria-label="Take upcard" type="button">
-          <span class="upcard">{#if upcard}<CardFace card={upcard} />{:else}<span class="empty-pile">Empty</span>{/if}</span><strong>Upcard</strong>
+          <span class="upcard">{#if upcard}{#key upcard.id}<span class="upcard-face" class:arriving={!coached}><CardFace card={upcard} /></span>{/key}{:else}<span class="empty-pile">Empty</span>{/if}</span><strong>Upcard</strong>
         </button>
       </div>
-      {#if !coached}<p class="last-action" aria-live="polite">{formatCardText(hand.message)}</p>{/if}
+      {#if !coached}<p class="last-action" aria-live="polite">{formatCardText(hand.message.replace(/^Barbu\b/, opponent.name))}</p>{/if}
     </div>
   {/snippet}
   {#snippet panel()}
     {#if finished && hand.result}
       <GameResult game="Gin Rummy" title={guided ? "Guided hand complete" : resultTitle} completion={gameOver ? "game" : null}
         summary={hand.result.kind === "draw" ? "Two stock cards remain. No points; the same dealer deals again."
-          : `${hand.result.winner === 0 ? "You score" : "Barbu scores"} ${hand.result.points} points ${hand.result.kind === "gin" ? "for gin" : hand.result.kind === "undercut" ? "for an undercut" : "after knocking"}.`} />
+          : `${hand.result.winner === 0 ? "You score" : `${opponent.name} scores`} ${hand.result.points} points ${hand.result.kind === "gin" ? "for gin" : hand.result.kind === "undercut" ? "for an undercut" : "after knocking"}.`} />
+      {#if performance && milestone}
+        <MatchMilestoneNotice {...ginMilestonePresentation(milestone, session.opponentProfile)}
+          note={completedChallenges.length ? `${completedChallenges.length} ${completedChallenges.length === 1 ? "challenge" : "challenges"} completed` : undefined} />
+      {:else if performance && completedChallenges.length}
+        <MatchMilestoneNotice title={completedChallenges.length === 1 ? "Challenge complete" : "Challenges complete"} detail={completedChallenges.join(". ")} ariaLabel="Challenge complete" />
+      {/if}
+      {#if !coached}<TableReaction character={opponent.character} name={opponent.name} message={reaction} />{/if}
+      {#if performance}<AchievementSummary {...ginMatchAchievements(performance)} difficulty={opponent.difficulty} />
+      {:else if handPerformance}<AchievementSummary {...ginHandAchievements(handPerformance)} difficulty={coached ? undefined : opponent.difficulty} />{/if}
       {#if handCalculation}<p class="hand-calculation">{handCalculation}</p>{/if}
       {#if guided}
         <GinHandRecap moments={guided.moments} result={hand.result} />
@@ -103,7 +130,7 @@
           <h2>Final scoring</h2>
           <p>First to {ginRules.target} hand points wins. Bonuses are added after the game.</p>
           <table>
-            <thead><tr><th scope="col">Points</th><th scope="col">You</th><th scope="col">Barbu</th></tr></thead>
+            <thead><tr><th scope="col">Points</th><th scope="col">You</th><th scope="col">{opponent.name}</th></tr></thead>
             <tbody>
               <tr><th scope="row">From hands</th>{#each settlement as score}<td>{score.handPoints}</td>{/each}</tr>
               <tr><th scope="row">Hands won</th>{#each settlement as score}<td>{score.handsWon}</td>{/each}</tr>
@@ -115,8 +142,8 @@
         </section>
       {/if}
       {#each hand.result.layouts as final, player}
-        <section class="meld-review" aria-label={`${player === 0 ? "Your" : "Barbu's"} melds`}>
-          <h2>{player === 0 ? "You" : "Barbu"}: {final.points} deadwood</h2>
+        <section class="meld-review" aria-label={`${player === 0 ? "Your" : `${opponent.name}'s`} melds`}>
+          <h2>{player === 0 ? "You" : opponent.name}: {final.points} deadwood</h2>
           {#each final.melds as meld}<p>{meld.kind === "set" ? "Set" : "Run"}: {formatRummyMeld(meld)}</p>{/each}
           {#each final.layoffs as layoff}<p>Laid off: {formatGinCardList(layoff.cards)}</p>{/each}
           <p>Deadwood: {final.deadwood.length ? formatGinCardList(final.deadwood) : "None"}</p>
@@ -130,7 +157,8 @@
       {#if guided && onReplay && onNext}
         <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNext} />
       {:else}<div class="action-row">
-        <button class="secondary-action" onclick={onReplay} type="button">Replay hand</button>
+        {#if gameOver}<button class="secondary-action" onclick={onBack} type="button">Table</button>
+        {:else}<button class="secondary-action" onclick={onReplay} type="button">Replay hand</button>{/if}
         <button class="primary-action" onclick={gameOver ? onNew : onNext} type="button">{gameOver ? "New game" : "Next hand"}</button>
       </div>{/if}
     {:else}
@@ -191,7 +219,7 @@
   .opponent, .last-action { margin: 0; font-size: 0.8rem; line-height: 1.3; text-align: center; }
   .guided-table { --gin-pile-width: clamp(45px, min(24cqw, calc((100cqh - 60px) / 1.452)), 72px); }
   .opponent { font-weight: 700; }.opponent span { margin-left: 8px; font-weight: 400; color: #d8e1d5; }
-  .last-action { min-height: 2.6em; }
+  .last-action { height: 2.6em; overflow-y: auto; flex: none; }
   .turn-prompt { min-height: calc(2.08rem + 8px); }
   .gin-actions { min-height: 52px; }
   .piles { display: flex; justify-content: center; gap: 28px; }
@@ -199,6 +227,10 @@
   .pile:disabled { opacity: 1; cursor: default; }.pile:focus-visible { outline: 2px solid #ead490; outline-offset: 3px; }
   .pile strong { font-size: 0.75rem; }.pile strong span { margin-left: 4px; color: #ead490; }
   .upcard, .stock-back { display: block; width: var(--gin-pile-width); aspect-ratio: 500 / 726; }
+  .upcard-face { display: block; width: 100%; height: 100%; }
+  .upcard-face.arriving { animation: gin-card-arrival .22s ease-out; }
+  @keyframes gin-card-arrival { from { opacity: .5; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { .upcard-face.arriving { animation: none; } }
   .empty-pile { display: grid; place-items: center; width: 100%; height: 100%; border: 1px dashed #b7cabb; border-radius: 3px; font-size: 0.65rem; color: #d8e1d5; }
   .hand-analysis { display: grid; gap: 4px; font-size: 0.75rem; line-height: 1.3; min-height: 36px; }
   .hand-analysis strong { color: #ead490; }.hand-analysis span { color: #d8e1d5; min-height: 2.6em; }

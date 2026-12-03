@@ -74,5 +74,6 @@ test("score pressure uses the agreement and does not claim waiting guarantees a 
   expect(ginReviewFocus(moment)).toBe("match-pressure");
   expect(ginGuidedReview(moment).explanation).toContain("tied knock would have given Barbu the game");
   expect(ginGuidedReview(moment).explanation).toContain("Barbu could still finish first");
+  expect(ginRecapReview(moment, "match-pressure", undefined, "Jack").explanation).toContain("Jack could still finish first");
   expect(ginReviewFocus(captureGinMoment({ ...position, settings: { profile: "classic" } }, action, hand.filter(card => card.id !== "KS")))).not.toBe("match-pressure");
 });

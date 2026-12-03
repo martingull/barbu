@@ -13,7 +13,7 @@ import { withWhistHaptics } from "./whistHaptics";
 export function createWhistFeature(options: FeatureOptions, haptics = createHapticFeedback(options.storage),
   trickPace = createTrickPacePreference(options.storage, "whist")) {
   const mode = writable<WhistSessionMode>("game");
-  const progression = createMatchProgression(options.storage, "whist", "high", whistCompletedMatchRecord, session => session.mode);
+  const progression = createMatchProgression(options.storage, "whist", "high", whistCompletedMatchRecord, session => session.fullHand.id, session => session.mode);
   const { opponentPreference } = progression;
   const records = { game: progression.records("game"), rubber: progression.records("rubber") };
   const feature = createReviewedMatchFeature({

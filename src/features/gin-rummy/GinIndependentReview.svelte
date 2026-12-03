@@ -6,6 +6,7 @@
   import IndependentHandReview from "../../components/IndependentHandReview.svelte";
   import GinHandRecap from "./GinHandRecap.svelte";
   import { ginGuidedRecommendation } from "./ginGuidance";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
 
   let { session, onLesson }: { session: GinSession; onLesson?: (action: string) => void } = $props();
   function recommendationFor(moments: GinGuidedMoment[]) {
@@ -18,6 +19,6 @@
 
 <IndependentHandReview loadReview={() => ginIndependentMoments(session)} {recommendationFor}>
   {#snippet recap(moments)}
-    {#if session.hand.result}<GinHandRecap {moments} result={session.hand.result} />{/if}
+    {#if session.hand.result}<GinHandRecap {moments} result={session.hand.result} opponent={opponentProfilePresentation(session.opponentProfile).name} />{/if}
   {/snippet}
 </IndependentHandReview>

@@ -11,7 +11,7 @@ import { withHeartsHaptics } from "./heartsHaptics";
 
 export function createHeartsFeature(options: FeatureOptions, haptics = createHapticFeedback(options.storage),
   trickPace = createTrickPacePreference(options.storage, "hearts")) {
-  const progression = createMatchProgression(options.storage, "hearts", "low", heartsCompletedMatchRecord);
+  const progression = createMatchProgression(options.storage, "hearts", "low", heartsCompletedMatchRecord, session => session.fullHand.id);
   const { opponentPreference } = progression;
   const records = progression.records();
   const feature = createReviewedMatchFeature({
