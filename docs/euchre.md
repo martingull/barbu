@@ -1,9 +1,7 @@
 # Euchre Implementation
 
-Euchre is the next candidate after Canasta in the [agreed expansion order](game-roadmap.md).
-Martin selected Euchre as the next game on November 23, 2026, ahead of the newly
-proposed French-game track. The intended destination is a complete Learn and
-Play experience within the existing Premium subscription, not a separate purchase.
+Euchre was selected on November 23, 2026 and is now part of the implemented
+catalog. The [game roadmap](game-roadmap.md) tracks future candidates.
 The implementation follows the North American profile below, with a shared Learn
 journey, guided hands and independent partnership games. This is one documented
 club-style ruleset, not a claim to support every regional convention or expert AI.

@@ -1,97 +1,66 @@
 # Game Expansion Shortlist
 
-Rebuilt November 11, 2026. This replaces our unrecorded discussion, not a
-recovered historical list. Martin approved the eight-game shortlist below.
-The order remains a planning guide, not a release commitment. No dates are
-promised. Exact rules profiles still need confirmation before implementation.
+Reviewed 1 December 2026. The [marketing strategy](marketing/strategy.md) defines
+who Barbu serves; this roadmap sets out which games to investigate for those
+players. **The next decision is which lesson to pilot, not which game to ship.**
+These are priorities for validation, not promises of release, language or price.
 
-## Selection Principles
+## Start With Games We Have
 
-Support learning games people can take to a real social or club table. Balance
-familiar games with approachable discoveries and different game families.
-Small hands can suit short lessons and phone screens, but do not imply simple
-rules or cheap implementation. Organise discovery by family; historical context
-can enrich lessons without becoming the required navigation order.
+The [table registry](../src/games/index.ts) includes Hearts, Barbu, Whist, Spades,
+Bridge, Gin Rummy, Canasta, Euchre, Cribbage, Belote and the Card Counting skill.
+In particular, [Canasta](canasta.md), [Euchre](euchre.md), [Cribbage](cribbage.md)
+and [Classic Belote](belote.md) are implemented, not candidates for a first build.
+Check the relevant store build and entitlement before offering a pilot.
 
-Use Parlett as the starting reference, with Pagat and relevant club rules to
-choose and document a specific playable profile. Popularity and regional reach
-are not yet quantified; this is a product shortlist, not market-size research.
+Lead club teaching pilots with Bridge (an opening bid in the teacher's system),
+Spades (a partnership bid under the organiser's house rules), and Cribbage (count
+one hand before club night). Keep Gin Rummy as the store-discovery experiment.
+These are different jobs: short-video views do not tell us which game a teacher
+will recommend. If an existing lesson solves the group's problem, use it before
+proposing a new table.
 
-## Proposed Order
+## Next Games to Validate
 
-| Order | Game and initial profile | Why it belongs | Status / main work |
-| --- | --- | --- | --- |
-| 1 | Canasta, Modern American, four-player partnerships | Adds partnership meld-building beyond Gin Rummy. | Eight shared learning topics and guided hand; Android billing closed test `1000010` is published. Combined `1.0.8` / `1000012` candidate is signed and verified locally, not uploaded. Paid production awaits [launch acceptance](premium-launch.md). |
-| 2 | Euchre, four-player North American partnership profile | Five-card hands and compact trump decisions offer an approachable partnership game. | Selected November 23. [Learn, guided hands, full games, public-information opponents and saves](euchre.md) implemented through the shared architecture and existing Premium entitlement. Native verification and a new release candidate remain outstanding; not released. |
-| 3 | Schnapsen, two players | Twenty-card deck and five-card hands provide compact decisions with substantial depth. | Agreed candidate. Teach card points, marriages, stock closure and changing follow-suit obligations. |
-| 4 | Cribbage, two-player six-card game | Adds a distinct scoring family and a strong reason for interactive teaching. | [Initial playable implementation](cribbage.md): game to 121, crib discards, pegging, ordered counting review, saving, six shared Learn topics and an unsaved guided deal. Browser-tested; native checks and a store build remain outstanding. |
-| 5 | Oh Hell!, initially four players | Exact bidding offers a different objective from Spades and variable hand sizes. | Agreed candidate. Choose one deal sequence, scoring system and dealer-bid restriction explicitly. |
-| 6 | Scopa, initially two players | Adds table capture rather than another trick-taking or rummy game. | Agreed candidate. Needs capture selection, scoring and a clear mapping for our card artwork. |
-| 7 | Skitgubbe, initially three players | Adds a Scandinavian two-phase collection and shedding game. | Agreed candidate. Confirm the regional profile and support larger second-phase hands. |
-| 8 | Skat, three active players | A deeper German club-game destination for experienced learners. | Agreed candidate, later. Auction, contracts, scoring and opponent quality deserve a substantial dedicated pass. |
-
-Canasta stays the next substantial expansion. Euchre and Schnapsen are the
-recommended smaller-hand additions; this is not a claim that Schnapsen is easy
-to master. Cribbage and Scopa broaden the catalog's mechanics. Skat should not
-be treated as a quick implementation merely because it uses a reduced deck.
-
-## French-Game Expansion
-
-Added November 23, 2026 after Martin requested a French store listing and more
-French card games. This is an additional catalog direction, not evidence of
-French-language demand or a cancellation of the approved shortlist above.
-Martin selected Belote as a free game on November 25. Its [Classic profile](belote.md)
-is implemented in source with the shared learning and play structure; native
-acceptance and a new store package remain outstanding. Store localisation does
-not translate lessons.
-
-| Proposed sequence | Game | Fit and additional work |
+| Priority | Candidate and evidence | First teaching decision and build implications |
 | --- | --- | --- |
-| First | Classic four-player Belote | Free source implementation: taking, trump ranks/values, compulsory plays, protected belote/rebelote, exact scoring, litige and matches to 1,000. Seven Learn topics and a guided deal; mobile release acceptance remains. |
-| Then | Coinche | A Belote-family extension with contract bidding and coinche/surcoinche. Share reviewed Belote mechanics, not a second copied engine; choose one named profile rather than merging local variants. |
-| Later | French Tarot, initially four players | A substantial club-game destination, but requires a 78-card deck including cavaliers, 21 trumps and the Excuse, 18-card hands, a chien, different scoring and new artwork/layout verification. Not a quick 52-card reskin. |
+| First pilot | **Bid Whist.** [National Card Sharks](https://cardsharksinc.com/sharksinc/site/clubs/index.html) lists clubs across US states. [Spades Academy](https://lovepeaceandspades.com/spades-academy) teaches it alongside Spades. [Android competitors already teach bidding](https://play.google.com/store/apps/details?id=com.coppercod.bidWhist); the opening is a lesson an organiser trusts, not a vacant store category. | Ask one group for its bidding and kitty rules. Teach choosing between an uptown and downtown bid from one hand. It needs its own bidding, rank order and settlement; it is not a rename of classic Whist. |
+| Parallel pilot | **Four-player French Tarot.** The [French Tarot Federation](https://www.fftarot.fr/index.php?Itemid=171&id=5&option=com_content&view=article) provides a network of affiliated clubs. That is better evidence of tables to approach than French or Algerian installs. | [Learn and full-deal Play](french-tarot.md) are available in the development preview. Ask a teacher to check the curriculum, rules and conventions; finish guided play and device verification before release. |
+| Reserve | **Pinochle.** The [National Pinochle Association](https://www.npapinochle.org/about-npa) connects chapters; the [Columbus Whist Players Society](https://www.columbuswhist.com/rules) identifies the rules it uses. | Ask a chapter for its deck and scoring agreement; teach recognising one meld before moving into trick play. |
+| Reserve | **Skat.** The [German Skat Association's 2024 report](https://dskv.de/app/uploads/sites/14/2025/01/SF4-2024kompakt-1.pdf#page=5) documents an established club network. | Pilot bidding on one hand with a German-speaking teacher. A full table needs a credible three-player auction, contracts and opponents. |
+| Reserve | **Hand and Foot.** [A senior centre's recurring schedule](https://communityandseniorstogether.org/cards-and-games/) offers a route to learners, and [Pagat documents multiple profiles](https://www.pagat.com/rummy/handfoot.html). | Ask which conditions govern going out at that table. Reuse Canasta's meld presentation, not its rules unchanged. |
 
-Belote is the recommended first implementation within this later French track;
-Tarot remains an alternative. The observed country changes alone do not
-tell us which game Algerian or French players want. Ask local players about
-their preferred games and rules before claiming regional compatibility.
+## Candidates We Are Keeping
 
-### Belote Preparation
+The original November shortlist included Canasta, Euchre, Schnapsen, Cribbage,
+Oh Hell!, Scopa, Skitgubbe and Skat. The change is in priority, not a decision
+to abandon those games:
 
-Start from Parlett's treatment in the available edition, then reconcile it with
-Pagat and the selected French club/federation profile. No edition/page reference
-has yet been verified. Confirm declarations, scoring, match target, dealing
-convention and all-pass handling explicitly; do not silently combine sources.
-Pagat includes declaration rules that may differ from other club profiles.
+- **Oh Hell!** is the smaller trick-taking fallback: teach taking exactly the bid. Confirm the deal sequence, scoring and dealer restriction with a group. [Existing guided opposition](https://play.google.com/store/apps/details?id=com.neuralplay.android.ohhell) makes implementation ease a poor reason on its own.
+- **Coinche** is the natural extension if a Belote organiser asks for contract bidding. Compare the [federation rules](https://www.ffbelote.org/regles-coinche/) with the [existing Belote profile](belote.md); do not combine local agreements. It need not precede a French Tarot pilot.
+- **Scopa / Chkobba** would add table capture. [The games are related](https://www.pagat.com/fishing/scopa.html), but confirm a named profile and deck with an organiser; country-level installs do not identify a player's game or language.
+- **Schnapsen** remains a compact two-player option; **Skitgubbe** offers a different two-phase game (see below). Neither takes priority solely because it uses a small hand.
+- **Swoop** is a discovery experiment: [Pagat's statistics](https://www.pagat.com/statistics/) measure visits to rules pages, and [community groups do play it](https://fvoas.org/series/swoop-card-game/). Move it up if a group wants a lesson, not because of page rank alone.
+- **Casino games** such as Baccarat and Blackjack are outside this club roadmap. Casino-floor availability does not establish recurring club teaching demand.
 
-Build the same complete learning journey as the existing games: rules reference,
-short decisions with feedback and review, an unsaved guided hand, independent
-saved Play, scoring and match completion. Suggested teaching topics are card
-rank/value, taking or passing, following suit, trumping/overtrumping, partnership
-play, belote/rebelote and scoring. Tactical advice must use public information.
+## Decision Before Implementation
 
-Reuse the registry/table factory, shared Learn and feedback surfaces, card
-components, saved-session plumbing and central access policy. The existing
-13-card trick-hand validation and follow-suit-only legality are not sufficient.
-Review deck-size, direction, rank and legality extension points before choosing
-small shared hooks or a separate Belote hand model. Keep rules, taking, policy,
-scoring and deterministic transitions in TypeScript domain code, never Svelte
-or Rust. Test existing games if shared engine contracts change.
+For each pilot, record the recurring group, its named rules or agreement,
+the decision beginners struggle with, the lesson language, and what existing
+teaching tools miss. Ask the organiser to check **one** worked decision and try
+it with beginners before their next meeting. Record what actually happened in
+the private tracker; no response is not evidence against the game.
 
-Do not infer Premium classification from French localisation. Confirm access
-before exposing a new table, and do not invent a billing product for each game.
-Release only after domain, save/replay, lesson progression, guided-hand and
-small-phone/browser/native checks satisfy the [shared checklist](game-architecture.md).
-
-References checked November 23, 2026:
-
-- [Pagat: Belote](https://www.pagat.com/jass/belote.html), including its separate Coinche section.
-- [Fédération Française de Belote: Coinche](https://www.ffbelote.org/regles-coinche/), a profile to compare rather than silently combine with Pagat.
-- [Pagat: French Tarot](https://www.pagat.com/tarot/frtarot.html), including its account of club/tournament play.
+Move a candidate into build planning when at least one organiser confirms the
+profile and agrees to try the lesson with learners. Compare that pilot with
+improving an existing lesson, estimate the cost of a complete table, and have
+Martin choose the next build. One willing organiser is a reason to test, not
+proof of market size. Use Parlett as the rules starting point and reconcile
+Pagat and club sources explicitly. Keep discovery organised by game family.
 
 ## Skitgubbe Rules Scope
 
-Included before Skat in the proposed order. Pagat's Swedish three-player
+Pagat's Swedish three-player
 profile has two phases: collect cards through tricks,
 then shed them by beating plays; the last player holding cards loses.
 This adds a Scandinavian social game and a distinct teaching opportunity:

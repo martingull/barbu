@@ -57,6 +57,58 @@ Canasta saves but hides them until access is available.
 
 [Apple's internal testing restrictions](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers).
 
+### December 2 Candidate
+
+Uploaded **1.0.13 (12)** at 21:19 Europe/Oslo for internal-only TestFlight
+testing. Xcode reported "Upload succeeded" and Apple began processing the build.
+Tester availability and encryption compliance still need confirmation. No App
+Review submission or Android release was made.
+
+Built from `e462c4d` with the shared version advanced to `1.0.13`: expanded
+learning paths, tactical decisions, guided recaps, independent-hand reviews and
+related practice across all ten playable card games. Canasta, Euchre and Cribbage
+remain unlocked for internal testing only, purchases are disabled, and French
+Tarot remains hidden. The next local Android version code is `1000017`;
+confirm availability before uploading an Android bundle.
+
+- Archive: `release/app-store/Barbu-canasta-preview-v1.0.13-build12.xcarchive`
+- IPA and verification: `release/app-store/canasta-preview-v1.0.13-build12/`
+- Tester checklist: `release/app-store/what-to-test-v1.0.13-build12.txt`
+- IPA SHA-256: `251448053a19842cea4f51de3ef1afe3f9c0e6a63cbb65c261b53360c2378414`
+
+All 581 domain tests, five mobile configuration checks and 30 focused packaged
+iPhone WebKit tests passed. Distribution signature, provisioning, iPhone-only
+portrait targeting, iOS 15 minimum, privacy manifest, dependency notices and
+167 bundled frontend assets were verified. Physical-device acceptance is pending.
+Apple repeated its non-blocking future SDK requirement warning (iOS 27 SDK /
+Xcode 27 from April 2027).
+
+### December 1 Candidate
+
+Uploaded **1.0.11 (11)** at 15:27 Europe/Oslo for internal-only TestFlight
+testing. The Account Holder completed the encryption questionnaire. App Store
+Connect shows `Ready to Test` with the existing Barbu Internal Testing Group
+assigned (one tester). No App Review submission or Android change was made.
+Purchases remain disabled; Canasta, Euchre and Cribbage are unlocked only in
+this internal preview.
+
+Built from `b1f5d6e`: separate Learn, Guided and Play tabs; improved coaching,
+mini-hands and personalised practice; the compact Guided Bridge auction with
+on-demand suggestions; and a single-column layout on wider screens.
+
+- Archive: `release/app-store/Barbu-canasta-preview-v1.0.11-build11.xcarchive`
+- IPA and verification: `release/app-store/canasta-preview-v1.0.11-build11/`
+- Tester checklist: `release/app-store/what-to-test-v1.0.11-build11.txt`
+- IPA SHA-256: `0af18e30a0348f1b605f46cf9ab223e42671bedd7714355e3a6b48c2e87c8f25`
+
+Distribution signature, provisioning, iPhone family, iOS 15 minimum, portrait
+orientation, privacy manifest, dependency notices and 167 bundled assets were
+verified. All 514 domain tests, five mobile-configuration checks and 88 packaged
+browser checks passed; 16 tests requiring another build or dev fixtures were
+skipped by design.
+Physical acceptance is pending: upgrade without uninstalling, resume a saved
+match, check Learn progress, and try the Guided Bridge auction.
+
 ### November 24 Candidate
 
 Uploaded **1.0.11 (10)** at 19:27 Europe/Oslo for internal-only TestFlight testing.

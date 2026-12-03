@@ -28,8 +28,9 @@ project.
 
 Decisions agreed with Martin:
 
-- Keep the existing seven games free. Additional games use the optional Premium
-  subscription; advertising is not currently implemented. See the Premium
+- Keep existing free games free. Some additions, such as Belote, are free;
+  others use the optional Premium subscription. No new game's price is set by
+  its roadmap position. Advertising is not currently implemented. See the Premium
   release documents for actual offers, prices and availability.
 - Prioritise useful learning and repeat use over immediate monetisation.
 - Choose games and learning content for their relevance to club-style play.
@@ -77,6 +78,26 @@ and other supported club-style games. Present the wider catalog as a reason to
 explore. Do not advertise Bridge or another game as a substitute for a teacher
 or as equivalent to established specialist training tools. Ask organisers to
 assess compatibility with their own rules and conventions.
+
+### Club Pilots and Game Selection
+
+Use recurring club play and beginner teaching to choose partners. Use store
+searches and videos to choose discovery experiments. Do not substitute one
+measure for the other. Priorities reviewed 1 December 2026:
+
+| Existing game | Why approach organisers | Ask them to try |
+| --- | --- | --- |
+| Bridge | The [World Bridge Federation](https://www.worldbridge.org/the-wbf/) and [Norsk Bridgeforbund](https://www.bridge.no/Bli-medlem) document organised play internationally and locally. | One opening-bid decision in the teacher's bidding system, between two classes. |
+| Spades | [BIG Spades League](https://www.bigspadesleague.com/) combines lessons with in-person games. Community teaching counts even without a national club census. | One partnership bid. Does the advice hold with their nil, bags and joker rules? |
+| Cribbage | The [American Cribbage Congress](https://www.cribbage.org/grassroots/default.php) reports over 200 local clubs meeting regularly. | One hand to count; ask which points a beginner missed and whether the breakdown helped. |
+
+Keep Gin Rummy as the discovery test, not the default pitch to all clubs. For
+new games, the [game roadmap](../game-roadmap.md) owns the candidate order,
+evidence and build decision. The first question to an organiser is: *Which
+decision do newcomers repeatedly get wrong at your table?* Success is an
+organiser trying a relevant lesson with beginners, not a directory entry,
+email sent or friendly reply. Record results privately; no outreach is
+authorised by this plan.
 
 ## Competition and Evidence
 
@@ -188,8 +209,9 @@ Keep that experiment separate from the active production review.
 Keep store copy and screenshots aligned with learning before in-person play.
 Use the existing Share Barbu action; ask pilot users whether they actually
 recommended it, rather than assuming a share action creates an install.
-Game-specific search pages and custom store listings are possible later tests,
-not existing capabilities or prerequisites for the first campaign.
+The [Gin Rummy custom listing](https://play.google.com/store/apps/details?id=com.martin.barbu&listing=gin-rummy)
+is the game-specific discovery test. Use the default listing for other games
+unless a relevant public destination has been verified.
 
 ## Four-Week Experiment
 
@@ -260,8 +282,8 @@ At the four-week review, diagnose before expanding:
 - Organisers recommending it: repeat the successful partnership format before
   considering paid acquisition. Document actual evidence, not just positive replies.
 
-The current direction is one optional Premium subscription for additional games,
-starting with Canasta, while the existing seven games stay free. Evaluate later
+The current direction is one optional Premium subscription for selected additional
+games, starting with Canasta, while existing free games stay free. Evaluate later
 monetisation changes against repeat-use evidence and what learners value, not
 merely an install counter or a competitor's success. For current availability
 and regional pricing, use the

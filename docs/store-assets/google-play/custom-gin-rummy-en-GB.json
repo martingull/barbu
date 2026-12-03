@@ -1,0 +1,12 @@
+{
+  "referenceName": "Gin Rummy – club practice",
+  "target": {
+    "type": "url",
+    "parameter": "gin-rummy"
+  },
+  "language": "en-GB",
+  "title": "Learn Gin Rummy by Barbu",
+  "shortDescription": "Learn Gin Rummy with guided hands, then practise before your next club game.",
+  "fullDescription": "Would you knock now, or play another turn and try for gin? Learn Gin Rummy by making decisions with real hands of cards.\n\nStart with a short lesson: spot a set or run, count the points left in your unmatched cards, and choose what to discard. Then try a guided hand to see how the upcard and your deadwood change that choice. When you're ready, play a full game against a computer opponent.\n\nPractising between club meetings? Try a knock-or-gin decision and compare it with the way your group plays. Gin Rummy lessons, guided hands and full games are free and ad-free. No subscription is needed for Gin Rummy.",
+  "leadPhoneScreenshot": "phone/04-gin-rummy.png"
+}

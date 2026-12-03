@@ -2,8 +2,100 @@
 
 ## Current Status
 
+**December 3 Play status:** the Publisher API confirms production is still
+`1.0.11 / 1000015` **PUBLISHED**, with `1.0.12 / 1000016` **IN_REVIEW** on Alpha.
+The highest visible code was `1000016` at preparation. Martin chose to preserve
+the existing review; preparation did not upload, cancel, promote or change
+store settings. Later on December 3 Martin reported 1.0.13 in review after
+handling submission. This has not been independently rechecked. Preserve the
+signed 1.0.13 candidate and receipt; subsequent game-feel development is not
+included in that bundle.
+
+### Prepared 1.0.13 Candidate
+
+Built and signed December 3 from `e462c4d` plus the shared version bump, using
+the existing Android billing configuration. This is the Android counterpart
+of internal iOS TestFlight `1.0.13 (12)`. It expands the learning paths and
+tactics of all ten playable card games, connects guided recaps and independent
+hand reviews to relevant lessons, and retains the separate Learn, Guided and
+Play tabs. French Tarot remains hidden. Existing free and Premium access is
+unchanged.
+
+- Release name: **1.0.13 - Learn, play and improve**.
+- Bundle: `release/google-play/barbu-google-play-v1.0.13-code1000017.aab`.
+- Notes: `release/google-play/release-notes-v1.0.13-code1000017.txt`.
+- Verification: `release/google-play/verification-v1.0.13-code1000017.json`.
+- Symbols: `release/google-play/native-debug-symbols-v1.0.13-code1000017.zip`.
+- Mapping: `release/google-play/mapping-v1.0.13-code1000017.txt`.
+- SHA-256: `202039fb5af427c500a5503c2f42dba4c3368b3bc7cdd9213e3667f63295fc2e`.
+
+The December 2 source checks passed 581 domain tests and five mobile
+configuration tests. Android production compilation and 17 release-tool tests
+passed on December 3. The packaged Galaxy S9 Chromium run passed 60 of 61
+scenarios; the remaining portrait test expected a development-only filename.
+After correcting that assertion to allow the production content hash, it
+passed against both the packaged build and development frontend. No gameplay
+or packaged-source change was required. Test evidence is under
+`release/google-play/release-1.0.13/`.
+
+Bundletool validation, the existing upload certificate, four matching native
+debug-symbol sets, R8 mapping, 16 KB LOAD/RELRO alignment, phone launcher and
+optional portrait hardware all passed. The bundled native configuration
+confirms billing is enabled. The source fingerprint still matches the signed
+candidate. This does not establish physical checkout or restore behaviour.
+
+After the existing review clears, repeat the guarded upload preview and submit
+to Alpha. Test the Play-installed Samsung upgrade, saved matches, learning
+progress and Premium restore, then check the pre-launch report before promoting
+to production. The candidate had not been uploaded at preparation; see the
+later report above.
+
+**December 1 Play status:** the Publisher API reports `1.0.11 / 1000015`
+as `PUBLISHED` on production and closed testing (`alpha`) before the upload
+below. Production was not changed.
+
+**December 1 closed-testing submission:** the verified `1.0.12 / 1000016`
+bundle was uploaded through Play Console after the API upload stopped at a
+release-listing quota. The
+[Alpha release details](https://play.google.com/console/u/0/developers/6353296620402674021/app/4975081505400816590/tracks/4698555524060719072/releases/13/details)
+show the expected bundle code and English notes, with status **In review**.
+Publishing overview lists only the Alpha rollout, with quick checks running
+and managed publishing off. This is not confirmed availability to testers.
+
+### Prepared 1.0.12 Candidate
+
+Built and signed December 1 for closed testing from `f2d75f3` plus the local
+version bump, with the existing Android billing configuration. The release
+adds separate Learn, Guided and Play tabs, short hands that connect decisions,
+expanded personalised review, a clearer guided Bridge auction, and a
+single-column layout. French Tarot remains artwork only, outside the catalog.
+
+- Release name: **1.0.12 - Learn, Guided and Play**.
+- Bundle: `release/google-play/barbu-google-play-v1.0.12-code1000016.aab`.
+- Notes: `release/google-play/release-notes-v1.0.12-code1000016.txt`.
+- Verification: `release/google-play/verification-v1.0.12-code1000016.json`.
+- Symbols: `release/google-play/native-debug-symbols-v1.0.12-code1000016.zip`.
+- Mapping: `release/google-play/mapping-v1.0.12-code1000016.txt`.
+- SHA-256: `d8254c09386b07dac6ffe76c375265a0d71678a1b7ce10c04bd03fcf20b4bf6a`.
+
+The frontend build, 516 domain tests, 17 release-tool tests, five mobile
+configuration checks, 71 focused Galaxy S9 browser checks, and a packaged
+catalog check passed. The upload certificate matches `1000015`. Validation
+with bundletool, R8 mapping, matching native debug symbols and 16 KB
+LOAD/RELRO alignment all passed for the four Android ABIs.
+
+The local checks in the read-only upload preview passed, but Google returned
+`HTTP 403: Listing releases quota exceeded` on release-lifecycle reads.
+The API submission also stopped before uploading; Play Console was used
+instead as recorded above. Before promoting this build to production, verify
+the Play-installed upgrade on the Samsung, including
+saved hands, the Learn/Guided/Play flow and Premium restore, and check the
+candidate's Play pre-launch report.
+
+### November 27 Submission
+
 **November 27 French-listing submission:** the existing `1.0.11 / 1000015`
-bundle is now in review on both production and closed testing (`alpha`). After
+bundle was submitted for review on both production and closed testing (`alpha`). After
 Martin explicitly approved another review restart, the French locale was
 validated and committed at **15:00 Oslo time** with
 `CANCEL_IN_REVIEW_AND_SUBMIT`. Console confirms **Changes in review** containing
@@ -12,10 +104,10 @@ No new bundle was uploaded. Fresh readback verified exact French text and
 unchanged English text, existing image identities/order, app details, bundles
 and release tracks. The English trailer/default graphics are reused.
 
-Managed publishing remains **off**, so approval can publish automatically.
-This is submission, not confirmed publication. The last confirmed published
-version remains `1.0.10 / 1000014`; exact-candidate native acceptance gaps below
-are not resolved merely by adding the translation. Evidence is ignored under
+At submission, managed publishing was **off**, so approval could publish
+automatically. This snapshot was not proof of publication; see the newer
+lifecycle check above. Native acceptance gaps were not resolved by adding
+the translation. Evidence is ignored under
 `release/google-play/french-listing-upload-2026-11-27T13-59-52-813Z/`.
 
 ### Earlier Submission Evidence
