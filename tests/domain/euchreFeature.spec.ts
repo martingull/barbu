@@ -12,7 +12,7 @@ test("Euchre feature uses public opponents and preserves trick review and saved 
   const options = { storage: () => storage, nextSeed: () => 1 };
   const feature = createEuchreFeature(options);
   await feature.start();
-  expect(get(feature).session).toEqual(advanceEuchreOpponents(createEuchreSession(1)));
+  expect(get(feature).session).toEqual({ ...advanceEuchreOpponents(createEuchreSession(1)), matchId: expect.any(String) });
   feature.act({ type: "call", trump: get(feature).session!.hand.upcard.suit });
   const hand = get(feature).session!.hand;
   feature.act(chooseEuchreAction(euchrePosition(hand, 2)));

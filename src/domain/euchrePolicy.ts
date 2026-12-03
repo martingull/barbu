@@ -2,6 +2,7 @@ import { cardRank } from "./trickTakingRules";
 import { euchreCardRank, euchreDeck, euchreEffectiveSuit, euchreSide, euchreSuits, euchreTrickWinner, legalEuchreCards } from "./euchreRules";
 import { euchrePosition, transitionEuchreSession, type EuchreAction, type EuchrePosition, type EuchreSession } from "./euchreSession";
 import type { Card, Suit } from "./types";
+import { defaultOpponentProfile, normalizeOpponentProfile, type OpponentProfile } from "./opponentProfiles";
 
 export function euchreHandStrength(cards: Card[], trump: Suit): number {
   return cards.reduce((sum, card) => sum + (euchreEffectiveSuit(card, trump) === trump
@@ -36,16 +37,19 @@ export function euchreUnseenCards(position: EuchrePosition): Card[] {
     ...(position.round === 2 ? [position.upcard] : [])].map(card => card.id));
   return euchreDeck().filter(card => !seen.has(card.id));
 }
-export function chooseEuchreAction(position: EuchrePosition): EuchreAction {
+export function chooseEuchreAction(position: EuchrePosition, profile: OpponentProfile = defaultOpponentProfile): EuchreAction {
   if (position.viewer !== position.turn) throw Error("The Euchre policy can only act for its viewer.");
   if (position.phase === "calling") {
     const best = euchreCallChoices(position)[0];
     const outside = position.hand.filter(card => euchreEffectiveSuit(card, best.trump) !== best.trump);
-    return best.score >= 4 ? { type: "call", trump: best.trump, alone: best.score >= 6.5 && outside.every(card => card.rank === "A") } : { type: "pass" };
+    const threshold = profile === "jack" ? 3 : 4;
+    return best.score >= threshold ? { type: "call", trump: best.trump,
+      alone: profile === "barbu" && best.score >= 6.5 && outside.every(card => card.rank === "A") } : { type: "pass" };
   }
   if (position.phase === "discard" && position.contract) {
     const trump = position.contract.trump;
-    const card = euchreDiscardOrder(position.hand, trump)[0];
+    const card = profile === "jack" ? [...position.hand].sort((a, b) => euchreCardCost(a, trump) - euchreCardCost(b, trump) || a.id.localeCompare(b.id))[0]
+      : euchreDiscardOrder(position.hand, trump)[0];
     return { type: "discard", cardId: card.id };
   }
   if (position.phase === "playing" && position.contract) {
@@ -58,6 +62,12 @@ export function chooseEuchreAction(position: EuchrePosition): EuchreAction {
     const winner = euchreTrickWinner(position.currentTrick, trump);
     const partnerWinning = winner !== undefined && euchreSide(winner) === euchreSide(position.viewer);
     const winning = cards.filter(card => euchreTrickWinner([...position.currentTrick, { seat: position.viewer, card }], trump) === position.viewer);
+    if (profile === "jack") return { type: "play-card", cardId: (position.currentTrick.length ? winning.at(-1) ?? cards[0] : cards.at(-1)!).id };
+    if (profile === "dame") {
+      const card = !position.currentTrick.length ? cards.filter(card => euchreEffectiveSuit(card, trump) !== trump).at(-1) ?? cards.at(-1)!
+        : partnerWinning ? cards[0] : winning[0] ?? cards[0];
+      return { type: "play-card", cardId: card.id };
+    }
     let card = cards[0];
     if (!position.currentTrick.length) {
       const trumps = cards.filter(card => euchreEffectiveSuit(card, trump) === trump);
@@ -81,7 +91,8 @@ export function chooseEuchreAction(position: EuchrePosition): EuchreAction {
 export function advanceEuchreOpponents(session: EuchreSession): EuchreSession {
   let next = session;
   while (["calling", "discard", "playing"].includes(next.hand.phase) && next.hand.turn !== 2) {
-    next = transitionEuchreSession(next, chooseEuchreAction(euchrePosition(next.hand, next.hand.turn)));
+    next = transitionEuchreSession(next, chooseEuchreAction(euchrePosition(next.hand, next.hand.turn),
+      next.hand.turn % 2 === 0 ? defaultOpponentProfile : normalizeOpponentProfile(next.opponentProfile)));
   }
   return next;
 }

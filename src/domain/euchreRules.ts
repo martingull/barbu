@@ -8,6 +8,7 @@ export type EuchreSide = 0 | 1;
 export type EuchrePlay = { seat: EuchreSeat; card: Card };
 export type EuchreContract = { maker: EuchreSeat; trump: Suit; alone: boolean };
 export type EuchreResult = { makerTricks: number; winner: EuchreSide; points: number; kind: "made" | "march" | "lone-march" | "euchred" };
+export type EuchreHighlights = { contracts: number; euchres: number; marches: number; loneHands: number; loneMarches: number };
 export const euchreRules = { target: 10, handSize: 5, trickCount: 5 } as const;
 export const euchreSuits: readonly Suit[] = ["C", "D", "H", "S"];
 const sameColour: Record<Suit, Suit> = { C: "S", S: "C", H: "D", D: "H" };
@@ -37,4 +38,13 @@ export function scoreEuchreHand(contract: EuchreContract, makerTricks: number): 
   return { makerTricks, winner: made ? euchreSide(contract.maker) : (1 - euchreSide(contract.maker)) as EuchreSide,
     points: !made ? 2 : march ? contract.alone ? 4 : 2 : 1,
     kind: !made ? "euchred" : march ? contract.alone ? "lone-march" : "march" : "made" };
+}
+
+export function euchreOutcomeHighlights(contract: EuchreContract, result: EuchreResult): EuchreHighlights {
+  const own = result.winner === 0;
+  const made = own && result.kind !== "euchred";
+  return { contracts: Number(made), euchres: Number(own && result.kind === "euchred"),
+    marches: Number(made && result.makerTricks === 5),
+    loneHands: Number(made && contract.maker === 2 && contract.alone),
+    loneMarches: Number(made && contract.maker === 2 && result.kind === "lone-march") };
 }

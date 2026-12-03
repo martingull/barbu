@@ -4,6 +4,14 @@
   import CardFace from "../../components/CardFace.svelte";
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
   import GameResult from "../../components/GameResult.svelte";
+  import AchievementSummary from "../../components/AchievementSummary.svelte";
+  import MatchMilestoneNotice from "../../components/MatchMilestoneNotice.svelte";
+  import TableReaction from "../../components/TableReaction.svelte";
+  import type { MatchMilestone } from "../../domain/matchRecords";
+  import { euchreHandPerformance, euchreMatchPerformance } from "../../domain/euchreAchievements";
+  import { euchreHandAchievements, euchreMatchAchievements, euchreHandReaction, euchreMilestonePresentation } from "./euchreProgression";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+  import { autoAdvanceReview } from "../../presentation/trickPlayback";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
   import IndependentHandReview from "../../components/IndependentHandReview.svelte";
@@ -22,7 +30,8 @@
   import { compareEuchreCards, euchreRole, euchreSeatNames, euchreSuitNames, euchreTurnPrompt, euchreTrickFeedback } from "./euchrePresentation";
   import type { Suit } from "../../domain/types";
 
-  let { session, selectedCardId, error, guided = false, onSelect, onAction, onBack, onNext, onReplay, onNew, recommendation, onReviewLesson }: {
+  let { session, selectedCardId, error, guided = false, automatic = false, milestone, completedChallenges = [], onSelect, onAction, onBack, onNext, onReplay, onNew, recommendation, onReviewLesson }: {
+    automatic?: boolean; milestone?: MatchMilestone; completedChallenges?: readonly string[];
     guided?: boolean;
     session: EuchreSession; selectedCardId: string; error: string; onSelect: (id: string) => void;
     onAction: (action: EuchreAction) => void; onBack: () => void; onNext: () => void; onReplay: () => void; onNew: () => void;
@@ -36,6 +45,10 @@
   let finished = $derived(hand.phase === "complete" || hand.phase === "passed_out");
   let gameOver = $derived(euchreComplete(session));
   let review = $derived(hand.phase === "review" ? hand.completedTricks.at(-1) : undefined);
+  let winningCardId = $derived(review?.cards.find(play => play.seat === review?.winner)?.card.id);
+  let opponent = $derived(opponentProfilePresentation(session.opponentProfile));
+  let handPerformance = $derived(euchreHandPerformance(session));
+  let performance = $derived(!guided ? euchreMatchPerformance(session) : null);
   let choices = $derived(hand.round === 1 ? [hand.upcard.suit] : euchreSuits.filter(suit => suit !== hand.upcard.suit));
   let trumpChoice = $derived(selectedTrump && choices.includes(selectedTrump) ? selectedTrump : choices[0]);
   let legal = $derived(new Set(hand.phase === "discard" ? hand.hands[2].map(card => card.id)
@@ -56,7 +69,7 @@
 </script>
 
 <TablePlaySurface flowLayout stableFeedback={guided} mode={finished ? "result" : "play"} title={guided ? "Guided Euchre" : "Euchre"} ariaLabel="Euchre hand"
-  statusLabel={hand.contract ? "Trump" : "Calling"} statusValue={hand.contract ? euchreSuitNames[hand.contract.trump] : `Round ${hand.round}`}
+  statusLabel={`${hand.contract ? "Trump" : "Calling"}${guided ? "" : ` · ${opponent.difficulty}`}`} statusValue={hand.contract ? euchreSuitNames[hand.contract.trump] : `Round ${hand.round}`}
   {onBack} showTable={!finished} useCustomTable tableCards={tableCards} tableAriaLabel="Euchre table"
   panelAriaLabel="Euchre decisions" surfaceClassName="euchre-play-surface">
   {#snippet summary()}
@@ -77,7 +90,7 @@
         <ol aria-label="Trump calls">{#each hand.calls as call}<li>{euchreSeatNames[call.seat]}: {call.trump ? `${suitSymbol(call.trump)}${call.alone ? " alone" : ""}` : "Pass"}</li>{/each}</ol>
       </div>
     {:else}
-      <CardTable ariaLabel="Euchre card table" {tableCards} seatLabels={compassSeatLabels} seatRoleLabels={roles}
+      <CardTable ariaLabel="Euchre card table" {tableCards} seatLabels={compassSeatLabels} seatRoleLabels={roles} {winningCardId} animateCards={!guided}
         pendingBySeat={hand.phase === "playing" && hand.turn === 2 ? { You: "Your turn" } : {}} />
     {/if}
   {/snippet}
@@ -88,6 +101,16 @@
         summary={result ? `${result.winner === 0 ? "You and North" : "East and West"} score ${result.points}. Makers took ${result.makerTricks} of 5 tricks${result.kind === "euchred" ? " and were euchred" : result.kind === "lone-march" ? " for a lone-hand sweep" : result.kind === "march" ? " for a sweep" : ""}.`
           : "Everyone passed twice. No points; the deal moves clockwise."} />
       {#if result}
+        {#if performance && milestone}
+          <MatchMilestoneNotice {...euchreMilestonePresentation(milestone, session.opponentProfile)}
+            note={completedChallenges.length ? `${completedChallenges.length} ${completedChallenges.length === 1 ? "challenge" : "challenges"} completed` : undefined} />
+        {:else if performance && completedChallenges.length}
+          <MatchMilestoneNotice title={completedChallenges.length === 1 ? "Challenge complete" : "Challenges complete"} detail={completedChallenges.join(". ")} ariaLabel="Challenge complete" />
+        {/if}
+        {#if !guided && handPerformance}<TableReaction character={opponent.character} name={opponent.name}
+          message={performance ? performance.won ? "Your partnership won the game. Well played." : "East and West won this game. Ready for another?" : euchreHandReaction(handPerformance)} />{/if}
+        {#if performance}<AchievementSummary {...euchreMatchAchievements(performance)} difficulty={opponent.difficulty} />
+        {:else if handPerformance}<AchievementSummary {...euchreHandAchievements(handPerformance)} difficulty={guided ? undefined : opponent.difficulty} />{/if}
         <div class="score-calculation" aria-label="Euchre score calculation">
           {#each [0, 1] as side}
             <p><span>{side === 0 ? "You + North" : "East + West"}</span><strong>{session.scores[side] - (result.winner === side ? result.points : 0)} + {result.winner === side ? result.points : 0} = {session.scores[side]}</strong></p>
@@ -105,6 +128,7 @@
           </IndependentHandReview>
         {/key}{/if}
       <div class="action-row">
+        <button class="secondary-action" onclick={onBack} type="button">Table</button>
         {#if !gameOver}<button class="secondary-action" onclick={onReplay} type="button">Replay hand</button>{/if}
         <button class="primary-action" onclick={gameOver ? onNew : onNext} type="button">{gameOver ? "New game" : "Next hand"}</button>
       </div>{/if}
@@ -143,7 +167,8 @@
           <button class="primary-action" onclick={() => onAction({ type: "call", trump: trumpChoice, alone })} type="button">{hand.round === 1 ? "Order up" : `Call ${suitSymbol(trumpChoice)}`}</button>
         {:else if review}
           <button class="secondary-action" onclick={onBack} type="button">Table</button>
-          <button class="primary-action" onclick={() => onAction({ type: "next-trick" })} type="button">Next trick</button>
+          <button class="primary-action" onclick={() => onAction({ type: "next-trick" })} type="button"
+            use:autoAdvanceReview={{ automatic: !guided && automatic && !error, key: `${hand.seed}:${session.handNumber}:${hand.completedTricks.length}` }}>Next trick</button>
         {:else}
           <button class="secondary-action" onclick={onBack} type="button">Table</button>
           <button class="primary-action" disabled={!legal.has(selectedCardId)} onclick={() => onAction({ type: hand.phase === "discard" ? "discard" : "play-card", cardId: selectedCardId })}
@@ -212,6 +237,13 @@
     grid-row: 2;
     align-self: center;
     width: 100%;
+  }
+  :global(.app-shell.fixed-play-screen .euchre-play-surface.flow-play .play-board-region .cardholder-label > small) {
+    font-size: 0.75em;
+  }
+  /* Vertical arrivals must not cross the separate caption row. */
+  :global(.euchre-play-surface .card-table.motion :is(.tutor-slot, .you-slot)) {
+    --arrival-y: 0px;
   }
   :global(.app-shell.fixed-play-screen .euchre-play-surface.flow-play .play-board-region .table-card) {
     height: calc(var(--table-card-face-width) * 1.4);

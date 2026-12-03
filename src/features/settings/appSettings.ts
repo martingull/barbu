@@ -6,7 +6,8 @@ const paceGames = [
   { id: "hearts", title: "Hearts", ariaLabel: "Automatically continue tricks" },
   { id: "whist", title: "Whist", ariaLabel: "Automatically advance Whist tricks" },
   { id: "spades", title: "Spades", ariaLabel: "Automatically advance Spades tricks" },
-  { id: "bridge", title: "Bridge", ariaLabel: "Automatically advance Bridge tricks" }
+  { id: "bridge", title: "Bridge", ariaLabel: "Automatically advance Bridge tricks" },
+  { id: "euchre", title: "Euchre", ariaLabel: "Automatically advance Euchre tricks" }
 ] as const;
 type PaceGame = typeof paceGames[number]["id"];
 

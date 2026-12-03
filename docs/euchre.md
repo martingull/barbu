@@ -185,6 +185,36 @@ heuristic initially, not an expert-strength claim. Keep the same compact phone
 table, five-card thumb hand, suit choices, dealer/upcard and maker/defender labels.
 Inactive partners are clearly marked during loners. No new two-column layout.
 
+## Independent Play Progression
+
+Play offers Jack of Clubs (Easy), Black Lady (Medium), and Barbu (Hard).
+North remains the player's partner and retains the original policy. East and
+West use the selected calling, discard and card-play policy. Jack calls at a
+lower hand-strength threshold, discards the lowest-cost card and takes high
+winners even when a partner is winning. Black Lady uses the original call
+threshold but does not call alone, and avoids wasting winners on a winning
+partner. Hard retains the original conservative lone-hand, discard and
+public-card tactics. The chosen difficulty does not change the deal or rules.
+Guided hands and older saved games keep the original policy.
+
+Hand ratings award one star for completing all five tricks, two for winning
+the hand, and three for scoring at least two points (a march or a successful
+defense). Passed-out hands have no rating. Game ratings award one star for
+finishing the ten-point game, two for winning and three for winning by at
+least five points. Personal records and six automatic challenges use actual
+settled contracts, euchres, marches and personal lone hands. North's lone
+march counts as a partnership march but never as the learner's personal
+lone-hand achievement.
+
+The action log reconstructs the scores and highlights, including when a hand
+is replayed; no separate achievement counters are trusted from storage.
+The match identity and difficulty persist through replay, resume and the next
+deal. Completed independent games are recorded once, while guided and
+abandoned games never affect independent progression. The shared Play and
+Settings components supply records, haptics, winner highlighting, card-arrival
+animation and optional automatic trick review; guided review stays manual.
+This is local practice, not a claim of expert-strength club play.
+
 ## Acceptance Before Release
 
 - [x] Document the selected regional rules and deliberate variants in Game rules.

@@ -1,8 +1,9 @@
 import { shuffledCards } from "./deck";
 import { euchreDeck, euchrePartner, euchreSide, euchreSuits, euchreRules, nextEuchreSeat,
-  legalEuchreCards, euchreTrickWinner, scoreEuchreHand,
+  legalEuchreCards, euchreTrickWinner, scoreEuchreHand, euchreOutcomeHighlights, type EuchreHighlights,
   type EuchreContract, type EuchrePlay, type EuchreResult, type EuchreSeat } from "./euchreRules";
 import type { Card, Suit } from "./types";
+import { defaultOpponentProfile, type OpponentProfile } from "./opponentProfiles";
 
 export type EuchreAction = { type: "pass" } | { type: "call"; trump: Suit; alone?: boolean }
   | { type: "discard"; cardId: string } | { type: "play-card"; cardId: string }
@@ -17,8 +18,9 @@ export type EuchreHand = {
   calls: EuchreCall[]; currentTrick: EuchrePlay[]; completedTricks: EuchreTrick[]; result: EuchreResult | null;
 };
 export type EuchreSession = {
+  matchId?: string; opponentProfile?: OpponentProfile;
   initialSeed: number; initialDealer: EuchreSeat; events: EuchreAction[];
-  hand: EuchreHand; scores: [number, number]; handNumber: number;
+  hand: EuchreHand; scores: [number, number]; handNumber: number; highlights: EuchreHighlights;
 };
 export const euchreComplete = (session: EuchreSession) => session.scores.some(score => score >= euchreRules.target);
 const validSeed = (seed: number) => Number.isSafeInteger(seed) && seed >= 0;
@@ -38,8 +40,11 @@ function deal(seed: number, dealer: EuchreSeat): EuchreHand {
     hands, upcard: deck[20], kitty: deck.slice(21), contract: null, inactiveSeat: null,
     calls: [], currentTrick: [], completedTricks: [], result: null };
 }
-export function createEuchreSession(seed: number, dealer: EuchreSeat = (seed % 4) as EuchreSeat): EuchreSession {
-  return { initialSeed: seed, initialDealer: dealer, events: [], hand: deal(seed, dealer), scores: [0, 0], handNumber: 1 };
+export function createEuchreSession(seed: number, dealer: EuchreSeat = (seed % 4) as EuchreSeat,
+  opponentProfile: OpponentProfile = defaultOpponentProfile): EuchreSession {
+  return { ...(opponentProfile !== defaultOpponentProfile ? { opponentProfile } : {}), initialSeed: seed, initialDealer: dealer,
+    events: [], hand: deal(seed, dealer), scores: [0, 0], handNumber: 1,
+    highlights: { contracts: 0, euchres: 0, marches: 0, loneHands: 0, loneMarches: 0 } };
 }
 export function nextActiveEuchreSeat(seat: EuchreSeat, inactive: EuchreSeat | null): EuchreSeat {
   const next = nextEuchreSeat(seat);
@@ -115,14 +120,20 @@ export function transitionEuchreSession(session: EuchreSession, action: EuchreAc
     hand.phase = "playing";
   } else throw Error("Unknown Euchre action.");
   const scores: [number, number] = [...session.scores];
-  if (hand.result) scores[hand.result.winner] += hand.result.points;
-  return { ...session, hand, scores, events: [...session.events, { ...action }] };
+  const highlights = { ...session.highlights };
+  if (hand.result && hand.contract) {
+    scores[hand.result.winner] += hand.result.points;
+    const earned = euchreOutcomeHighlights(hand.contract, hand.result);
+    for (const key of Object.keys(earned) as (keyof EuchreHighlights)[]) highlights[key] += earned[key];
+  }
+  return { ...session, hand, scores, highlights, events: [...session.events, { ...action }] };
 }
 export function replayEuchreHand(session: EuchreSession): EuchreSession {
   if (euchreComplete(session)) throw Error("This Euchre game is complete.");
   let boundary = -1;
   session.events.forEach((event, index) => { if (event.type === "next-hand") boundary = index; });
-  return session.events.slice(0, boundary + 1).reduce(transitionEuchreSession, createEuchreSession(session.initialSeed, session.initialDealer));
+  const initial = createEuchreSession(session.initialSeed, session.initialDealer, session.opponentProfile);
+  return session.events.slice(0, boundary + 1).reduce(transitionEuchreSession, session.matchId ? { ...initial, matchId: session.matchId } : initial);
 }
 
 export type EuchrePosition = {

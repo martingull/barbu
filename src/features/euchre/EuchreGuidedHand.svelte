@@ -7,16 +7,26 @@
   import { euchreGuidedRecommendation } from "./euchreGuidance";
   import { euchreDef } from "../../games/euchre";
   import EuchreHandView from "./EuchreHandView.svelte";
-  let { seed, onBack, onIndependentPlay, onLesson }: {
+  import { withEuchreHaptics } from "./euchreHaptics";
+  import type { HapticFeedback } from "../hapticFeedback";
+  import { get } from "svelte/store";
+  let { seed, haptics, onBack, onIndependentPlay, onLesson, onSurfaceChange }: {
+    haptics: HapticFeedback;
+    onSurfaceChange: (fixed: boolean) => void;
     seed: number; onBack: () => void; onIndependentPlay: () => void; onLesson?: (action: string) => void;
   } = $props();
   const feature = untrack(() => createGuidedHandFeature(seed, {
     create: createEuchreGuidedSession, transition: transitionEuchreGuidedSession, replay: replayEuchreGuidedSession
   }));
+  const feedback = (action: () => void) => withEuchreHaptics(haptics, () => {
+    const state = get(feature);
+    return { session: state.session.session, selectedCardId: state.selectedCardId };
+  }, action);
   const recommendation = $derived(guidedLessonRecommendation(euchreDef.learnSteps,
     euchreGuidedRecommendation(euchrePosition($feature.session.session.hand, 2), euchreCompletedDecisions($feature.session.session)), onLesson));
+  $effect(() => { onSurfaceChange(!["complete", "passed_out"].includes($feature.session.session.hand.phase)); });
 </script>
 
 <EuchreHandView session={$feature.session.session} selectedCardId={$feature.selectedCardId} error={$feature.error} guided {recommendation}
-  onSelect={feature.select} onAction={action => { if (action.type !== "next-hand") feature.dispatch(action); }}
+  onSelect={id => feedback(() => feature.select(id))} onAction={action => { if (action.type !== "next-hand") feedback(() => feature.dispatch(action)); }}
   {onBack} onNext={onIndependentPlay} onReplay={feature.replay} onNew={onIndependentPlay} />
