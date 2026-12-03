@@ -2,8 +2,7 @@ import { legalCards, trickWinner } from "./trickTakingRules";
 import { shuffledDeck } from "./deck";
 import { chooseBarbuCard } from "./barbuPolicy";
 import { barbuTrickPoints, isBarbuTrickContract, type BarbuTrickContract } from "./barbuRules";
-import { originalSpadesCards, spadesBidFromId, suggestedSpadesBidForCards } from "./spadesBidding";
-import { spadesBooksForSide, spadesTrickCounts } from "./spadesScoring";
+import { chooseSpadesCard, spadesPositionFromHand } from "./spadesPolicy";
 import { legalSpadesCards, spadesHaveBeenBroken } from "./spadesRules";
 export { spadesHaveBeenBroken } from "./spadesRules";
 import { heartsPoints, legalHeartsCards, heartsHaveBeenBroken } from "./heartsRules";
@@ -192,9 +191,9 @@ export function startBrowserSpadesHand(seed: number): FullHandState {
   return startBrowserWhistFamilyHand("Spades", seed, "S");
 }
 
-export function startSpadesBiddingHand(seed: number, dealer?: number): FullHandState {
+export function startSpadesBiddingHand(seed: number, dealer?: number, profile: OpponentProfile = defaultOpponentProfile): FullHandState {
   if (dealer !== undefined && (!Number.isInteger(dealer) || dealer < 0 || dealer > 3)) throw Error("Invalid Spades dealer");
-  return startBrowserWhistFamilyHand("Spades", seed, "S", dealer, true);
+  return startBrowserWhistFamilyHand("Spades", seed, "S", dealer, true, profile);
 }
 
 export function spadesDealerForHand(state: FullHandState): number {
@@ -645,8 +644,8 @@ function chooseOpponentCard(state: FullHandState) {
       : legal.every(card => card.suit === led) ? chooseBridgeFollowCard(state, legal) : chooseBridgeVoidCard(state, legal);
   }
   if (state.contract === "Spades") {
-    return !led ? chooseSpadesLeadCard(state, legal)
-      : legal.every(card => card.suit === led) ? chooseSpadesFollowCard(state, legal) : chooseSpadesVoidCard(state, legal);
+    return chooseSpadesCard(spadesPositionFromHand(state), state.currentPlayerIndex % 2 === 0
+      ? defaultOpponentProfile : normalizeOpponentProfile(state.opponentProfile));
   }
   throw new Error(`Unsupported trick-taking contract: ${state.contract}`);
 }
@@ -737,125 +736,6 @@ function chooseBridgeVoidCard(state: FullHandState, legal: Card[]) {
     lowestCard(legal.filter((card) => trump && card.suit === trump && cardWouldWinTrick(state, card))) ??
     lowestNonTrump
   );
-}
-
-function chooseSpadesLeadCard(state: FullHandState, legal: Card[]) {
-  const context = spadesPlayContext(state);
-
-  if (context.currentPlayerNil) {
-    return lowestCardFromLongestSuit(legal.filter((card) => card.suit !== "S"), legal) ?? lowestCard(legal);
-  }
-
-  if (context.partnerNil) {
-    return highestCardFromLongestSuit(legal.filter((card) => card.suit !== "S"), legal) ?? highestCard(legal);
-  }
-
-  if (context.sideHasContract) {
-    return lowestCardFromLongestSuit(legal.filter(card => card.suit !== "S"), legal) ?? lowestCard(legal);
-  }
-
-  if (context.opponentNil) {
-    return lowestCardFromLongestSuit(legal.filter((card) => card.suit !== "S"), legal) ?? lowestCard(legal);
-  }
-
-  if (spadesHaveBeenBroken(state)) {
-    const highSpade = highestCard(legal.filter((card) => card.suit === "S"));
-    if (highSpade) {
-      return highSpade;
-    }
-  }
-
-  return highestCardFromLongestSuit(legal.filter((card) => card.suit !== "S"), legal) ?? highestCard(legal);
-}
-
-function chooseSpadesFollowCard(state: FullHandState, legal: Card[]) {
-  const context = spadesPlayContext(state);
-
-  if (context.currentPlayerNil) {
-    return highestCard(legal.filter((card) => !cardWouldWinTrick(state, card))) ?? lowestCard(legal);
-  }
-
-  if (context.partnerNil && context.currentWinner === context.partnerIndex) {
-    return lowestWinningCard(state, legal) ?? lowestCard(legal);
-  }
-
-  if (context.opponentNilWinning) {
-    return highestCard(legal.filter((card) => !cardWouldWinTrick(state, card))) ?? lowestCard(legal);
-  }
-
-  if (context.sideHasContract) {
-    return highestCard(legal.filter((card) => !cardWouldWinTrick(state, card))) ?? lowestCard(legal);
-  }
-
-  if (whistPartnerIsWinning(state)) {
-    return lowestCard(legal);
-  }
-
-  return lowestWinningCard(state, legal) ?? lowestCard(legal);
-}
-
-function chooseSpadesVoidCard(state: FullHandState, legal: Card[]) {
-  const context = spadesPlayContext(state);
-
-  if (context.currentPlayerNil) {
-    return (
-      highestCard(legal.filter((card) => !cardWouldWinTrick(state, card))) ??
-      lowestCard(legal.filter((card) => card.suit !== "S")) ??
-      lowestCard(legal)
-    );
-  }
-
-  if (context.partnerNil && context.currentWinner === context.partnerIndex) {
-    return lowestWinningCard(state, legal.filter((card) => card.suit === "S")) ?? lowestCard(legal);
-  }
-
-  if (context.opponentNilWinning) {
-    return (
-      lowestCard(legal.filter((card) => card.suit !== "S" && !cardWouldWinTrick(state, card))) ??
-      lowestCard(legal.filter((card) => !cardWouldWinTrick(state, card))) ??
-      lowestCard(legal)
-    );
-  }
-
-  if (context.sideHasContract || whistPartnerIsWinning(state)) {
-    return lowestCard(legal.filter((card) => card.suit !== "S")) ?? lowestCard(legal);
-  }
-
-  return (
-    lowestCard(legal.filter((card) => card.suit === "S" && cardWouldWinTrick(state, card))) ??
-    highestCard(legal.filter((card) => card.suit !== "S")) ??
-    lowestCard(legal)
-  );
-}
-
-function spadesPlayContext(state: FullHandState) {
-  const currentPlayer = state.currentPlayerIndex;
-  const partnerIndex = (currentPlayer + 2) % 4;
-  const currentWinner = state.currentTrick.length ? trickWinnerForState(state, state.currentTrick) : undefined;
-  const counts = spadesTrickCounts(state.completedTricks);
-  const bids = Object.fromEntries(playerNames.map((seat, index) => [seat, spadesEstimatedBidForPlayer(state, index)])) as Record<Seat, number>;
-  const intactNil = (index: number) => bids[playerNames[index]] === 0 && counts[playerNames[index]] === 0;
-  const books = spadesBooksForSide(counts, bids, [playerNames[currentPlayer], playerNames[partnerIndex]]);
-
-  return {
-    currentWinner,
-    partnerIndex,
-    currentPlayerNil: intactNil(currentPlayer),
-    partnerNil: intactNil(partnerIndex),
-    opponentNil: [0, 1, 2, 3].some(
-      (player) => !sameWhistPartnership(player, currentPlayer) && intactNil(player)
-    ),
-    opponentNilWinning:
-      currentWinner !== undefined &&
-      !sameWhistPartnership(currentWinner, currentPlayer) &&
-      intactNil(currentWinner),
-    sideHasContract: books.won >= books.bid
-  };
-}
-
-function spadesEstimatedBidForPlayer(state: FullHandState, playerIndex: number) {
-  return state.spadesBids?.[playerNames[playerIndex]] ?? spadesBidFromId(state.id, playerIndex)
-    ?? suggestedSpadesBidForCards(originalSpadesCards(state, playerNames[playerIndex]));
 }
 
 function whistPartnerIsWinning(state: FullHandState) {

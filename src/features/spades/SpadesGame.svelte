@@ -4,6 +4,11 @@
   import { createGuidedLearningNavigation } from "../guidedHandFeature";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
+  import OpponentProfilePicker from "../../components/OpponentProfilePicker.svelte";
+  import MatchRecordsPanel from "../../components/MatchRecordsPanel.svelte";
+  import MatchChallengesPanel from "../../components/MatchChallengesPanel.svelte";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+  import { spadesChallengeProgress, spadesNewChallenges, spadesPersonalRecords } from "./spadesProgression";
   import SpadesHandView from "./SpadesHandView.svelte";
   import SpadesGuidedHand from "./SpadesGuidedHand.svelte";
   import SpadesMiniHand from "./SpadesMiniHand.svelte";
@@ -19,6 +24,11 @@
   import type { SpadesFeature } from "./spadesFeature";
   let { feature, ...services }: FeatureServices & { feature: SpadesFeature } = $props();
   let learningFixed = $state(false);
+  const { haptics, trickPace, opponentPreference, records } = untrack(() => feature);
+  const latestCompletion = records.latestCompletion;
+  let challengeProgress = $derived(spadesChallengeProgress($records));
+  let completion = $derived($latestCompletion?.matchId === $feature.session?.matchId ? $latestCompletion : null);
+  let completedChallenges = $derived(completion ? spadesNewChallenges(completion.before, $records).map(challenge => challenge.title) : []);
   const guided = untrack(() => createGuidedLearningNavigation(() => services.nextSeed(), tab => {
     learningFixed = false; feature.openTable(tab);
   }));
@@ -28,10 +38,11 @@
 
 {#if $guided.seed !== null}
   <GuidedHandRun seed={$guided.seed} onNext={guided.start}>
-    <SpadesGuidedHand seed={$guided.seed} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
+    <SpadesGuidedHand seed={$guided.seed} {haptics} onBack={guided.back} onIndependentPlay={guided.play} onLesson={guided.lesson} />
   </GuidedHandRun>
 {:else if $feature.view === "hand" && $feature.session}
   <SpadesHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error}
+    automatic={$trickPace} milestone={completion?.milestone ?? undefined} {completedChallenges}
     dealing={$feature.dealing} onBack={() => feature.openTable()} onSelect={feature.select} onPlay={() => feature.play()}
     onNextTrick={feature.nextTrick} onNextHand={() => void feature.start(true)} onReplay={feature.replay}
     onBid={feature.setBid} onToggleBids={feature.toggleBids} onStartPlay={feature.startPlay} onReviewLesson={guided.lesson} />
@@ -52,7 +63,14 @@
         footerNote={`Individual bids, nil, bags, and ten-bag penalties score locally. Play to ${spadesMatchTarget}.`}
         primaryDisabled={$feature.dealing} primaryWarning={$feature.error} onPrimary={() => void feature.start()}
         resumeLabel={$feature.saved ? "Continue Spades" : undefined} resumeNote={$feature.saved ? savedSpadesRunSummary($feature.saved) : undefined}
-        onResume={$feature.saved ? feature.resume : undefined} />
+        onResume={$feature.saved ? feature.resume : undefined}>
+        <OpponentProfilePicker selected={$opponentPreference} onChange={opponentPreference.set} records={$records} />
+        <small class="saved-run-note">Barbu is your partner. Both opponents play at the selected difficulty.</small>
+        {#snippet afterActions()}
+          <MatchChallengesPanel {...challengeProgress} />
+          <MatchRecordsPanel opponent={opponentProfilePresentation($opponentPreference).title} entries={spadesPersonalRecords($records[$opponentPreference])} />
+        {/snippet}
+      </PlayTabPanel>
     {/snippet}
   </GameLearning>
 {/if}

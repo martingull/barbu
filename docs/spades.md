@@ -144,12 +144,40 @@ until the learner completes a normal exercise. No new save fields are needed.
 As with the other teaching games, actual learning transfer needs learner
 testing at comparable decisions before and after instruction.
 
+## Independent Play Progression
+
+Play offers Jack of Clubs (Easy), Black Lady (Medium) and Barbu (Hard).
+Both opponents use the chosen difficulty; Barbu remains the player's partner
+on the original policy. Jack counts spades and outside aces when bidding and
+plays high winners even when a partner is winning. Black Lady uses the existing
+positive-bid estimate, avoids nil and plays cheaper winners with partnership
+awareness. Hard retains the original nil-aware estimate and card policy,
+including contract and bag management. The human's suggested bid, deal, legal
+plays and scoring are unchanged. Guided hands retain the original policy.
+Seeded comparisons exercise all three levels; they are not expert-strength claims.
+
+Hand ratings award one star for completion, two for making the partnership's
+positive bid and all its nils, and three for an exact bid without bags. Failed
+nil tricks never count as bid books. Match ratings award one star for completion,
+two for winning, and three for winning by at least 100 settled points. Named
+highlights, personal records and the automatic challenges use actual settled
+results and do not change official scoring. Only completed independent matches
+are recorded; guided practice and abandoned matches do not contribute.
+
+The saved match retains its chosen difficulty across hands, resume and replay;
+legacy saves default to Hard. The shared settings control haptics and optional
+automatic trick advancement. Independent review keeps the remaining cards
+visible and highlights the winning card. Guided review remains manual.
+
 ## Boundaries And Compatibility
 
 - `spadesBidding.ts`: one estimate shared by Play and bidding exercises.
 - `spadesScoring.ts`: contract books, nil, bag penalties and match completion.
 - `spadesRules.ts`: shared lead/follow legality and detection of broken spades.
-- `trickTakingHand.ts`: shared hand mechanics, Spades legality and policy.
+- `trickTakingHand.ts`: shared hand mechanics and policy dispatch.
+- `spadesPolicy.ts`: profile-specific card decisions from the acting seat's
+  cards, locked bids and public trick history.
+- `spadesAchievements.ts`: settled hand and match ratings and completion records.
 - `spadesSession.ts`: bid locking, review, settlement and dealer rotation.
 - `features/spades`: shared table/learning surfaces and presentation adapters.
 - `lessons/spades`: courses, tactical decisions, numeric/foundation questions and

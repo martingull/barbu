@@ -3,6 +3,15 @@
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GameResult from "../../components/GameResult.svelte";
+  import AchievementSummary from "../../components/AchievementSummary.svelte";
+  import MatchMilestoneNotice from "../../components/MatchMilestoneNotice.svelte";
+  import TableReaction from "../../components/TableReaction.svelte";
+  import type { MatchMilestone } from "../../domain/matchRecords";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+  import { opponentMatchReaction } from "../../presentation/opponentReactions";
+  import { autoAdvanceReview } from "../../presentation/trickPlayback";
+  import { spadesHandPerformance, spadesMatchPerformance } from "../../domain/spadesAchievements";
+  import { spadesHandAchievements, spadesMatchAchievements, spadesMilestonePresentation } from "./spadesProgression";
   import SpadesBids from "./SpadesBids.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
@@ -15,8 +24,9 @@
   import { spadesBooksForSide, spadesTrickCounts, spadesSideBid, spadesPlayerSideSeats, spadesOpponentSideSeats, spadesMatchTarget } from "../../domain/spadesScoring";
   import { spadesTrickFeedback } from "./spadesFeedback";
   import { spadesBidLabel, spadesResultCopy } from "./spadesPresentation";
-  let { session, selectedCardId, error, dealing, guided = false, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, onBid, onToggleBids, onStartPlay, recommendation, handReview, onReviewLesson }: {
+  let { session, selectedCardId, error, dealing, guided = false, automatic = false, milestone, completedChallenges = [], onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, onBid, onToggleBids, onStartPlay, recommendation, handReview, onReviewLesson }: {
     guided?: boolean;
+    automatic?: boolean; milestone?: MatchMilestone; completedChallenges?: readonly string[];
     session: SpadesSession; selectedCardId: string; error: string; dealing: boolean;
     onBack: () => void; onSelect: (id: string) => void; onPlay: () => void;
     onNextTrick: () => void; onNextHand: () => void; onReplay: () => void;
@@ -30,6 +40,7 @@
   let review = $derived(!complete && session.fullHandReviewTrickCount > 0
     ? hand.completedTricks[session.fullHandReviewTrickCount - 1] : undefined);
   let tableCards = $derived(review?.cards ?? hand.currentTrick);
+  let winningCardId = $derived(review?.cards.find(play => play.seat === review?.winner)?.card.id);
   let legal = $derived(new Set(hand.legalCardIds));
   let counts = $derived(spadesTrickCounts(hand.completedTricks));
   let bidBooks = $derived({ playerSide: spadesBooksForSide(counts, session.bids, spadesPlayerSideSeats).won,
@@ -39,13 +50,21 @@
   let settlement = $derived(spadesSessionSettlement(session));
   let matchComplete = $derived(spadesSessionComplete(session));
   let result = $derived(spadesResultCopy(settlement.result, settlement.scores, matchComplete));
+  let opponent = $derived(opponentProfilePresentation(hand.opponentProfile));
+  let handPerformance = $derived(spadesHandPerformance(session));
+  let performance = $derived(!guided ? spadesMatchPerformance(session) : null);
+  let reaction = $derived(performance ? opponentMatchReaction(hand.opponentProfile, performance.won ? "win" : "loss")
+    : handPerformance?.exact ? "Exactly the bid. Not a single bag!"
+    : handPerformance?.nil ? "Nil made. Not a single trick taken!"
+    : handPerformance?.contractMade ? "Your partnership made its contract. Well played."
+    : "A tough contract. Think about your bid and the next deal.");
   let guidance = $derived(guided ? spadesGuidance(spadesLearningPosition(session), selectedCardId, session.bags) : null);
   let guidedReview = $derived(guided && review ? spadesGuidedReview(hand.completedTricks.slice(0, session.fullHandReviewTrickCount), session.bids) : null);
 </script>
 
-<TablePlaySurface flowLayout stableFeedback={guided} mode={complete ? "result" : "play"} ariaLabel="Spades full hand"
-  title={guided ? "Guided Spades" : "Spades hand"} eyebrow="Play Spades" statusLabel="Trump" statusValue="Spades"
-  tableAriaLabel="Spades hand table" {tableCards} showTable={!complete}
+<TablePlaySurface flowLayout stableFeedback={guided || !opening} surfaceClassName={guided ? "" : "compact-feedback"} mode={complete ? "result" : "play"} ariaLabel="Spades full hand"
+  title={guided ? "Guided Spades" : "Spades hand"} eyebrow="Play Spades" statusLabel={guided ? "Trump" : `Trump · ${opponent.difficulty}`} statusValue="Spades"
+  tableAriaLabel="Spades hand table" {tableCards} showTable={!complete} animateCards={!guided} {winningCardId}
   pendingBySeat={!review && !complete && hand.currentPlayer === "You" ? { You: "You" } : {}}
   panelAriaLabel="Spades hand decision" {onBack} onSurfaceClick={review ? onNextTrick : undefined}>
   {#snippet summary()}
@@ -71,6 +90,15 @@
     {#if complete}
       <GameResult game="Spades" completion={!guided && matchComplete ? "match" : null} title={guided ? "Guided hand complete" : result.heading}
         summary={guided ? "All 13 tricks are played. Each side scores its bid, extra books and nil separately." : result.summary} />
+      {#if performance && milestone}
+        <MatchMilestoneNotice {...spadesMilestonePresentation(milestone, hand.opponentProfile)}
+          note={completedChallenges.length ? `${completedChallenges.length} ${completedChallenges.length === 1 ? "challenge" : "challenges"} completed` : undefined} />
+      {:else if performance && completedChallenges.length}
+        <MatchMilestoneNotice title={completedChallenges.length === 1 ? "Challenge complete" : "Challenges complete"} detail={completedChallenges.join(". ")} ariaLabel="Challenge complete" />
+      {/if}
+      {#if !guided}<TableReaction character={opponent.character} name={opponent.name} message={reaction} />{/if}
+      {#if performance}<AchievementSummary {...spadesMatchAchievements(performance)} difficulty={opponent.difficulty} />
+      {:else if handPerformance}<AchievementSummary {...spadesHandAchievements(handPerformance)} difficulty={guided ? undefined : opponent.difficulty} />{/if}
       {#if guided}<SpadesHandRecap {session} review={handReview} />{:else}
       <div class="hearts-result-stack" aria-label="Spades hand score">
         <div class="hearts-hand-breakdown" aria-label="Spades partnership breakdown">
@@ -87,14 +115,16 @@
           result={guidedReview?.winning} resultAriaLabel="Trick winner explained"
           explanation={guidedReview ? `${guidedReview.scoring} ${guidedReview.choice}` : ""} outcome={guidedReview?.next} />
       {:else}
-      <div class="lesson-heading"><p class="eyebrow">Trick complete</p><h2>Read the table</h2></div>
-      <p class="outcome">{spadesTrickFeedback(hand.completedTricks.slice(0, session.fullHandReviewTrickCount), session.bids)}</p>
+        <ExerciseFeedback reserveSpace eyebrow="Trick complete" title="Read the table"
+          outcome={spadesTrickFeedback(hand.completedTricks.slice(0, session.fullHandReviewTrickCount), session.bids)} {error} />
+        <CardChoiceHand cards={hand.playerHand} ariaLabel="Your remaining Spades hand" className="hand full-hand-cards"
+          cardClassName="card hand-card full-hand-card" readonly onSelect={() => {}} />
       {/if}
     {:else if opening && session.openingPanel === "bid" && !guided}
       <div class="lesson-heading"><p class="eyebrow">Before the first trick</p><h2>Adjust the bids</h2></div>
       <SpadesBids bids={session.bids} {onBid} />
     {:else}
-      <ExerciseFeedback coach={guided ? "barbu" : undefined} reserveSpace={guided} eyebrow={opening ? "Before the first trick" : "Your turn"}
+      <ExerciseFeedback coach={guided ? "barbu" : undefined} reserveSpace={guided || !opening} eyebrow={opening ? "Before the first trick" : "Your turn"}
         title={opening ? "Read your hand" : "Choose your card"}
         result={guidance ? `Rule: ${guidance.rule}` : opening ? "Check your spades, likely winners, and weak suits before setting the table bid." : hand.prompt}
         explanation={guidance ? `Tactic: ${guidance.tip}` : ""} {error} />
@@ -108,7 +138,7 @@
         isPressed={card => !opening && selectedCardId === card.id} onSelect={card => { if (!opening) onSelect(card.id); }} />
       {/if}
     {/if}
-    {#if error && (complete || review || (opening && session.openingPanel === "bid"))}<p class="outcome warning">{error}</p>{/if}
+    {#if error && (complete || (guided && review) || (opening && session.openingPanel === "bid"))}<p class="outcome warning">{error}</p>{/if}
     {#if guided && complete}
       <GuidedHandActions {onReplay} {onBack} {recommendation} onIndependentPlay={onNextHand} />
     {:else}<div class="action-row">
@@ -117,7 +147,8 @@
         {#if !matchComplete}<button class="secondary-action" onclick={onReplay} type="button">Replay</button>{/if}
         <button class="primary-action" disabled={dealing} onclick={onNextHand} type="button">{matchComplete ? "New match" : "Next hand"}</button>
       {:else if review}
-        <button class="primary-action" onclick={onNextTrick} type="button">Next trick</button>
+        <button class="primary-action" onclick={onNextTrick} type="button"
+          use:autoAdvanceReview={{ automatic: !guided && automatic && !dealing && !error, key: `${hand.id}:${session.fullHandReviewTrickCount}` }}>Next trick</button>
       {:else if opening}
         <button class="secondary-action" onclick={onToggleBids} type="button">{session.openingPanel === "bid" ? "Show cards" : "Adjust bid"}</button>
         <button class="primary-action" disabled={dealing} onclick={onStartPlay} type="button">Start hand</button>

@@ -63,7 +63,7 @@ export function createGameRoutes(options: FeatureOptions, settings = createAppSe
       savedHeartsRunSummary),
     match("whist", createWhistFeature(options, settings.haptics, settings.pace.whist), () => import("./whist/WhistGame.svelte"),
       save => `${savedWhistRunSummary(save)} · ${opponentProfilePresentation(save.fullHand.opponentProfile).difficulty}`),
-    match("spades", createSpadesFeature(options), () => import("./spades/SpadesGame.svelte"),
+    match("spades", createSpadesFeature(options, settings.haptics, settings.pace.spades), () => import("./spades/SpadesGame.svelte"),
       savedSpadesRunSummary),
     match("bridge", createBridgeFeature(options), () => import("./bridge/BridgeGame.svelte"),
       savedBridgeRunSummary),

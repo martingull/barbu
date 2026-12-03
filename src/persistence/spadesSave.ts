@@ -4,6 +4,7 @@ import { spadesSessionComplete, type SpadesSession } from "../domain/spadesSessi
 import type { SpadesHandResult } from "../domain/spadesScoring";
 import { createSaveStore, type SaveStorage } from "./saveStore";
 import { isSavedTrickHand, natural, normalizedReviewCount, record, seat } from "./handSaveValidation";
+import { isOpponentProfile } from "../domain/opponentProfiles";
 
 export const spadesSaveKey = "barbu.savedSpadesRun.v1";
 export type SavedSpadesRun = SpadesSession & { version: 1; usingBrowserFullHand: boolean; savedAt: string };
@@ -27,9 +28,11 @@ export function normalizeSpadesSave(value: unknown): SavedSpadesRun | null {
     [seat, spadesClampBid(record(value.bids) && typeof value.bids[seat] === "number" ? value.bids[seat] : fallback)])) as SpadesBidState;
   // Older native saves encoded the locked bids in the hand ID. The session bids are authoritative.
   const fullHand = hydrateFullHandState({ ...JSON.parse(JSON.stringify(value.fullHand)), spadesBids: playStarted ? { ...bids } : undefined });
+  if (!isOpponentProfile(fullHand.opponentProfile)) delete fullHand.opponentProfile;
   const bags = score(value.bags);
   if (Object.values(bags).some(value => value < 0 || value >= 10)) return null;
   return { version: 1, scores: score(value.scores), bags, bids,
+    ...(typeof value.matchId === "string" && value.matchId ? { matchId: value.matchId } : {}),
     results: Array.isArray(value.results) ? value.results.filter(isResult) : [],
     fullHand, fullHandReviewTrickCount: normalizedReviewCount(value.fullHandReviewTrickCount, fullHand),
     playStarted, openingPanel: !playStarted && value.openingPanel === "bid" ? "bid" : "table",

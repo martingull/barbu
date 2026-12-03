@@ -54,11 +54,13 @@ presentation, a preference store and a Play-tab picker. Games opt in through
 their feature and save adapters, and implement the actual policies in their own
 domain modules. The choice applies to a new match, stays fixed throughout that
 match (including replay and resume), and does not change the shuffle or rules.
-Hearts, Whist and Gin Rummy use these profiles; guided hands and legacy saves retain the original
+Hearts, Whist, Gin Rummy and Spades use these profiles; guided hands and legacy saves retain the original
 policy. Do not advertise difficulty options for games that lack distinct policies.
-Whist uses the common `opponentProfile` hand metadata (Hearts retains its
-legacy field). Its partner remains on the original policy while both opposing
-seats use the selected policy. Gin stores the profile in the action-log session.
+Whist and Spades use the common `opponentProfile` hand metadata (Hearts retains its
+legacy field). The partner remains on the original policy while both opposing
+seats use the selected policy. Spades applies the profile to opponent bids as
+well as card choices, without changing the human's suggested bid.
+Gin stores the profile in the action-log session.
 The shared match-record adapter aggregates compact completion records by game
 and opponent, including best stars and best winning score in the game's score
 direction. Each game supplies its own terminal performance and highlight counts.
@@ -66,7 +68,7 @@ Use a stable match identity through save, resume, and replay; record the final
 match before clearing its active save, and deduplicate by identity. The shared
 Play picker and records panel render these totals. Guided hands never write
 independent match records. `createMatchProgression` shares preference, identity,
-legacy recovery and terminal-record wiring across Hearts, Whist and Gin Rummy.
+legacy recovery and terminal-record wiring across Hearts, Whist, Gin Rummy and Spades.
 Games supply legacy identity extraction; progression does not require a trick
 hand. It supports separate comparable scopes (Whist game/rubber and Gin scoring
 agreements) without changing existing Hearts records. Game-specific scoring and
@@ -81,9 +83,9 @@ match records (completion, first place or earned highlight). `matchChallenges`
 derives the completion status of every objective and the completed count; the
 shared Play checklist requires no selection and does not alter a saved match.
 No separate mission save or rules variant is introduced. Newly completed
-objectives reuse the result notice. Hearts, Whist and Gin supply their own objectives.
+objectives reuse the result notice. Hearts, Whist, Gin and Spades supply their own objectives.
 Haptic feedback is a shared device preference and event adapter used by Hearts,
-Whist and Gin independent and guided hands. `withHapticFeedback` observes accepted
+Whist, Gin and Spades independent and guided hands. `withHapticFeedback` observes accepted
 state transitions. `reviewedTrickHaptics` adapts reviewed trick decisions and
 Gin uses action-log growth; games supply success criteria and other actions.
 Emit from accepted interactions,
@@ -883,7 +885,7 @@ Card Counting currently has no separate rules reference and supplies no resource
 
 ### Independent Table Playback
 
-Hearts and Whist opt in to the shared game-feel pass. `CardTable` supports short, keyed
+Hearts, Whist and Spades opt in to the shared game-feel pass. `CardTable` supports short, keyed
 card-arrival animations and an actual winning-card highlight via
 `TablePlaySurface`. The animations are presentation-only, preserve seat and
 card geometry, and respect reduced-motion preferences. Do not change the
@@ -895,7 +897,7 @@ default. Choose the pace in Settings from the main catalog, not during the activ
 shared `SettingToggle` and `autoAdvanceReview` action allow a
 review to advance after 2.4 seconds using its existing Next trick command.
 Leaving the review, backgrounding the page or switching back to manual cancels
-the timer. Guided hands retain manual progression. Hearts and Whist keep the remaining
+the timer. Guided hands retain manual progression. Hearts, Whist and Spades keep the remaining
 hand visible but read-only during review, and `TableReaction` shows short,
 game-owned end-of-hand copy based on the actual result. Keep animations and
 reactions optional via feature adapters, not game-id branches in shared UI.

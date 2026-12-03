@@ -3,6 +3,7 @@ import type { SpadesBidState } from "../../domain/spadesBidding";
 import type { SavedSpadesRun } from "../../persistence/spadesSave";
 import { spadesSideBid, spadesPlayerSideSeats, spadesOpponentSideSeats, spadesMatchTarget, type SpadesHandResult, type SpadesScoreState } from "../../domain/spadesScoring";
 import { scoreSeatLabel, formatSignedScore } from "../../presentation/scorePresentation";
+import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
 
 export function spadesBidLabel(bids: SpadesBidState) {
   return `${spadesSideBid(bids, spadesPlayerSideSeats)}-${spadesSideBid(bids, spadesOpponentSideSeats)}`;
@@ -55,12 +56,13 @@ export function spadesResultCopy(result: SpadesHandResult | null, scores: Spades
 export function savedSpadesRunSummary(savedRun: SavedSpadesRun) {
   const handNumber = savedRun.results.length + 1;
   const matchScore = `${savedRun.scores.playerSide} - ${savedRun.scores.opponentSide}`;
+  const difficulty = opponentProfilePresentation(savedRun.fullHand.opponentProfile).difficulty;
 
   if (!savedRun.playStarted && savedRun.fullHand.status !== "complete") {
-    return `Hand ${handNumber}, bid ${spadesBidLabel(savedRun.bids)}, match ${matchScore}`;
+    return `Hand ${handNumber}, bid ${spadesBidLabel(savedRun.bids)}, match ${matchScore} · ${difficulty}`;
   }
 
   return savedRun.fullHand.status === "complete"
-    ? `Hand ${handNumber} complete, match ${matchScore}`
-    : `Hand ${handNumber}, trick ${savedRun.fullHand.trickNumber}, match ${matchScore}`;
+    ? `Hand ${handNumber} complete, match ${matchScore} · ${difficulty}`
+    : `Hand ${handNumber}, trick ${savedRun.fullHand.trickNumber}, match ${matchScore} · ${difficulty}`;
 }

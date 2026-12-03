@@ -9,9 +9,13 @@ async function openSpades(page: Page) {
   await page.getByRole("tab", { name: "Play", exact: true }).click();
 }
 async function mockNative(page: Page) {
-  await page.addInitScript(() => Object.assign(window, { isTauri: true, structuredClone: undefined, nativeCommands: [] as string[],
+  await page.addInitScript(() => Object.assign(window, { isTauri: true, structuredClone: undefined, nativeCommands: [] as string[], nativeHaptics: [] as string[],
     __TAURI_INTERNALS__: { invoke: async (command: string, args?: { operation?: string }) => {
       if (command === "plugin:barbu-purchases|request" && args?.operation === "availability") return { available: false, purchasesEnabled: false };
+      if (["plugin:haptics|selection_feedback", "plugin:haptics|impact_feedback", "plugin:haptics|notification_feedback"].includes(command)) {
+        (window as unknown as { nativeHaptics: string[] }).nativeHaptics.push(command);
+        return;
+      }
       (window as unknown as { nativeCommands: string[] }).nativeCommands.push(command);
       throw Error(`Unexpected native command: ${command}`);
     } }
@@ -32,6 +36,7 @@ test("Spades bids, plays and resumes review without native commands", async ({ p
   await page.getByRole("button", { name: "Increase You bid", exact: true }).click();
   const bids = (await saved(page)).bids;
   expect(bids).toEqual({ ...originalBids, You: originalBids.You + 1 });
+  expect(await page.evaluate(() => (window as unknown as { nativeHaptics: string[] }).nativeHaptics)).toEqual(["plugin:haptics|selection_feedback"]);
   await page.reload();
   await openSpades(page);
   await page.getByRole("button", { name: "Continue Spades", exact: true }).click();
@@ -43,6 +48,9 @@ test("Spades bids, plays and resumes review without native commands", async ({ p
   await page.getByLabel("Your Spades hand").locator(".hand-card.legal").first().click();
   await page.getByRole("button", { name: "Play card", exact: true }).click();
   await expect(page.getByRole("button", { name: "Next trick", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { nativeHaptics: string[] }).nativeHaptics)).toEqual([
+    "plugin:haptics|impact_feedback", "plugin:haptics|selection_feedback", "plugin:haptics|impact_feedback"
+  ]);
   await expect(page.getByLabel("Spades hand decision")).not.toContainText("odd tricks above six");
   await expect(page.getByLabel("Spades hand decision")).toContainText(/bid tricks|bid \d+ (reached|covered)/);
   await page.screenshot({ path: info.outputPath("spades-review.png"), fullPage: true });

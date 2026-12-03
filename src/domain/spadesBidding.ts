@@ -1,6 +1,7 @@
 import type { Card, FullHandState, Seat, Suit } from "./types";
 import { cardRank } from "./trickTakingRules";
 import { trickTakingSeats } from "./trickTakingScore";
+import { defaultOpponentProfile, normalizeOpponentProfile, type OpponentProfile } from "./opponentProfiles";
 
 export type SpadesBidState = Record<Seat, number>;
 export const defaultSpadesBidState: SpadesBidState = { You: 4, Tutor: 3, Left: 3, Right: 3 };
@@ -54,6 +55,12 @@ export function spadesBidEstimate(cards: Card[]) {
 
 export const suggestedSpadesBidForCards = (cards: Card[]) => spadesBidEstimate(cards).bid;
 
+export function opponentSpadesBid(cards: Card[], profile: OpponentProfile = defaultOpponentProfile) {
+  if (profile === "jack") return spadesClampBid(Math.max(1, cards.filter(card => card.suit === "S" || card.rank === "A").length));
+  const bid = suggestedSpadesBidForCards(cards);
+  return profile === "dame" ? Math.max(1, bid) : bid;
+}
+
 export function suggestedSpadesBidsForHand(hand: FullHandState | null): SpadesBidState {
   if (!hand) {
     return { ...defaultSpadesBidState };
@@ -62,7 +69,7 @@ export function suggestedSpadesBidsForHand(hand: FullHandState | null): SpadesBi
   return {
     You: suggestedSpadesBidForCards(originalSpadesCards(hand, "You")),
     Tutor: suggestedSpadesBidForCards(originalSpadesCards(hand, "Tutor")),
-    Left: suggestedSpadesBidForCards(originalSpadesCards(hand, "Left")),
-    Right: suggestedSpadesBidForCards(originalSpadesCards(hand, "Right"))
+    Left: opponentSpadesBid(originalSpadesCards(hand, "Left"), normalizeOpponentProfile(hand.opponentProfile)),
+    Right: opponentSpadesBid(originalSpadesCards(hand, "Right"), normalizeOpponentProfile(hand.opponentProfile))
   };
 }

@@ -4,8 +4,10 @@ import { spadesClampBid, suggestedSpadesBidsForHand, type SpadesBidState } from 
 import { spadesHandEngine } from "./handEngine";
 import { transitionReviewedHand, type ReviewedHandEvent } from "./reviewedHand";
 import { spadesDealerForHand } from "./trickTakingHand";
+import { defaultOpponentProfile, type OpponentProfile } from "./opponentProfiles";
 
 export type SpadesSession = {
+  matchId?: string;
   scores: SpadesScoreState;
   bags: SpadesScoreState;
   bids: SpadesBidState;
@@ -19,8 +21,8 @@ export type SpadesSessionEvent = ReviewedHandEvent
   | { type: "set-bid"; bid: number } | { type: "toggle-bids" } | { type: "start-play" }
   | { type: "replay" } | { type: "next-hand"; seed: number };
 
-export function createSpadesSession(seed: number, dealer?: number): SpadesSession {
-  const fullHand = spadesHandEngine.startBidding(seed, dealer);
+export function createSpadesSession(seed: number, dealer?: number, opponentProfile: OpponentProfile = defaultOpponentProfile): SpadesSession {
+  const fullHand = spadesHandEngine.startBidding(seed, dealer, opponentProfile);
   return { scores: { playerSide: 0, opponentSide: 0 }, bags: { playerSide: 0, opponentSide: 0 },
     bids: suggestedSpadesBidsForHand(fullHand), results: [], fullHand, fullHandReviewTrickCount: 0,
     playStarted: false, openingPanel: "table" };
@@ -52,7 +54,8 @@ export function transitionSpadesSession(session: SpadesSession, event: SpadesSes
     case "next-hand": {
       if (session.fullHand.status !== "complete" || spadesSessionComplete(session)) return session;
       const settlement = spadesSessionSettlement(session);
-      return { ...createSpadesSession(event.seed, (spadesDealerForHand(session.fullHand) + 1) % 4), scores: settlement.scores, bags: settlement.bags,
+      return { ...createSpadesSession(event.seed, (spadesDealerForHand(session.fullHand) + 1) % 4, session.fullHand.opponentProfile), scores: settlement.scores, bags: settlement.bags,
+        ...(session.matchId ? { matchId: session.matchId } : {}),
         results: [...session.results, settlement.result!] };
     }
   }
