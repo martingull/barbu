@@ -51,7 +51,8 @@ player policy over 64 starting deals checks relative difficulty; this is not
 an expert-strength rating or a guarantee for any particular hand.
 Live and final score displays identify that match's difficulty without changing
 the official penalty totals or star goals.
-The Play tab also exposes a persistent device haptics switch (on by default).
+The main game catalog's Settings menu exposes a persistent device haptics
+switch (on by default).
 Card selections, accepted passes and plays use brief feedback; clean hands,
 moon accomplishments and first-place matches use success feedback. Guided
 hands share the setting. Resume, replay, illegal moves, and automatic trick
@@ -191,6 +192,15 @@ Only a terminal independent match is recorded. Unfinished or replayed hands
 and guided feedback do not count. Legacy saved matches can contribute on
 completion, but previous completed matches are not reconstructed. Records
 are local to the device. Time spent is deliberately not scored.
+The Play tab lists six optional challenges from the existing match records:
+complete a Jack match, finish first against Jack, record a clean hand against
+Black Lady, finish first against Black Lady, shoot the moon against any
+opponent, and finish first against Barbu. All six can be earned out of order;
+all opponents remain available. A clean hand or moon counts on match completion,
+not in a guided or abandoned hand. A shared first place counts as first.
+Nothing needs to be selected or activated; every qualifying result counts.
+The result recognises newly completed challenges without creating another
+saved progress system or repeating a recovered completion.
 The completed-match result celebrates the initial first-place finish (including
 shared first), a strictly lower winning score, or an improved best star rating
 against that opponent. Recovered matches already recorded in the ledger do not

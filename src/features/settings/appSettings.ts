@@ -1,0 +1,17 @@
+import type { SaveStorage } from "../../persistence/saveStore";
+import { createHapticFeedback } from "../hapticFeedback";
+import { createTrickPacePreference } from "../trickPacePreference";
+
+const paceGames = [
+  { id: "hearts", title: "Hearts", ariaLabel: "Automatically continue tricks" },
+  { id: "whist", title: "Whist", ariaLabel: "Automatically advance Whist tricks" }
+] as const;
+type PaceGame = typeof paceGames[number]["id"];
+
+export function createAppSettings(storage: () => SaveStorage | undefined) {
+  const pace = Object.fromEntries(paceGames.map(game => [game.id, createTrickPacePreference(storage, game.id)])) as Record<PaceGame, ReturnType<typeof createTrickPacePreference>>;
+  return { haptics: createHapticFeedback(storage), pace,
+    pacePreferences: paceGames.map(game => ({ ...game, preference: pace[game.id] })) };
+}
+
+export type AppSettings = ReturnType<typeof createAppSettings>;

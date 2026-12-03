@@ -54,25 +54,46 @@ presentation, a preference store and a Play-tab picker. Games opt in through
 their feature and save adapters, and implement the actual policies in their own
 domain modules. The choice applies to a new match, stays fixed throughout that
 match (including replay and resume), and does not change the shuffle or rules.
-Hearts is the first adapter; guided hands and legacy saves retain the original
+Hearts and Whist use these profiles; guided hands and legacy saves retain the original
 policy. Do not advertise difficulty options for games that lack distinct policies.
+Whist uses the common `opponentProfile` hand metadata (Hearts retains its
+legacy field). Its partner remains on the original policy while both opposing
+seats use the selected policy.
 The shared match-record adapter aggregates compact completion records by game
 and opponent, including best stars and best winning score in the game's score
 direction. Each game supplies its own terminal performance and highlight counts.
 Use a stable match identity through save, resume, and replay; record the final
 match before clearing its active save, and deduplicate by identity. The shared
 Play picker and records panel render these totals. Guided hands never write
-independent match records. Hearts is the first adopter.
+independent match records. `createMatchProgression` shares preference, identity,
+legacy recovery and terminal-record wiring across Hearts and Whist. It supports
+separate comparable scopes (Whist single game vs rubber) without changing the
+existing Hearts record key. Game-specific scoring and goals remain outside it.
 Milestones compare a newly accepted match with its prior records in the same
 profile. The shared notice is a transient result presentation, not another
 score or a persisted achievement that could fire twice. Shared character
 reactions cover final win/tie/loss; game-specific hand reactions use settled
 domain facts rather than inferred skill or intent.
-Haptic feedback is a shared device preference and event adapter, initially
-used by Hearts independent and guided hands. Emit from accepted interactions,
+Match challenges are game-owned objectives over existing per-opponent
+match records (completion, first place or earned highlight). `matchChallenges`
+derives the completion status of every objective and the completed count; the
+shared Play checklist requires no selection and does not alter a saved match.
+No separate mission save or rules variant is introduced. Newly completed
+objectives reuse the result notice. Hearts and Whist supply their own objectives.
+Haptic feedback is a shared device preference and event adapter used by Hearts
+and Whist independent and guided hands. `reviewedTrickHaptics` observes accepted
+selection and trick changes; games supply success criteria and other actions.
+Emit from accepted interactions,
 not table renders or domain transitions; resume, replay and automatic review
 advance must not buzz. Tauri's mobile haptics plugin is restricted to selection,
 light impact and success feedback. Unsupported devices remain fully playable.
+The catalog header opens a central Settings screen. `createAppSettings` owns
+the live preference stores and passes them through the game route factory;
+the settings view and gameplay use the same instances and existing storage
+keys. Register pace preferences through the shared `paceGames` list. Keep
+match-specific rules and opponent choices with their game.
+See the [Play progression roadmap](play-progression.md) for the full Hearts
+feature inventory, the next-game integration order and acceptance checklist.
 Reviewed algorithm dependencies may be explicitly allowlisted: `rummyMelds.ts`
 uses `javascript-lp-solver` for non-overlapping meld and layoff selection.
 `domain/cribbage.ts` wraps the pinned, MIT-licensed Toranpu Cribbage module for
@@ -859,7 +880,7 @@ Card Counting currently has no separate rules reference and supplies no resource
 
 ### Independent Table Playback
 
-Hearts is the first opt-in game-feel pass. `CardTable` supports short, keyed
+Hearts and Whist opt in to the shared game-feel pass. `CardTable` supports short, keyed
 card-arrival animations and an actual winning-card highlight via
 `TablePlaySurface`. The animations are presentation-only, preserve seat and
 card geometry, and respect reduced-motion preferences. Do not change the
@@ -867,11 +888,11 @@ deal, opponent decisions or saved hand to animate presentation.
 
 `createTrickPacePreference` stores an optional automatic trick-advance setting
 per game, separately from saves and learning evidence. Manual pacing is the
-default. Choose the pace on the Play tab, not during the active hand. The
+default. Choose the pace in Settings from the main catalog, not during the active hand. The
 shared `SettingToggle` and `autoAdvanceReview` action allow a
 review to advance after 2.4 seconds using its existing Next trick command.
 Leaving the review, backgrounding the page or switching back to manual cancels
-the timer. Guided hands retain manual progression. Hearts keeps the remaining
+the timer. Guided hands retain manual progression. Hearts and Whist keep the remaining
 hand visible but read-only during review, and `TableReaction` shows short,
 game-owned end-of-hand copy based on the actual result. Keep animations and
 reactions optional via feature adapters, not game-id branches in shared UI.

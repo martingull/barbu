@@ -1,4 +1,5 @@
 import type { Card, FullHandState, Suit } from "./types";
+import { defaultOpponentProfile, type OpponentProfile } from "./opponentProfiles";
 
 type PublicPlay = { player: number; card: Card };
 export type WhistPosition = {
@@ -13,9 +14,25 @@ const suits: Suit[] = ["C", "D", "S", "H"];
 const ranks = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
 const rank = (card: Card) => ranks.indexOf(card.rank) + 2;
 const low = (cards: Card[]) => [...cards].sort((a, b) => rank(a) - rank(b) || suits.indexOf(a.suit) - suits.indexOf(b.suit))[0];
+const high = (cards: Card[]) => [...cards].sort((a, b) => rank(b) - rank(a) || suits.indexOf(a.suit) - suits.indexOf(b.suit))[0];
+
+function basicWhistCard(p: WhistPosition, profile: "jack" | "dame") {
+  const led = p.trick[0]?.card.suit;
+  const following = p.hand.filter(card => card.suit === led);
+  const legal = following.length ? following : p.hand;
+  if (!led) return profile === "jack" ? high(legal) : high(legal.filter(card => card.suit !== p.trump)) ?? high(legal);
+  const value = (card: Card) => (card.suit === p.trump ? 2 : card.suit === led ? 1 : 0) * 20 + rank(card);
+  const current = [...p.trick].sort((a, b) => value(b.card) - value(a.card))[0];
+  const winners = legal.filter(card => value(card) > value(current.card));
+  if (profile === "jack") return high(winners) ?? low(legal);
+  const discard = low(legal.filter(card => card.suit !== p.trump)) ?? low(legal);
+  if (current.player % 2 === p.player % 2) return discard;
+  return low(winners) ?? discard;
+}
 
 // Shared browser/native policy using only the acting hand and public information.
-export function chooseWhistCard(p: WhistPosition): Card | undefined {
+export function chooseWhistCard(p: WhistPosition, profile: OpponentProfile = defaultOpponentProfile): Card | undefined {
+  if (profile !== "barbu") return basicWhistCard(p, profile);
   const seen = (card: Card) => [...p.trick, ...p.history.flat()].some(play => play.card.id === card.id);
   const outside = (suit: Suit) => ranks.map(r => ({ id: `${r}${suit}`, rank: r, suit, label: `${r}${suit}` }))
     .filter(card => !p.hand.some(own => own.id === card.id) && !seen(card));

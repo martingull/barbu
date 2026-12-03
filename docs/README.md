@@ -8,6 +8,8 @@ release evidence have different roles; an old audit is not a current release gat
 
 - [Shared game architecture](game-architecture.md): source ownership, factories,
   learning contracts and the new-game checklist.
+- [Play progression roadmap](play-progression.md): Hearts feature inventory,
+  shared foundations, game-specific adapters and rollout order.
 - [Content sources](../content/README.md): references, courses and generated exercises.
 - [Agent guidelines](../AGENTS.md): repository constraints and verification policy.
 - [TypeScript migration record](typescript-engine-prototype.md): completed migration,

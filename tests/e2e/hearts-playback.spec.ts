@@ -15,6 +15,15 @@ async function openHearts(page: Page) {
   await page.getByRole("tab", { name: "Play", exact: true }).click();
 }
 
+async function checkPace(page: Page, enabled: boolean, toggle = false) {
+  await page.getByRole("button", { name: "Games", exact: true }).click();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(pace(page)).toHaveAttribute("aria-checked", String(enabled));
+  if (toggle) await pace(page).click();
+  await page.getByRole("button", { name: "Games", exact: true }).click();
+  await openHearts(page);
+}
+
 function dealtHearts(seed = 8) {
   let session = createHeartsSession(seed);
   for (const card of session.fullHand.playerHand.slice(0, 3)) {
@@ -90,7 +99,7 @@ for (const width of [320, 360, 820]) {
   test(`Hearts card arrivals and winner remain readable at ${width}px`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: width === 820 ? 1180 : width === 320 ? 568 : 740 });
     await prepare(page);
-    await expect(pace(page)).toHaveAttribute("aria-checked", "false");
+    await checkPace(page, false);
     await page.getByRole("button", { name: "Continue Hearts", exact: true }).click();
     const bounds = await table(page).boundingBox();
     await playCard(page);
@@ -135,7 +144,7 @@ test("the Hearts board keeps its dimensions until the hand is scored", async ({ 
 test("automatic pace pauses, persists, and only advances the current review", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await prepare(page);
-  await pace(page).click();
+  await checkPace(page, false, true);
   await page.getByRole("button", { name: "Continue Hearts", exact: true }).click();
   await page.clock.install();
   await playCard(page);
@@ -148,14 +157,13 @@ test("automatic pace pauses, persists, and only advances the current review", as
   const before = await saved(page);
   await page.clock.runFor(trickReviewDelay + 100);
   expect(await saved(page)).toEqual(before);
-  await expect(pace(page)).toHaveAttribute("aria-checked", "true");
-  await pace(page).click();
+  await checkPace(page, true, true);
   await page.getByRole("button", { name: "Continue Hearts", exact: true }).click();
   await page.clock.runFor(trickReviewDelay + 100);
   await expect(next(page)).toBeVisible();
   expect((await saved(page)).fullHandReviewTrickCount).toBe(1);
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
-  await pace(page).click();
+  await checkPace(page, false, true);
   await page.getByRole("button", { name: "Continue Hearts", exact: true }).click();
   await expect(pace(page)).toHaveCount(0);
   await page.clock.runFor(trickReviewDelay + 100);
@@ -169,12 +177,12 @@ test("automatic pace pauses, persists, and only advances the current review", as
   expect(await saved(page)).toEqual(manuallyAdvanced);
   await page.reload();
   await openHearts(page);
-  await expect(pace(page)).toHaveAttribute("aria-checked", "true");
+  await checkPace(page, true);
 });
 
 test("guided Hearts stays manual even when independent play is automatic", async ({ page }) => {
   await prepare(page);
-  await pace(page).click();
+  await checkPace(page, false, true);
   await page.getByRole("tab", { name: "Guided", exact: true }).click();
   await page.getByRole("button", { name: "Start guided hand", exact: true }).click();
   const passes = page.getByLabel("Your Hearts passing hand").getByRole("button");

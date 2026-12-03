@@ -57,7 +57,7 @@
 
   <div class="table-action-groups" aria-label={actionAriaLabel}>
     <section class="table-action-group" aria-label={groupAriaLabel}>
-      <p class="eyebrow">{groupEyebrow}</p>
+      {#if groupEyebrow}<p class="eyebrow">{groupEyebrow}</p>{/if}
       {#if children}
         {@render children()}
       {/if}

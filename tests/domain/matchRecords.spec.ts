@@ -24,8 +24,10 @@ test("record storage rejects malformed entries and counts completion identities 
   const records = createMatchRecordsFeature(storage, "hearts", "low");
   records.record(first);
   expect(get(records.latestMilestone)).toEqual({ matchId: "a", milestone: { kind: "first-place" } });
+  expect(get(records.latestCompletion)?.before.jack.matches).toBe(0);
   records.record(first);
   expect(get(records.latestMilestone)).toBeNull();
+  expect(get(records.latestCompletion)).toBeNull();
   const restored = createMatchRecordsFeature(storage, "hearts", "low");
   expect(get(restored.latestMilestone)).toBeNull();
   expect(get(restored).jack).toMatchObject({ matches: 1, wins: 1, bestWinningScore: 30 });

@@ -4,30 +4,25 @@ import { createHeartsSession, transitionHeartsSession, heartsSessionSettlement }
 import { createHeartsSaveStore, restoreHeartsSession, saveHeartsSession } from "../../persistence/heartsSave";
 import { heartsDef } from "../../games/hearts";
 import { createTrickPacePreference } from "../trickPacePreference";
-import { createOpponentProfilePreference } from "../opponentProfilePreference";
-import { createMatchRecordsFeature, newMatchRecordId } from "../matchRecordsFeature";
+import { createMatchProgression } from "../matchProgressionFeature";
 import { heartsCompletedMatchRecord } from "../../domain/heartsAchievements";
 import { createHapticFeedback } from "../hapticFeedback";
 import { withHeartsHaptics } from "./heartsHaptics";
 
-export function createHeartsFeature(options: FeatureOptions, haptics = createHapticFeedback(options.storage)) {
-  const opponentPreference = createOpponentProfilePreference(options.storage, "hearts");
-  const records = createMatchRecordsFeature(options.storage, "hearts", "low");
+export function createHeartsFeature(options: FeatureOptions, haptics = createHapticFeedback(options.storage),
+  trickPace = createTrickPacePreference(options.storage, "hearts")) {
+  const progression = createMatchProgression(options.storage, "hearts", "low", heartsCompletedMatchRecord);
+  const { opponentPreference } = progression;
+  const records = progression.records();
   const feature = createReviewedMatchFeature({
     ...options, defaultTab: heartsDef.table.defaultTab, store: createHeartsSaveStore(options.storage),
-    create: seed => ({ ...createHeartsSession(seed, get(opponentPreference)), matchId: newMatchRecordId() }), transition: transitionHeartsSession, complete: session => heartsSessionSettlement(session).complete,
-    save: saveHeartsSession, restore: saved => {
-      const session = restoreHeartsSession(saved);
-      return { ...session, matchId: session.matchId ?? `legacy:${session.fullHand.id}:${saved.savedAt}` };
-    }, canPlay: session => session.phase === "playing",
-    onAccepted(session) {
-      const completed = heartsCompletedMatchRecord(session);
-      if (completed) records.record(completed);
-    }
+    create: seed => progression.begin(createHeartsSession(seed, get(opponentPreference))), transition: transitionHeartsSession, complete: session => heartsSessionSettlement(session).complete,
+    save: saveHeartsSession, restore: saved => progression.restore(restoreHeartsSession(saved), saved.savedAt),
+    canPlay: session => session.phase === "playing", onAccepted: progression.accept
   });
   const feedback = (action: () => void) => withHeartsHaptics(haptics, () => get(feature), action);
   return {
-    ...feature, records, opponentPreference, haptics, trickPace: createTrickPacePreference(options.storage, "hearts"),
+    ...feature, records, opponentPreference, haptics, trickPace,
     select: (cardId: string) => feedback(() => feature.select(cardId)),
     play: (cardId?: string) => feedback(() => feature.play(cardId)),
     selectPass(cardId: string) {

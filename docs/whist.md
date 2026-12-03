@@ -126,6 +126,39 @@ the dealer clockwise, including between rubber games.
 Legacy native and current TypeScript shuffles differ. Frozen native-save
 snapshots check compatibility without retaining a second engine.
 
+## Independent play progression
+
+The Play tab uses the same three opponent profiles as Hearts. Barbu remains
+the player's partner at every level; the two opposing seats use the chosen
+policy. Jack leads high and spends strong winners without partner awareness;
+Black Lady preserves a partner's winner and prefers cheaper winners; Hard
+retains the original public-card-memory and partnership policy. Guided play
+uses the original policy. The shuffle, trump, scoring and legal moves do not
+depend on difficulty. The profile remains fixed throughout the saved game or
+rubber, including replay and the next deal. Old saves default to Hard.
+
+Hand stars are one for finishing, two for at least seven partnership tricks,
+and three for at least nine. Taking all thirteen earns a clean sweep. Terminal
+game/rubber stars are one for completion, two for victory, and three for a
+shutout (no opposing points in a single game; no games lost in a rubber).
+These are product feedback goals, not additional Whist scoring rules.
+
+The shared match progression factory keeps independent single-game and rubber
+records, with best winning margin in points or games respectively. Records
+include completed matches, wins, nine-or-more-trick hands, sweeps and shutouts.
+The six challenges use those records and automatically complete at the terminal
+result; winning an intermediate game in a rubber does not record a finished
+rubber. The stable match identity prevents duplicate rewards after resume.
+Guided hands and abandoned matches do not award records or challenges.
+
+The shared card table animates independent card arrivals, highlights the actual
+winner and keeps the remaining hand visible but read-only during trick review.
+Settings offers separate automatic Whist trick pacing; it defaults off and
+never advances guided hands. Whist and Hearts use the same haptic preference
+and reviewed-trick feedback adapter. The original policy is tested against
+golden cases, and a seeded comparison of 128 common deals per level verifies
+relative difficulty against the same player policy, not expert strength.
+
 The November 19 content pass keeps the normal session, opponent policy, save
 schema, seven progress keys and shared responsive Learn/Play surfaces unchanged.
 It does not reset completed lessons. Use Learn -> Win tricks together -> Try

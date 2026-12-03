@@ -177,6 +177,7 @@ export type FullHandState = {
   prompt: string;
   trumpSuit?: Suit | null;
   heartsOpponentProfile?: OpponentProfile;
+  opponentProfile?: OpponentProfile;
   spadesBids?: Record<Seat, number>;
   whistDealer?: number;
   whistTurnedTrump?: Card;

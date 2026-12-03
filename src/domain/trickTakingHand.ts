@@ -49,9 +49,9 @@ export function startBrowserHeartsHand(seed: number, profile: OpponentProfile = 
   return startBrowserFullHand("Hearts", seed, { startAtTwoOfClubs: true, heartsOpponentProfile: profile });
 }
 
-export function startBrowserWhistHand(seed: number, dealer?: number): FullHandState {
+export function startBrowserWhistHand(seed: number, dealer?: number, profile: OpponentProfile = defaultOpponentProfile): FullHandState {
   if (dealer !== undefined && (!Number.isInteger(dealer) || dealer < 0 || dealer > 3)) throw new Error("Invalid Whist dealer");
-  return startBrowserWhistFamilyHand("Whist", seed, undefined, dealer);
+  return startBrowserWhistFamilyHand("Whist", seed, undefined, dealer, false, profile);
 }
 
 export function replayWhistHand(state: FullHandState): FullHandState {
@@ -106,7 +106,7 @@ export function startBrowserBridgeHand(seed: number, boardNumber = 1): FullHandS
   return { ...hand, bridgeBoardNumber: boardNumber, bridgeVulnerability: board.vulnerability };
 }
 
-function startBrowserWhistFamilyHand(contract: "Whist" | "Spades" | "Bridge", seed: number, fixedTrump?: Suit | null, selectedDealer?: number, deferPlay = false): FullHandState {
+function startBrowserWhistFamilyHand(contract: "Whist" | "Spades" | "Bridge", seed: number, fixedTrump?: Suit | null, selectedDealer?: number, deferPlay = false, profile?: OpponentProfile): FullHandState {
   const deck = shuffledDeck(seed);
   const dealer = selectedDealer ?? whistDealerForSeed(seed);
   const leader = contract === "Bridge" ? dealer : (dealer + 1) % 4;
@@ -136,6 +136,7 @@ function startBrowserWhistFamilyHand(contract: "Whist" | "Spades" | "Bridge", se
     prompt: "",
     trumpSuit,
     whistDealer: contract === "Whist" ? dealer : undefined,
+    ...(profile && profile !== defaultOpponentProfile ? { opponentProfile: profile } : {}),
     whistTurnedTrump: contract === "Whist" ? deck[dealer + 48] : undefined,
     bridgeDealer,
     bridgeVulnerability: contract === "Bridge" ? "None" : undefined
@@ -633,7 +634,8 @@ export function hydrateFullHandState(state: FullHandState): FullHandState {
 function chooseOpponentCard(state: FullHandState) {
   if (isBarbuTrickContract(state.contract)) return chooseBarbuCard(state.contract, state.hands[state.currentPlayerIndex],
     state.currentTrick, playerNames[state.currentPlayerIndex], state.completedTricks.length);
-  if (state.contract === "Whist") return chooseWhistCard(whistPositionFromHand(state));
+  if (state.contract === "Whist") return chooseWhistCard(whistPositionFromHand(state),
+    state.currentPlayerIndex % 2 === 0 ? defaultOpponentProfile : normalizeOpponentProfile(state.opponentProfile));
   const legal = legalCardsForState(state, state.currentPlayerIndex);
   if (state.contract === "Hearts") return chooseHeartsCard(heartsPositionFromHand(state, legal), normalizeOpponentProfile(state.heartsOpponentProfile));
   if (!legal.length) return undefined;

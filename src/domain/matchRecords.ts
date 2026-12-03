@@ -16,6 +16,7 @@ export type OpponentMatchRecord = {
   bestWinningScore: number | null;
   highlights: Record<string, number>;
 };
+export type OpponentMatchRecords = Record<OpponentProfile, OpponentMatchRecord>;
 
 export type MatchMilestone =
   | { kind: "first-place" }
@@ -36,7 +37,7 @@ export function matchMilestone(matches: readonly CompletedMatchRecord[], match: 
 
 export function opponentMatchRecords(matches: readonly CompletedMatchRecord[], scoreOrder: "low" | "high") {
   const empty = (): OpponentMatchRecord => ({ matches: 0, wins: 0, bestStars: 0, bestWinningScore: null, highlights: {} });
-  const records = Object.fromEntries(opponentProfiles.map(profile => [profile, empty()])) as Record<OpponentProfile, OpponentMatchRecord>;
+  const records = Object.fromEntries(opponentProfiles.map(profile => [profile, empty()])) as OpponentMatchRecords;
   for (const match of matches) {
     const result = records[match.profile];
     result.matches++;

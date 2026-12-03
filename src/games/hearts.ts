@@ -205,7 +205,7 @@ export const heartsDef: GameDefinition<HeartsLearnPathAction | HeartsPracticeAct
   playTabConfig: {
     actionAriaLabel: "Hearts table actions",
     groupAriaLabel: "Play Hearts actions",
-    groupEyebrow: "Play",
+    groupEyebrow: "",
     primaryLabel: "Play Hearts",
     supportingCopy:
       "Play repeated rotating-pass hands to 100 penalty points. Low score wins; shooting the moon is active."

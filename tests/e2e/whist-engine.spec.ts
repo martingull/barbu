@@ -9,10 +9,15 @@ async function mockNativeRuntime(page: Page) {
       isTauri: true,
       structuredClone: undefined,
       nativeCommands: [] as string[],
+      nativeHaptics: [] as string[],
       __TAURI_INTERNALS__: {
         invoke: async (command: string, args: { operation?: string }) => {
           if (command === "plugin:barbu-purchases|request" && args.operation === "availability")
             return { available: false, purchasesEnabled: false };
+          if (["plugin:haptics|selection_feedback", "plugin:haptics|impact_feedback", "plugin:haptics|notification_feedback"].includes(command)) {
+            (window as unknown as { nativeHaptics: string[] }).nativeHaptics.push(command);
+            return;
+          }
           (window as unknown as { nativeCommands: string[] }).nativeCommands.push(command);
           throw new Error(`Native command must not be needed by Whist: ${command}`);
         }
@@ -30,6 +35,10 @@ async function nativeCommands(page: Page) {
   return page.evaluate(() => (window as unknown as { nativeCommands: string[] }).nativeCommands);
 }
 
+async function nativeHaptics(page: Page) {
+  return page.evaluate(() => (window as unknown as { nativeHaptics: string[] }).nativeHaptics);
+}
+
 test("Whist deals and plays through TypeScript even with a native runtime", async ({ page }) => {
   await mockNativeRuntime(page);
   await page.goto("/");
@@ -40,6 +49,7 @@ test("Whist deals and plays through TypeScript even with a native runtime", asyn
   await page.getByRole("button", { name: "Play card", exact: true }).click();
   await expect(page.getByRole("button", { name: "Next trick", exact: true })).toBeVisible();
   expect(await nativeCommands(page)).toEqual([]);
+  expect(await nativeHaptics(page)).toEqual(["plugin:haptics|selection_feedback", "plugin:haptics|impact_feedback"]);
   await page.getByRole("button", { name: "Next trick", exact: true }).click();
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).fullHandReviewTrickCount, saveKey)).toBe(0);
 });
@@ -95,7 +105,7 @@ test("Whist practice leaves the saved match untouched", async ({ page }) => {
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).fullHand.id, saveKey)).toBe(JSON.parse(saved!).fullHand.id);
 });
 
-test("Whist resumes a Rust-created save without native commands or losing match progress", async ({ page }, info) => {
+test("Whist resumes a Rust-created save without native gameplay commands or losing match progress", async ({ page }, info) => {
   await mockNativeRuntime(page);
   await page.goto("/");
   await page.evaluate(({ key, hand }) => localStorage.setItem(key, JSON.stringify({
@@ -119,10 +129,12 @@ test("Whist resumes a Rust-created save without native commands or losing match 
   expect(saved.games).toEqual({ playerSide: 1, opponentSide: 0 });
   expect(saved.usingBrowserFullHand).toBe(true);
   expect(await nativeCommands(page)).toEqual([]);
+  expect(await nativeHaptics(page)).toEqual(["plugin:haptics|selection_feedback", "plugin:haptics|impact_feedback"]);
   await page.screenshot({ path: info.outputPath("whist-shared-engine.png"), fullPage: true });
   await page.reload();
   await openWhist(page);
   await page.getByRole("button", { name: "Continue Whist", exact: true }).click();
   await expect(page.getByRole("button", { name: "Next trick", exact: true })).toBeVisible();
   expect(await nativeCommands(page)).toEqual([]);
+  expect(await nativeHaptics(page)).toEqual([]);
 });

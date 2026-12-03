@@ -5,9 +5,10 @@
   import type { HeartsGuidedSuggestion } from "./heartsGuidance";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
-  import SettingToggle from "../../components/SettingToggle.svelte";
   import OpponentProfilePicker from "../../components/OpponentProfilePicker.svelte";
   import MatchRecordsPanel from "../../components/MatchRecordsPanel.svelte";
+  import MatchChallengesPanel from "../../components/MatchChallengesPanel.svelte";
+  import { heartsChallengeProgress, heartsNewChallenges } from "./heartsChallenges";
   import { heartsPersonalRecords } from "./heartsPresentation";
   import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   import HeartsPassing from "./HeartsPassing.svelte";
@@ -35,6 +36,10 @@
   const opponentPreference = untrack(() => feature.opponentPreference);
   const matchRecords = untrack(() => feature.records);
   const latestMilestone = untrack(() => feature.records.latestMilestone);
+  const latestCompletion = untrack(() => feature.records.latestCompletion);
+  let challengeProgress = $derived(heartsChallengeProgress($matchRecords));
+  let completedChallenges = $derived($latestCompletion && $latestCompletion.matchId === $feature.session?.matchId
+    ? heartsNewChallenges($latestCompletion.before, $matchRecords).map(challenge => challenge.title) : []);
   let savedOpponent = $derived(opponentProfilePresentation(($feature.saved?.fullHand ?? $feature.saved?.heartsPassingHand)?.heartsOpponentProfile));
   const guided = untrack(() => createGuidedLearningNavigation(() => services.nextSeed(), tab => {
     learningFixed = false; feature.openTable(tab);
@@ -86,6 +91,7 @@
   {:else}
     <HeartsHandView session={$feature.session} selectedCardId={$feature.selectedCardId} error={$feature.error}
       milestone={$latestMilestone?.matchId === $feature.session.matchId ? $latestMilestone?.milestone : undefined}
+      {completedChallenges}
       dealing={$feature.dealing} automatic={$trickPace} onBack={() => feature.openTable()} onSelect={feature.select} onPlay={() => feature.play()}
       onNextTrick={feature.nextTrick} onNextHand={() => void feature.start(true)} onReplay={feature.replay} onReviewLesson={openGuidedLesson} />
   {/if}
@@ -113,9 +119,8 @@
         resumeLabel={$feature.saved ? "Continue Hearts" : undefined} resumeNote={$feature.saved ? `${savedHeartsRunSummary($feature.saved)} · ${savedOpponent.name} (${savedOpponent.difficulty})` : undefined}
         onResume={$feature.saved ? feature.resume : undefined}>
         <OpponentProfilePicker selected={$opponentPreference} onChange={opponentPreference.set} records={$matchRecords} />
-        <SettingToggle enabled={$trickPace} label="Auto advance tricks" ariaLabel="Automatically continue tricks" onChange={trickPace.set} />
-        <SettingToggle enabled={$haptics} label="Haptic feedback" onChange={haptics.set} />
         {#snippet afterActions()}
+          <MatchChallengesPanel {...challengeProgress} />
           <MatchRecordsPanel opponent={opponentProfilePresentation($opponentPreference).title}
             entries={heartsPersonalRecords($matchRecords[$opponentPreference])} />
         {/snippet}

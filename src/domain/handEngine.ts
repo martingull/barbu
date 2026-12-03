@@ -7,7 +7,7 @@ import { applyBrowserHeartsPass, playBrowserHeartsCard, replayHeartsHand, startB
   playBrowserSpadesCard, replaySpadesHand, startBrowserSpadesHand, startSpadesBiddingHand, beginSpadesHand,
   playBrowserBridgeCard, replayBridgeHand, startBrowserBridgeHand } from "./trickTakingHand";
 
-export type HandStartOptions = { seed: number; dealer?: number; boardNumber?: number; heartsOpponentProfile?: OpponentProfile };
+export type HandStartOptions = { seed: number; dealer?: number; boardNumber?: number; heartsOpponentProfile?: OpponentProfile; opponentProfile?: OpponentProfile };
 export type HandAction = { type: "play-card"; cardId: string } | { type: "replay" };
 
 // No UI, storage or native calls. Transitions leave the previous state untouched.
@@ -26,7 +26,7 @@ function createHandEngine(contract: FullHandContract, start: HandEngine["start"]
 }
 
 export const whistHandEngine = createHandEngine("Whist",
-  ({ seed, dealer }) => startBrowserWhistHand(seed, dealer), playBrowserWhistCard, replayWhistHand);
+  ({ seed, dealer, opponentProfile }) => startBrowserWhistHand(seed, dealer, opponentProfile), playBrowserWhistCard, replayWhistHand);
 
 export const heartsHandEngine = {
   ...createHandEngine("Hearts", ({ seed, heartsOpponentProfile }) => startBrowserHeartsHand(seed, heartsOpponentProfile), playBrowserHeartsCard, replayHeartsHand),

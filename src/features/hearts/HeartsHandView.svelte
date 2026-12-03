@@ -23,10 +23,11 @@
   import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   import { heartsSeatLabel, heartsMilestonePresentation } from "./heartsPresentation";
   import { heartsScorecardStandings, heartsResultCopy, heartsPlayerHandResult, heartsHandResultLabel, heartsTrickFeedback, heartsMoonResultText, heartsTableReaction, heartsAchievementPresentation, heartsHandAchievementPresentation } from "./heartsPresentation";
-  let { session, selectedCardId, error, dealing, guided = false, automatic = false, milestone, onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, recommendation, prioritisePractice = false, decisions = [], preferredNumber, onReviewLesson }: {
+  let { session, selectedCardId, error, dealing, guided = false, automatic = false, milestone, completedChallenges = [], onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, recommendation, prioritisePractice = false, decisions = [], preferredNumber, onReviewLesson }: {
     guided?: boolean;
     automatic?: boolean;
     milestone?: MatchMilestone;
+    completedChallenges?: readonly string[];
     session: HeartsSession; selectedCardId: string; error: string; dealing: boolean;
     onBack: () => void; onSelect: (id: string) => void; onPlay: () => void;
     onNextTrick: () => void; onNextHand: () => void; onReplay: () => void;
@@ -125,7 +126,12 @@
   {#snippet panel()}
     {#if complete}
       <GameResult game="Hearts" completion={settlement.complete ? "match" : null} title={guided ? "Guided hand complete" : heartsResult.heading} summary={guided ? guidedSummary : heartsResult.summary} />
-      {#if performance && milestone}<MatchMilestoneNotice {...heartsMilestonePresentation(milestone, hand.heartsOpponentProfile, performance.sharedFirst)} />{/if}
+      {#if performance && milestone}
+        <MatchMilestoneNotice {...heartsMilestonePresentation(milestone, hand.heartsOpponentProfile, performance.sharedFirst)}
+          note={completedChallenges.length ? `${completedChallenges.length} ${completedChallenges.length === 1 ? "challenge" : "challenges"} completed` : undefined} />
+      {:else if performance && completedChallenges.length}
+        <MatchMilestoneNotice title={completedChallenges.length === 1 ? "Challenge complete" : "Challenges complete"} detail={completedChallenges.join(". ")} ariaLabel="Challenge complete" />
+      {/if}
       {#if !guided}<TableReaction character={opponent.character} name={opponent.name} message={heartsTableReaction(settlement.complete, heartsStandings, raw, hand.heartsOpponentProfile, handPerformance?.moonDefended)} />{/if}
       {#if performance}<AchievementSummary {...heartsAchievementPresentation(performance)} difficulty={opponent.difficulty} />
       {:else if !guided && handPerformance}<AchievementSummary {...heartsHandAchievementPresentation(handPerformance)} difficulty={opponent.difficulty} />{/if}

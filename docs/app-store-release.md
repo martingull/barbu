@@ -57,6 +57,33 @@ Canasta saves but hides them until access is available.
 
 [Apple's internal testing restrictions](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers).
 
+### December 3 Candidate
+
+Uploaded **1.0.13 (13)** at 17:49 Europe/Oslo for internal-only TestFlight
+testing. Xcode reported "Upload succeeded" and Apple began processing the
+build. Encryption compliance and internal testing availability still need
+confirmation. No App Review submission or Android release was made.
+
+Built from `e6cd22b` plus the working-tree changes for the Hearts challenge
+checklist and central Settings screen. Includes the three opponent profiles,
+match achievements, stars, personal records, milestones, card-arrival and
+winner feedback, optional trick pacing and haptics. Existing saved matches
+retain their original difficulty. Canasta, Euchre and Cribbage remain unlocked
+for internal testing only; purchases are disabled and French Tarot is hidden.
+
+- Archive: `release/app-store/Barbu-canasta-preview-v1.0.13-build13.xcarchive`
+- IPA, verification and upload log: `release/app-store/canasta-preview-v1.0.13-build13/`
+- Tester checklist: `release/app-store/what-to-test-v1.0.13-build13.txt`
+- IPA SHA-256: `54e89abe2926e663d08b0e997488daefbbea51286b8433ab89f6eb2c22bb76ea`
+- Source fingerprint: `624ed69be36ec85879922c35bbf26748328f647a6b5649095cb65e5b43bd8315`
+
+All 605 domain tests, five mobile configuration checks and 47 focused
+packaged iPhone WebKit tests passed. Verified the distribution signature,
+provisioning, iPhone-only portrait targeting, iOS 15 minimum, privacy manifest,
+dependency notices and 168 bundled frontend assets. Physical-device acceptance
+is pending. Apple repeated its future SDK requirement warning (iOS 27 SDK /
+Xcode 27 from April 2027); it did not block the upload.
+
 ### December 2 Candidate
 
 Uploaded **1.0.13 (12)** at 21:19 Europe/Oslo for internal-only TestFlight

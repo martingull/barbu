@@ -137,6 +137,9 @@ Full-hand and generated-practice scoring must stay aligned.
    connect useful memory skills to real game decisions.
 4. Opponent quality: strengthen game-specific policies with reproducible cases,
    including stronger public-information Domino planning and Barbu endgame choices.
+   Extend Hearts' independent-play progression (difficulty, stars, achievements,
+   records, challenges and tactile feedback) through the shared foundations in
+   the [Play progression roadmap](docs/play-progression.md).
 5. Catalog growth: resume additional games only after existing journeys are
    dependable; use the architecture checklist and document each rules profile.
 
@@ -148,8 +151,8 @@ verified access; they are still under controlled testing, not publicly launched.
 iOS billing and cross-platform purchase access are not implemented. Existing
 free games do not require a subscription. No advertising SDK is integrated.
 
-Other candidates include spaced review, adaptive difficulty, achievements,
-additional varieties, sound/haptics and character animation. They are not release
+Other candidates include spaced review, adaptive difficulty,
+additional varieties, sound and character animation. They are not release
 promises. In-product reference should describe rules and varieties, not completed
 development work or upcoming features.
 

@@ -3,6 +3,7 @@ import { hydrateFullHandState } from "../domain/trickTakingHand";
 import { whistSessionComplete, whistSessionSettlement, type WhistHandResult, type WhistSession } from "../domain/whistSession";
 import { createSaveStore, type SaveStorage } from "./saveStore";
 import { card, isSavedTrickHand, natural, normalizedReviewCount, record, suit } from "./handSaveValidation";
+import { isOpponentProfile } from "../domain/opponentProfiles";
 
 export const whistSaveKey = "barbu.savedWhistRun.v1";
 export type SavedWhistRun = WhistSession & { version: 1; usingBrowserFullHand: boolean; savedAt: string };
@@ -27,7 +28,9 @@ export function normalizeWhistSave(value: unknown): SavedWhistRun | null {
   if (!record(value) || value.version !== 1 || !isWhistHand(value.fullHand)) return null;
   // Recompute derived hand fields rather than trusting stale legal-card or count caches.
   const fullHand = hydrateFullHandState(JSON.parse(JSON.stringify(value.fullHand)));
+  if (!isOpponentProfile(fullHand.opponentProfile)) delete fullHand.opponentProfile;
   return { version: 1, mode: value.mode === "rubber" ? "rubber" : "game",
+    ...(typeof value.matchId === "string" && value.matchId ? { matchId: value.matchId } : {}),
     scores: score(value.scores), games: score(value.games),
     results: Array.isArray(value.results) ? value.results.filter(isResult) : [],
     fullHand, fullHandReviewTrickCount: normalizedReviewCount(value.fullHandReviewTrickCount, fullHand),

@@ -1,0 +1,101 @@
+# Play Progression Roadmap
+
+Inventory as of 3 December 2026, based on the Hearts implementation included in
+internal TestFlight 1.0.13 (13). These are independent-play improvements intended
+to give players reasons to return after learning a game. Keep Learn, Guided and
+Play separate; progression must not change official rules, lesson credit or the
+availability of free games.
+
+## Features Introduced in Hearts
+
+| Feature | Shared foundation | Game-specific work |
+| --- | --- | --- |
+| Three opponent difficulties: Jack of Clubs (Easy), Black Lady (Medium), Barbu (Hard) | `domain/opponentProfiles.ts`, `opponentProfilePreference.ts`, `OpponentProfilePicker` and character portraits | Distinct legal opponent policies, appropriate to the game objective; save the selected profile for the entire match. |
+| Difficulty shown on the table, results and saved-match summary | `presentation/opponentProfiles.ts` | Supply the actual session profile, not the new-game preference. |
+| Hand and match stars | `AchievementSummary`, `MatchStars` | Derive a rating from settled results. Hearts uses penalty thresholds for hands and placement for matches. |
+| Named achievements | `AchievementSummary`, completed-match highlight counts | Define meaningful, verifiable game-specific feats (Hearts: clean hand, no tricks, moonshot, moon defense, perfect match and first place). |
+| Personal records and opponent progression | `matchRecords`, `matchRecordsSave`, `matchRecordsFeature`, `MatchRecordsPanel`, picker progress | Stable match identity, terminal-result adapter, appropriate winning score and comparison scope. |
+| Automatic challenge checklist on Play | `matchChallenges`, `MatchChallengesPanel` | Author a small set of objectives from actual wins, completions and highlights. No activation or separate challenge save. |
+| Milestone celebrations | `matchMilestone`, `MatchMilestoneNotice` | First victory, improved best score or stars, newly completed challenges; celebrate only a newly accepted result. |
+| Character reactions | `TableReaction`, shared portraits | Write short reactions to actual results and the selected difficulty. Preserve existing guided coaching. |
+| Card arrival animation and winning-card highlight | `CardTable`, `TablePlaySurface` | Provide reviewed trick data and opt in to animation; for non-trick games use meaningful action-specific feedback instead. |
+| Stable trick review, remaining hand visible, optional automatic advancement | `autoAdvanceReview`, `createTrickPacePreference`, shared table layout | Connect to the existing next-trick transition; cancel on exit/background and keep guided play manual. |
+| Haptic feedback | `hapticFeedback`, native haptics integration | Emit only on accepted selections, plays and meaningful success; reuse the same device preference in guided and independent play. |
+| Central Settings page | `features/settings/appSettings.ts`, `SettingsScreen`, catalog menu | Register supported preferences in one place; no duplicated settings screens. Match rule variants and difficulty selection stay with the game. |
+
+Hearts is the first complete adapter. Whist is the second implementation, with
+the shared progression factory, separate game/rubber records, shared trick
+haptic adapter and registered pace settings. Physical-device acceptance is still
+pending. Other games already use the shared learning, table and result
+foundations, but do not yet have this complete progression experience.
+Winner highlighting also exists in some mini-hands and the Tarot preview;
+do not confuse that with adoption of the full Play progression system.
+
+## Generalize Through Actual Reuse
+
+- Keep the shared Play panel and result components. Each game supplies data and
+  callbacks, rather than copying Hearts markup or introducing a game-id branch.
+- Use the existing saved-session/reviewed-match factories. Extract common
+  progression wiring when the second game demonstrates duplication: profile
+  preference, match identity, completion recording, milestone and challenge
+  projection. Rules and achievements remain in the game domain and feature.
+- Keep one shared haptic preference. Expand the central settings service to
+  supply supported game pace preferences instead of adding one-off switches to
+  Play. No automatic trick pacing in draw/discard or pegging games unless a
+  meaningful equivalent review transition exists.
+- Difficulty must represent different policies, not different deals, illegal
+  moves, hidden-card knowledge or altered scoring. In partnership games distinguish
+  the player's partner from their opponents; decide and document which seats use
+  each policy. A saved match's difficulty must never change on resume.
+- Keep achievements separate from official points and educational mastery.
+  Grade actual outcomes; do not award credit based on time or inferring intent.
+  Challenges use the concise persona-based wording from Hearts (for example,
+  "Win a match against Barbu"). The opponent picker identifies each difficulty;
+  the challenge refers to that profile, not an individual seat.
+- Define the unit of completion before recording results. A single hand, rubber,
+  match, training session and duplicate board are not interchangeable. Compare
+  records only within compatible rules/targets/modes; Whist game vs rubber and
+  Gin's scoring agreements need particular care. Extend record metadata or
+  aggregation if required, preserving existing Hearts records. Do not use the
+  UI-only `barbu:game-completed` event to award progress.
+- Keep rewards local, deduplicated and earned at the terminal independent result.
+  Guided hands may show hand feedback but must not inflate independent records.
+  Legacy saves retain their actual positions; missing historical evidence cannot
+  earn achievements retrospectively.
+
+## Rollout Order
+
+| Order | Game | Main adaptation |
+| --- | --- | --- |
+| 1 | Whist | Implemented: reviewed trick playback, difficulty, partnership game/rubber completion and scoped records. See [Whist progression](whist.md#independent-play-progression). |
+| 2 | Gin Rummy | Validate the same progression and result components with the separate draw/discard engine. Consider gin, undercut and match wins; preserve scoring agreements. |
+| 3 | Spades | Apply the shared trick-taking integration; bid success, nil, bags and partnership outcomes supply game-specific achievements. Difficulty must cover bidding as well as card play. |
+| 4 | Bridge | Define a fair board/session performance metric before adding match wins or records. Preserve bidding systems, dummy control and duplicate scoring. Do not claim a club tournament ranking from one table. |
+| 5 | Euchre and Belote | Reuse partnership and trick feedback patterns; use their own trump-calling, contract and score outcomes. |
+| 6 | Canasta and Cribbage | Reuse the non-trick progression approach; define meld/go-out and counting/pegging achievements using settled evidence. |
+| 7 | Barbu | Respect the existing seven-contract training session, including Domino; achievements must reflect individual contracts rather than one generic trick objective. |
+
+French Tarot remains a development preview and follows only after its core
+learning/play readiness work. Card Counting is a learning skill, not an
+opponent-based match; use memory accuracy and skill progress rather than forcing
+the three-difficulty match template onto it.
+
+For each game, first port the shared table/haptic feedback where applicable,
+then policies and persistence, then result ratings/records, then challenges
+and celebrations. Finish one complete game before expanding the abstraction.
+
+## Acceptance Checklist
+
+- Every level is legal, uses appropriate public information and has tested,
+  meaningfully distinct behaviour; retain the existing policy as a documented
+  baseline. Compare seeded outcomes rather than claim expert strength.
+- Start, resume, replay and finish using existing save boundaries. A completed
+  result is recorded once, including recovery of a terminal save; a level change
+  affects only new games. Guided and abandoned hands never affect match records.
+- Match stars, highlights, first-win celebration, records and automatic challenge
+  completion agree with that game's scoring, tie policy and rules profile.
+- Check preference persistence, reduced motion, backgrounding, haptic errors,
+  fixed table geometry and phone-sized result scrolling.
+- Run domain and focused browser tests plus a packaged iPhone and Android device
+  check before claiming equivalent game feel. Haptic feel requires physical
+  devices; simulated vibration tests are not hardware verification.

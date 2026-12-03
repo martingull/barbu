@@ -19,8 +19,10 @@
   import { recordLearningReview, type ReviewResult } from "./domain/learningReview";
   import type { DrillResult } from "./lessons/drillDecision";
   import { formatCardText } from "./presentation/cardDisplay";
+  import SettingsScreen from "./features/settings/SettingsScreen.svelte";
+  import { createAppSettings } from "./features/settings/appSettings";
 
-  type AppView = "catalog" | "premium" | "game" | "reference";
+  type AppView = "catalog" | "premium" | "game" | "reference" | "settings";
   const premium = createPremiumFeature(nativeBilling);
   onMount(() => {
     void premium.initialize();
@@ -64,7 +66,9 @@
   let playBarbuHistory = loadPlayBarbuHistory();
   let initialEntry: LearningEntry | undefined;
   let fixedSurface = false;
-  const routes = createGameRoutes({ storage: () => typeof localStorage === "undefined" ? undefined : localStorage, nextSeed: usePracticeSeed });
+  const storage = () => typeof localStorage === "undefined" ? undefined : localStorage;
+  const settings = createAppSettings(storage);
+  const routes = createGameRoutes({ storage, nextSeed: usePracticeSeed }, settings);
   const { saves } = routes;
   let route: ReturnType<typeof routes.get>;
   let screen: ReturnType<NonNullable<typeof route>["load"]>;
@@ -246,7 +250,7 @@
 
 <main class:fixed-play-screen={!gameAccessBlocked && appView === "game" && fixedSurface} class="app-shell">
   {#if appView === "catalog"}
-    <GameCatalog categories={catalogCategories} {savedGames} introduction={heartsIntroductionComplete ? heartsIntroduction.completed : heartsIntroduction} onOpen={id => openGame(id, registry.get(id)?.catalog.entryTab)} onContinue={continueGame} onIntroduction={tryHearts} />
+    <GameCatalog categories={catalogCategories} {savedGames} introduction={heartsIntroductionComplete ? heartsIntroduction.completed : heartsIntroduction} onOpen={id => openGame(id, registry.get(id)?.catalog.entryTab)} onContinue={continueGame} onIntroduction={tryHearts} onSettings={() => { appView = "settings"; }} />
 
     <footer class="catalog-footer">
       {#if $premium.available}
@@ -260,6 +264,8 @@
         </p>
       {/if}
     </footer>
+  {:else if appView === "settings"}
+    <SettingsScreen {settings} onBack={openCatalog} />
   {:else if appView === "premium" || gameAccessBlocked}
     <PremiumScreen feature={premium} onBack={openCatalog} />
   {:else if appView === "game" && route}

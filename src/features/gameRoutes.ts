@@ -20,6 +20,8 @@ import { savedHeartsRunSummary } from "../persistence/heartsSave";
 import { savedWhistRunSummary } from "../persistence/whistSave";
 import { savedSpadesRunSummary } from "./spades/spadesPresentation";
 import { savedBridgeRunSummary } from "./bridge/bridgePresentation";
+import { createAppSettings } from "./settings/appSettings";
+import { opponentProfilePresentation } from "../presentation/opponentProfiles";
 
 type Tab = "learn" | "play";
 type Controller<S> = Readable<{ saved: S | null }> & {
@@ -53,14 +55,14 @@ function match<S extends { savedAt: string }, F extends Controller<S>>(
     previewPlay: options.previewPlay ? () => { if (get(feature).saved) feature.resume(); else void feature.start(); } : undefined };
 }
 
-export function createGameRoutes(options: FeatureOptions) {
+export function createGameRoutes(options: FeatureOptions, settings = createAppSettings(options.storage)) {
   const routes: Route[] = [
     match("barbu", createBarbuFeature(options), () => import("./barbu/BarbuGame.svelte"),
       savedPlayBarbuRunSummary),
-    match("hearts", createHeartsFeature(options), () => import("./hearts/HeartsGame.svelte"),
+    match("hearts", createHeartsFeature(options, settings.haptics, settings.pace.hearts), () => import("./hearts/HeartsGame.svelte"),
       savedHeartsRunSummary),
-    match("whist", createWhistFeature(options), () => import("./whist/WhistGame.svelte"),
-      savedWhistRunSummary),
+    match("whist", createWhistFeature(options, settings.haptics, settings.pace.whist), () => import("./whist/WhistGame.svelte"),
+      save => `${savedWhistRunSummary(save)} · ${opponentProfilePresentation(save.fullHand.opponentProfile).difficulty}`),
     match("spades", createSpadesFeature(options), () => import("./spades/SpadesGame.svelte"),
       savedSpadesRunSummary),
     match("bridge", createBridgeFeature(options), () => import("./bridge/BridgeGame.svelte"),

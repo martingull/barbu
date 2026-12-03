@@ -2,6 +2,7 @@ import type { FullHandState, Suit } from "./types";
 import { settleWhistHand, whistOddTricksForSide, type WhistPartnershipTricks, type WhistSessionMode } from "./whistScoring";
 import { whistHandEngine } from "./handEngine";
 import { transitionReviewedHand, type ReviewedHandEvent } from "./reviewedHand";
+import { defaultOpponentProfile, type OpponentProfile } from "./opponentProfiles";
 
 export type WhistHandResult = {
   handNumber: number;
@@ -11,6 +12,7 @@ export type WhistHandResult = {
 };
 
 export type WhistSession = {
+  matchId?: string;
   mode: WhistSessionMode;
   scores: WhistPartnershipTricks;
   games: WhistPartnershipTricks;
@@ -26,9 +28,9 @@ export type WhistSessionEvent =
 
 export const emptyWhistScore = (): WhistPartnershipTricks => ({ playerSide: 0, opponentSide: 0 });
 
-export function createWhistSession(seed: number, mode: WhistSessionMode = "game"): WhistSession {
+export function createWhistSession(seed: number, mode: WhistSessionMode = "game", opponentProfile: OpponentProfile = defaultOpponentProfile): WhistSession {
   return { mode, scores: emptyWhistScore(), games: emptyWhistScore(), results: [],
-    fullHand: whistHandEngine.start({ seed }), fullHandReviewTrickCount: 0 };
+    fullHand: whistHandEngine.start({ seed, opponentProfile }), fullHandReviewTrickCount: 0 };
 }
 
 export function whistHandResultFor(hand: FullHandState, handNumber: number): WhistHandResult {
@@ -69,7 +71,7 @@ export function transitionWhistSession(session: WhistSession, event: WhistSessio
       const previousDealer = hand.whistDealer ?? Number(hand.id.match(/-dealer-([0-3])-/)?.[1]);
       const dealer = Number.isInteger(previousDealer) ? (previousDealer + 1) % 4 : undefined;
       // Construct the new hand before applying settlement; a failed deal changes nothing.
-      const next = whistHandEngine.start({ seed: event.seed, dealer });
+      const next = whistHandEngine.start({ seed: event.seed, dealer, opponentProfile: hand.opponentProfile });
       return { ...session, scores: settlement.nextScores, games: settlement.games,
         results: [...session.results, whistHandResultFor(hand, session.results.length + 1)],
         fullHand: next, fullHandReviewTrickCount: 0 };

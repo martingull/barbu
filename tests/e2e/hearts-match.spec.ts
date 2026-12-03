@@ -58,9 +58,16 @@ for (const width of [320, 360, 820]) {
     const milestone = page.getByRole("region", { name: "New milestone" });
     await expect(milestone).toContainText("First victory");
     await expect(milestone).toContainText("Jack of Clubs");
+    await expect(milestone).toContainText("2 challenges completed");
     await expect(page.getByLabel("Jack's reaction")).toContainText("You won!");
     await page.getByLabel("Hearts full hand", { exact: true }).getByRole("button", { name: "Table", exact: true }).click();
     const picker = page.getByRole("group", { name: "New match opponents" });
+    const challenge = page.getByRole("region", { name: "Challenges" });
+    await expect(challenge.getByRole("listitem")).toHaveCount(6);
+    await expect(challenge.getByRole("listitem").filter({ hasText: "Play a clean hand against Black Lady" })).toHaveAttribute("data-complete", "false");
+    await expect(challenge.getByRole("listitem").filter({ hasText: "Finish a match against Jack" })).toHaveAttribute("data-complete", "true");
+    await expect(challenge.getByRole("listitem").filter({ hasText: "Win a match against Jack" })).toHaveAttribute("data-complete", "true");
+    await expect(challenge).toContainText("2/6");
     await expect(picker.getByLabel("Jack of Clubs progress")).toContainText("Beaten");
     await expect(picker.getByLabel("Jack of Clubs progress").getByRole("img", { name: "Best match: 3 of 3 stars" })).toBeVisible();
     await expect(picker.getByLabel("Barbu progress")).toContainText("Not played");
@@ -84,8 +91,23 @@ for (const width of [320, 360, 820]) {
     await page.getByLabel("Your Hearts hand").locator(".hand-card.legal").first().click();
     await page.getByRole("button", { name: "Play card", exact: true }).click();
     await expect(milestone).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Challenge complete" })).toHaveCount(0);
   });
 }
+
+test("a first completed Jack match earns its challenge even without a victory", async ({ page }) => {
+  const { hand, points } = finalDeal(8, "jack");
+  await resume(page, hand, { You: 100 - points.You, Tutor: 0, Left: 40, Right: 40 });
+  await page.getByLabel("Your Hearts hand").locator(".hand-card.legal").first().click();
+  await page.getByRole("button", { name: "Play card", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Challenge complete" })).toContainText("Finish a match against Jack");
+  await expect(page.getByRole("region", { name: "New milestone" })).toHaveCount(0);
+  await page.getByLabel("Hearts full hand", { exact: true }).getByRole("button", { name: "Table", exact: true }).click();
+  const challenge = page.getByRole("region", { name: "Challenges" });
+  await expect(challenge.getByRole("listitem").filter({ hasText: "Finish a match against Jack" })).toHaveAttribute("data-complete", "true");
+  await expect(challenge.getByRole("listitem").filter({ hasText: "Win a match against Jack" })).toHaveAttribute("data-complete", "false");
+  await expect(challenge).toContainText("1/6");
+});
 
 test("Hearts celebrates a better winning score against the same persona", async ({ page }, info) => {
   await page.setViewportSize({ width: 320, height: 568 });
