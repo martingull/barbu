@@ -1,9 +1,10 @@
 import { createBeloteSession, transitionBeloteSession, type BeloteSession, type BeloteAction } from "../domain/beloteSession";
 import { beloteSuits, type BeloteSeat } from "../domain/beloteRules";
 import { createSaveStore, type SaveStorage } from "./saveStore";
+import { isOpponentProfile, type OpponentProfile } from "../domain/opponentProfiles";
 
 export const beloteSaveKey = "barbu.savedBeloteRun.v1";
-export type SavedBeloteRun = { version: 1; initialSeed: number; initialDealer: BeloteSeat; events: BeloteAction[];
+export type SavedBeloteRun = { version: 1; matchId?: string; opponentProfile?: OpponentProfile; initialSeed: number; initialDealer: BeloteSeat; events: BeloteAction[];
   savedAt: string; scores: [number, number]; handNumber: number };
 const natural = (n: unknown): n is number => Number.isSafeInteger(n) && Number(n) >= 0;
 function validAction(value: unknown): value is BeloteAction {
@@ -16,11 +17,13 @@ function validAction(value: unknown): value is BeloteAction {
   return action.type === "play-card" && typeof action.cardId === "string" && /^(7|8|9|10|J|Q|K|A)[CDHS]$/.test(action.cardId);
 }
 export function saveBeloteSession(session: BeloteSession, savedAt: string): SavedBeloteRun {
-  return { version: 1, initialSeed: session.initialSeed, initialDealer: session.initialDealer,
+  return { version: 1, ...(session.matchId ? { matchId: session.matchId } : {}), ...(session.opponentProfile ? { opponentProfile: session.opponentProfile } : {}),
+    initialSeed: session.initialSeed, initialDealer: session.initialDealer,
     events: session.events.map(event => ({ ...event })), savedAt, scores: [...session.scores], handNumber: session.handNumber };
 }
 export function restoreBeloteSession(saved: SavedBeloteRun): BeloteSession {
-  return saved.events.reduce(transitionBeloteSession, createBeloteSession(saved.initialSeed, saved.initialDealer));
+  const initial = createBeloteSession(saved.initialSeed, saved.initialDealer, isOpponentProfile(saved.opponentProfile) ? saved.opponentProfile : undefined);
+  return saved.events.reduce(transitionBeloteSession, typeof saved.matchId === "string" && saved.matchId ? { ...initial, matchId: saved.matchId } : initial);
 }
 export function normalizeBeloteSave(value: unknown): SavedBeloteRun | null {
   if (!value || typeof value !== "object") return null;

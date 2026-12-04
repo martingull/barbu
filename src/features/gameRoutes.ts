@@ -75,8 +75,8 @@ export function createGameRoutes(options: FeatureOptions, settings = createAppSe
       s => `Hand ${s.handNumber}, Your side ${s.scores[0]} - Opponents ${s.scores[1]} · ${opponentProfilePresentation(s.opponentProfile).difficulty}`, { previewPlay: true }),
     match("cribbage", createCribbageFeature(options), () => import("./cribbage/CribbageGame.svelte"),
       s => `Hand ${s.handNumber}, You ${s.scores[0]} - Barbu ${s.scores[1]}`, { previewPlay: true }),
-    match("belote", createBeloteFeature(options), () => import("./belote/BeloteGame.svelte"),
-      s => `Deal ${s.handNumber}, Your side ${s.scores[0]} - Opponents ${s.scores[1]}`),
+    match("belote", createBeloteFeature(options, settings.haptics, settings.pace.belote), () => import("./belote/BeloteGame.svelte"),
+      s => `Deal ${s.handNumber}, Your side ${s.scores[0]} - Opponents ${s.scores[1]} · ${opponentProfilePresentation(s.opponentProfile).difficulty}`),
     { id: "card-counting", load: () => import("./card-counting/CardCountingGame.svelte"),
       props: {}, saved: readable(null), open: () => {} }
   ];

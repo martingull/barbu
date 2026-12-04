@@ -42,6 +42,13 @@ export type BeloteScore = {
   awarded: [number, number]; kind: "made" | "set" | "litige";
   winner: BeloteSide | null; capot: BeloteSide | null; carry: number; carriedAward: number;
 };
+export type BeloteHighlights = { contracts: number; sets: number; capots: number; belotes: number };
+
+export function beloteOutcomeHighlights(taker: BeloteSide, result: BeloteScore, personalBelote: boolean): BeloteHighlights {
+  return { contracts: Number(taker === 0 && result.kind === "made" && result.winner === 0),
+    sets: Number(taker === 1 && result.kind === "set" && result.winner === 0),
+    capots: Number(result.capot === 0), belotes: Number(personalBelote && result.belote[0] === 20) };
+}
 export function scoreBeloteHand(taker: BeloteSide, points: [number, number], tricks: [number, number], last: BeloteSide,
   beloteOwner: BeloteSide | null, carry = 0): BeloteScore {
   if (![0, 1].includes(taker) || ![0, 1].includes(last) || beloteOwner !== null && ![0, 1].includes(beloteOwner)

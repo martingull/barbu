@@ -5,6 +5,14 @@
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GameResult from "../../components/GameResult.svelte";
+  import AchievementSummary from "../../components/AchievementSummary.svelte";
+  import MatchMilestoneNotice from "../../components/MatchMilestoneNotice.svelte";
+  import TableReaction from "../../components/TableReaction.svelte";
+  import type { MatchMilestone } from "../../domain/matchRecords";
+  import { beloteHandPerformance, beloteMatchPerformance } from "../../domain/beloteAchievements";
+  import { beloteHandAchievements, beloteMatchAchievements, beloteHandReaction, beloteMilestonePresentation } from "./beloteProgression";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+  import { autoAdvanceReview } from "../../presentation/trickPlayback";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
   import IndependentHandReview from "../../components/IndependentHandReview.svelte";
   import BeloteHandRecap from "./BeloteHandRecap.svelte";
@@ -20,7 +28,8 @@
   import { compassSeatLabels, suitSymbol, formatCardText } from "../../presentation/cardDisplay";
   import { beloteTrickFeedback, beloteResultText, beloteLivePoints } from "./belotePresentation";
 
-  let { session, selectedCardId, error, guided = false, recommendation, onSelect, onAction, onBack, onNext, onReplay, onNew, onReviewLesson }: {
+  let { session, selectedCardId, error, guided = false, automatic = false, milestone, completedChallenges = [], recommendation, onSelect, onAction, onBack, onNext, onReplay, onNew, onReviewLesson }: {
+    automatic?: boolean; milestone?: MatchMilestone; completedChallenges?: readonly string[];
     session: BeloteSession; selectedCardId: string; error: string; guided?: boolean; recommendation?: GuidedHandRecommendation;
     onSelect: (id: string) => void; onAction: (action: BeloteAction) => void; onBack: () => void;
     onNext: () => void; onReplay: () => void; onNew: () => void;
@@ -32,6 +41,10 @@
   let finished = $derived(hand.phase === "complete" || hand.phase === "passed_out");
   let gameOver = $derived(beloteComplete(session));
   let review = $derived(hand.phase === "review" ? hand.completedTricks.at(-1) : undefined);
+  let winningCardId = $derived(review?.cards.find(play => play.seat === review?.winner)?.card.id);
+  let opponent = $derived(opponentProfilePresentation(session.opponentProfile));
+  let handPerformance = $derived(beloteHandPerformance(session));
+  let performance = $derived(!guided ? beloteMatchPerformance(session) : null);
   let tableCards = $derived((review?.cards ?? hand.currentTrick).map(play => ({ seat: trickTakingSeats[play.seat], card: play.card })));
   let legal = $derived(new Set(hand.phase === "playing" && hand.turn === 2 ? legalBeloteCards(hand.hands[2], hand.currentTrick, trump, 2).map(card => card.id) : []));
   let roles = $derived(Object.fromEntries(trickTakingSeats.map((seat, index) => [seat, hand.contract
@@ -48,7 +61,7 @@
 </script>
 
 <TablePlaySurface flowLayout stableFeedback mode={finished ? "result" : "play"} title={guided ? "Guided Belote" : "Belote"}
-  ariaLabel="Belote hand" statusLabel={calling ? "Taking" : "Trump"} statusValue={calling ? `Round ${hand.round}` : beloteSuitNames[trump]}
+  ariaLabel="Belote hand" statusLabel={`${calling ? "Taking" : "Trump"}${guided ? "" : ` · ${opponent.difficulty}`}`} statusValue={calling ? `Round ${hand.round}` : beloteSuitNames[trump]}
   {onBack} showTable={!finished} useCustomTable {tableCards} tableAriaLabel="Belote table" panelAriaLabel="Belote decisions" surfaceClassName="belote-surface">
   {#snippet summary()}
     <div class="full-hand-summary grouped-play-summary" aria-label="Belote score">
@@ -66,7 +79,7 @@
         <ol aria-label="Belote calls">{#each hand.calls as call}<li>{beloteSeatNames[call.seat]}: {call.trump ? `Take ${suitSymbol(call.trump)}` : "Pass"}</li>{/each}</ol>
       </div>
     {:else}
-      <CardTable ariaLabel="Belote card table" {tableCards} seatLabels={compassSeatLabels} seatRoleLabels={roles}
+      <CardTable ariaLabel="Belote card table" {tableCards} seatLabels={compassSeatLabels} seatRoleLabels={roles} {winningCardId} animateCards={!guided}
         pendingBySeat={hand.phase === "playing" ? { [trickTakingSeats[hand.turn]]: "To play" } : {}} />
     {/if}
   {/snippet}
@@ -76,6 +89,16 @@
         title={guided ? "Guided deal complete" : gameOver ? session.scores[0] > session.scores[1] ? "Your partnership wins" : "East and West win" : hand.phase === "passed_out" ? "Deal passed out" : "Deal complete"}
         summary={beloteResultText(hand)} />
       {#if result}
+        {#if performance && milestone}
+          <MatchMilestoneNotice {...beloteMilestonePresentation(milestone, session.opponentProfile)}
+            note={completedChallenges.length ? `${completedChallenges.length} ${completedChallenges.length === 1 ? "challenge" : "challenges"} completed` : undefined} />
+        {:else if performance && completedChallenges.length}
+          <MatchMilestoneNotice title={completedChallenges.length === 1 ? "Challenge complete" : "Challenges complete"} detail={completedChallenges.join(". ")} ariaLabel="Challenge complete" />
+        {/if}
+        {#if !guided && handPerformance}<TableReaction character={opponent.character} name={opponent.name}
+          message={performance ? performance.won ? "Your partnership won the game. Well played." : "East and West won this game. Another deal?" : beloteHandReaction(handPerformance)} />{/if}
+        {#if performance}<AchievementSummary {...beloteMatchAchievements(performance)} difficulty={opponent.difficulty} />
+        {:else if handPerformance}<AchievementSummary {...beloteHandAchievements(handPerformance)} difficulty={guided ? undefined : opponent.difficulty} />{/if}
         <div class="belote-calculation" aria-label="Belote score calculation">
           <table><thead><tr><th>Points</th><th>You + North</th><th>East + West</th></tr></thead><tbody>
             <tr><th>Cards + last trick</th><td>{result.cardPoints[0]}</td><td>{result.cardPoints[1]}</td></tr>
@@ -95,27 +118,29 @@
             {#snippet recap(decisions)}<BeloteHandRecap {session} {decisions} />{/snippet}
           </IndependentHandReview>
         {/key}{/if}
-        <div class="action-row">{#if !gameOver}<button class="secondary-action" type="button" onclick={onReplay}>Replay deal</button>{/if}
+        <div class="action-row"><button class="secondary-action" type="button" onclick={onBack}>Table</button>
+          {#if !gameOver}<button class="secondary-action" type="button" onclick={onReplay}>Replay deal</button>{/if}
           <button class="primary-action" type="button" onclick={gameOver ? onNew : onNext}>{gameOver ? "New game" : "Next deal"}</button></div>
       {/if}
     {:else}
       <ExerciseFeedback coach="barbu" reserveSpace eyebrow={review ? "Trick review" : guided ? "Your turn" : "Belote"}
         title={review ? "Read the trick" : "Choose your move"} result={guidedReview ? guidedReview.winning : review ? beloteTrickFeedback(hand) : formatCardText(explainingSelection ? guidance.tip : guidance.rule)}
-        explanation={guided ? guidedReview ? `${guidedReview.choice} ${guidedReview.next}` : formatCardText(explainingSelection ? guidance.rule : guidance.tip) : announcement ? `${beloteSeatNames[announcement.seat]}: ${announcement.label}` : ""} />
+        explanation={guided ? guidedReview ? `${guidedReview.choice} ${guidedReview.next}` : formatCardText(explainingSelection ? guidance.rule : guidance.tip) : announcement ? `${beloteSeatNames[announcement.seat]}: ${announcement.label}` : ""} {error} />
       <div class="belote-hand-area">
         <CardChoiceHand cards={hand.hands[2]} ariaLabel="Your Belote hand" className="hand full-hand-cards" cardClassName="card hand-card full-hand-card"
           compareCards={compareBeloteCards(trump)} onSelect={card => { if (legal.has(card.id)) onSelect(card.id); }} readonly={calling || Boolean(review)}
           isPressed={card => selectedCardId === card.id} getCardClasses={card => ({ legal: legal.has(card.id), illegal: hand.phase === "playing" && !legal.has(card.id), selected: selectedCardId === card.id })} />
       </div>
-      {#if error}<p class="warning" role="alert">{error}</p>{/if}
       <div class="action-row belote-actions" aria-label="Belote turn actions" style:grid-template-columns={`repeat(${calling ? calls.length + 1 : 1}, minmax(0,1fr))`}>
         {#if calling}
           <button class="secondary-action" type="button" onclick={() => onAction({ type: "pass" })}>Pass</button>
           {#each calls as suit}<button class="primary-action" type="button" onclick={() => onAction({ type: "take", trump: suit })}>Take {suitSymbol(suit)}</button>{/each}
-        {:else if review}<button class="primary-action" type="button" onclick={() => onAction({ type: "next-trick" })}>Next trick</button>
+        {:else if review}<button class="primary-action" type="button" onclick={() => onAction({ type: "next-trick" })}
+          use:autoAdvanceReview={{ automatic: !guided && automatic && !error, key: `${hand.seed}:${session.handNumber}:${hand.completedTricks.length}` }}>Next trick</button>
         {:else}<button class="primary-action" type="button" disabled={!legal.has(selectedCardId)} onclick={() => onAction({ type: "play-card", cardId: selectedCardId })}>Play card</button>{/if}
       </div>
     {/if}
+    {#if finished && error}<p class="warning" role="alert">{error}</p>{/if}
   {/snippet}
 </TablePlaySurface>
 
@@ -149,5 +174,7 @@
     height: calc(var(--table-card-face-width) * 1.4 + 28px); grid-template-rows: calc(var(--table-card-face-width) * 1.4) 22px; align-content: start; row-gap: 0; padding: 1px 4px;
   }
   :global(.app-shell.fixed-play-screen .belote-surface.flow-play .play-board-region .cardholder-label) { position: static; grid-column: 1; grid-row: 2; align-self: center; width: 100%; }
+  :global(.app-shell.fixed-play-screen .belote-surface.flow-play .play-board-region .cardholder-label > small) { font-size: 0.75em; }
+  :global(.belote-surface .card-table.motion :is(.tutor-slot, .you-slot)) { --arrival-y: 0px; }
   :global(.app-shell.fixed-play-screen .belote-surface.flow-play .play-board-region .table-card) { height: calc(var(--table-card-face-width) * 1.4); min-height: 0; }
 </style>

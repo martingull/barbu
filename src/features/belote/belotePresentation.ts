@@ -8,7 +8,7 @@ export function beloteTrickFeedback(hand: BeloteHand): string {
   if (!trick) return "";
   const winner = trick.cards.find(play => play.seat === trick.winner)!;
   const last = hand.completedTricks.length === 8;
-  return `${beloteSeatNames[trick.winner]} wins with ${formatCardLabel(winner.card)}. The cards are worth ${trick.points} points${last ? `, plus ${hand.result?.capot != null ? 100 : 10} for the final trick` : "; the winner leads next"}.`;
+  return `${beloteSeatNames[trick.winner]} wins with ${formatCardLabel(winner.card)}: ${trick.points} pts${last ? ` + ${hand.result?.capot != null ? 100 : 10} last-trick bonus.` : ". Winner leads next."}`;
 }
 export function beloteResultText(hand: BeloteHand): string {
   const result = hand.result;

@@ -1,7 +1,8 @@
 import { shuffledCards } from "./deck";
 import { beloteDeck, beloteSuits, beloteSide, nextBeloteSeat, beloteTrickWinner, beloteCardPoints,
-  legalBeloteCards, scoreBeloteHand, beloteRules, type BeloteSeat, type BelotePlay, type BeloteScore } from "./beloteRules";
+  legalBeloteCards, scoreBeloteHand, beloteRules, beloteOutcomeHighlights, type BeloteHighlights, type BeloteSeat, type BelotePlay, type BeloteScore } from "./beloteRules";
 import type { Card, Suit } from "./types";
+import { defaultOpponentProfile, type OpponentProfile } from "./opponentProfiles";
 
 export type BeloteAction = { type: "pass" } | { type: "take"; trump: Suit } | { type: "play-card"; cardId: string }
   | { type: "next-trick" } | { type: "next-hand"; seed: number };
@@ -15,8 +16,8 @@ export type BeloteHand = {
   beloteOwner: BeloteSeat | null; announcements: { seat: BeloteSeat; label: "Belote" | "Rebelote" }[];
   result: BeloteScore | null;
 };
-export type BeloteSession = { initialSeed: number; initialDealer: BeloteSeat; events: BeloteAction[];
-  hand: BeloteHand; scores: [number, number]; carry: number; handNumber: number };
+export type BeloteSession = { matchId?: string; opponentProfile?: OpponentProfile; initialSeed: number; initialDealer: BeloteSeat; events: BeloteAction[];
+  hand: BeloteHand; scores: [number, number]; carry: number; handNumber: number; highlights: BeloteHighlights };
 export const beloteComplete = (session: BeloteSession) => Math.max(...session.scores) >= beloteRules.target && session.scores[0] !== session.scores[1];
 const validSeed = (seed: number) => Number.isSafeInteger(seed) && seed >= 0;
 function deal(seed: number, dealer: BeloteSeat): BeloteHand {
@@ -33,8 +34,11 @@ function deal(seed: number, dealer: BeloteSeat): BeloteHand {
     hands, upcard: deck[20], stock: deck.slice(21), contract: null, calls: [], currentTrick: [], completedTricks: [],
     beloteOwner: null, announcements: [], result: null };
 }
-export function createBeloteSession(seed: number, dealer: BeloteSeat = (seed % 4) as BeloteSeat): BeloteSession {
-  return { initialSeed: seed, initialDealer: dealer, events: [], hand: deal(seed, dealer), scores: [0, 0], carry: 0, handNumber: 1 };
+export function createBeloteSession(seed: number, dealer: BeloteSeat = (seed % 4) as BeloteSeat,
+  opponentProfile: OpponentProfile = defaultOpponentProfile): BeloteSession {
+  return { ...(opponentProfile !== defaultOpponentProfile ? { opponentProfile } : {}), initialSeed: seed, initialDealer: dealer,
+    events: [], hand: deal(seed, dealer), scores: [0, 0], carry: 0, handNumber: 1,
+    highlights: { contracts: 0, sets: 0, capots: 0, belotes: 0 } };
 }
 export function transitionBeloteSession(session: BeloteSession, action: BeloteAction): BeloteSession {
   if (beloteComplete(session)) throw Error("This Belote game is complete.");
@@ -98,7 +102,12 @@ export function transitionBeloteSession(session: BeloteSession, action: BeloteAc
     if (hand.phase !== "review") throw Error("There is no trick to advance.");
     hand.phase = "playing";
   } else throw Error("Unknown Belote action.");
-  return { ...session, hand, events: [...session.events, { ...action }],
+  const highlights = { ...session.highlights };
+  if (hand.result && hand.contract) {
+    const earned = beloteOutcomeHighlights(beloteSide(hand.contract.taker), hand.result, hand.beloteOwner === 2 && hand.announcements.length === 2);
+    for (const key of Object.keys(earned) as (keyof BeloteHighlights)[]) highlights[key] += earned[key];
+  }
+  return { ...session, hand, highlights, events: [...session.events, { ...action }],
     scores: hand.result ? [session.scores[0] + hand.result.awarded[0], session.scores[1] + hand.result.awarded[1]] : [...session.scores],
     carry: hand.result?.carry ?? session.carry };
 }
@@ -106,7 +115,8 @@ export function replayBeloteHand(session: BeloteSession): BeloteSession {
   if (beloteComplete(session)) throw Error("This Belote game is complete.");
   let boundary = session.events.length - 1;
   while (boundary >= 0 && session.events[boundary].type !== "next-hand") boundary--;
-  return session.events.slice(0, boundary + 1).reduce(transitionBeloteSession, createBeloteSession(session.initialSeed, session.initialDealer));
+  const initial = createBeloteSession(session.initialSeed, session.initialDealer, session.opponentProfile);
+  return session.events.slice(0, boundary + 1).reduce(transitionBeloteSession, session.matchId ? { ...initial, matchId: session.matchId } : initial);
 }
 export type BelotePosition = Omit<BeloteHand, "seed" | "hands" | "stock" | "beloteOwner" | "result"> & { viewer: BeloteSeat; hand: Card[]; cardsRemaining: number[] };
 export function belotePosition(hand: BeloteHand, viewer: BeloteSeat): BelotePosition {

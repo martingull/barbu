@@ -95,6 +95,37 @@ The standard 13-card hand factory is deliberately not used for the partial
 are reused without changing other games' rules. No Rust gameplay implementation
 or native command route is added.
 
+## Independent Play Progression
+
+Play offers Jack of Clubs (Easy), Black Lady (Medium) and Barbu (Hard).
+North remains on the original partner policy; East and West use the selected
+taking and card-play policy. Jack takes at a lower strength threshold and plays
+high winners even when a partner is winning. Black Lady retains the original
+taking threshold, leads cheaply and uses cheap winners with partnership
+awareness. Hard retains the existing master-card and secure-partner feeding
+policy. The deal, anticlockwise order, trump obligations and official scores
+are unchanged. Guided hands and legacy saves retain the original policy.
+
+Hand ratings award one star for finishing eight tricks, two for making or
+defeating the contract, and three for doing so with at least 120 captured card
+points or a capot. The 120-point measure excludes the last-trick bonus,
+protected Belote, the set award and carried litige points. A litige is not a
+contract victory, and a passed-out deal earns no rating. Game ratings award
+one star for finishing the game to 1,000, two for winning and three for winning
+by at least 250 settled points. Ties at the target continue as before.
+
+Six automatic challenges and personal records use actual settled contracts,
+sets and capots. Personal Belote requires that South played both the king and
+queen of trump; the protected pair can be earned even on a lost deal.
+The session action log reconstructs these highlights alongside official points.
+Replaying an unfinished game rolls back the current deal's highlights with its
+score; only a completed independent game contributes to records, once per
+identity. The profile remains fixed through replay, resume and subsequent deals.
+The shared progression and reviewed-action-log haptic adapters supply the
+common Play experience. Independent trick review includes card arrivals,
+winner highlighting and optional automatic advancement; guided review stays
+manual. This is local practice, not an expert-strength claim.
+
 ## Verification
 
 Run `task domain:test` and `task build`, then:
