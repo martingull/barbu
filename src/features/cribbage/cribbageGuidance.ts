@@ -12,11 +12,11 @@ function pegComparison(choice: NonNullable<ReturnType<typeof cribbagePegLearning
 }
 export function cribbageMoveReview(moment: CribbageGuidedMoment) {
   if (moment.kind === "discard") return { result: `You kept ${labels(moment.choice.kept)}.`,
-    explanation: `${labels(moment.choice.discarded)} went to ${moment.choice.ownCrib ? "your" : "Barbu's"} crib. Your four kept cards will be counted with the starter after pegging, even after you play them. The other two crib cards were unknown when you chose.`,
+    explanation: `${labels(moment.choice.discarded)} went to ${moment.choice.ownCrib ? "your" : "your opponent's"} crib. Your four kept cards will be counted with the starter after pegging, even after you play them. The other two crib cards were unknown when you chose.`,
     comparison: moment.alternative ? discardComparison(moment.choice, moment.alternative) : "" };
   const choice = moment.choice;
   return { result: `${labels([choice.card])}: ${choice.before} + ${choice.value} = ${choice.after}. You earned ${moment.earned} point${moment.earned === 1 ? "" : "s"}.`,
-    explanation: `${moment.reasons.length ? `Scoring: ${moment.reasons.join(", ")}.` : "No fifteen, 31, pair or run was made."} ${choice.after === 31 ? "31 earns two, without another go point; the count resets." : moment.earned > choice.points ? "Go or last card adds one; the count resets." : "The running count is not your score."} The cards still held by Barbu remain unknown.`,
+    explanation: `${moment.reasons.length ? `Scoring: ${moment.reasons.join(", ")}.` : "No fifteen, 31, pair or run was made."} ${choice.after === 31 ? "31 earns two, without another go point; the count resets." : moment.earned > choice.points ? "Go or last card adds one; the count resets." : "The running count is not your score."} The cards still held by your opponent remain unknown.`,
     comparison: moment.alternative ? pegComparison(choice, moment.alternative) : "" };
 }
 
@@ -51,11 +51,11 @@ export function cribbageGuidance(session: CribbageSession, selectedId = "", disc
 
 export function cribbageGuidedRecommendation(state: Pick<CribbageGuidedSession, "moments">) {
   const action = cribbageLearningRecommendation(state);
-  const summaries = { "peg-choice": "A legal alternative would earn more immediate combination points. Practise comparing cards without assuming what Barbu holds.",
+  const summaries = { "peg-choice": "A legal alternative would earn more immediate combination points. Practise comparing cards without assuming what your opponent holds.",
     "keep-choice": "Another discard leaves a higher average kept-hand count across possible starters. Compare this potential separately from crib ownership and pegging.",
     go: "This deal included go, last card or 31. Practise when the count resets and why 31 gets no extra point.",
     pegging: "You made a pegging combination. Practise keeping the running count separate from points earned.",
-    discard: "You contributed to Barbu's crib. Practise balancing four useful kept cards against the dealer's extra hand.",
+    discard: "You contributed to your opponent's crib. Practise balancing four useful kept cards against the dealer's extra hand.",
     hand: "Connect your four kept cards and the starter to the counted combinations, separate from pegging." };
   return { action, summary: summaries[action] };
 }

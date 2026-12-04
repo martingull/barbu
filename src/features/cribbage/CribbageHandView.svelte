@@ -17,11 +17,16 @@
     type CribbageAction, type CribbageSession } from "../../domain/cribbage";
   import { formatCardText } from "../../presentation/cardDisplay";
   import { compareCribbageCardsForDisplay } from "../../presentation/cardOrdering";
+  import MatchProgressionResult from "../../components/MatchProgressionResult.svelte";
+  import { cribbageDealPerformance, cribbageMatchPerformance } from "../../domain/cribbageAchievements";
+  import { cribbageDealAchievements, cribbageMatchAchievements, cribbageMilestonePresentation } from "./cribbageProgression";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+  import type { MatchMilestone } from "../../domain/matchRecords";
 
-  let { session, selectedCardId, discards, error, guided, recommendation, onSelect, onAction, onBack, onNew, onIndependentPlay, onReviewLesson }:
+  let { session, selectedCardId, discards, error, guided, recommendation, milestone, completedChallenges = [], onSelect, onAction, onBack, onNew, onIndependentPlay, onReviewLesson }:
     { session: CribbageSession; selectedCardId: string; discards: string[]; error: string; guided?: CribbageGuidedSession; recommendation?: GuidedHandRecommendation;
       onSelect: (id: string) => void; onAction: (action: CribbageAction) => void; onBack: () => void; onNew: () => void; onIndependentPlay?: () => void;
-      onReviewLesson?: (action: string) => void } = $props();
+      onReviewLesson?: (action: string) => void; milestone?: MatchMilestone; completedChallenges?: string[] } = $props();
   let review = $derived(session.review);
   let row = $derived(review?.rows[review.index]);
   let complete = $derived(cribbageComplete(session));
@@ -33,19 +38,22 @@
   let finishedGuided = $derived(Boolean(guided && cribbageGuidedComplete(guided)));
   let lastCount = $derived(!guided && review !== null && review.index === review.rows.length - 1);
   let finished = $derived(complete || finishedGuided || lastCount);
+  let opponent = $derived(opponentProfilePresentation(session.opponentProfile));
+  let matchPerformance = $derived(!guided ? cribbageMatchPerformance(session) : null);
+  let dealPerformance = $derived(!guided ? cribbageDealPerformance(session) : null);
   let guidance = $derived(guided ? cribbageGuidance(session, selectedCardId, discards, guided.review) : null);
   let prompt = $derived(row ? `${cribbageName(session, row.seat)}: ${row.label.toLowerCase()}, ${row.count.total} points. ${cribbageScoreParts(row.count)}.`
-    : crib ? `Choose two cards for ${cribbageDealer(session) === session.player ? "your" : "Barbu's"} crib. Keep the other four.`
+    : crib ? `Choose two cards for ${cribbageDealer(session) === session.player ? "your" : opponent.name + "'s"} crib. Keep the other four.`
     : `Choose a card. Add its value to ${session.game.count}, without exceeding 31. Go and count resets are automatic.`);
 </script>
 
 <TablePlaySurface flowLayout stableFeedback={Boolean(guided)} surfaceClassName="cribbage-surface" title="Cribbage"
   mode={finished ? "result" : "play"} showTable={!finished}
-  ariaLabel="Cribbage hand" statusLabel={row ? "Counting" : complete ? "Finished" : guided ? "Guided" : "Target"} statusValue={row ? `${review!.index + 1} / ${review!.rows.length}` : "121"}
+  ariaLabel="Cribbage hand" statusLabel={row ? "Counting" : complete ? "Finished" : guided ? "Guided" : opponent.difficulty} statusValue={row ? `${review!.index + 1} / ${review!.rows.length}` : "121"}
   {onBack} tableCards={[]} useCustomTable tableAriaLabel="Cribbage table" panelAriaLabel="Cribbage hand and actions">
   {#snippet summary()}
     <div class="scores" aria-label="Cribbage scores">
-      {#each ["You", "Barbu"] as name, index}<div><span>{name}</span><strong>{scores[index]} / 121</strong><progress max="121" value={scores[index]} aria-label={`${name} score`}></progress></div>{/each}
+      {#each ["You", opponent.name] as name, index}<div><span>{name}</span><strong>{scores[index]} / 121</strong><progress max="121" value={scores[index]} aria-label={`${name} score`}></progress></div>{/each}
       <div><span>{row ? "Counting for" : "Dealer / crib"}</span><strong>{row ? cribbageName(session, row.seat) : cribbageName(session, cribbageDealer(session))}</strong></div>
     </div>
   {/snippet}
@@ -76,13 +84,21 @@
       <GuidedHandActions onReplay={onNew} onIndependentPlay={onIndependentPlay ?? onBack} {onBack} {recommendation} />
     {:else if complete || lastCount}
       {#if complete}
-        <GameResult game="Cribbage" completion="game" title={scores[0] >= 121 ? "You reached 121" : "Barbu reached 121"} summary={`You ${scores[0]} - Barbu ${scores[1]}. The game ends as soon as a player reaches 121.`} />
+        <GameResult game="Cribbage" completion="game" title={scores[0] >= 121 ? "You reached 121" : `${opponent.name} reached 121`} summary={`You ${scores[0]} - ${opponent.name} ${scores[1]}. The game ends as soon as a player reaches 121.`} />
       {:else if row}
         <GameResult game="Cribbage" completion={null} title="Counting complete" summary={prompt} />
         <div class="counted-cards" aria-label={row.label}>
           {#each cribbageCards([...row.cards, review!.starter]) as card, index}<div><CardFace {card} />{#if index === 4}<span>Starter</span>{/if}</div>{/each}
         </div>
         <CribbageScoreTable count={row.count} />
+      {/if}
+      {#if matchPerformance || dealPerformance}
+        <MatchProgressionResult profile={session.opponentProfile}
+          celebration={matchPerformance && milestone ? cribbageMilestonePresentation(milestone, session.opponentProfile) : undefined}
+          completedChallenges={matchPerformance ? completedChallenges : []}
+          reaction={matchPerformance ? matchPerformance.strong ? "An impressive lead at the finish." : matchPerformance.won ? "Well played. You reached 121 first." : "Good practice. Keep looking for pegging combinations."
+            : dealPerformance?.won ? "You scored more points this deal. Well played." : "Every count matters. Make the next deal count."}
+          achievement={matchPerformance ? cribbageMatchAchievements(matchPerformance) : dealPerformance ? cribbageDealAchievements(dealPerformance) : undefined} />
       {/if}
       {#if onReviewLesson}
         {#key `${session.seed}:${cribbageReviewDeal(session)}`}

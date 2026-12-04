@@ -42,6 +42,7 @@ test("the Cribbage points sheet is available in Learn and exercises without losi
 async function fits(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const actions = page.locator(".table-play-panel > .action-row");
+  if (await actions.count() && !await page.locator(".app-shell").evaluate(element => element.classList.contains("fixed-play-screen"))) await actions.scrollIntoViewIfNeeded();
   if (await actions.count()) await expect(actions.getByRole("button").last()).toBeInViewport({ ratio: 1 });
   const hand = page.locator(".table-play-panel .full-hand-cards");
   if (await hand.count() && await actions.count()) {

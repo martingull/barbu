@@ -67,6 +67,26 @@ five-card game, partnership play or multi-game/skunk settlement is implemented.
   actual fifteens, pairs, repeated runs, flush and nobs points with calculations
   and a total; lesson feedback and decision review use the same presentation data.
 
+## Independent Play Progression
+
+Jack uses simple legal discards and plays, Black Lady maximizes the expected
+kept-hand count and immediate pegging points, and Barbu retains the original
+crib-aware discard and pegging heuristic. These are heuristic difficulty levels,
+not expert ratings. All see only their own hand and public pegging information.
+The selected profile is saved for the entire match; legacy saves default to
+Barbu. Guided deals retain the original opponent and never record match results.
+
+Deal stars reward completion, outscoring the opponent, and a lead of at least
+ten points earned in that deal. Match stars reward completion, reaching 121
+first, and winning before the opponent reaches 91. Official scoring is unchanged.
+Highlights count actual fifteens and thirty-ones pegged, immediate pegging
+combinations worth at least four points, and own hands counted for at least
+twelve (excluding the crib). Counting stops at the actual winning row; later
+unawarded counts cannot earn highlights. Replay reconstructs evidence from the
+accepted actions. Records and challenges update once at the terminal result.
+The shared device haptic preference applies to accepted selections/plays and
+scoring milestones. Results scroll independently of the fixed playing table.
+
 ## Availability And Testing
 
 Cribbage is assigned to the existing Premium entitlement and appears in configured

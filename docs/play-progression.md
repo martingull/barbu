@@ -38,7 +38,9 @@ card-point ratings, capots and personal Belote pairs; Euchre and Belote share
 the review-safe haptic adapter. Canasta uses the draw/meld/discard approach,
 with partnership canasta/go-out highlights, settled hand ratings and 8,500-point
 match records; completed melds are highlighted and the shared haptic setting
-applies to legal actions. Physical-device
+applies to legal actions. Cribbage shares the non-trick progression factory with
+three discard/pegging policies, deal and 121-point match achievements and
+accepted-action haptics. Physical-device
 acceptance is still pending. Other games already use the shared learning, table and result
 foundations, but do not yet have this complete progression experience.
 Winner highlighting also exists in some mini-hands and the Tarot preview;
@@ -46,7 +48,7 @@ do not confuse that with adoption of the full Play progression system.
 
 ## Generalize Through Actual Reuse
 
-- The eight completed adapters supply `PlayTabPanel` with progression data
+- The nine completed adapters supply `PlayTabPanel` with progression data
   (selected profile, scoped records, challenges, record rows and optional
   partnership note). The panel owns the picker and both progress sections.
   `MatchProgressionResult` owns the celebration, reaction and achievement order;
@@ -98,7 +100,7 @@ do not confuse that with adoption of the full Play progression system.
 | 5 | Euchre | Implemented: calling and card-play difficulty, contract/euchre/march/lone-hand achievements, ten-point game records and shared trick feedback. See [Euchre progression](euchre.md#independent-play-progression). |
 | 6 | Belote | Implemented: taking and card-play difficulty, captured-point ratings, contract/capot/Belote highlights, 1,000-point game records, and shared trick feedback. See [Belote progression](belote.md#independent-play-progression). |
 | 7 | Canasta | Implemented: draw/pile/discard difficulty, meld and go-out highlights, hand/match ratings, shared haptics and records. See [Canasta progression](canasta.md#independent-play-progression). |
-| 8 | Cribbage | Reuse the non-trick progression approach; define counting/pegging achievements using settled evidence. |
+| 8 | Cribbage | Implemented: discard and pegging difficulty, settled deal/match ratings, pegging and counted-hand highlights, shared haptics and 121-point match records. See [Cribbage progression](cribbage.md#independent-play-progression). |
 | 9 | Barbu | Respect the existing seven-contract training session, including Domino; achievements must reflect individual contracts rather than one generic trick objective. |
 
 French Tarot remains a development preview and follows only after its core

@@ -74,7 +74,7 @@ Use a stable match identity through save, resume, and replay; record the final
 match before clearing its active save, and deduplicate by identity. The shared
 Play picker and records panel render these totals. Guided hands never write
 independent match records. `createMatchProgression` shares preference, identity,
-legacy recovery and terminal-record wiring across Hearts, Whist, Gin Rummy, Spades, Bridge, Euchre, Belote and Canasta.
+legacy recovery and terminal-record wiring across Hearts, Whist, Gin Rummy, Spades, Bridge, Euchre, Belote, Canasta and Cribbage.
 Games supply legacy identity extraction; progression does not require a trick
 hand. It supports separate comparable scopes (Whist game/rubber and Gin scoring
 agreements, plus Bridge bidding systems) without changing existing records.
@@ -93,14 +93,14 @@ match records (completion, first place or earned highlight). `matchChallenges`
 derives the completion status of every objective and the completed count; the
 shared Play checklist requires no selection and does not alter a saved match.
 No separate mission save or rules variant is introduced. Newly completed
-objectives reuse the result notice. Hearts, Whist, Gin, Spades, Bridge, Euchre, Belote and Canasta supply their own objectives.
+objectives reuse the result notice. Hearts, Whist, Gin, Spades, Bridge, Euchre, Belote, Canasta and Cribbage supply their own objectives.
 Pass progression data to `PlayTabPanel` instead of assembling separate picker,
 challenge and record panels in game views. Use `MatchProgressionResult` for
 celebrations, reactions and star summaries; the individual game supplies the
 settlement data. Partnership displays use compass names without changing legacy
 seat keys. Lesson templates accept the same seat-label mapping as gameplay.
 Haptic feedback is a shared device preference and event adapter used by Hearts,
-Whist, Gin, Spades, Bridge, Euchre, Belote and Canasta independent and guided hands. `withHapticFeedback` observes accepted
+Whist, Gin, Spades, Bridge, Euchre, Belote, Canasta and Cribbage independent and guided hands. `withHapticFeedback` observes accepted
 state transitions. `reviewedTrickHaptics` adapts reviewed trick decisions and
 Gin uses action-log growth; Euchre and Belote share `reviewedActionLogHaptics`
 to observe that growth without pulsing on trick review advancement. Games supply success criteria and legal selections.
@@ -119,7 +119,10 @@ Reviewed algorithm dependencies may be explicitly allowlisted: `rummyMelds.ts`
 uses `javascript-lp-solver` for non-overlapping meld and layoff selection.
 `domain/cribbage.ts` wraps the pinned, MIT-licensed Toranpu Cribbage module for
 scoring, legal moves and public-information opponents. Its session adapter owns
-stepwise counting review; saving replays its action log. Other games do not use
+stepwise counting review; saving replays its action log, including deal scores and
+pegging/counting achievements. Cribbage uses the shared progression factory and
+keeps its three public-information opponent policies in the domain adapter.
+Other games do not use
 this dependency. See [Cribbage](cribbage.md) for scope and limitations.
 Persistence depends on the domain, never on Svelte or game views. Shared components
 and presentation helpers must not import game features; features compose them.

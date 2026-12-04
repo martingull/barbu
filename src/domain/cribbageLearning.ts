@@ -154,7 +154,7 @@ export function cribbageCompletedReview(session: CribbageSession): CribbageHandR
   if (session.review && session.review.index < session.review.rows.length - 1) return { moments: [], counting: null };
   const deal = cribbageReviewDeal(session);
   const moments: CribbageGuidedMoment[] = [];
-  let counting: CribbageReview | null = null, replay = createCribbageSession(session.seed);
+  let counting: CribbageReview | null = null, replay = createCribbageSession(session.seed, session.opponentProfile);
   for (const action of session.events) {
     const next = transitionCribbageSession(replay, action);
     if (!replay.review && replay.game.deal === deal) {
