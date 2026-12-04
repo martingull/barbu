@@ -4,8 +4,8 @@ import { whistOddTricksForSide } from "../../domain/whistScoring";
 import { whistOutsideSuit } from "../../domain/whistLearning";
 import type { Seat, Suit } from "../../domain/types";
 import { whistStrategyTopics, type WhistStrategyAction } from "../../games/whist";
-import { formatCardLabel, formatCardList } from "../../presentation/cardDisplay";
-import { scoreSeatLabel } from "../../presentation/scorePresentation";
+import { formatCardLabel, formatCardList, partnershipSeatLabel } from "../../presentation/cardDisplay";
+
 import type { DrillStep } from "../drillDecision";
 import { teachingStages } from "../learningPresentation";
 
@@ -25,30 +25,30 @@ export const whistStrategyPrinciples: Record<WhistStrategyAction, string> = {
 export const whistStrategyPositions: Record<WhistStrategyAction, [Position[], Position[]]> = {
   "seat-order": [[
     { id: "low-second", title: "Before partner plays", trump: "H", hand: "2C KC 8D", table: "6C", good: ["2C"],
-      prompt: "Right led a small club. You play second and want to keep your king for later while allowing Barbu a chance to win.",
+      prompt: "East led a small club. You play second and want to keep your king for later while allowing North a chance to win.",
       explanation: "2♣ follows low. K♣ spends an honour before partner acts. Second hand low is an economical convention, not a promise that partner wins." },
     { id: "cover-second", title: "Cover an honour", trump: "H", hand: "4S KS 8C", table: "QS", good: ["KS"],
-      prompt: "Right leads Q♠. You play second. For this plan, cover the queen with a higher spade.",
+      prompt: "East leads Q♠. You play second. For this plan, cover the queen with a higher spade.",
       explanation: "K♠ covers Q♠. An outside ace or a trump may beat it, or the king may hold. Covering an honour is a tactical choice, not compulsory." },
     { id: "cheap-last", title: "Win with enough", trump: "S", hand: "KD AD 4S", table: "8D JD QD", good: ["KD"],
-      prompt: "Left led diamonds. Right's queen is winning and you play last. Take the trick with the cheapest winning diamond.",
+      prompt: "West led diamonds. East's queen is winning and you play last. Take the trick with the cheapest winning diamond.",
       explanation: "K♦ wins exactly as A♦ does, but leaves the ace for another trick. No player remains to beat the king." },
     { id: "partner-last", title: "Leave partner ahead", trump: "C", hand: "3H KH 7C", table: "9H AH QH", good: ["3H"],
-      prompt: "Barbu's ace is winning. You play last and must follow hearts. Save the king for a later trick.",
-      explanation: "3♥ follows suit and leaves the trick with Barbu. Spending K♥ gains no extra partnership trick." }
+      prompt: "North's ace is winning. You play last and must follow hearts. Save the king for a later trick.",
+      explanation: "3♥ follows suit and leaves the trick with North. Spending K♥ gains no extra partnership trick." }
   ], [
     { id: "low-second-again", title: "Keep the honour", trump: "C", hand: "3D QD 7H", table: "8D", good: ["3D"],
-      prompt: "Right leads a small diamond and you play second. Keep your queen while giving partner a chance.",
-      explanation: "3♦ follows low; Q♦ would spend strength before Barbu has played. Either is legal, but the low-card plan preserves the queen." },
+      prompt: "East leads a small diamond and you play second. Keep your queen while giving partner a chance.",
+      explanation: "3♦ follows low; Q♦ would spend strength before North has played. Either is legal, but the low-card plan preserves the queen." },
     { id: "cover-second-again", title: "Cover the jack", trump: "D", hand: "5C QC 8H", table: "JC", good: ["QC"],
-      prompt: "Right led J♣. You play second. Choose the cheapest club that covers the honour.",
+      prompt: "East led J♣. You play second. Choose the cheapest club that covers the honour.",
       explanation: "Q♣ covers J♣. Higher clubs are still unaccounted for, so the queen does not guarantee the trick." },
     { id: "cheap-last-again", title: "Keep the ace", trump: "D", hand: "QH AH 7D", table: "8H 10H JH", good: ["QH"],
-      prompt: "You play last. Right's jack is winning. Take the trick with the cheapest sufficient heart.",
+      prompt: "You play last. East's jack is winning. Take the trick with the cheapest sufficient heart.",
       explanation: "Q♥ is enough with no player left to act. A♥ would also win, but would spend more strength." },
     { id: "partner-last-again", title: "Save the queen", trump: "H", hand: "2S QS 8H", table: "9S AS JS", good: ["2S"],
-      prompt: "You play last. Barbu's ace is winning. Follow spades while retaining the queen.",
-      explanation: "2♠ leaves Barbu's ace winning. Q♠ cannot improve your partnership's result." }
+      prompt: "You play last. North's ace is winning. Follow spades while retaining the queen.",
+      explanation: "2♠ leaves North's ace winning. Q♠ cannot improve your partnership's result." }
   ]],
   winners: [[
     { id: "promoted-jack", title: "A new high club", trump: "H", hand: "JC 5C 9D", played: "AC KC QC", good: ["JC"],
@@ -73,8 +73,8 @@ export const whistStrategyPositions: Record<WhistStrategyAction, [Position[], Po
   ]],
   "trump-control": [[
     { id: "draw-known", title: "Draw an opposing trump", trump: "S", hand: "AS KS 9S AH KH", good: ["AS", "KS"],
-      prompt: "Left's turned 4♠ has not been played. You have strong trumps and high hearts. Lead a top trump to remove at least one opposing trump while winning this trick.",
-      explanation: "A♠ or K♠ wins against every outside trump, and Left must follow with a spade. Drawing trumps can make the hearts safer; it does not prove all trumps are gone." },
+      prompt: "West's turned 4♠ has not been played. You have strong trumps and high hearts. Lead a top trump to remove at least one opposing trump while winning this trick.",
+      explanation: "A♠ or K♠ wins against every outside trump, and West must follow with a spade. Drawing trumps can make the hearts safer; it does not prove all trumps are gone." },
     { id: "trumps-gone", title: "Cash the promoted winner", trump: "S", hand: "AS QD 3D", played: "2S 3S 4S 5S 6S 7S 8S 9S 10S JS QS KS AD KD", good: ["QD"],
       prompt: "All twelve other spades and A♦ and K♦ have been played. Lead your highest remaining diamond before spending the last trump.",
       explanation: "Q♦ is the highest remaining diamond and nobody else holds a trump. There is no need to lead A♠ to draw trumps that have already gone." },
@@ -83,8 +83,8 @@ export const whistStrategyPositions: Record<WhistStrategyAction, [Position[], Po
       explanation: "K♣ starts the club sequence. 2♥ would spend your only trump; keep it for a possible ruff. The club lead is a plan, not a guaranteed winner." }
   ], [
     { id: "draw-known-again", title: "Use high trump control", trump: "D", hand: "AD KD 8D AC KC", good: ["AD", "KD"],
-      prompt: "Right's turned 5♦ is still unplayed. Lead a top trump to make Right follow, before developing your high clubs.",
-      explanation: "Both A♦ and K♦ beat every outside trump. Right must follow diamonds while holding 5♦, but could also have other trumps." },
+      prompt: "East's turned 5♦ is still unplayed. Lead a top trump to make East follow, before developing your high clubs.",
+      explanation: "Both A♦ and K♦ beat every outside trump. East must follow diamonds while holding 5♦, but could also have other trumps." },
     { id: "trumps-gone-again", title: "No more trumps to draw", trump: "C", hand: "AC QH 4H", played: "2C 3C 4C 5C 6C 7C 8C 9C 10C JC QC KC AH KH", good: ["QH"],
       prompt: "All twelve other clubs and A♥ and K♥ are gone. Cash your established heart before using the remaining trump.",
       explanation: "Q♥ is the highest remaining heart and cannot be trumped. Leading A♣ would spend the only remaining trump for no trump-drawing benefit." },
@@ -94,23 +94,23 @@ export const whistStrategyPositions: Record<WhistStrategyAction, [Position[], Po
   ]],
   discard: [[
     { id: "keep-ace", title: "Protect a future winner", trump: "S", hand: "AH 2D 4S", table: "9C AC KC", good: ["2D"],
-      prompt: "You have no clubs and play last. Barbu's ace is winning. Discard a weak card while preserving your ace and trump.",
+      prompt: "You have no clubs and play last. North's ace is winning. Discard a weak card while preserving your ace and trump.",
       explanation: "2♦ discards cheaply. A♥ could win later; 4♠ can trump later. Spending either gains no extra trick for your side now." },
     { id: "make-void", title: "Create a useful void", trump: "H", hand: "KS QS 3D 4H", table: "9C AC QC", good: ["3D"],
-      prompt: "You are void in clubs and Barbu wins this trick. Keep the spade honours and your only trump; make yourself void in diamonds.",
+      prompt: "You are void in clubs and North wins this trick. Keep the spade honours and your only trump; make yourself void in diamonds.",
       explanation: "3♦ is your singleton diamond. Discarding it creates a diamond void, giving you the option of trumping a later diamond lead." },
     { id: "protect-length", title: "Keep the long suit", trump: "C", hand: "AC 6D 7D 8D 2H", table: "9S AS KS", good: ["2H"],
-      prompt: "You play last with no spades, and Barbu's ace is winning. Retain the high trump and the diamond length you want to develop.",
-      explanation: "2♥ keeps all three diamonds and A♣. A long suit may develop future winners; trumping Barbu's ace wastes control." }
+      prompt: "You play last with no spades, and North's ace is winning. Retain the high trump and the diamond length you want to develop.",
+      explanation: "2♥ keeps all three diamonds and A♣. A long suit may develop future winners; trumping North's ace wastes control." }
   ], [
     { id: "keep-ace-again", title: "Save your high card", trump: "D", hand: "AS 3H 5D", table: "10C AC QC", good: ["3H"],
-      prompt: "You are last, void in clubs, and Barbu is winning. Preserve your ace and trump by discarding a weak card.",
-      explanation: "3♥ discards without overtaking Barbu. A♠ may win later and 5♦ can ruff a later lead." },
+      prompt: "You are last, void in clubs, and North is winning. Preserve your ace and trump by discarding a weak card.",
+      explanation: "3♥ discards without overtaking North. A♠ may win later and 5♦ can ruff a later lead." },
     { id: "make-void-again", title: "Leave a suit empty", trump: "C", hand: "KD QD 2S 5C", table: "8H AH QH", good: ["2S"],
-      prompt: "You are void in hearts and Barbu has the trick. Preserve the diamond honours and your trump, creating a spade void.",
+      prompt: "You are void in hearts and North has the trick. Preserve the diamond honours and your trump, creating a spade void.",
       explanation: "2♠ removes your only spade. You can choose to trump a later spade lead with 5♣; it is not compulsory." },
     { id: "protect-length-again", title: "Protect the hearts", trump: "S", hand: "AS 6H 7H 8H 3C", table: "9D AD KD", good: ["3C"],
-      prompt: "You play last with no diamonds. Barbu's ace is safe. Keep your high trump and heart length for later.",
+      prompt: "You play last with no diamonds. North's ace is safe. Keep your high trump and heart length for later.",
       explanation: "3♣ keeps all three hearts and A♠. Giving up a card from your developing suit or trumping partner wastes a useful resource." }
   ]],
   "game-pressure": [[
@@ -118,8 +118,8 @@ export const whistStrategyPositions: Record<WhistStrategyAction, [Position[], Po
       prompt: "Eleven tricks are complete. Take your tenth trick now, guaranteeing enough odd tricks to reach five points when the hand ends.",
       explanation: "A♠ wins the tenth trick. Ten tricks earn at least four hand points; your earlier one makes at least five. The final trick still has to be played." },
     { id: "partner-seventh", title: "Partner has the needed trick", trump: "S", hand: "3D AD", table: "8D KD QD", good: ["3D"], score: { tricks: [6, 5], points: [4, 3] },
-      prompt: "Eleven tricks are complete. Barbu is winning the trick that guarantees your game point. Follow low and retain the ace.",
-      explanation: "3♦ lets Barbu take your seventh trick. That guarantees at least one hand point, enough to reach five. A♦ adds no partnership trick." },
+      prompt: "Eleven tricks are complete. North is winning the trick that guarantees your game point. Follow low and retain the ace.",
+      explanation: "3♦ lets North take your seventh trick. That guarantees at least one hand point, enough to reach five. A♦ adds no partnership trick." },
     { id: "deny-ninth", title: "Deny their ninth trick", trump: "D", hand: "9H JH", table: "8H 6H 10H", good: ["JH"], score: { tricks: [3, 8], points: [2, 2] },
       prompt: "Eleven tricks are complete. The opponents need their ninth trick to guarantee the game. You play last; prevent that now.",
       explanation: "J♥ wins for your side. The opponents stay at eight tricks and two odd tricks for now. They could still win the last trick, so the game is not decided." }
@@ -128,7 +128,7 @@ export const whistStrategyPositions: Record<WhistStrategyAction, [Position[], Po
       prompt: "Eleven tricks are complete. Win your ninth trick to guarantee the three hand points needed for five game points.",
       explanation: "A♦ takes your ninth trick: at least three odd tricks plus your earlier two. Play the final trick before settling the game." },
     { id: "partner-seventh-again", title: "Keep partner's winner", trump: "D", hand: "2C AC", table: "8C KC QC", good: ["2C"], score: { tricks: [6, 5], points: [4, 2] },
-      prompt: "Eleven tricks are complete. Barbu's king secures the seventh trick and your needed odd point. Preserve the ace.",
+      prompt: "Eleven tricks are complete. North's king secures the seventh trick and your needed odd point. Preserve the ace.",
       explanation: "2♣ leaves K♣ winning. Your partnership's seventh trick guarantees at least one point, enough to reach five when the hand settles." },
     { id: "deny-ninth-again", title: "Stop the opponents now", trump: "C", hand: "8S QS", table: "7S 6S JS", good: ["QS"], score: { tricks: [3, 8], points: [1, 2] },
       prompt: "Eleven tricks are complete. Opponents have eight tricks and two game points. Stop them securing their ninth trick on this opportunity.",
@@ -148,7 +148,7 @@ function strategyStep(topic: WhistStrategyAction, position: Position): DrillStep
   const hand = cards(position.hand), before = cards(position.table ?? ""), played = cards(position.played ?? "");
   const table = before.map((card, index) => ({ card, seat: seats[3 - before.length + index] }));
   const legal = legalCards(hand, before[0]?.suit), plan = table.length < 3;
-  const prompt = `${suitNames[position.trump]} are trumps. ${position.score ? `Game points: You + Barbu ${position.score.points[0]}, opponents ${position.score.points[1]}. Tricks: ${position.score.tricks[0]}–${position.score.tricks[1]}. ` : ""}${position.prompt}`;
+  const prompt = `${suitNames[position.trump]} are trumps. ${position.score ? `Game points: You + North ${position.score.points[0]}, opponents ${position.score.points[1]}. Tricks: ${position.score.tricks[0]}–${position.score.tricks[1]}. ` : ""}${position.prompt}`;
   const breakdownByCard = Object.fromEntries(hand.map(card => {
     const rows = [{ label: "Trump", value: suitNames[position.trump] }];
     if (!legal.includes(card)) rows.push({ label: "Legal cards", value: formatCardList(legal) });
@@ -162,8 +162,8 @@ function strategyStep(topic: WhistStrategyAction, position: Position): DrillStep
     } else {
       const winner = trickWinner([...table, { seat: "You", card }], position.trump)!;
       const ownSide = winner.seat === "You" || winner.seat === "Tutor";
-      rows.push({ label: "Winner", value: `${scoreSeatLabel(winner.seat)}: ${formatCardLabel(winner.card)}` },
-        { label: "Trick for", value: ownSide ? "You + Barbu" : "Left + Right" });
+      rows.push({ label: "Winner", value: `${partnershipSeatLabel(winner.seat)}: ${formatCardLabel(winner.card)}` },
+        { label: "Trick for", value: ownSide ? "You + North" : "East + West" });
       if (position.score) {
         const counts = position.score.tricks.map((count, index) => count + Number(index === (ownSide ? 0 : 1)));
         const minimum = counts.map((count, index) => position.score!.points[index] + whistOddTricksForSide(count));

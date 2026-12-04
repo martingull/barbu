@@ -35,7 +35,10 @@ scopes and first-attempt board identities. Euchre uses the existing action-log
 session for trump-calling difficulty, lone-hand and march achievements, and
 ten-point game records. Belote reuses that action-log approach, with
 card-point ratings, capots and personal Belote pairs; Euchre and Belote share
-the review-safe haptic adapter. Physical-device
+the review-safe haptic adapter. Canasta uses the draw/meld/discard approach,
+with partnership canasta/go-out highlights, settled hand ratings and 8,500-point
+match records; completed melds are highlighted and the shared haptic setting
+applies to legal actions. Physical-device
 acceptance is still pending. Other games already use the shared learning, table and result
 foundations, but do not yet have this complete progression experience.
 Winner highlighting also exists in some mini-hands and the Tarot preview;
@@ -43,6 +46,17 @@ do not confuse that with adoption of the full Play progression system.
 
 ## Generalize Through Actual Reuse
 
+- The eight completed adapters supply `PlayTabPanel` with progression data
+  (selected profile, scoped records, challenges, record rows and optional
+  partnership note). The panel owns the picker and both progress sections.
+  `MatchProgressionResult` owns the celebration, reaction and achievement order;
+  each game still computes its own rating and scorecard. Guided results retain
+  their coaching and do not render independent celebrations or reactions.
+- Use `partnershipSeatLabels` for conventional four-seat partnership displays;
+  North is the computer partner, East and West are opponents, and You is South.
+  Internal seat identifiers and save schemas do not change. Barbu names the
+  Hard opponent profile or the coach, not the partner. Pass seat labels through
+  the existing lesson, drill, mini-hand and recap props.
 - Keep the shared Play panel and result components. Each game supplies data and
   callbacks, rather than copying Hearts markup or introducing a game-id branch.
 - Use the existing saved-session/reviewed-match factories. Extract common
@@ -83,8 +97,9 @@ do not confuse that with adoption of the full Play progression system.
 | 4 | Bridge | Implemented: card-play difficulty, objective-based board ratings, bidding-system-scoped records, challenges and shared trick feedback. No tournament ranking is inferred. See [Bridge progression](bridge.md#independent-play-progression). |
 | 5 | Euchre | Implemented: calling and card-play difficulty, contract/euchre/march/lone-hand achievements, ten-point game records and shared trick feedback. See [Euchre progression](euchre.md#independent-play-progression). |
 | 6 | Belote | Implemented: taking and card-play difficulty, captured-point ratings, contract/capot/Belote highlights, 1,000-point game records, and shared trick feedback. See [Belote progression](belote.md#independent-play-progression). |
-| 7 | Canasta and Cribbage | Reuse the non-trick progression approach; define meld/go-out and counting/pegging achievements using settled evidence. |
-| 8 | Barbu | Respect the existing seven-contract training session, including Domino; achievements must reflect individual contracts rather than one generic trick objective. |
+| 7 | Canasta | Implemented: draw/pile/discard difficulty, meld and go-out highlights, hand/match ratings, shared haptics and records. See [Canasta progression](canasta.md#independent-play-progression). |
+| 8 | Cribbage | Reuse the non-trick progression approach; define counting/pegging achievements using settled evidence. |
+| 9 | Barbu | Respect the existing seven-contract training session, including Domino; achievements must reflect individual contracts rather than one generic trick objective. |
 
 French Tarot remains a development preview and follows only after its core
 learning/play readiness work. Card Counting is a learning skill, not an
@@ -107,6 +122,10 @@ and celebrations. Finish one complete game before expanding the abstraction.
   completion agree with that game's scoring, tie policy and rules profile.
 - Check preference persistence, reduced motion, backgrounding, haptic errors,
   fixed table geometry and phone-sized result scrolling.
+- Each completed adapter's browser test uses `expectProgressionResultLayout`
+  to check celebration, reaction, stars, and reachable result controls at 320,
+  360 and 820 pixels. Keep the shared assertion when adding a game; the game's
+  own tests still verify actual settlement, scope, and record deduplication.
 - Run domain and focused browser tests plus a packaged iPhone and Android device
   check before claiming equivalent game feel. Haptic feel requires physical
   devices; simulated vibration tests are not hardware verification.

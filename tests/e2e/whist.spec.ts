@@ -100,7 +100,7 @@ test("Whist rubber selection and turned trump fit a small table", async ({ page 
   await page.getByRole("button", { name: "Play Whist", exact: true }).click();
   await expect(page.getByLabel("Whist rubber games")).toContainText("0-0");
   await expect(page.getByLabel("Turned trump", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Whist dealer", { exact: true })).toContainText("Right");
+  await expect(page.getByLabel("Whist dealer", { exact: true })).toContainText("East");
   const score = page.getByLabel("Whist match score");
   await page.screenshot({ path: info.outputPath("whist-rubber-deal.png"), fullPage: true });
   await page.setViewportSize({ width: 320, height: 568 });

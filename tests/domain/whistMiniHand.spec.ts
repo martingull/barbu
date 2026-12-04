@@ -23,7 +23,7 @@ test("winning third hand earns a real choice of suit on the next trick", () => {
   expect(second.fullHand.playerHand.some(card => card.id === "AC")).toBe(false);
   expect(new Set(second.fullHand.legalCardIds)).toEqual(new Set(second.fullHand.playerHand.map(card => card.id)));
   for (const [cardId, winner, feedback] of [
-    ["4C", "Tutor", "Your side: 2 of 2. You returned clubs. Barbu wins with K♣."],
+    ["4C", "Tutor", "Your side: 2 of 2. You returned clubs. North wins with K♣."],
     ["4S", "Right", "Your side: 1 of 2. You won the lead but switched to spades. Try leading a club back."]
   ]) {
     const review = act(second, { type: "play-card", cardId });

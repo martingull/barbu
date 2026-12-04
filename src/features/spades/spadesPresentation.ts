@@ -1,8 +1,9 @@
+import { partnershipSeatLabel } from "../../presentation/cardDisplay";
 import type { Seat } from "../../domain/types";
 import type { SpadesBidState } from "../../domain/spadesBidding";
 import type { SavedSpadesRun } from "../../persistence/spadesSave";
 import { spadesSideBid, spadesPlayerSideSeats, spadesOpponentSideSeats, spadesMatchTarget, type SpadesHandResult, type SpadesScoreState } from "../../domain/spadesScoring";
-import { scoreSeatLabel, formatSignedScore } from "../../presentation/scorePresentation";
+import { formatSignedScore } from "../../presentation/scorePresentation";
 import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
 
 export function spadesBidLabel(bids: SpadesBidState) {
@@ -11,7 +12,7 @@ export function spadesBidLabel(bids: SpadesBidState) {
 
 
 export function spadesBidSeatLabel(seat: Seat) {
-  return seat === "Tutor" ? "Barbu" : scoreSeatLabel(seat);
+  return partnershipSeatLabel(seat);
 }
 
 
@@ -34,21 +35,21 @@ export function spadesResultCopy(result: SpadesHandResult | null, scores: Spades
     const playerWon = scores.playerSide > scores.opponentSide;
     return {
       heading: playerWon ? "Your partnership won the match" : "Opponents won the match",
-      summary: `${playerWon ? "You + Barbu" : "Left + Right"} reached ${Math.max(scores.playerSide, scores.opponentSide)} points. Final match score: ${matchScore}.`
+      summary: `${playerWon ? "You + North" : "East + West"} reached ${Math.max(scores.playerSide, scores.opponentSide)} points. Final match score: ${matchScore}.`
     };
   }
   if (!result) return { heading: "Spades hand complete", summary: "Play to 500 points." };
   const nilText = spadesNilSummary(result.nilResults);
   const penaltyText = [
-    result.playerSideBagPenalty ? `You + Barbu took a ${result.playerSideBagPenalty}-point bag penalty` : "",
-    result.opponentSideBagPenalty ? `Left + Right took a ${result.opponentSideBagPenalty}-point bag penalty` : ""
+    result.playerSideBagPenalty ? `You + North took a ${result.playerSideBagPenalty}-point bag penalty` : "",
+    result.opponentSideBagPenalty ? `East + West took a ${result.opponentSideBagPenalty}-point bag penalty` : ""
   ].filter(Boolean).join("; ");
   const tiedAtTarget = scores.playerSide === scores.opponentSide && scores.playerSide >= spadesMatchTarget;
   return {
     heading: tiedAtTarget ? "Spades match tied: play on"
       : result.playerSideScore === result.opponentSideScore ? "Spades hand tied"
       : result.playerSideScore > result.opponentSideScore ? "Your partnership scored the hand" : "Opponents scored the hand",
-    summary: `Bid ${result.playerSideBid}-${result.opponentSideBid}. You + Barbu took ${result.playerSideTricks} tricks for ${formatSignedScore(result.playerSideScore)}; Left + Right took ${result.opponentSideTricks} tricks for ${formatSignedScore(result.opponentSideScore)}. ${nilText ? `${nilText}. ` : ""}${penaltyText ? `${penaltyText}. ` : ""}Match score: ${matchScore}.${tiedAtTarget ? " Play another hand to break the tie." : ""}`
+    summary: `Bid ${result.playerSideBid}-${result.opponentSideBid}. You + North took ${result.playerSideTricks} tricks for ${formatSignedScore(result.playerSideScore)}; East + West took ${result.opponentSideTricks} tricks for ${formatSignedScore(result.opponentSideScore)}. ${nilText ? `${nilText}. ` : ""}${penaltyText ? `${penaltyText}. ` : ""}Match score: ${matchScore}.${tiedAtTarget ? " Play another hand to break the tie." : ""}`
   };
 }
 

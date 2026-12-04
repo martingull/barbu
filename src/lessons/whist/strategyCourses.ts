@@ -8,8 +8,8 @@ const copy = {
     body: "Second hand plays just after the leader. Partner and another opponent have yet to play. Fourth hand, also called last hand, sees all three other cards.",
     points: ["Follow suit first. Second hand often saves high cards, letting partner help.",
       "Covering an honour may force out a higher honour or win. It is not a compulsory play.",
-      "Playing last, take an opponent's winner with the cheapest sufficient card, or leave a secure winner with Barbu."],
-    example: "Right leads 6♣ and you hold 2♣ and K♣. Playing low keeps your king for later; you do not yet know what Barbu or Left will play."
+      "Playing last, take an opponent's winner with the cheapest sufficient card, or leave a secure winner with North."],
+    example: "East leads 6♣ and you hold 2♣ and K♣. Playing low keeps your king for later; you do not yet know what North or West will play."
   },
   winners: {
     heading: "A small card can become high later.",
@@ -25,7 +25,7 @@ const copy = {
     points: ["Keep track of how many of the thirteen trumps remain outside your hand.",
       "High trumps can draw opposing trumps before you develop a strong plain suit.",
       "If no other player has a trump, a promoted plain-suit winner is safe from ruffs. Drawing trump is no longer needed."],
-    example: "Hold A♠, K♠, 9♠ and high hearts, with spades trump. Left's exposed 4♠ is still unplayed. A top trump wins and forces Left to follow, but it might not remove every opposing trump."
+    example: "Hold A♠, K♠, 9♠ and high hearts, with spades trump. West's exposed 4♠ is still unplayed. A top trump wins and forces West to follow, but it might not remove every opposing trump."
   },
   discard: {
     heading: "Discard with the next trick in mind.",
@@ -33,7 +33,7 @@ const copy = {
     points: ["Do not trump a secure partner winner just to take the trick yourself.",
       "Keep cards that can win or help establish a long suit.",
       "Discarding your only card of a suit creates a void. You may trump a later lead of that suit, if you choose."],
-    example: "Clubs were led and Barbu holds the winning A♣. You have no club, but hold A♥, 2♦ and 4♠ (trump). Discard 2♦, preserving both useful cards."
+    example: "Clubs were led and North holds the winning A♣. You have no club, but hold A♥, 2♦ and 4♠ (trump). Discard 2♦, preserving both useful cards."
   },
   "game-pressure": {
     heading: "Know how many tricks your side needs.",

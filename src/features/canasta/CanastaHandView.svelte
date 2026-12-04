@@ -3,6 +3,13 @@
   import CardFace from "../../components/CardFace.svelte";
   import CardBack from "../../components/CardBack.svelte";
   import GameResult from "../../components/GameResult.svelte";
+  import MatchProgressionResult from "../../components/MatchProgressionResult.svelte";
+  import { canastaHandPerformance, canastaMatchPerformance } from "../../domain/canastaAchievements";
+  import { canastaHandAchievements, canastaMatchAchievements, canastaHandReaction, canastaMilestonePresentation } from "./canastaProgression";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+  import { opponentMatchReaction } from "../../presentation/opponentReactions";
+  import type { MatchMilestone } from "../../domain/matchRecords";
+  import type { HapticFeedback } from "../hapticFeedback";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
   import IndependentHandReview from "../../components/IndependentHandReview.svelte";
@@ -20,8 +27,9 @@
   import { formatCardList, formatCardText } from "../../presentation/cardDisplay";
   import { formatSignedScore } from "../../presentation/scorePresentation";
   import { canastaScoreRows, canastaMeldChangeText } from "./canastaScorePresentation";
-  let { session, error, guided, onContinue, onAction, onBack, onNext, onReplay, onNew, recommendation, onReviewLesson }: {
+  let { session, error, guided, haptics, milestone, completedChallenges = [], onContinue, onAction, onBack, onNext, onReplay, onNew, recommendation, onReviewLesson }: {
     guided?: CanastaGuidedSession; onContinue?: () => void;
+    haptics?: HapticFeedback; milestone?: MatchMilestone; completedChallenges?: readonly string[];
     session: CanastaSession; error: string; onAction: (action: CanastaAction) => boolean;
     onBack: () => void; onNext: () => void; onReplay: () => void; onNew: () => void;
     recommendation?: GuidedHandRecommendation;
@@ -30,6 +38,9 @@
   let selected = $state(""), team = $state(0), editor = $state<"meld" | "pickup" | null>(null);
   const hand = $derived(session.hand), cards = $derived(hand.hands[0]), top = $derived(hand.discards.at(-1));
   const finished = $derived(hand.phase === "complete"), complete = $derived(!guided && canastaComplete(session));
+  const opponent = $derived(opponentProfilePresentation(session.opponentProfile));
+  const handPerformance = $derived(canastaHandPerformance(session));
+  const performance = $derived(!guided ? canastaMatchPerformance(session) : null);
   const scoreRows = $derived(hand.result ? canastaScoreRows(hand.result) : []);
   const reviewing = $derived(Boolean(guided?.review));
   const guidance = $derived(guided && !finished ? canastaGuidance(canastaObservation(session), selected) : null);
@@ -47,7 +58,7 @@
   function act(action: CanastaAction) { const accepted = onAction(action); if (accepted) selected = ""; return accepted; }
 </script>
 
-<TablePlaySurface flowLayout stableFeedback={Boolean(guided)} mode={finished ? "result" : "play"} title={guided ? "Guided Canasta" : "Canasta"} ariaLabel="Canasta hand" statusLabel="Hand"
+<TablePlaySurface flowLayout stableFeedback={Boolean(guided)} mode={finished ? "result" : "play"} title={guided ? "Guided Canasta" : "Canasta"} ariaLabel="Canasta hand" statusLabel={guided ? "Hand" : `Hand · ${opponent.difficulty}`}
   statusValue={String(session.handNumber)} {onBack} showTable={!finished} useCustomTable surfaceClassName="canasta-play-surface"
   tableAriaLabel="Canasta melds and piles" tableCards={[]} panelAriaLabel="Canasta decisions">
   {#snippet summary()}
@@ -60,7 +71,7 @@
   {/snippet}
   {#snippet table()}
     <div class="canasta-table">
-      <div class="players" aria-label="Canasta players"><span>West · {hand.hands[1].length}</span><strong>Barbu · Partner · {hand.hands[2].length}</strong><span>East · {hand.hands[3].length}</span></div>
+      <div class="players" aria-label="Canasta players"><span>West · {hand.hands[1].length}</span><strong>North · Partner · {hand.hands[2].length}</strong><span>East · {hand.hands[3].length}</span></div>
       <div class="piles">
         <button type="button" disabled={reviewing || hand.phase !== "draw" || needsThrees} onclick={() => act({ type: "draw" })} aria-label="Draw stock" class="pile">
           <span><CardBack decorative /></span><strong>Stock {hand.stock.length}</strong></button>
@@ -76,7 +87,7 @@
       </div>
       <div class="meld-area" role="tabpanel" aria-label={team === 0 ? "Our melds" : "Their melds"}>
         {#each hand.sides[team].melds as meld}
-          <details class="meld">
+          <details class="meld" class:completed={meld.cards.length === 7}>
             <summary><span class="meld-card"><CardFace card={meld.cards[0]} decorative /></span>
               <span><strong>{meld.rank} · {meld.cards.length}/7</strong><small>{meld.cards.length === 7 ? "Canasta" : "Open meld"} · {meld.cards.filter(isCanastaWild).length} wild</small></span></summary>
             <p>{formatCardList(meld.cards)}</p>
@@ -89,8 +100,12 @@
   {#snippet panel()}
     {#if finished && hand.result}
       <GameResult game="Canasta" completion={complete ? "match" : null}
-        title={guided ? "Guided hand complete" : complete ? session.scores[0] === session.scores[1] ? "Match tied" : session.scores[0] > session.scores[1] ? "You and Barbu won" : "West and East won" : "Hand complete"}
+        title={guided ? "Guided hand complete" : complete ? session.scores[0] === session.scores[1] ? "Match tied" : session.scores[0] > session.scores[1] ? "Your partnership wins" : "West and East won" : "Hand complete"}
         summary={hand.result.reason} />
+      <MatchProgressionResult profile={session.opponentProfile} guided={Boolean(guided)} {completedChallenges}
+        celebration={performance && milestone ? canastaMilestonePresentation(milestone, session.opponentProfile) : undefined}
+        reaction={handPerformance ? performance ? performance.margin === 0 ? "An even match." : opponentMatchReaction(session.opponentProfile, performance.won ? "win" : "loss") : canastaHandReaction(handPerformance) : undefined}
+        achievement={performance ? canastaMatchAchievements(performance) : !guided && handPerformance ? canastaHandAchievements(handPerformance) : undefined} />
       <table class="score-breakdown" aria-label="Canasta hand scoring">
         <thead><tr><th>Hand score</th><th>Us</th><th>Them</th></tr></thead><tbody>
           {#each scoreRows as row}
@@ -111,7 +126,7 @@
             </IndependentHandReview>
           {/key}
         {/if}
-        <div class="action-row"><button class="secondary-action" onclick={onReplay} type="button">Replay hand</button>
+        <div class="action-row"><button class="secondary-action" onclick={onBack} type="button">Table</button>{#if !complete}<button class="secondary-action" onclick={onReplay} type="button">Replay hand</button>{/if}
         <button class="primary-action" onclick={complete ? onNew : onNext} type="button">{complete ? "New match" : "Next hand"}</button></div>{/if}
     {:else}
       {#if guided && guidance}
@@ -123,7 +138,7 @@
         <div class="canasta-prompt" role="region" aria-label="Canasta turn instructions" tabindex="0" aria-live="polite"><p class="result">{formatCardText(error || prompt)}</p><p class="last-action">{formatCardText(hand.log.at(-1) ?? "")}</p></div>
       {/if}
       <CanastaCards {cards} readonly={reviewing} selected={selected ? [selected] : []} legal={hand.phase === "play" ? [...legal, ...cards.filter(card => card.rank === "3").map(card => card.id)] : undefined}
-        onSelect={card => { selected = selected === card.id ? "" : card.id; }} />
+        onSelect={card => { selected = selected === card.id ? "" : card.id; if (selected && (legal.includes(selected) || card.rank === "3")) haptics?.emit("selection"); }} />
       <div class="action-row">
         {#if reviewing}
           <button class="secondary-action" onclick={onBack} type="button">Table</button>
@@ -144,7 +159,7 @@
     {#if finished && error}<p class="outcome warning" role="alert">{error}</p>{/if}
   {/snippet}
 </TablePlaySurface>
-{#if editor}<CanastaMeldEditor {session} guided={Boolean(guided)} pickup={editor === "pickup"} onConfirm={act} onClose={() => { editor = null; }} />{/if}
+{#if editor}<CanastaMeldEditor {session} {haptics} guided={Boolean(guided)} pickup={editor === "pickup"} onConfirm={act} onClose={() => { editor = null; }} />{/if}
 
 <style>
   :global(.canasta-play-surface) { --canasta-hand-height: clamp(96px, calc(100dvh - 560px), 164px); }
@@ -167,6 +182,8 @@
   .meld p { font-size: 0.75rem; line-height: 1.4; margin: 4px 0; }
   .meld-card { display: block; width: 26px; height: 38px; flex: none; }
   .meld strong, .meld small { display: block; font-size: 0.72rem; }.meld small { color: #ccdfd0; font-size: 0.62rem; margin-top: 3px; }
+  .meld.completed summary { background: #f5e4a91a; border-radius: 4px; }
+  .meld.completed small { color: #f5e4a9; font-weight: 700; }
   .no-melds, .threes { margin: 0; font-size: 0.72rem; padding: 6px 0; grid-column: 1 / -1; }
   .canasta-prompt { height: 70px; overflow-y: auto; }
   .last-action { font-size: 0.72rem; color: #d0dfd4; margin: 4px 0; }

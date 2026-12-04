@@ -40,7 +40,7 @@ penalties even when a partnership has exactly one canasta.
 
 ## Implemented Agreements
 
-- Four seats, clockwise turns and rotating dealer. South (You) and North (Barbu)
+- Four seats, clockwise turns and rotating dealer. South (You) and North
   are partners, against West and East. Two packs and four jokers give 108 unique
   physical card identities. Thirteen cards each; discard pile starts empty.
 - Twos/jokers wild. Three-to-seven-card rank melds, at most two wilds in a mixed
@@ -249,6 +249,32 @@ not rerun. Discard comparisons use only the player's cards and public informatio
 at decision time. They are conditional tactical alternatives, not predictions
 of the final score. Opening the review or its suggested lesson does not award
 progress, change the match, or record a mistake.
+
+## Independent Play Progression
+
+The common Play panel offers Jack of Clubs (Easy), Black Lady (Medium) and
+Barbu (Hard). West and East use the match's chosen profile; North always uses
+the original policy. Hard retains the existing meld search, pile decisions and
+discard ranking. Medium limits pile pickups to five cards and omits closed-rank
+discard preference; Easy draws stock and discards high-value cards without
+pair or closed-rank analysis. All levels share the legal meld search and
+go-out safeguards. Deals, rules and scoring are identical. Seeded comparisons
+measure aggregate difficulty, not expert strength. Guided play retains the
+original policy and does not contribute to match records.
+
+Completed hands earn one star for finishing, two for outscoring the other
+partnership, and three for a win with two or more canastas or a special hand,
+without danger penalties. The match ends at the existing 8,500-point target;
+a tie earns only the completion star. A win by 2,000 or more earns three stars.
+These ratings never change official points. Natural canastas, go-outs, special
+hands and penalty-free hands are derived from the accepted settlement items.
+The shared progression factory records completed independent matches once,
+with winning-margin records, automatic challenges and milestones by difficulty.
+Version-1 saves retain their action logs; optional profile and match identity
+are persisted, with highlights reconstructed from accepted actions. Old saves
+default to Hard. Completed melds are highlighted on the table and accepted
+draw, meld and discard actions use the shared haptic setting; there is no
+automatic trick pacing in Canasta. A terminal match cannot be replayed for credit.
 
 ## Boundaries And Verification
 

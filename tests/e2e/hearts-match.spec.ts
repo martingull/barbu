@@ -1,3 +1,4 @@
+import { expectProgressionResultLayout } from "../fixtures/progressionResultLayout";
 import { expect, test, type Page } from "@playwright/test";
 import { startBrowserHeartsHand, playBrowserHeartsCard } from "../../src/domain/trickTakingHand";
 import type { FullHandState, Seat } from "../../src/domain/types";
@@ -60,6 +61,7 @@ for (const width of [320, 360, 820]) {
     await expect(milestone).toContainText("Jack of Clubs");
     await expect(milestone).toContainText("2 challenges completed");
     await expect(page.getByLabel("Jack's reaction")).toContainText("You won!");
+    if (width === 320) await expectProgressionResultLayout(page);
     await page.getByLabel("Hearts full hand", { exact: true }).getByRole("button", { name: "Table", exact: true }).click();
     const picker = page.getByRole("group", { name: "New match opponents" });
     const challenge = page.getByRole("region", { name: "Challenges" });

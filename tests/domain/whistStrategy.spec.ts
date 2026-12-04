@@ -34,7 +34,7 @@ test("advanced Whist positions use legal cards, distinct companions and no inven
         else {
           expect(after).toHaveLength(4);
           const winner = trickWinner(after, spec.trump)!;
-          expect(example.breakdownByCard![card.id].rows.find(row => row.label === "Winner")!.value).toContain(winner.seat === "Tutor" ? "Barbu" : winner.seat);
+          expect(example.breakdownByCard![card.id].rows.find(row => row.label === "Winner")!.value).toContain(({ Tutor: "North", Right: "East", You: "You", Left: "West" } as const)[winner.seat]);
         }
       }
     }

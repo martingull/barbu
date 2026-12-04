@@ -1,4 +1,5 @@
-import type { CompletedHandTrick, Seat } from "../../domain/types";
+import { partnershipSeatLabel } from "../../presentation/cardDisplay";
+import type { CompletedHandTrick } from "../../domain/types";
 import type { SpadesBidState } from "../../domain/spadesBidding";
 import { spadesBooksForSide, spadesOpponentSideSeats, spadesPlayerSideSeats, spadesTrickCounts } from "../../domain/spadesScoring";
 
@@ -6,10 +7,10 @@ import { spadesBooksForSide, spadesOpponentSideSeats, spadesPlayerSideSeats, spa
 export function spadesTrickFeedback(tricks: CompletedHandTrick[], bids: SpadesBidState): string {
   const trick = tricks.at(-1);
   if (!trick || trick.winner === "Unknown") return "";
-  const name = (seat: Seat) => seat === "Tutor" ? "Barbu" : seat;
+  const name = partnershipSeatLabel;
   const playerSide = spadesPlayerSideSeats.includes(trick.winner);
   const seats = playerSide ? spadesPlayerSideSeats : spadesOpponentSideSeats;
-  const side = playerSide ? "You + Barbu" : "Left + Right";
+  const side = playerSide ? "You + North" : "East + West";
   const { won, bid, extra: bags } = spadesBooksForSide(spadesTrickCounts(tricks), bids, seats);
   const progress = won < bid
     ? `${side}: ${won} of ${bid} bid tricks; ${bid - won} still needed.`

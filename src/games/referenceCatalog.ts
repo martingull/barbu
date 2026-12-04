@@ -295,7 +295,7 @@ export const referenceCatalog: GameReference[] = [
         id: "players",
         title: "Players And Partnerships",
         body:
-          "Whist is played by four players in two partnerships. Partners sit opposite each other, so the player across the table is on your side and the side seats are your opponents.",
+          "Whist is played by four players in two partnerships. You sit South, with North as your partner and East and West as your opponents.",
         facts: [
           { label: "Players", value: "Four" },
           { label: "Teams", value: "Two partnerships" },
@@ -410,7 +410,7 @@ export const referenceCatalog: GameReference[] = [
     family: "Whist",
     baseline: "Partnership Spades, Pagat-based nil and bags scoring",
     overview:
-      "Spades is a Whist-family partnership table. You and Barbu play against Left and Right, players follow suit when able, spades are always trump, and each side tries to meet its bid while managing nil and bags.",
+      "Spades is a Whist-family partnership table. You and North play against East and West, players follow suit when able, spades are always trump, and each side tries to meet its bid while managing nil and bags.",
     sections: [
       {
         id: "object",
@@ -426,10 +426,10 @@ export const referenceCatalog: GameReference[] = [
         id: "players",
         title: "Players And Partnerships",
         body:
-          "The Spades table uses the same partnership seating as Whist. You sit opposite Barbu, and the side seats play as the opposing partnership.",
+          "The Spades table uses the same partnership seating as Whist. You sit South opposite North, and East and West play as the opposing partnership.",
         facts: [
           { label: "Players", value: "Four" },
-          { label: "Partner", value: "Barbu" }
+          { label: "Partner", value: "North" }
         ]
       },
       {
@@ -452,7 +452,7 @@ export const referenceCatalog: GameReference[] = [
           { label: "Deal", value: "13 cards each" },
           { label: "Opening lead", value: "Player to dealer's left" },
           { label: "Player control", value: "You adjust only your own bid" },
-          { label: "Hidden seats", value: "Barbu, Left, and Right use hand-based estimates" },
+          { label: "Hidden seats", value: "North, East, and West use hand-based estimates" },
           { label: "Nil", value: "Individual bid to win zero tricks" }
         ]
       },

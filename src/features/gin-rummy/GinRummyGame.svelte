@@ -4,9 +4,6 @@
   import { createGuidedLearningNavigation } from "../guidedHandFeature";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
-  import OpponentProfilePicker from "../../components/OpponentProfilePicker.svelte";
-  import MatchChallengesPanel from "../../components/MatchChallengesPanel.svelte";
-  import MatchRecordsPanel from "../../components/MatchRecordsPanel.svelte";
   import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   import { ginChallengeProgress, ginNewChallenges, ginPersonalRecords } from "./ginProgression";
   import GinHandView from "./GinHandView.svelte";
@@ -75,14 +72,9 @@
       <PlayTabPanel table={definition.table} {...definition.playTabConfig} primaryWarning={$feature.error} primaryDisabled={$feature.dealing}
         onPrimary={() => void feature.start()} resumeLabel={$feature.saved ? "Continue Gin Rummy" : undefined}
         resumeNote={$feature.saved ? `${ginSettingsSummary($feature.saved.settings ?? defaultGinSettings)} · ${savedOpponent.title} (${savedOpponent.difficulty})` : undefined}
-        onResume={$feature.saved ? feature.resume : undefined}>
-        <OpponentProfilePicker selected={$opponentPreference} onChange={opponentPreference.set} records={matchRecords} />
-        {#snippet afterActions()}
-          <MatchChallengesPanel {...challengeProgress} />
-          <MatchRecordsPanel opponent={`${opponentProfilePresentation($opponentPreference).title} · ${ginProfileNames[$settingsChoice.profile]}`}
-            entries={ginPersonalRecords(matchRecords[$opponentPreference])} />
-        {/snippet}
-      </PlayTabPanel>
+        onResume={$feature.saved ? feature.resume : undefined}
+        progression={{ selected: $opponentPreference, onChange: opponentPreference.set, records: matchRecords, challenges: challengeProgress,
+          entries: ginPersonalRecords(matchRecords[$opponentPreference]), scope: ginProfileNames[$settingsChoice.profile] }} />
     {/snippet}
   </GameLearning>
   {/key}

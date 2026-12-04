@@ -28,7 +28,7 @@ export const spadesDef: GameDefinition<SpadesLearnPathAction | SpadesPracticeAct
     family: "Whist",
     referenceId: "spades",
     guided: {
-      goal: "You and Barbu share a trick target. Spades are trump: they beat cards of other suits.",
+      goal: "You and North share a trick target. Spades are trump: they beat cards of other suits.",
       firstDecision: "Look at your cards, then bid how many tricks you expect to win. Nil is a bid of zero: you must take none."
     },
     scorecard: {
@@ -56,7 +56,7 @@ export const spadesDef: GameDefinition<SpadesLearnPathAction | SpadesPracticeAct
         eyebrow: "Play",
         title: "Play a Spades hand.",
         summary:
-          "Play You and Barbu against Left and Right with spades fixed as trump, visible bids, bags, and match scoring."
+          "Play You and North against West and East with spades fixed as trump, visible bids, bags, and match scoring."
       },
       perfect: {
         eyebrow: "Pro",
@@ -207,7 +207,7 @@ export const spadesDef: GameDefinition<SpadesLearnPathAction | SpadesPracticeAct
     primaryLabel: "Play Spades",
     supportingCopy:
       "Play a partnership hand with spades always trump. The table estimates hidden bids, you adjust your own, and the hand scores nil, bags, and ten-bag penalties.",
-    footerNote: "You and Barbu play against Left and Right."
+    footerNote: "You and North play against West and East."
   },
   proTabConfig: {
     featuresAriaLabel: "Spades pro features",

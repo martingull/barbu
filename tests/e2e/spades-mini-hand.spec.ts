@@ -33,12 +33,12 @@ test("Spades mini-hand changes the next lead without changing saved matches or r
     ["2 C", "3 H", true, false, "You saved your spades, but"],
     ["2 C", "5 S", true, true, "your saved 5♠"],
   ] as const) {
-    await expect(guide).toContainText("Barbu is your partner");
+    await expect(guide).toContainText("North is your partner");
     await expect(hand.getByRole("button")).toHaveCount(13);
     await hand.getByRole("button", { name: first, exact: true }).click();
     await expect(play).toBeInViewport({ ratio: 1 });
     await play.click();
-    await expect(guide).toContainText(keepsTrump ? "Barbu leads next" : "You lead next");
+    await expect(guide).toContainText(keepsTrump ? "North leads next" : "You lead next");
     await expect(table.getByRole("group", { name: "Winning card", exact: true })).toHaveCount(1);
     await expectTrickReviewLayout(table);
     await page.getByRole("button", { name: "Next trick", exact: true }).click();

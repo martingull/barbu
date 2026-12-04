@@ -4,9 +4,7 @@
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GameResult from "../../components/GameResult.svelte";
-  import AchievementSummary from "../../components/AchievementSummary.svelte";
-  import MatchMilestoneNotice from "../../components/MatchMilestoneNotice.svelte";
-  import TableReaction from "../../components/TableReaction.svelte";
+  import MatchProgressionResult from "../../components/MatchProgressionResult.svelte";
   import type { MatchMilestone } from "../../domain/matchRecords";
   import { bridgeBoardPerformance } from "../../domain/bridgeAchievements";
   import { bridgeBoardAchievements, bridgeBoardReaction, bridgeMilestonePresentation } from "./bridgeProgression";
@@ -88,16 +86,10 @@
   {#snippet panel()}
     {#if complete}
       <GameResult game="Bridge" completion={guided ? null : "board"} title={guided ? "Guided board complete" : result.heading} summary={result.summary} />
-      {#if !guided && milestone}
-        <MatchMilestoneNotice {...bridgeMilestonePresentation(milestone, hand.opponentProfile)}
-          note={completedChallenges.length ? `${completedChallenges.length} ${completedChallenges.length === 1 ? "challenge" : "challenges"} completed` : undefined} />
-      {:else if !guided && completedChallenges.length}
-        <MatchMilestoneNotice title={completedChallenges.length === 1 ? "Challenge complete" : "Challenges complete"} detail={completedChallenges.join(". ")} ariaLabel="Challenge complete" />
-      {/if}
-      {#if performance}
-        {#if !guided}<TableReaction character={opponent.character} name={opponent.name} message={bridgeBoardReaction(performance)} />{/if}
-        <AchievementSummary {...bridgeBoardAchievements(performance)} difficulty={guided ? undefined : opponent.difficulty} />
-      {/if}
+      <MatchProgressionResult profile={hand.opponentProfile} {guided} {completedChallenges}
+        celebration={milestone ? bridgeMilestonePresentation(milestone, hand.opponentProfile) : undefined}
+        reaction={performance ? bridgeBoardReaction(performance) : undefined}
+        achievement={performance ? bridgeBoardAchievements(performance) : undefined} />
       <div class="hearts-result-stack" aria-label="Bridge hand score">
         <div class="hearts-hand-breakdown" aria-label="Bridge contract breakdown">
           <div class="hearts-hand-breakdown-row whist-score-row header">

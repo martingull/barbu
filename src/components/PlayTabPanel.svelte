@@ -1,7 +1,13 @@
 <script lang="ts">
   import type { GameTableDefinition } from "../games/tableFactory";
-  import type { Snippet } from "svelte";
+  import type { Snippet, ComponentProps } from "svelte";
   import { formatCardText } from "../presentation/cardDisplay";
+  import OpponentProfilePicker from "./OpponentProfilePicker.svelte";
+  import MatchChallengesPanel from "./MatchChallengesPanel.svelte";
+  import MatchRecordsPanel from "./MatchRecordsPanel.svelte";
+  import { opponentProfilePresentation } from "../presentation/opponentProfiles";
+  import type { OpponentMatchRecords } from "../domain/matchRecords";
+  import type { OpponentProfile } from "../domain/opponentProfiles";
 
   type Props = {
     table: GameTableDefinition;
@@ -21,6 +27,12 @@
     primaryWarning?: string;
     children?: Snippet;
     afterActions?: Snippet;
+    progression?: {
+      selected: OpponentProfile; onChange: (profile: OpponentProfile) => void; records: OpponentMatchRecords;
+      challenges: Omit<ComponentProps<typeof MatchChallengesPanel>, "unit">;
+      entries: ComponentProps<typeof MatchRecordsPanel>["entries"];
+      unit?: "match" | "board"; scope?: string; note?: string;
+    };
   };
 
   let {
@@ -40,7 +52,8 @@
     primaryDisabled = false,
     primaryWarning = "",
     children,
-    afterActions
+    afterActions,
+    progression
   }: Props = $props();
 
   let hasResume = $derived(Boolean(resumeLabel && onResume));
@@ -60,6 +73,10 @@
       {#if groupEyebrow}<p class="eyebrow">{groupEyebrow}</p>{/if}
       {#if children}
         {@render children()}
+      {/if}
+      {#if progression}
+        <OpponentProfilePicker selected={progression.selected} onChange={progression.onChange} records={progression.records} unit={progression.unit} />
+        {#if progression.note}<small class="saved-run-note">{progression.note}</small>{/if}
       {/if}
       {#if hasResume}
         <button class="drill-action" onclick={() => onResume?.()} type="button">{resumeLabel}</button>
@@ -85,5 +102,10 @@
     </section>
 
   </div>
+  {#if progression}
+    <MatchChallengesPanel {...progression.challenges} unit={progression.unit} />
+    <MatchRecordsPanel opponent={`${opponentProfilePresentation(progression.selected).title}${progression.scope ? ` · ${progression.scope}` : ""}`}
+      entries={progression.entries} unit={progression.unit} />
+  {/if}
   {#if afterActions}{@render afterActions()}{/if}
 </div>

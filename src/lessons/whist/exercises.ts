@@ -10,7 +10,7 @@ const whistFollowSuitDrillStep: DrillStep = {
   title: "Follow suit",
   trick: {
     title: "Follow partner's led suit",
-    beforeResult: "Barbu is your partner and led 8C. Right played QC. You still have clubs.",
+    beforeResult: "North is your partner and led 8C. East played QC. You still have clubs.",
     afterResult: "In Whist you must follow the led suit when you can.",
     emptyExplanation: "Clubs were led. Choose a club before thinking about any other suit.",
     legalCardIds: ["3C", "AC"],
@@ -26,7 +26,7 @@ const whistFollowSuitDrillStep: DrillStep = {
     tableAfterChoice: [{ seat: "Left", card: { id: "5C", rank: "5", suit: "C", label: "5C" } }],
     pendingBySeat: { Left: "follow clubs", You: "third hand" },
     playedExplanations: {
-      "3C": "3C follows suit, but it leaves Right's QC winning.",
+      "3C": "3C follows suit, but it leaves East's QC winning.",
       AC: "AC follows suit and helps your partnership take the trick.",
       "7H": "7H is illegal while you still have clubs."
     },
@@ -47,7 +47,7 @@ const whistFollowSuitLowDrillStep: DrillStep = {
   title: "Follow suit",
   trick: {
     title: "Second hand follows low",
-    beforeResult: "Right led diamonds. You are second to play and still have diamonds.",
+    beforeResult: "East led diamonds. You are second to play and still have diamonds.",
     afterResult: "Second hand often stays low unless spending strength clearly helps.",
     emptyExplanation: "Diamonds were led. Follow diamonds.",
     legalCardIds: ["4D", "KD"],
@@ -84,9 +84,9 @@ const whistFollowSuitCoverDrillStep: DrillStep = {
   title: "Follow suit",
   trick: {
     title: "Cover when it wins",
-    beforeResult: "Left led spades. Barbu is your partner and played 6S. Right played QS.",
+    beforeResult: "West led spades. North is your partner and played 6S. East played QS.",
     afterResult: "Following suit can still be active: cover the opponent when your card wins the trick.",
-    emptyExplanation: "Spades were led. Follow spades and decide whether to beat Right.",
+    emptyExplanation: "Spades were led. Follow spades and decide whether to beat East.",
     legalCardIds: ["4S", "KS"],
     hand: [
       { id: "4S", rank: "4", suit: "S", label: "4S" },
@@ -101,8 +101,8 @@ const whistFollowSuitCoverDrillStep: DrillStep = {
     tableAfterChoice: [],
     pendingBySeat: { You: "last to play" },
     playedExplanations: {
-      "4S": "4S follows suit, but it lets Right's queen win.",
-      KS: "KS follows suit and covers Right, so your partnership wins the trick.",
+      "4S": "4S follows suit, but it lets East's queen win.",
+      KS: "KS follows suit and covers East, so your partnership wins the trick.",
       "9H": "9H is illegal while you still have spades."
     },
     cardOutcomes: {
@@ -162,7 +162,7 @@ const whistPreserveTrumpDrillStep: DrillStep = {
   title: "Trump or discard",
   trick: {
     title: "Discard when partner is winning",
-    beforeResult: "Clubs are trumps. Diamonds were led, and partner Barbu is already winning with AD.",
+    beforeResult: "Clubs are trumps. Diamonds were led, and partner North is already winning with AD.",
     afterResult: "If partner is already winning, discarding can preserve your trump for a later trick.",
     emptyExplanation: "You are void in diamonds. Choose whether this is worth a trump.",
     legalCardIds: ["3C", "9C", "5H"],
@@ -202,9 +202,9 @@ const whistOvertrumpOpponentDrillStep: DrillStep = {
   title: "Trump or discard",
   trick: {
     title: "Overtrump the opponent",
-    beforeResult: "Hearts are trumps. Clubs were led, partner is losing, and Right has already trumped with 7H.",
+    beforeResult: "Hearts are trumps. Clubs were led, partner is losing, and East has already trumped with 7H.",
     afterResult: "When the opponents cut, overtrumping can take back control for your side.",
-    emptyExplanation: "You are void in clubs. Beat Right's trump if you can.",
+    emptyExplanation: "You are void in clubs. Beat East's trump if you can.",
     legalCardIds: ["9H", "QH", "5D"],
     hand: [
       { id: "9H", rank: "9", suit: "H", label: "9H" },
@@ -219,9 +219,9 @@ const whistOvertrumpOpponentDrillStep: DrillStep = {
     tableAfterChoice: [],
     pendingBySeat: { You: "void: overtrump" },
     playedExplanations: {
-      "9H": "9H overtrumps Right and is enough to win the trick.",
+      "9H": "9H overtrumps East and is enough to win the trick.",
       QH: "QH also wins, but it spends a stronger trump than needed.",
-      "5D": "5D is legal because you are void, but it lets Right's trump win."
+      "5D": "5D is legal because you are void, but it lets East's trump win."
     },
     cardOutcomes: {
       "9H": "good",
@@ -242,9 +242,9 @@ const whistThirdHandHighDrillStep: DrillStep = {
   title: "Third hand high",
   trick: {
     title: "Support partner's lead",
-    beforeResult: "Barbu is your partner and led 10H. Right covered with QH. You are third hand.",
+    beforeResult: "North is your partner and led 10H. East covered with QH. You are third hand.",
     afterResult: "Third hand high means spending strength when it helps partner's side win the trick.",
-    emptyExplanation: "Hearts were led. If you can beat Right, do it for the partnership.",
+    emptyExplanation: "Hearts were led. If you can beat East, do it for the partnership.",
     legalCardIds: ["AH", "4H"],
     hand: [
       { id: "AH", rank: "A", suit: "H", label: "AH" },
@@ -258,8 +258,8 @@ const whistThirdHandHighDrillStep: DrillStep = {
     tableAfterChoice: [{ seat: "Left", card: { id: "6H", rank: "6", suit: "H", label: "6H" } }],
     pendingBySeat: { Left: "last to play", You: "third hand" },
     playedExplanations: {
-      AH: "AH follows suit and beats Right's queen, so your side can take the trick.",
-      "4H": "4H follows suit, but it lets Right's queen hold the trick.",
+      AH: "AH follows suit and beats East's queen, so your side can take the trick.",
+      "4H": "4H follows suit, but it lets East's queen hold the trick.",
       "7S": "7S is illegal while you still have hearts."
     },
     cardOutcomes: {
@@ -279,7 +279,7 @@ const whistThirdHandSaveStrengthDrillStep: DrillStep = {
   title: "Third hand high",
   trick: {
     title: "Do not overpay",
-    beforeResult: "Barbu led KC as your partner. Right followed with 4C. You are third hand.",
+    beforeResult: "North led KC as your partner. East followed with 4C. You are third hand.",
     afterResult: "Third hand high is a habit, not a command to waste the ace when partner is already ahead.",
     emptyExplanation: "Clubs were led. Partner's king is currently winning.",
     legalCardIds: ["2C", "AC"],
@@ -316,9 +316,9 @@ const whistThirdHandEnoughDrillStep: DrillStep = {
   title: "Third hand high",
   trick: {
     title: "Allow for fourth hand",
-    beforeResult: "Barbu led 9D as your partner. Right covered with JD. You are third hand.",
-    afterResult: "Left still has to play. With the king unaccounted for, the ace protects your side better than the queen.",
-    emptyExplanation: "Diamonds were led. The king has not appeared, and Left still has a turn.",
+    beforeResult: "North led 9D as your partner. East covered with JD. You are third hand.",
+    afterResult: "West still has to play. With the king unaccounted for, the ace protects your side better than the queen.",
+    emptyExplanation: "Diamonds were led. The king has not appeared, and West still has a turn.",
     legalCardIds: ["QD", "AD"],
     hand: [
       { id: "QD", rank: "Q", suit: "D", label: "QD" },
@@ -332,7 +332,7 @@ const whistThirdHandEnoughDrillStep: DrillStep = {
     tableAfterChoice: [{ seat: "Left", card: { id: "5D", rank: "5", suit: "D", label: "5D" } }],
     pendingBySeat: { Left: "last to play", You: "third hand" },
     playedExplanations: {
-      QD: "QD beats Right's jack, but an unseen king in fourth hand could beat it. Left's actual card was not known when you chose.",
+      QD: "QD beats East's jack, but an unseen king in fourth hand could beat it. West's actual card was not known when you chose.",
       AD: "AD protects against an unseen king in fourth hand. Play the cheaper card when it is equivalent or you are last to play.",
       "4C": "4C is illegal while you still have diamonds."
     },
@@ -353,7 +353,7 @@ const whistReturnPartnerSuitDrillStep: DrillStep = {
   title: "Return partner's suit",
   trick: {
     title: "Lead partner's suit back",
-    beforeResult: "You won the last trick. Earlier, Barbu led spades strongly. You are now on lead.",
+    beforeResult: "You won the last trick. Earlier, North led spades strongly. You are now on lead.",
     afterResult: "Returning partner's suit is a simple way to invite the partnership to keep developing that suit.",
     emptyExplanation: "You can lead any suit. Look for partner's earlier invitation.",
     legalCardIds: ["8S", "KD", "5H"],
@@ -370,7 +370,7 @@ const whistReturnPartnerSuitDrillStep: DrillStep = {
     ],
     pendingBySeat: { Left: "follows lead", Tutor: "partner", Right: "opponent", You: "on lead" },
     playedExplanations: {
-      "8S": "8S returns partner's spade suit and lets Barbu's strength work.",
+      "8S": "8S returns partner's spade suit and lets North's strength work.",
       KD: "KD may be strong, but it ignores partner's spade invitation.",
       "5H": "5H is legal, but it does not build the partnership's known suit."
     },
@@ -393,7 +393,7 @@ const whistReturnPartnerSuitLowDrillStep: DrillStep = {
   title: "Return partner's suit",
   trick: {
     title: "Return without overcommitting",
-    beforeResult: "Barbu showed interest in clubs. You are on lead and can return clubs cheaply.",
+    beforeResult: "North showed interest in clubs. You are on lead and can return clubs cheaply.",
     afterResult: "A small return can keep partner's suit moving without spending your side cards.",
     emptyExplanation: "Lead partner's suit when the hand gives you a clean return.",
     legalCardIds: ["4C", "QH", "JD"],
@@ -433,7 +433,7 @@ const whistReturnAvoidTrumpDrillStep: DrillStep = {
   title: "Return partner's suit",
   trick: {
     title: "Return the plain suit",
-    beforeResult: "Hearts are trumps. Barbu invited diamonds earlier, and you are now on lead.",
+    beforeResult: "Hearts are trumps. North invited diamonds earlier, and you are now on lead.",
     afterResult: "Returning partner's plain suit can develop winners without spending trump control.",
     emptyExplanation: "You can lead anything. Partner's signal points to diamonds, not trump.",
     legalCardIds: ["7D", "AH", "10C"],
@@ -450,7 +450,7 @@ const whistReturnAvoidTrumpDrillStep: DrillStep = {
     ],
     pendingBySeat: { Left: "follows lead", Tutor: "partner", Right: "opponent", You: "on lead" },
     playedExplanations: {
-      "7D": "7D returns partner's diamond suit and lets Barbu's strength work.",
+      "7D": "7D returns partner's diamond suit and lets North's strength work.",
       AH: "AH leads trump instead of returning partner's suit.",
       "10C": "10C starts a new suit and ignores the partnership signal."
     },
@@ -721,7 +721,7 @@ const whistOddTrickPreserveWinnerDrillStep: DrillStep = {
   title: "Count odd tricks",
   trick: {
     title: "Protect the next odd trick",
-    beforeResult: "Your side already has seven tricks. Partner Barbu is winning this one with AD.",
+    beforeResult: "Your side already has seven tricks. Partner North is winning this one with AD.",
     afterResult: "Once partner has a trick under control, keep resources for the next odd trick.",
     emptyExplanation: "Clubs are trumps. You are void in diamonds, but partner is already ahead.",
     legalCardIds: ["6C", "KC", "8H"],

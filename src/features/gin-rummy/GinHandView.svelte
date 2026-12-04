@@ -4,9 +4,7 @@
   import CardBack from "../../components/CardBack.svelte";
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
   import GameResult from "../../components/GameResult.svelte";
-  import AchievementSummary from "../../components/AchievementSummary.svelte";
-  import MatchMilestoneNotice from "../../components/MatchMilestoneNotice.svelte";
-  import TableReaction from "../../components/TableReaction.svelte";
+  import MatchProgressionResult from "../../components/MatchProgressionResult.svelte";
   import type { MatchMilestone } from "../../domain/matchRecords";
   import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   import { opponentMatchReaction } from "../../presentation/opponentReactions";
@@ -112,15 +110,10 @@
       <GameResult game="Gin Rummy" title={guided ? "Guided hand complete" : resultTitle} completion={gameOver ? "game" : null}
         summary={hand.result.kind === "draw" ? "Two stock cards remain. No points; the same dealer deals again."
           : `${hand.result.winner === 0 ? "You score" : `${opponent.name} scores`} ${hand.result.points} points ${hand.result.kind === "gin" ? "for gin" : hand.result.kind === "undercut" ? "for an undercut" : "after knocking"}.`} />
-      {#if performance && milestone}
-        <MatchMilestoneNotice {...ginMilestonePresentation(milestone, session.opponentProfile)}
-          note={completedChallenges.length ? `${completedChallenges.length} ${completedChallenges.length === 1 ? "challenge" : "challenges"} completed` : undefined} />
-      {:else if performance && completedChallenges.length}
-        <MatchMilestoneNotice title={completedChallenges.length === 1 ? "Challenge complete" : "Challenges complete"} detail={completedChallenges.join(". ")} ariaLabel="Challenge complete" />
-      {/if}
-      {#if !coached}<TableReaction character={opponent.character} name={opponent.name} message={reaction} />{/if}
-      {#if performance}<AchievementSummary {...ginMatchAchievements(performance)} difficulty={opponent.difficulty} />
-      {:else if handPerformance}<AchievementSummary {...ginHandAchievements(handPerformance)} difficulty={coached ? undefined : opponent.difficulty} />{/if}
+      <MatchProgressionResult profile={session.opponentProfile} guided={Boolean(coached)} {completedChallenges}
+        celebration={performance && milestone ? ginMilestonePresentation(milestone, session.opponentProfile) : undefined}
+        reaction={reaction}
+        achievement={performance ? ginMatchAchievements(performance) : handPerformance ? ginHandAchievements(handPerformance) : undefined} />
       {#if handCalculation}<p class="hand-calculation">{handCalculation}</p>{/if}
       {#if guided}
         <GinHandRecap moments={guided.moments} result={hand.result} />

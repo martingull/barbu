@@ -1,4 +1,5 @@
 import type { Card } from "./types";
+import { normalizeOpponentProfile, type OpponentProfile } from "./opponentProfiles";
 import { canastaRanks, canastaTeam, canastaTarget, completedCanastas, isCanastaWild, canastaValue, canastaSpecial,
   deadCanastaRank, validateCanastaMeld, scoreCanastaSide, type MeldRequest } from "./canastaRules";
 import { transitionCanastaSession, legalCanastaDiscards, type CanastaAction, type CanastaHand, type CanastaSession } from "./canastaSession";
@@ -9,7 +10,7 @@ export type CanastaObservation = CanastaSession & { handCounts: number[] };
 // Stock placeholders preserve its count, never its values or order; opponents' hands are absent.
 export function canastaObservation(session: CanastaSession): CanastaObservation {
   const hand = session.hand;
-  return { ...session, initialSeed: 0, events: [], handCounts: hand.hands.map(cards => cards.length), hand: { ...structuredClone(hand),
+  return { initialSeed: 0, events: [], scores: [...session.scores], handNumber: session.handNumber, handCounts: hand.hands.map(cards => cards.length), hand: { ...structuredClone(hand),
     hands: hand.hands.map((cards, index) => index === hand.turn ? [...cards] : []),
     stock: hand.stock.map((_, index) => ({ id: `unknown-${index}`, rank: "?", suit: "C", label: "Unknown" })),
     talons: [[], [], [], []] } };
@@ -126,14 +127,15 @@ function shouldTakeCanastaPile(observation: CanastaObservation, action: CanastaA
   return true;
 }
 
-export function chooseCanastaAction(observation: CanastaObservation): CanastaAction {
+export function chooseCanastaAction(observation: CanastaObservation, profile: OpponentProfile = "barbu"): CanastaAction {
   const hand = observation.hand, cards = hand.hands[hand.turn], team = canastaTeam(hand.turn);
   if (hand.phase === "play" && hand.drewStock && !hand.sides[team].opened && canastaSpecial(cards)) return { type: "special" };
   const three = cards.find(card => card.rank === "3");
   if (three) return { type: "expose", cardId: three.id };
   if (hand.phase === "draw") {
     const pickup = canastaPickupAction(observation);
-    return pickup && shouldTakeCanastaPile(observation, pickup) ? pickup : { type: "draw" };
+    return pickup && profile !== "jack" && (profile === "barbu" || hand.discards.length <= 5)
+      && shouldTakeCanastaPile(observation, pickup) ? pickup : { type: "draw" };
   }
   const groups = suggestedCanastaMelds(observation);
   if (groups.length) return { type: "meld", groups };
@@ -142,6 +144,8 @@ export function chooseCanastaAction(observation: CanastaObservation): CanastaAct
     const count = cards.filter(other => other.rank === card.rank).length;
     const safe = deadCanastaRank(hand.sides, card.rank) || opponents.some(meld => meld.rank === card.rank && meld.cards.length >= 5);
     const danger = ["A", "7"].includes(card.rank) && count >= 3 ? 250 : 0;
+    if (profile === "jack") return canastaValue(card) - (isCanastaWild(card) ? 100 : 0);
+    if (profile === "dame") return danger + canastaValue(card) - count * 25 - (isCanastaWild(card) ? 100 : 0);
     return (safe ? 200 : 0) + danger + canastaValue(card) - count * 25 - (isCanastaWild(card) ? 100 : 0);
   };
   const discard = legalCanastaDiscards(hand).sort((a, b) => value(b) - value(a) || a.id.localeCompare(b.id))[0];
@@ -152,7 +156,8 @@ export function advanceCanastaOpponents(session: CanastaSession): CanastaSession
   let next = session;
   // Three opponents, at most 108 card-moving actions each. A bound catches a broken transition.
   for (let step = 0; step < 400 && next.hand.turn !== 0 && next.hand.phase !== "complete"; step++) {
-    next = transitionCanastaSession(next, chooseCanastaAction(canastaObservation(next)));
+    next = transitionCanastaSession(next, chooseCanastaAction(canastaObservation(next),
+      canastaTeam(next.hand.turn) === 0 ? "barbu" : normalizeOpponentProfile(next.opponentProfile)));
   }
   if (next.hand.turn !== 0 && next.hand.phase !== "complete") throw Error("Canasta opponents could not finish their turns.");
   return next;

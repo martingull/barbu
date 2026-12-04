@@ -34,7 +34,7 @@ test("score reasons account for every penalty without changing the aggregate sco
     { category: "penalties", reason: "held_danger", rank: "A", count: 3, handIndex: 0, points: -1500 },
     { category: "penalties", reason: "held_danger", rank: "A", count: 3, handIndex: 1, points: -1500 }
   ]);
-  expect(items.filter(item => item.reason === "held_danger").map(item => canastaScoreItemLabel(item, 0))).toEqual(["You: 3 aces held", "Barbu: 3 aces held"]);
+  expect(items.filter(item => item.reason === "held_danger").map(item => canastaScoreItemLabel(item, 0))).toEqual(["You: 3 aces held", "North: 3 aces held"]);
   checkTotals(items, score);
 });
 

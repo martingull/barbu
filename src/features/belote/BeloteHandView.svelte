@@ -5,13 +5,12 @@
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GameResult from "../../components/GameResult.svelte";
-  import AchievementSummary from "../../components/AchievementSummary.svelte";
-  import MatchMilestoneNotice from "../../components/MatchMilestoneNotice.svelte";
-  import TableReaction from "../../components/TableReaction.svelte";
+  import MatchProgressionResult from "../../components/MatchProgressionResult.svelte";
   import type { MatchMilestone } from "../../domain/matchRecords";
   import { beloteHandPerformance, beloteMatchPerformance } from "../../domain/beloteAchievements";
   import { beloteHandAchievements, beloteMatchAchievements, beloteHandReaction, beloteMilestonePresentation } from "./beloteProgression";
   import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+  import { opponentMatchReaction } from "../../presentation/opponentReactions";
   import { autoAdvanceReview } from "../../presentation/trickPlayback";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
   import IndependentHandReview from "../../components/IndependentHandReview.svelte";
@@ -89,16 +88,10 @@
         title={guided ? "Guided deal complete" : gameOver ? session.scores[0] > session.scores[1] ? "Your partnership wins" : "East and West win" : hand.phase === "passed_out" ? "Deal passed out" : "Deal complete"}
         summary={beloteResultText(hand)} />
       {#if result}
-        {#if performance && milestone}
-          <MatchMilestoneNotice {...beloteMilestonePresentation(milestone, session.opponentProfile)}
-            note={completedChallenges.length ? `${completedChallenges.length} ${completedChallenges.length === 1 ? "challenge" : "challenges"} completed` : undefined} />
-        {:else if performance && completedChallenges.length}
-          <MatchMilestoneNotice title={completedChallenges.length === 1 ? "Challenge complete" : "Challenges complete"} detail={completedChallenges.join(". ")} ariaLabel="Challenge complete" />
-        {/if}
-        {#if !guided && handPerformance}<TableReaction character={opponent.character} name={opponent.name}
-          message={performance ? performance.won ? "Your partnership won the game. Well played." : "East and West won this game. Another deal?" : beloteHandReaction(handPerformance)} />{/if}
-        {#if performance}<AchievementSummary {...beloteMatchAchievements(performance)} difficulty={opponent.difficulty} />
-        {:else if handPerformance}<AchievementSummary {...beloteHandAchievements(handPerformance)} difficulty={guided ? undefined : opponent.difficulty} />{/if}
+        <MatchProgressionResult profile={session.opponentProfile} guided={Boolean(guided)} {completedChallenges}
+          celebration={performance && milestone ? beloteMilestonePresentation(milestone, session.opponentProfile) : undefined}
+          reaction={handPerformance ? performance ? opponentMatchReaction(session.opponentProfile, performance.won ? "win" : "loss") : beloteHandReaction(handPerformance) : undefined}
+          achievement={performance ? beloteMatchAchievements(performance) : handPerformance ? beloteHandAchievements(handPerformance) : undefined} />
         <div class="belote-calculation" aria-label="Belote score calculation">
           <table><thead><tr><th>Points</th><th>You + North</th><th>East + West</th></tr></thead><tbody>
             <tr><th>Cards + last trick</th><td>{result.cardPoints[0]}</td><td>{result.cardPoints[1]}</td></tr>

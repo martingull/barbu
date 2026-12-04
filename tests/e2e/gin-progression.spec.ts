@@ -1,3 +1,4 @@
+import { expectProgressionResultLayout } from "../fixtures/progressionResultLayout";
 import { expect, test, type Page } from "@playwright/test";
 import { createGinSession, ginComplete, transitionGinSession, type GinSession } from "../../src/domain/ginRummySession";
 import { chooseGinAction, ginObservation } from "../../src/domain/ginRummyPolicy";
@@ -73,6 +74,7 @@ test("Gin achievements, game records and challenges survive reload and are scope
   await expect(result).toContainText(`${performance.stars} / 3 stars`);
   await expect(result).toContainText(`${performance.scores[0]} - ${performance.scores[1]}`);
   await expect(page.getByRole("region", { name: "New milestone" })).toContainText("First victory");
+  await expectProgressionResultLayout(page);
   await expect(page.getByRole("button", { name: "Replay hand", exact: true })).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("gin-match-achievements.png"), scale: "css", fullPage: true });
   const completed = await save(page);

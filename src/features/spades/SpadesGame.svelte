@@ -1,13 +1,10 @@
 <script lang="ts">
+  import { partnershipSeatLabels } from "../../presentation/cardDisplay";
   import GuidedHandRun from "../../components/GuidedHandRun.svelte";
   import { untrack } from "svelte";
   import { createGuidedLearningNavigation } from "../guidedHandFeature";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
-  import OpponentProfilePicker from "../../components/OpponentProfilePicker.svelte";
-  import MatchRecordsPanel from "../../components/MatchRecordsPanel.svelte";
-  import MatchChallengesPanel from "../../components/MatchChallengesPanel.svelte";
-  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   import { spadesChallengeProgress, spadesNewChallenges, spadesPersonalRecords } from "./spadesProgression";
   import SpadesHandView from "./SpadesHandView.svelte";
   import SpadesGuidedHand from "./SpadesGuidedHand.svelte";
@@ -47,7 +44,7 @@
     onNextTrick={feature.nextTrick} onNextHand={() => void feature.start(true)} onReplay={feature.replay}
     onBid={feature.setBid} onToggleBids={feature.toggleBids} onStartPlay={feature.startPlay} onReviewLesson={guided.lesson} />
 {:else}
-  <GameLearning {...services} definition={spadesDef} gameName="Spades" tab={$feature.tab}
+  <GameLearning {...services} definition={spadesDef} gameName="Spades" seatLabels={partnershipSeatLabels} tab={$feature.tab}
     reviewAdapter={spadesReviewAdapter}
     onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
     onTab={feature.openTable} onSurfaceChange={fixed => { learningFixed = fixed; }}
@@ -63,14 +60,9 @@
         footerNote={`Individual bids, nil, bags, and ten-bag penalties score locally. Play to ${spadesMatchTarget}.`}
         primaryDisabled={$feature.dealing} primaryWarning={$feature.error} onPrimary={() => void feature.start()}
         resumeLabel={$feature.saved ? "Continue Spades" : undefined} resumeNote={$feature.saved ? savedSpadesRunSummary($feature.saved) : undefined}
-        onResume={$feature.saved ? feature.resume : undefined}>
-        <OpponentProfilePicker selected={$opponentPreference} onChange={opponentPreference.set} records={$records} />
-        <small class="saved-run-note">Barbu is your partner. Both opponents play at the selected difficulty.</small>
-        {#snippet afterActions()}
-          <MatchChallengesPanel {...challengeProgress} />
-          <MatchRecordsPanel opponent={opponentProfilePresentation($opponentPreference).title} entries={spadesPersonalRecords($records[$opponentPreference])} />
-        {/snippet}
-      </PlayTabPanel>
+        onResume={$feature.saved ? feature.resume : undefined}
+        progression={{ selected: $opponentPreference, onChange: opponentPreference.set, records: $records, challenges: challengeProgress,
+          entries: spadesPersonalRecords($records[$opponentPreference]), note: "North remains your partner. East and West use the selected difficulty." }} />
     {/snippet}
   </GameLearning>
 {/if}

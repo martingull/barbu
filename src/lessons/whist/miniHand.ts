@@ -1,8 +1,8 @@
 import { whistLearningPosition, whistLearningTrick } from "../../domain/whistLearning";
 import { whistReturnGoalMet } from "../../domain/whistMiniHand";
 import type { CompletedHandTrick, FullHandState } from "../../domain/types";
-import { formatCardLabel } from "../../presentation/cardDisplay";
-import { scoreSeatLabel } from "../../presentation/scorePresentation";
+import { formatCardLabel, partnershipSeatLabel } from "../../presentation/cardDisplay";
+
 
 const suits = { C: "clubs", D: "diamonds", H: "hearts", S: "spades" };
 
@@ -11,9 +11,9 @@ export function whistMiniHandTrump(hand: FullHandState) {
 }
 
 export function whistMiniHandPrompt(hand: FullHandState, number: number) {
-  if (number === 1) return "Goal: win this trick and lead a club back to Barbu. Left still has to play.";
+  if (number === 1) return "Goal: win this trick and lead a club back to North. West still has to play.";
   const lead = hand.currentTrick[0];
-  return lead ? `${scoreSeatLabel(lead.seat)} led ${suits[lead.card.suit]}. Choose a card.`
+  return lead ? `${partnershipSeatLabel(lead.seat)} led ${suits[lead.card.suit]}. Choose a card.`
     : "You lead. You can play any card.";
 }
 
@@ -27,9 +27,9 @@ export function whistMiniHandReview(hand: FullHandState, trick: CompletedHandTri
   if (!facts) return "";
   const { winner, lead } = facts;
   const you = winner.seat === "You";
-  const who = scoreSeatLabel(winner.seat);
+  const who = partnershipSeatLabel(winner.seat);
   const result = `${who} ${you ? "win" : "wins"} with ${formatCardLabel(winner.card)}.`;
-  if (number === 1) return you ? `${result} Barbu opened clubs; now you lead.`
+  if (number === 1) return you ? `${result} North opened clubs; now you lead.`
     : `${result} ${who} leads next, so you cannot choose the next suit.`;
   const tricks = hand.completedTricks;
   const won = tricks.filter(t => t.winner === "You" || t.winner === "Tutor").length;

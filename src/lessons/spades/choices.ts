@@ -4,8 +4,8 @@ import { spadesPlayerSideSeats, spadesScoreForSide } from "../../domain/spadesSc
 import { trickWinner } from "../../domain/trickTakingRules";
 import type { Card, Seat, TableCard } from "../../domain/types";
 import type { SpadesBidState } from "../../domain/spadesBidding";
-import { formatCardLabel } from "../../presentation/cardDisplay";
-import { formatSignedScore, scoreSeatLabel } from "../../presentation/scorePresentation";
+import { formatCardLabel, partnershipSeatLabel } from "../../presentation/cardDisplay";
+import { formatSignedScore } from "../../presentation/scorePresentation";
 import type { DrillResult } from "../drillDecision";
 import type { DecisionReview } from "../decisionReview";
 import { teachingStages, type Teaching, type FeedbackBreakdown } from "../learningPresentation";
@@ -36,13 +36,13 @@ function numericChoices(answer: number, alternatives: number[], score = false) {
 function foundation(id: string, ids: string, question: "winner" | "side" | "lead"): SpadesChoiceStep {
   const table = cards(ids).map((card, index) => ({ card, seat: (["Left", "Tutor", "Right", "You"] as Seat[])[index] }));
   const winner = trickWinner(table, "S")!;
-  const name = scoreSeatLabel(winner.seat), own = spadesPlayerSideSeats.includes(winner.seat);
-  const side = own ? "You + Barbu" : "Left + Right";
+  const name = partnershipSeatLabel(winner.seat), own = spadesPlayerSideSeats.includes(winner.seat);
+  const side = own ? "You + North" : "East + West";
   const explanation = `${name} ${winner.seat === "You" ? "win" : "wins"} with ${formatCardLabel(winner.card)}, ${winner.card.suit === "S" ? "the highest spade (trump)" : "the highest card of the led suit"}. ${side} gain one book. ${name} ${winner.seat === "You" ? "lead" : "leads"} next.`;
-  const options = question === "side" ? ["You + Barbu", "Left + Right", "Neither side"].map(label => ({ id: label, label }))
-    : [winner.seat, ...(["Tutor", "Right", "You", "Left"] as Seat[]).filter(seat => seat !== winner.seat)].slice(0, 3).map(seat => ({ id: seat, label: scoreSeatLabel(seat) }));
+  const options = question === "side" ? [{ id: "You + Barbu", label: "You + North" }, { id: "Left + Right", label: "East + West" }, { id: "Neither side", label: "Neither side" }]
+    : [winner.seat, ...(["Tutor", "Right", "You", "Left"] as Seat[]).filter(seat => seat !== winner.seat)].slice(0, 3).map(seat => ({ id: seat, label: partnershipSeatLabel(seat) }));
   return { id, title: "Win your books", hand: [], table, options,
-    correct: question === "side" ? side : winner.seat,
+    correct: question === "side" ? own ? "You + Barbu" : "Left + Right" : winner.seat,
     prompt: `All four cards have been played. ${question === "winner" ? "Who won this book?" : question === "side" ? "Which partnership takes this book?" : "Who leads to the next trick?"}`,
     explanation, breakdown: { label: "Spades decision breakdown", rows: [
       { label: "Winner", value: `${name}: ${formatCardLabel(winner.card)}` }, { label: "Book for", value: side }, { label: "Next lead", value: name }
@@ -70,7 +70,7 @@ function scoring(id: string, title: string, bid: [number, number], won: [number,
   const nilPoints = score.nilResults.reduce((sum, nil) => sum + nil.score, 0);
   const explanation = `${score.won} bid books against ${score.bid} required: ${formatSignedScore(score.contractPoints)} contract points. ${score.nilTricks ? `Failed-nil tricks count as bags, not bid books. ` : ""}${score.extra} ${score.extra === 1 ? "bag adds 1 point" : `bags add ${score.extra} points`}; nil: ${formatSignedScore(nilPoints)}. ${score.bagPenalty ? `Crossing ten bags costs ${score.bagPenalty}. ` : ""}Total: ${formatSignedScore(score.score)}; ${carriedBags + score.bags} bags carried forward.`;
   return { id, title, hand: [], table: [], score: { bids, tricks, carriedBags },
-    prompt: "All thirteen tricks are played. What is the hand score for You + Barbu?",
+    prompt: "All thirteen tricks are played. What is the hand score for You + North?",
     options: numericChoices(score.score, alternatives, true), correct: String(score.score), explanation,
     breakdown: { label: "Spades hand score breakdown", rows: [
       { label: "Bid books / target", value: `${score.won} / ${score.bid}` },
@@ -143,11 +143,11 @@ export function spadesChoiceDecision(step: SpadesChoiceStep, selected: string) {
   const result: DrillResult = { contract: "Spades", cardLabel: choice.label, outcome: good ? "good" : "risky", clean: good,
     reason: step.reason ?? (step.hand.length ? "bid_selection" : step.score ? "contract_target" : "trick_winner") };
   const review: DecisionReview = { title: step.title, prompt: step.prompt, explanation, breakdown: step.breakdown,
-    context: step.score ? `You bid ${step.score.bids.You}, took ${step.score.tricks.You}; Barbu bid ${step.score.bids.Tutor}, took ${step.score.tricks.Tutor}. Bags carried in: ${step.score.carriedBags}.`
-      : step.tableBids ? `You bid ${step.tableBids.You}, Barbu ${step.tableBids.Tutor}, Left ${step.tableBids.Left}, Right ${step.tableBids.Right}.`
+    context: step.score ? `You bid ${step.score.bids.You}, took ${step.score.tricks.You}; North bid ${step.score.bids.Tutor}, took ${step.score.tricks.Tutor}. Bags carried in: ${step.score.carriedBags}.`
+      : step.tableBids ? `You bid ${step.tableBids.You}, North ${step.tableBids.Tutor}, West ${step.tableBids.Left}, East ${step.tableBids.Right}.`
         : step.comparison ? `Us: bid ${step.comparison.player.bid}, won ${step.comparison.player.won}, carried ${step.comparison.player.bags} bags. Them: bid ${step.comparison.opponents.bid}, won ${step.comparison.opponents.won}, carried ${step.comparison.opponents.bags} bags.` : undefined,
     groups: step.hand.length ? [{ label: "Your bidding hand", cards: step.hand }]
       : step.table.length ? [{ label: "Completed trick", cards: step.table.map(play => play.card),
-        captions: Object.fromEntries(step.table.map(play => [play.card.id, scoreSeatLabel(play.seat)])) }] : [] };
+        captions: Object.fromEntries(step.table.map(play => [play.card.id, partnershipSeatLabel(play.seat)])) }] : [] };
   return { result, review, explanation };
 }

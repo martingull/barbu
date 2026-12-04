@@ -128,7 +128,7 @@ snapshots check compatibility without retaining a second engine.
 
 ## Independent play progression
 
-The Play tab uses the same three opponent profiles as Hearts. Barbu remains
+The Play tab uses the same three opponent profiles as Hearts. North remains
 the player's partner at every level; the two opposing seats use the chosen
 policy. Jack leads high and spends strong winners without partner awareness;
 Black Lady preserves a partner's winner and prefers cheaper winners; Hard

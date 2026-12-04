@@ -4,13 +4,12 @@
   import CardFace from "../../components/CardFace.svelte";
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
   import GameResult from "../../components/GameResult.svelte";
-  import AchievementSummary from "../../components/AchievementSummary.svelte";
-  import MatchMilestoneNotice from "../../components/MatchMilestoneNotice.svelte";
-  import TableReaction from "../../components/TableReaction.svelte";
+  import MatchProgressionResult from "../../components/MatchProgressionResult.svelte";
   import type { MatchMilestone } from "../../domain/matchRecords";
   import { euchreHandPerformance, euchreMatchPerformance } from "../../domain/euchreAchievements";
   import { euchreHandAchievements, euchreMatchAchievements, euchreHandReaction, euchreMilestonePresentation } from "./euchreProgression";
   import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+  import { opponentMatchReaction } from "../../presentation/opponentReactions";
   import { autoAdvanceReview } from "../../presentation/trickPlayback";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GuidedHandActions from "../../components/GuidedHandActions.svelte";
@@ -101,16 +100,10 @@
         summary={result ? `${result.winner === 0 ? "You and North" : "East and West"} score ${result.points}. Makers took ${result.makerTricks} of 5 tricks${result.kind === "euchred" ? " and were euchred" : result.kind === "lone-march" ? " for a lone-hand sweep" : result.kind === "march" ? " for a sweep" : ""}.`
           : "Everyone passed twice. No points; the deal moves clockwise."} />
       {#if result}
-        {#if performance && milestone}
-          <MatchMilestoneNotice {...euchreMilestonePresentation(milestone, session.opponentProfile)}
-            note={completedChallenges.length ? `${completedChallenges.length} ${completedChallenges.length === 1 ? "challenge" : "challenges"} completed` : undefined} />
-        {:else if performance && completedChallenges.length}
-          <MatchMilestoneNotice title={completedChallenges.length === 1 ? "Challenge complete" : "Challenges complete"} detail={completedChallenges.join(". ")} ariaLabel="Challenge complete" />
-        {/if}
-        {#if !guided && handPerformance}<TableReaction character={opponent.character} name={opponent.name}
-          message={performance ? performance.won ? "Your partnership won the game. Well played." : "East and West won this game. Ready for another?" : euchreHandReaction(handPerformance)} />{/if}
-        {#if performance}<AchievementSummary {...euchreMatchAchievements(performance)} difficulty={opponent.difficulty} />
-        {:else if handPerformance}<AchievementSummary {...euchreHandAchievements(handPerformance)} difficulty={guided ? undefined : opponent.difficulty} />{/if}
+        <MatchProgressionResult profile={session.opponentProfile} guided={Boolean(guided)} {completedChallenges}
+          celebration={performance && milestone ? euchreMilestonePresentation(milestone, session.opponentProfile) : undefined}
+          reaction={handPerformance ? performance ? opponentMatchReaction(session.opponentProfile, performance.won ? "win" : "loss") : euchreHandReaction(handPerformance) : undefined}
+          achievement={performance ? euchreMatchAchievements(performance) : handPerformance ? euchreHandAchievements(handPerformance) : undefined} />
         <div class="score-calculation" aria-label="Euchre score calculation">
           {#each [0, 1] as side}
             <p><span>{side === 0 ? "You + North" : "East + West"}</span><strong>{session.scores[side] - (result.winner === side ? result.points : 0)} + {result.winner === side ? result.points : 0} = {session.scores[side]}</strong></p>

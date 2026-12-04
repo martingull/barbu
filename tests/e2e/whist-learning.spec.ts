@@ -268,7 +268,7 @@ test("a missed last-seat win in Guided Whist opens one fresh trick without chang
     if (index < cards.length - 1) await page.getByRole("button", { name: "Next trick", exact: true }).click();
   }
   const link = page.getByRole("region", { name: "Suggested next lesson", exact: true });
-  await expect(link).toContainText("On trick 2, your 6♥ left Right winning. Q♥ would have won this trick for your side.");
+  await expect(link).toContainText("On trick 2, your 6♥ left East winning. Q♥ would have won this trick for your side.");
   await expect(page.getByRole("button", { name: "Replay", exact: true })).toBeVisible();
   await link.getByRole("button", { name: "Try a fresh trick", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Win for your side", exact: true })).toBeVisible();
@@ -278,7 +278,7 @@ test("a missed last-seat win in Guided Whist opens one fresh trick without chang
   await page.getByLabel("Your drill hand", { exact: true }).getByRole("button", { name: "K H", exact: true }).click();
   await page.getByRole("button", { name: "Check answer", exact: true }).click();
   await expect(table.locator("img")).toHaveCount(4);
-  await expect(page.getByText("K♥ beats Right's Q♥. Your side wins the trick, and you lead next.", { exact: true })).toBeVisible();
+  await expect(page.getByText("K♥ beats East's Q♥. Your side wins the trick, and you lead next.", { exact: true })).toBeVisible();
   const finish = page.getByRole("button", { name: "Finish topic", exact: true });
   await expect(finish).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

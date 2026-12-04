@@ -64,8 +64,8 @@
   </p>
   <p class="spades-bid-summary">
     Team bids:
-    <strong>You + Barbu {spadesPartnershipBids.playerSide}</strong>
-    <strong>Left + Right {spadesPartnershipBids.opponentSide}</strong>
+    <strong>You + North {spadesPartnershipBids.playerSide}</strong>
+    <strong>East + West {spadesPartnershipBids.opponentSide}</strong>
     <span>Table total {spadesBidTotal}</span>
   </p>
   {/if}

@@ -24,7 +24,7 @@ export const canastaDef: GameDefinition = {
   table: createGameTableDefinition({ id: "canasta", title: "Canasta table", family: "Rummy", referenceId: "canasta", defaultTab: "play",
     scorecard: { label: "Canasta score", unitLabel: "Points", objective: "First to 8500", leaderRule: "high-score" },
     guided: {
-      goal: "You and Barbu put cards of the same rank into shared groups called melds. A group of seven is a canasta; your side needs two before going out.",
+      goal: "You and North put cards of the same rank into shared groups called melds. A group of seven is a canasta; your side needs two before going out.",
       firstDecision: "Expose any required threes, then draw a face-down card. To take the discard pile instead, you need two matching natural cards and a legal meld."
     },
     learn: { pathAriaLabel: "Canasta lessons", pathEyebrow: "Learn", pathTitle: "Learn Canasta", progressAriaLabel: "Canasta course progress",
@@ -32,7 +32,7 @@ export const canastaDef: GameDefinition = {
       completeSummary: "Play a guided hand, revisit a suggested lesson, or play without guidance.",
     },
     tabIntros: { learn: { eyebrow: "Rummy", title: "Learn Canasta", summary: "Build melds together. Know when to take the pile." },
-      play: { eyebrow: "Modern American", title: "Canasta", summary: "You and Barbu against West and East. First to 8500 points." },
+      play: { eyebrow: "Modern American", title: "Canasta", summary: "You and North against West and East. First to 8500 points." },
       perfect: { eyebrow: "Canasta", title: "Competitive Canasta", summary: "Partnership play." } }, actionsByTab: {} }),
   learnSteps: [...steps.slice(0, 5), canastaPileMiniHand, ...steps.slice(5)],
   practiceGroups: [{ id: "canasta-skills", ariaLabel: "Canasta exercises", eyebrow: "Cards", title: "Try cards", layout: "action-list",

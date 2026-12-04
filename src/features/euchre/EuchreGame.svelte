@@ -2,9 +2,6 @@
   import GuidedHandRun from "../../components/GuidedHandRun.svelte";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
-  import OpponentProfilePicker from "../../components/OpponentProfilePicker.svelte";
-  import MatchChallengesPanel from "../../components/MatchChallengesPanel.svelte";
-  import MatchRecordsPanel from "../../components/MatchRecordsPanel.svelte";
   import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   import { euchreChallengeProgress, euchreNewChallenges, euchrePersonalRecords } from "./euchreProgression";
   import { untrack } from "svelte";
@@ -55,14 +52,9 @@
       <PlayTabPanel table={euchreDef.table} {...euchreDef.playTabConfig} primaryWarning={$feature.error} primaryDisabled={$feature.dealing}
         onPrimary={() => void feature.start()} resumeLabel={$feature.saved ? "Continue Euchre" : undefined}
         resumeNote={$feature.saved ? `Hand ${$feature.saved.handNumber}, ${$feature.saved.scores.join(" - ")} · ${opponentProfilePresentation($feature.saved.opponentProfile).difficulty}` : undefined}
-        onResume={$feature.saved ? feature.resume : undefined}>
-        <OpponentProfilePicker selected={$opponentPreference} onChange={opponentPreference.set} records={$records} />
-        <small class="saved-run-note">North remains your partner. East and West use the selected difficulty for calling and card play.</small>
-        {#snippet afterActions()}
-          <MatchChallengesPanel {...euchreChallengeProgress($records)} />
-          <MatchRecordsPanel opponent={opponentProfilePresentation($opponentPreference).title} entries={euchrePersonalRecords($records[$opponentPreference])} />
-        {/snippet}
-      </PlayTabPanel>
+        onResume={$feature.saved ? feature.resume : undefined}
+        progression={{ selected: $opponentPreference, onChange: opponentPreference.set, records: $records, challenges: euchreChallengeProgress($records),
+          entries: euchrePersonalRecords($records[$opponentPreference]), note: "North remains your partner. East and West use the selected difficulty for calling and card play." }} />
     {/snippet}
   </GameLearning>
 {/if}

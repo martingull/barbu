@@ -1,4 +1,5 @@
 import type { Card } from "./types";
+import type { OpponentProfile } from "./opponentProfiles";
 import { canastaDeck, canastaTeam, canastaTarget, canastaDiscards, canastaSpecial, completedCanastas,
   isCanastaWild, planCanastaMelds, resolveCanastaCards, canastaSideScoring, validateCanastaMeld, deadCanastaRank,
   type CanastaSide, type CanastaScore, type CanastaScoreItem, type MeldRequest } from "./canastaRules";
@@ -14,8 +15,17 @@ export type CanastaHand = {
   dealer: number; turn: number; phase: "draw" | "play" | "complete"; allWildAtDraw: boolean;
   openedThisTurn: boolean; bonusSize: number; drewStock: boolean; result: CanastaResult | null; log: string[];
 };
-export type CanastaSession = { initialSeed: number; events: CanastaAction[]; hand: CanastaHand; scores: [number, number]; handNumber: number };
-export const canastaSeatNames = ["You", "West", "Barbu", "East"];
+export type CanastaHighlights = { canastas: number; naturalCanastas: number; goOuts: number; specialHands: number; cleanHands: number };
+export function canastaHandHighlights(result: CanastaResult): CanastaHighlights {
+  const items = result.scoreItems[0];
+  return { canastas: result.scores[0].canastas,
+    naturalCanastas: items.filter(item => item.reason === "canasta" && item.pure).length,
+    goOuts: Number(items.some(item => item.reason === "going_out")),
+    specialHands: Number(result.special?.team === 0), cleanHands: Number(result.scores[0].penalties === 0) };
+}
+export type CanastaSession = { initialSeed: number; events: CanastaAction[]; hand: CanastaHand; scores: [number, number]; handNumber: number;
+  opponentProfile?: OpponentProfile; matchId?: string; highlights?: CanastaHighlights };
+export const canastaSeatNames = ["You", "West", "North", "East"];
 export const canastaComplete = (session: CanastaSession) => session.scores.some(score => score >= canastaTarget);
 const validSeed = (seed: number) => Number.isSafeInteger(seed) && seed >= 0;
 const emptySide = (): CanastaSide => ({ melds: [], threes: [], opened: false });
@@ -26,10 +36,10 @@ function deal(seed: number, dealer: number): CanastaHand {
   for (let index = 0; index < 52; index++) hands[(dealer + 1 + index) % 4].push(deck[index]);
   return { hands, stock: deck.slice(52), discards: [], sides: [emptySide(), emptySide()], talons: [[], [], [], []],
     dealer, turn: (dealer + 1) % 4, phase: "draw", allWildAtDraw: false, openedThisTurn: false, bonusSize: 0,
-    drewStock: false, result: null, log: ["Modern American Canasta. You and Barbu are partners."] };
+    drewStock: false, result: null, log: ["Modern American Canasta. You and North are partners."] };
 }
-export function createCanastaSession(seed: number): CanastaSession {
-  return { initialSeed: seed, events: [], hand: deal(seed, seed % 4), scores: [0, 0], handNumber: 1 };
+export function createCanastaSession(seed: number, opponentProfile?: OpponentProfile): CanastaSession {
+  return { initialSeed: seed, events: [], hand: deal(seed, seed % 4), scores: [0, 0], handNumber: 1, ...(opponentProfile ? { opponentProfile } : {}) };
 }
 export function canastaNeedsThrees(hand: CanastaHand): boolean {
   return hand.hands[hand.turn].filter(card => card.rank === "3").length > (hand.sides[canastaTeam(hand.turn)].opened ? 0 : 1);
@@ -175,11 +185,19 @@ export function transitionCanastaSession(session: CanastaSession, action: Canast
   const event = action.type === "meld" || action.type === "pickup"
     ? { ...action, groups: action.groups.map(group => ({ rank: group.rank, cardIds: [...group.cardIds] })),
       ...(action.type === "pickup" ? { pair: [...action.pair] } : {}) } : { ...action };
-  return { ...session, hand, scores, events: [...session.events, event] };
+  let highlights = session.highlights;
+  if (hand.result) {
+    const earned = canastaHandHighlights(hand.result), previous = highlights;
+    highlights = { canastas: (previous?.canastas ?? 0) + earned.canastas, naturalCanastas: (previous?.naturalCanastas ?? 0) + earned.naturalCanastas,
+      goOuts: (previous?.goOuts ?? 0) + earned.goOuts, specialHands: (previous?.specialHands ?? 0) + earned.specialHands,
+      cleanHands: (previous?.cleanHands ?? 0) + earned.cleanHands };
+  }
+  return { ...session, hand, scores, events: [...session.events, event], ...(highlights ? { highlights } : {}) };
 }
 
 export function replayCanastaHand(session: CanastaSession) {
   let boundary = -1;
   session.events.forEach((event, index) => { if (event.type === "next") boundary = index; });
-  return session.events.slice(0, boundary + 1).reduce(transitionCanastaSession, createCanastaSession(session.initialSeed));
+  return session.events.slice(0, boundary + 1).reduce(transitionCanastaSession,
+    { ...createCanastaSession(session.initialSeed, session.opponentProfile), ...(session.matchId ? { matchId: session.matchId } : {}) });
 }

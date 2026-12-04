@@ -1,6 +1,6 @@
 # Spades Table Baseline
 
-Four players form fixed partnerships: You and Barbu against Left and Right.
+Four players form fixed partnerships: You (South) and North against East and West.
 Use a standard 52-card pack, aces high, with spades always trump. Deal thirteen
 cards each clockwise. The first dealer is seed-selected; subsequent dealers
 rotate clockwise independently of shuffle or lesson seeds. The seat to dealer's
@@ -29,7 +29,7 @@ Failed-nil tricks do not fulfil the partner's bid. They count as one-point bags
 even if the partner is set. Every ten accumulated bags costs 100 points; the
 remainder carries forward.
 
-Examples for You and Barbu:
+Examples for You and North:
 
 - Bid 3 + 2, win 4 + 2: +50 contract and one bag = +51.
 - Bid nil + 4, win 1 + 3: -40 contract, -100 nil and one bag = -139.
@@ -79,11 +79,11 @@ trump ranks, scoring, sequential bidding or signalling conventions. The practice
 and review capacities are derived from the registered lesson pools.
 
 The numbered **Save your trump** mini-hand follows the bidding lessons. It starts
-after the bids are locked, with Barbu winning and the learner last to play.
-Trumping Barbu or letting him win both earn the team a book, but the winner leads
-the next trick. Letting Barbu lead keeps the learner's spades available when
-Right trumps the next diamond lead. Turn two gives no advance advice. The
-normal session resolves both tricks. Credit requires letting Barbu win and
+after the bids are locked, with North winning and the learner last to play.
+Trumping North or letting North win both earn the team a book, but the winner leads
+the next trick. Letting North lead keeps the learner's spades available when
+East trumps the next diamond lead. Turn two gives no advance advice. The
+normal session resolves both tricks. Credit requires letting North win and
 then winning with a saved spade. Even two books by a different route do not
 demonstrate that tactic. Missing the goal offers the same deal again without
 settling the deal, scoring review evidence, or touching a saved match.
@@ -147,7 +147,7 @@ testing at comparable decisions before and after instruction.
 ## Independent Play Progression
 
 Play offers Jack of Clubs (Easy), Black Lady (Medium) and Barbu (Hard).
-Both opponents use the chosen difficulty; Barbu remains the player's partner
+Both opponents use the chosen difficulty; North remains the player's partner
 on the original policy. Jack counts spades and outside aces when bidding and
 plays high winners even when a partner is winning. Black Lady uses the existing
 positive-bid estimate, avoids nil and plays cheaper winners with partnership

@@ -1,3 +1,4 @@
+import { expectProgressionResultLayout } from "../fixtures/progressionResultLayout";
 import { expect, test, type Page } from "@playwright/test";
 import { createEuchreSession, euchreComplete, euchrePosition, transitionEuchreSession, type EuchreSession } from "../../src/domain/euchreSession";
 import { advanceEuchreOpponents, chooseEuchreAction } from "../../src/domain/euchrePolicy";
@@ -85,6 +86,7 @@ test("Euchre awards real game achievements once and retains the completed game",
   await page.getByRole("button", { name: "Play card", exact: true }).click();
   await expect(page.getByRole("region", { name: "Match achievements" })).toContainText(`${performance.stars} / 3 stars`);
   await expect(page.getByRole("region", { name: "New milestone" })).toContainText("First victory");
+  await expectProgressionResultLayout(page);
   await expect(page.locator(".app-shell")).not.toHaveClass(/fixed-play-screen/);
   const score = page.getByLabel("Euchre score calculation");
   const review = page.getByRole("button", { name: "Review your decisions", exact: true });

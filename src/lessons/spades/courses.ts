@@ -13,7 +13,7 @@ const foundationalCourses: CourseContent[] = [
     concept: {
       heading: "Spades is partnership trick-taking with a promised target.",
       body:
-        "You and Barbu sit opposite each other, against Left and Right. Everyone gets 13 cards. Before playing, each player bids how many tricks they expect to win. Add the partners' bids to get their target. The two sides' bids do not have to add up to 13.",
+        "You and North sit opposite each other, against West and East. Everyone gets 13 cards. Before playing, each player bids how many tricks they expect to win. Add the partners' bids to get their target. The two sides' bids do not have to add up to 13.",
       points: [
         { marker: "Trick", text: "One card from each player makes a trick, also called a book. Follow the suit of the first card when you can." },
         { marker: "Winner", text: "Ace is high. Spades are always trump: the highest spade wins. With no spades played, the highest card of the first suit wins. The winner plays first next." },
@@ -21,13 +21,13 @@ const foundationalCourses: CourseContent[] = [
       ]
     },
     example: {
-      heading: "Barbu wins a club trick for your side.",
+      heading: "North wins a club trick for your side.",
       body:
-        "Left led clubs and Barbu's king is highest. No spade was played. Barbu takes one book for your partnership and leads next. If your side bid five and this is its first bid book, four more are needed.",
+        "West led clubs and North's king is highest. No spade was played. North takes one book for your partnership and leads next. If your side bid five and this is its first bid book, four more are needed.",
       sequence: [
-        { label: "Sides", text: "You and Barbu share one score." },
-        { label: "Bid", text: "If you bid two and Barbu bids three, your side needs at least five tricks." },
-        { label: "Next", text: "Barbu won, so Barbu leads the next trick." }
+        { label: "Sides", text: "You and North share one score." },
+        { label: "Bid", text: "If you bid two and North bids three, your side needs at least five tricks." },
+        { label: "Next", text: "North won, so North leads the next trick." }
       ],
       ariaLabel: "Spades object example table",
       tableCards: [
@@ -67,12 +67,12 @@ const foundationalCourses: CourseContent[] = [
       ]
     },
     example: {
-      heading: "Left leads clubs and you still hold clubs.",
+      heading: "West leads clubs and you still hold clubs.",
       body:
         "Even with a tempting spade in hand, clubs were led and you can follow clubs. The legal Spades decision starts with the led suit.",
       sequence: [
-        { label: "Lead", text: "Left plays 10C, so clubs are led." },
-        { label: "Then", text: "Barbu follows with 7C." },
+        { label: "Lead", text: "West plays 10C, so clubs are led." },
+        { label: "Then", text: "North follows with 7C." },
         { label: "Your turn", text: "You have clubs, so you must follow clubs." }
       ],
       ariaLabel: "Spades follow suit example table",
@@ -112,11 +112,11 @@ const foundationalCourses: CourseContent[] = [
       ]
     },
     example: {
-      heading: "Hearts were led and Right is winning with AH.",
+      heading: "Hearts were led and East is winning with AH.",
       body:
-        "You are void in hearts. Playing a spade cuts the trick; discarding a plain suit lets Right keep it. The right choice depends on the bid target.",
+        "You are void in hearts. Playing a spade cuts the trick; discarding a plain suit lets East keep it. The right choice depends on the bid target.",
       sequence: [
-        { label: "Lead", text: "Left plays 9H and Right plays AH." },
+        { label: "Lead", text: "West plays 9H and East plays AH." },
         { label: "Void", text: "You have no hearts." },
         { label: "Choice", text: "A spade wins; a plain-suit discard does not." }
       ],
@@ -228,7 +228,7 @@ const foundationalCourses: CourseContent[] = [
     },
     example: {
       heading: "Let the king cover your queen.",
-      body: "Your nil is intact and you play last. Clubs were led and Right's K♣ is winning. Your Q♣ stays below that king, so you can shed it without taking a trick. Keeping the queen for later could leave you without a safe escape.",
+      body: "Your nil is intact and you play last. Clubs were led and East's K♣ is winning. Your Q♣ stays below that king, so you can shed it without taking a trick. Keeping the queen for later could leave you without a safe escape.",
       sequence: [{ label: "Compare", text: "Both 3♣ and Q♣ lose here. Shed Q♣, the higher danger; a spade is illegal while clubs remain." }],
       ariaLabel: "Spades nil example table",
       tableCards: [
@@ -304,8 +304,8 @@ const foundationalCourses: CourseContent[] = [
     },
     example: {
       heading: "A failed nil cannot rescue partner's contract.",
-      body: "You bid nil and take one trick. Barbu bids four but takes only three. The contract loses 40, nil loses 100, and your nil trick adds one bag point: -139 for the hand before any ten-bag penalty.",
-      sequence: [{ label: "Separate", text: "Barbu's three books do not meet the bid of four. Your nil trick is a bag, not the fourth bid book." }],
+      body: "You bid nil and take one trick. North bids four but takes only three. The contract loses 40, nil loses 100, and your nil trick adds one bag point: -139 for the hand before any ten-bag penalty.",
+      sequence: [{ label: "Separate", text: "North's three books do not meet the bid of four. Your nil trick is a bag, not the fourth bid book." }],
       ariaLabel: "Spades scoring example", tableCards: [], pendingBySeat: {}
     },
     review: {
@@ -327,7 +327,7 @@ const foundationalCourses: CourseContent[] = [
     },
     example: {
       heading: "Successful nil can accompany a missed contract.",
-      body: "You bid nil and take no tricks: +100. Barbu bids four but takes three: -40. Your side scores +60 for the hand, with no bags. If Barbu instead takes exactly four, the total is +140.",
+      body: "You bid nil and take no tricks: +100. North bids four but takes three: -40. Your side scores +60 for the hand, with no bags. If North instead takes exactly four, the total is +140.",
       sequence: [{ label: "Separate", text: "Your nil succeeded in both cases. Partner's book count changes only the contract part." }],
       ariaLabel: "Spades nil and set bid scoring example", tableCards: [], pendingBySeat: {}
     },

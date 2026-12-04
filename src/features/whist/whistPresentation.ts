@@ -1,3 +1,4 @@
+import { partnershipSeatLabel } from "../../presentation/cardDisplay";
 import type { CompletedHandTrick, Suit } from "../../domain/types";
 import { whistOddTricksForSide, type settleWhistHand, type WhistPartnershipTricks, type WhistSessionMode } from "../../domain/whistScoring";
 
@@ -11,28 +12,28 @@ export function whistTrumpSuitFromHandId(id: string): Suit | null {
 export function whistTrickFeedback(trick: CompletedHandTrick, contract = "Whist") {
   const winnerIsPlayerSide = trick.winnerIndex === 0 || trick.winnerIndex === 2;
   const hasTag = (item: CompletedHandTrick, tag: NonNullable<CompletedHandTrick["tacticalTags"]>[number]) => (item.tacticalTags ?? []).includes(tag);
-  const partnershipLabel = winnerIsPlayerSide ? "You + Barbu" : "Left + Right";
+  const partnershipLabel = winnerIsPlayerSide ? "You + North" : "East + West";
 
   if (hasTag(trick, "trump_won")) {
     return winnerIsPlayerSide
-      ? `${trick.winner} won with trump for ${partnershipLabel}. Good cut: your side took control.`
-      : `${trick.winner} won with trump for ${partnershipLabel}. Count that trump as gone.`;
+      ? `${trick.winner === "Unknown" ? "Unknown" : partnershipSeatLabel(trick.winner)} won with trump for ${partnershipLabel}. Good cut: your side took control.`
+      : `${trick.winner === "Unknown" ? "Unknown" : partnershipSeatLabel(trick.winner)} won with trump for ${partnershipLabel}. Count that trump as gone.`;
   }
   if (hasTag(trick, "avoided_overtake")) {
-    return `Barbu held the trick and you stayed under him. Good ${contract} play: do not fight your own partner.`;
+    return `North held the trick and you stayed under him. Good ${contract} play: do not fight your own partner.`;
   }
   if (hasTag(trick, "partner_supported")) {
     return trick.winner === "You"
-      ? "Barbu led the suit and you carried it home. Good third-hand support."
-      : "Barbu's lead held for your side. Good: the partnership kept control.";
+      ? "North led the suit and you carried it home. Good third-hand support."
+      : "North's lead held for your side. Good: the partnership kept control.";
   }
   if (hasTag(trick, "partner_held")) {
-    return "Barbu held the trick for your partnership. Save strength and watch what suit he led.";
+    return "North held the trick for your partnership. Save strength and watch what suit he led.";
   }
 
   return winnerIsPlayerSide
-    ? `${trick.winner} won the trick for ${partnershipLabel}. Build toward odd tricks above six.`
-    : `${trick.winner} won the trick for ${partnershipLabel}. Regain lead or return Barbu's suit.`;
+    ? `${trick.winner === "Unknown" ? "Unknown" : partnershipSeatLabel(trick.winner)} won the trick for ${partnershipLabel}. Build toward odd tricks above six.`
+    : `${trick.winner === "Unknown" ? "Unknown" : partnershipSeatLabel(trick.winner)} won the trick for ${partnershipLabel}. Regain lead or return North's suit.`;
 }
 
 
@@ -41,7 +42,7 @@ export function whistResultCopy(settlement: ReturnType<typeof settleWhistHand>, 
   const result = rubberComplete ? settlement.games : settlement.gameComplete ? settlement.points : tricks;
   const winner = result.playerSide > result.opponentSide ? "Your partnership" : "Opponents";
   const heading = `${winner} won the ${rubberComplete ? "rubber" : settlement.gameComplete ? "game" : "hand"}`;
-  const hand = `You + Barbu won ${tricks.playerSide} tricks; Left + Right won ${tricks.opponentSide}.`;
+  const hand = `You + North won ${tricks.playerSide} tricks; East + West won ${tricks.opponentSide}.`;
   const points = `Game score: ${settlement.points.playerSide} - ${settlement.points.opponentSide}.`;
   const games = mode === "rubber" ? ` Rubber games: ${settlement.games.playerSide} - ${settlement.games.opponentSide}.` : "";
   const next = settlement.gameComplete && !settlement.complete ? " Next game starts at 0 - 0; first to two games wins." : "";

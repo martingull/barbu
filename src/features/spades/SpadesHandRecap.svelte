@@ -4,10 +4,10 @@
   import { spadesLearningScore, spadesLearningRecap } from "../../domain/spadesLearning";
   import { spadesPlayerSideSeats, spadesOpponentSideSeats } from "../../domain/spadesScoring";
   import type { SpadesSession } from "../../domain/spadesSession";
-  import { scoreSeatLabel, formatSignedScore } from "../../presentation/scorePresentation";
+  import { formatSignedScore } from "../../presentation/scorePresentation";
   import { spadesDecisionCopy, spadesGuidedReview } from "./spadesGuidance";
   import { spadesReviewMoments, type SpadesHandReview } from "../../domain/spadesDecisionReview";
-  import { formatCardList } from "../../presentation/cardDisplay";
+  import { formatCardList, partnershipSeatLabel, partnershipSeatLabels } from "../../presentation/cardDisplay";
   import { sortCardsForDisplay } from "../../presentation/cardOrdering";
   let { session, review }: { session: SpadesSession; review?: SpadesHandReview } = $props();
   let selected = $derived(spadesReviewMoments(review?.moments ?? []).cards);
@@ -42,19 +42,19 @@
   </section>
 {/if}
 
-<GuidedTrickRecap {moments} />
+<GuidedTrickRecap seatLabels={partnershipSeatLabels} {moments} />
 
-{#each [{ label: "You + Barbu", seats: spadesPlayerSideSeats, bags: session.bags.playerSide }, { label: "Left + Right", seats: spadesOpponentSideSeats, bags: session.bags.opponentSide }] as side}
+{#each [{ label: "You + North", seats: spadesPlayerSideSeats, bags: session.bags.playerSide }, { label: "East + West", seats: spadesOpponentSideSeats, bags: session.bags.opponentSide }] as side}
   {@const score = spadesLearningScore(session.fullHand.completedTricks, session.bids, side.seats, side.bags)}
   <h3>{side.label}: {formatSignedScore(score.score)}</h3>
   <FeedbackBreakdown breakdown={{ label: `${side.label} scoring`, rows: [
-    { label: "Bids", value: side.seats.map(seat => `${scoreSeatLabel(seat)} ${session.bids[seat] === 0 ? "nil" : session.bids[seat]}`).join(" + ") },
+    { label: "Bids", value: side.seats.map(seat => `${partnershipSeatLabel(seat)} ${session.bids[seat] === 0 ? "nil" : session.bids[seat]}`).join(" + ") },
     { label: "Bid books / target", value: `${score.won} / ${score.bid}` },
     ...(score.nilTricks ? [{ label: "Nil tricks", value: `${score.nilTricks} bags; excluded from the bid books` }] : []),
     { label: score.won >= score.bid ? "Bid made" : "Bid missed", value: `${formatSignedScore(score.contractPoints)} points` },
     { label: "Extra positive books", value: String(Math.max(0, score.won - score.bid)) },
     { label: "Total hand bags", value: `${score.extra} ${score.extra === 1 ? "bag" : "bags"} = +${score.extra} ${score.extra === 1 ? "point" : "points"}` },
-    ...score.nilResults.map(nil => ({ label: `${scoreSeatLabel(nil.seat)} nil`, value: `${nil.tricks} tricks: ${formatSignedScore(nil.score)}` })),
+    ...score.nilResults.map(nil => ({ label: `${partnershipSeatLabel(nil.seat)} nil`, value: `${nil.tricks} tricks: ${formatSignedScore(nil.score)}` })),
     { label: "Ten-bag penalty", value: String(-score.bagPenalty) },
     { label: "Bags at start", value: String(side.bags) },
     { label: "Hand total", value: formatSignedScore(score.score) },

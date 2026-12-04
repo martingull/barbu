@@ -1,3 +1,4 @@
+import { expectProgressionResultLayout } from "../fixtures/progressionResultLayout";
 import { expect, test, type Page } from "@playwright/test";
 import { createWhistSession, transitionWhistSession, type WhistSession } from "../../src/domain/whistSession";
 import { whistSaveKey, saveWhistSession } from "../../src/persistence/whistSave";
@@ -87,6 +88,7 @@ test("Whist game achievements and milestones persist without affecting rubber pr
   await expect(page.getByRole("region", { name: "Match achievements" })).toContainText("3 / 3 stars");
   await expect(page.getByRole("region", { name: "New milestone" })).toContainText("First victory");
   await expect(page.getByRole("region", { name: "New milestone" })).toContainText("3 challenges completed");
+  await expectProgressionResultLayout(page);
   await page.screenshot({ path: info.outputPath("whist-result.png"), fullPage: true, scale: "css" });
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   await expect(challenges(page)).toContainText("3/6");

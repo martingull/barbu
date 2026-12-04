@@ -1,3 +1,4 @@
+import { expectProgressionResultLayout } from "../fixtures/progressionResultLayout";
 import { expect, test, type Page } from "@playwright/test";
 import { createSpadesSession, transitionSpadesSession, spadesSessionSettlement } from "../../src/domain/spadesSession";
 import { spadesSaveKey, saveSpadesSession } from "../../src/persistence/spadesSave";
@@ -85,6 +86,7 @@ test("Spades terminal result awards stars and persistent challenges", async ({ p
   await play(page);
   await expect(page.getByRole("region", { name: "Match achievements" })).toContainText("3 / 3 stars");
   await expect(page.getByRole("region", { name: "New milestone" })).toContainText("First victory");
+  await expectProgressionResultLayout(page);
   await page.screenshot({ path: info.outputPath("spades-result.png"), fullPage: true, scale: "css" });
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   await page.getByRole("group", { name: "New match opponents" }).getByText("Jack of Clubs", { exact: true }).click();

@@ -29,7 +29,7 @@ test("Whist mini-hand lets the first trick determine whether the learner can ret
   for (const { first, second, onLead, feedback, screenshot } of [
     { first: "4 C", second: "4 S", onLead: false, feedback: "Your side: 0 of 2. Your 4♣ lost the first trick.", screenshot: "lost-lead" },
     { first: "A C", second: "4 S", onLead: true, feedback: "Your side: 1 of 2. You won the lead but switched to spades.", screenshot: "switch" },
-    { first: "A C", second: "4 C", onLead: true, feedback: "Your side: 2 of 2. You returned clubs. Barbu wins with K♣.", screenshot: "return" },
+    { first: "A C", second: "4 C", onLead: true, feedback: "Your side: 2 of 2. You returned clubs. North wins with K♣.", screenshot: "return" },
   ]) {
     await expect(page.getByText("Trump: hearts", { exact: true })).toBeVisible();
     await expect(guide).toContainText("Goal: win this trick and lead a club back");
@@ -42,12 +42,12 @@ test("Whist mini-hand lets the first trick determine whether the learner can ret
     await hand.getByRole("button", { name: first, exact: true }).click();
     await expect(play).toBeInViewport({ ratio: 1 });
     await play.click();
-    await expect(guide).toContainText(onLead ? "now you lead" : "Left leads next");
+    await expect(guide).toContainText(onLead ? "now you lead" : "West leads next");
     await page.getByRole("button", { name: "Next trick", exact: true }).click();
     const aceOfSpades = table.getByRole("img", { name: "A♠", exact: true });
     await expect(aceOfSpades).toHaveCount(onLead ? 0 : 1);
     await expect(hand.locator(".legal, .illegal")).toHaveCount(0);
-    await expect(guide).toContainText(onLead ? "You lead. You can play any card." : "Left led spades. Choose a card.");
+    await expect(guide).toContainText(onLead ? "You lead. You can play any card." : "West led spades. Choose a card.");
     if (!onLead) {
       const illegal = hand.getByRole("button", { name: "6 C", exact: true });
       await illegal.click();

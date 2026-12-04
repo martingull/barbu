@@ -21,9 +21,9 @@ const positions: Record<"nil" | "lead", SpadesTacticPosition[]> = {
       feedback: { AH: "A♥ cannot win a diamond trick. Discarding it removes a future forced winner and keeps nil intact.",
         "4H": "4♥ loses legally, but leaves A♥ as a danger later. This is a chance to discard the ace safely.", "8S": "8♠ trumps the diamonds and wins. Your nil fails, costing 100 points." } },
     { id: "failed", title: "After your nil fails", hand: "3H AH 7S", table: "9H KH 4H",
-      prompt: "Your nil already failed on an earlier trick. Barbu bid four and has three bid books. Barbu's K♥ is winning; keep this needed book with partner.", good: ["3H"],
-      feedback: { "3H": "3♥ leaves the book with Barbu, completing partner's bid. Your failed-nil tricks cannot fulfil that bid.",
-        AH: "A♥ overtakes Barbu. It would be a failed-nil bag, not the fourth book toward partner's bid.", "7S": "Hearts were led and you have hearts. You must follow suit." } }
+      prompt: "Your nil already failed on an earlier trick. North bid four and has three bid books. North's K♥ is winning; keep this needed book with partner.", good: ["3H"],
+      feedback: { "3H": "3♥ leaves the book with North, completing partner's bid. Your failed-nil tricks cannot fulfil that bid.",
+        AH: "A♥ overtakes North. It would be a failed-nil bag, not the fourth book toward partner's bid.", "7S": "Hearts were led and you have hearts. You must follow suit." } }
   ],
   lead: [
     { id: "unbroken", title: "Before spades are broken", hand: "4C 5D QS AS",
@@ -48,8 +48,8 @@ const companions: Record<"nil" | "lead", SpadesTacticPosition[]> = {
       prompt: "Your nil is intact. You are void in hearts and play last. Remove the card most likely to force a later win.", good: ["AC"], penalty: ["6S"],
       feedback: { AC: "A♣ is off suit and cannot win this heart trick. Discard it to remove a dangerous winner.", "3C": "3♣ is safe now, but keeps A♣ in your hand. Use this opportunity to discard the ace.", "6S": "6♠ wins by trumping. Winning any trick breaks your nil." } },
     { id: "failed-again", title: "Let partner complete the bid", hand: "2C AC JS", table: "8C KC 4C",
-      prompt: "You bid nil but already took a trick. Barbu bid three and has two books. Barbu's K♣ is winning; help partner meet the bid.", good: ["2C"],
-      feedback: { "2C": "2♣ leaves the third bid book with Barbu. The failed-nil penalty remains, but partner's contract succeeds.", AC: "A♣ would take the book away from Barbu and add a failed-nil bag instead. Nil tricks do not count toward partner's bid.", JS: "Clubs were led and you hold clubs. J♠ is illegal." } }
+      prompt: "You bid nil but already took a trick. North bid three and has two books. North's K♣ is winning; help partner meet the bid.", good: ["2C"],
+      feedback: { "2C": "2♣ leaves the third bid book with North. The failed-nil penalty remains, but partner's contract succeeds.", AC: "A♣ would take the book away from North and add a failed-nil bag instead. Nil tricks do not count toward partner's bid.", JS: "Clubs were led and you hold clubs. J♠ is illegal." } }
   ],
   lead: [
     { id: "unbroken-again", title: "Keep the spades for later", hand: "4H 6C KS JS",

@@ -12,7 +12,7 @@ export const whistCourses: CourseContent[] = [
     concept: {
       heading: "Whist is partnership trick-taking.",
       body:
-        "You and Barbu sit opposite each other, against Left and Right. One card from each player makes a trick. The winner takes all four cards for their partnership and leads next. This is classic Whist: thirteen cards each, no bidding, and trump set by the dealer's last card.",
+        "You and North sit opposite each other, against West and East. One card from each player makes a trick. The winner takes all four cards for their partnership and leads next. This is classic Whist: thirteen cards each, no bidding, and trump set by the dealer's last card.",
       points: [
         { marker: "Lead", text: "The player left of the dealer plays first. Follow the suit of the first card if you have it. If you don't, you may play a trump or discard another suit." },
         { marker: "Trump", text: "Trump is the suit that beats other suits. The highest trump played wins; if none is played, the highest card of the led suit wins. Ace is high." },
@@ -20,12 +20,12 @@ export const whistCourses: CourseContent[] = [
       ]
     },
     example: {
-      heading: "Left leads clubs. Barbu is your partner across the table.",
+      heading: "West leads clubs. North is your partner across the table.",
       body:
-        "Before choosing a card, ask which side is winning. If Barbu already controls the trick, you usually avoid wasting a higher card.",
+        "Before choosing a card, ask which side is winning. If North already controls the trick, you usually avoid wasting a higher card.",
       sequence: [
-        { label: "Lead", text: "Left plays 9C, so clubs are the led suit." },
-        { label: "Partner", text: "Barbu plays KC and is winning for your side." },
+        { label: "Lead", text: "West plays 9C, so clubs are the led suit." },
+        { label: "Partner", text: "North plays KC and is winning for your side." },
         { label: "Your turn", text: "Follow clubs without overtaking your partner." }
       ],
       ariaLabel: "Whist partnership example table",
@@ -41,7 +41,7 @@ export const whistCourses: CourseContent[] = [
       body:
         "You identified the winning card, the partnership taking the trick and the next leader. A high card from a different plain suit cannot win, but even a small trump can.",
       points: [
-        { marker: "OK", text: "You and Barbu score together." },
+        { marker: "OK", text: "You and North score together." },
         { marker: "OK", text: "Highest trump wins; without trump, highest led suit wins." },
         { marker: "OK", text: "The winner leads next. Follow suit is your next lesson." }
       ]
@@ -65,12 +65,12 @@ export const whistCourses: CourseContent[] = [
       ]
     },
     example: {
-      heading: "Barbu leads diamonds and you still have diamonds.",
+      heading: "North leads diamonds and you still have diamonds.",
       body:
         "Even if you hold trump, diamonds were led and you can follow. The legal Whist decision starts with the led suit.",
       sequence: [
-        { label: "Lead", text: "Barbu plays JD, so diamonds are led." },
-        { label: "Then", text: "Right follows with 6D." },
+        { label: "Lead", text: "North plays JD, so diamonds are led." },
+        { label: "Then", text: "East follows with 6D." },
         { label: "Your turn", text: "You have diamonds, so you must follow diamonds." }
       ],
       ariaLabel: "Whist follow suit example table",
@@ -111,10 +111,10 @@ export const whistCourses: CourseContent[] = [
     example: {
       heading: "Spades are trump and hearts were led.",
       body:
-        "Right is winning with AH, but you are void in hearts. A small spade can take the whole trick because spades are trump.",
+        "East is winning with AH, but you are void in hearts. A small spade can take the whole trick because spades are trump.",
       sequence: [
         { label: "Trump", text: "Spades are trump this hand." },
-        { label: "Lead", text: "Left leads 8H and Right plays AH." },
+        { label: "Lead", text: "West leads 8H and East plays AH." },
         { label: "Your turn", text: "Void in hearts, you may cut with a spade." }
       ],
       ariaLabel: "Whist trump example table",
@@ -146,20 +146,20 @@ export const whistCourses: CourseContent[] = [
     concept: {
       heading: "Third hand often supports the lead.",
       body:
-        "When Barbu leads and you play third, your job is often to help the partnership win the trick without wasting more strength than needed.",
+        "When North leads and you play third, your job is often to help the partnership win the trick without wasting more strength than needed.",
       points: [
-        { marker: "1", text: "Barbu is always your partner; Left still plays after you in third hand." },
+        { marker: "1", text: "North is always your partner; West still plays after you in third hand." },
         { marker: "2", text: "Third hand high allows for unseen honours. Use the cheapest of equally strong cards." },
         { marker: "3", text: "Avoid overtaking partner without a reason." }
       ]
     },
     example: {
-      heading: "Barbu leads clubs and Right overtakes.",
+      heading: "North leads clubs and East overtakes.",
       body:
         "Your partner started the suit, but the opponent is now winning. Third hand high means spending enough strength to bring the trick back to your side.",
       sequence: [
-        { label: "Partner", text: "Barbu leads JC." },
-        { label: "Opponent", text: "Right plays QC and is winning." },
+        { label: "Partner", text: "North leads JC." },
+        { label: "Opponent", text: "East plays QC and is winning." },
         { label: "Your turn", text: "Play high enough if you can win for the partnership." }
       ],
       ariaLabel: "Whist third hand example table",
@@ -172,10 +172,10 @@ export const whistCourses: CourseContent[] = [
     review: {
       heading: "Partnership play asks who your card helps.",
       body:
-        "You practiced spending strength when it wins for your side and preserving it when Barbu is already safe.",
+        "You practiced spending strength when it wins for your side and preserving it when North is already safe.",
       points: [
         { marker: "OK", text: "Third hand high is about partnership control." },
-        { marker: "OK", text: "Do not fight Barbu for the same trick." },
+        { marker: "OK", text: "Do not fight North for the same trick." },
         { marker: "OK", text: "In third hand, allow for the opponent still to play; the current winner is not always safe." }
       ]
     }
@@ -235,19 +235,19 @@ export const whistCourses: CourseContent[] = [
     concept: {
       heading: "Return the suit your partner invited.",
       body:
-        "When Barbu leads a suit, treat it as information from card play, not spoken advice about hidden cards. Returning it often develops partner's strength, including trumps. Reconsider if opponents can ruff the suit or partner has run out.",
+        "When North leads a suit, treat it as information from card play, not spoken advice about hidden cards. Returning it often develops partner's strength, including trumps. Reconsider if opponents can ruff the suit or partner has run out.",
       points: [
-        { marker: "1", text: "Remember the suit Barbu led from strength." },
+        { marker: "1", text: "Remember the suit North led from strength." },
         { marker: "2", text: "When you gain lead, consider returning that suit." },
         { marker: "3", text: "Do not switch suits without a stronger reason." }
       ]
     },
     example: {
-      heading: "Barbu invited diamonds earlier.",
+      heading: "North invited diamonds earlier.",
       body:
-        "You are now on lead. Returning diamonds gives Barbu a chance to use the strength they already showed.",
+        "You are now on lead. Returning diamonds gives North a chance to use the strength they already showed.",
       sequence: [
-        { label: "Earlier", text: "Barbu led KD, showing diamond strength." },
+        { label: "Earlier", text: "North led KD, showing diamond strength." },
         { label: "Now", text: "You win a trick and lead next." },
         { label: "Return", text: "Lead diamonds back unless another plan is clearly better." }
       ],
@@ -290,7 +290,7 @@ export const whistCourses: CourseContent[] = [
     example: {
       heading: "Your side has six tricks and this trick is live.",
       body:
-        "Winning this trick would create the first odd trick for You + Barbu. Losing it keeps your side at zero points for now.",
+        "Winning this trick would create the first odd trick for You + North. Losing it keeps your side at zero points for now.",
       sequence: [
         { label: "Score", text: "Your side has six tricks." },
         { label: "Target", text: "The seventh trick is the first point." },

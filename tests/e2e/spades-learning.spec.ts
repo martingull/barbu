@@ -87,8 +87,8 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     await expect(page.getByRole("heading", { name: "Guided hand complete", exact: true })).toBeVisible();
     await expect(page.getByRole("region", { name: "Your bid in review", exact: true })).toContainText("Hand estimate");
     await expect(page.getByRole("button", { name: "Next guided hand", exact: true })).toBeVisible();
-    await expect(page.getByLabel("You + Barbu scoring", { exact: true })).toContainText("Hand total");
-    if (size.width === 360) await expect(page.getByLabel("You + Barbu scoring", { exact: true })).toContainText("You nil");
+    await expect(page.getByLabel("You + North scoring", { exact: true })).toContainText("Hand total");
+    if (size.width === 360) await expect(page.getByLabel("You + North scoring", { exact: true })).toContainText("You nil");
     const recap = page.getByRole("region", { name: "Your hand in review", exact: true });
     await recap.locator("summary").first().click();
     await expect(recap.locator("details[open] img")).toHaveCount(4);
@@ -154,7 +154,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) 
     await expect(recap).toBeVisible();
     await recap.locator("summary").first().click();
     await expect(recap.locator("details[open] img")).toHaveCount(4);
-    const scoring = page.getByLabel("You + Barbu scoring", { exact: true });
+    const scoring = page.getByLabel("You + North scoring", { exact: true });
     await expect(scoring).toContainText("Bags at start");
     if (size.width === 320) await expect(scoring).toContainText("You nil");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

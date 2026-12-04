@@ -818,8 +818,8 @@ test("Whist learn path opens matching practice decisions", async ({ page }, test
   await expect(page.getByRole("heading", { name: "Win tricks together" })).toBeVisible();
   await expect(page.getByLabel("Whist course content")).toContainText("Whist is partnership trick-taking");
   await page.getByRole("button", { name: "See example" }).click();
-  await expect(page.getByRole("heading", { name: "Left leads clubs. Barbu is your partner across the table." })).toBeVisible();
-  await expect(page.getByLabel("Whist trick sequence")).toContainText("Barbu plays K♣");
+  await expect(page.getByRole("heading", { name: "West leads clubs. North is your partner across the table." })).toBeVisible();
+  await expect(page.getByLabel("Whist trick sequence")).toContainText("North plays K♣");
   await expect(page.getByLabel("Whist partnership example table")).toBeVisible();
   await page.getByRole("button", { name: "Try cards" }).click();
 
@@ -892,8 +892,8 @@ test("Whist play starts a partnership trump hand", async ({ page }, testInfo) =>
   await expect(page.getByLabel("Whist hand score")).toContainText("Opponents");
   await expect(page.getByLabel("Whist hand score")).toContainText("To odd");
   await expect(page.getByLabel("Whist match score")).toContainText("Game to 5");
-  await expect(page.getByLabel("Whist match score")).toContainText("You + Barbu");
-  await expect(page.getByLabel("Whist match score")).toContainText("Left + Right");
+  await expect(page.getByLabel("Whist match score")).toContainText("You + North");
+  await expect(page.getByLabel("Whist match score")).toContainText("East + West");
   await expect(page.getByLabel("Whist hand table")).toBeVisible();
   await expect(page.getByLabel("Your Whist hand")).toBeVisible();
   await expectNoPageScroll(page);
@@ -924,7 +924,7 @@ test("Spades play starts a bid-scored partnership hand", async ({ page }, testIn
   await expect(page.getByLabel("Spades hand score")).toContainText("Your books");
   await expect(page.getByLabel("Spades hand score")).toContainText("Their books");
   await expect(page.getByLabel("Spades hand score")).toContainText("Bid");
-  await expect(page.getByLabel("Spades match score")).toContainText("You + Barbu");
+  await expect(page.getByLabel("Spades match score")).toContainText("You + North");
   await expect(page.getByLabel("Spades match score")).toContainText("Bags");
   await expect(page.getByLabel("Spades hand table")).toBeVisible();
   await expect(page.getByLabel("Your Spades hand")).toBeVisible();
@@ -943,12 +943,12 @@ test("Spades play starts a bid-scored partnership hand", async ({ page }, testIn
   await expect(page.getByText("Set your bid for this hand")).toBeVisible();
   await expect(page.getByLabel("Decrease You bid")).toBeVisible();
   await expect(page.getByLabel("Increase You bid")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Increase Barbu bid" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Decrease Left bid" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Increase Right bid" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Increase North bid" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Decrease West bid" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Increase East bid" })).toHaveCount(0);
   await expect(page.getByText("Auto")).toHaveCount(3);
-  await expect(page.locator(".spades-bid-summary")).toContainText("You + Barbu");
-  await expect(page.locator(".spades-bid-summary")).toContainText("Left + Right");
+  await expect(page.locator(".spades-bid-summary")).toContainText("You + North");
+  await expect(page.locator(".spades-bid-summary")).toContainText("East + West");
   await expect(spadesFullHand.getByRole("button", { name: "Show cards" })).toBeVisible();
 
   await spadesFullHand.getByRole("button", { name: "Show cards" }).click();
@@ -1631,8 +1631,8 @@ test("Whist completed hand score fits the phone screen", async ({ page }, testIn
   await expect(page.getByRole("heading", { name: /Your partnership won|Opponents won the hand|Whist hand tied/ })).toBeVisible();
   const resultPanel = page.getByRole("region", { name: "Whist hand decision" });
   await expect(resultPanel.getByLabel("Whist hand score")).toContainText("Game");
-  await expect(resultPanel.getByLabel("Whist partnership breakdown")).toContainText("You + Barbu");
-  await expect(resultPanel.getByLabel("Whist partnership breakdown")).toContainText("Left + Right");
+  await expect(resultPanel.getByLabel("Whist partnership breakdown")).toContainText("You + North");
+  await expect(resultPanel.getByLabel("Whist partnership breakdown")).toContainText("East + West");
   await expectNoPageScroll(page);
   await expectResultActionsReachable(page);
   await page.screenshot({ path: testInfo.outputPath("whist-hand-result.png"), fullPage: true });

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { partnershipSeatLabel, partnershipSeatLabels } from "../../presentation/cardDisplay";
   import { untrack } from "svelte";
   import TablePlaySurface from "../../components/TablePlaySurface.svelte";
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
@@ -33,20 +34,20 @@
 <TablePlaySurface flowLayout stableFeedback showTable={step.table.length > 0} surfaceClassName="learning-play-surface spades-choice-surface"
   ariaLabel="Spades choice exercise" title={step.title} eyebrow={context.review ? "Practise what you missed" : "Spades"} onBack={context.onBack}
   statusLabel="Decision" statusValue={`${(context.review?.index ?? session.index) + 1} of ${context.review?.total ?? session.steps.length}`}
-  tableAriaLabel="Completed Spades trick" tableCards={step.table} panelAriaLabel="Spades exercise choices">
+  tableAriaLabel="Completed Spades trick" seatLabels={partnershipSeatLabels} tableCards={step.table} panelAriaLabel="Spades exercise choices">
   {#snippet summary()}
     {#if step.score}
       <div class="score-position" aria-label="Spades scoring position">
         <div><strong>Player</strong><strong>Bid</strong><strong>Books</strong></div>
         {#each scoringSeats as seat}
-          <div><span>{seat === "Tutor" ? "Barbu" : "You"}</span><span>{step.score.bids[seat] === 0 ? "Nil" : step.score.bids[seat]}</span><span>{step.score.tricks[seat]}</span></div>
+          <div><span>{partnershipSeatLabel(seat)}</span><span>{step.score.bids[seat] === 0 ? "Nil" : step.score.bids[seat]}</span><span>{step.score.tricks[seat]}</span></div>
         {/each}
         <p>Bags carried in: {step.score.carriedBags}</p>
       </div>
     {:else if step.tableBids}
       <div class="bid-position" aria-label="Spades table bids">
         {#each (["You", "Tutor", "Left", "Right"] as const) as seat}
-          <div><span>{seat === "Tutor" ? "Barbu" : seat}</span><strong>{step.tableBids[seat]}</strong></div>
+          <div><span>{partnershipSeatLabel(seat)}</span><strong>{step.tableBids[seat]}</strong></div>
         {/each}
       </div>
     {:else if step.comparison}

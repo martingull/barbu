@@ -3,9 +3,7 @@
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GameResult from "../../components/GameResult.svelte";
-  import AchievementSummary from "../../components/AchievementSummary.svelte";
-  import MatchMilestoneNotice from "../../components/MatchMilestoneNotice.svelte";
-  import TableReaction from "../../components/TableReaction.svelte";
+  import MatchProgressionResult from "../../components/MatchProgressionResult.svelte";
   import type { MatchMilestone } from "../../domain/matchRecords";
   import { autoAdvanceReview } from "../../presentation/trickPlayback";
   import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
@@ -19,7 +17,7 @@
   import type { WhistDecisionMoment } from "../../domain/whistDecisionReview";
   import { whistLearningPosition } from "../../domain/whistLearning";
   import { whistGuidance, whistGuidedReview } from "./whistGuidance";
-  import { formatCardLabel } from "../../presentation/cardDisplay";
+  import { formatCardLabel, partnershipSeatLabels } from "../../presentation/cardDisplay";
   import { whistSessionSettlement, type WhistSession } from "../../domain/whistSession";
   import { whistOddProgress, whistResultCopy, whistTrickFeedback, whistTrumpSuitFromHandId } from "./whistPresentation";
   import { partnershipTrickCounts } from "../../domain/trickTakingScore";
@@ -64,7 +62,7 @@
 <TablePlaySurface flowLayout stableFeedback surfaceClassName={guided ? "" : "compact-feedback"} mode={complete ? "result" : "play"} ariaLabel="Whist full hand"
   title={guided ? "Guided Whist" : "Whist hand"} eyebrow="Play Whist"
   statusLabel={guided ? "Trump" : `Trump · ${opponent.difficulty}`} statusValue={trump ? { C: "Clubs", D: "Diamonds", H: "Hearts", S: "Spades" }[trump] : "No trump"}
-  tableAriaLabel="Whist hand table" {tableCards} showTable={!complete} animateCards={!guided} {winningCardId}
+  tableAriaLabel="Whist hand table" seatLabels={partnershipSeatLabels} {tableCards} showTable={!complete} animateCards={!guided} {winningCardId}
   pendingBySeat={!review && !complete && hand.currentPlayer === "You" ? { You: "You" } : {}}
   panelAriaLabel="Whist hand decision" {onBack} onSurfaceClick={review ? onNextTrick : undefined}>
   {#snippet summary()}
@@ -79,11 +77,11 @@
         </div>
         {#if !guided}<div class="full-hand-summary-row table-score" aria-label="Whist match score">
           <span class="summary-row-label">Game to 5 · {opponent.difficulty}</span>
-          <div><span>You + Barbu</span><strong>{settlement.points.playerSide}</strong></div>
-          <div><span>Left + Right</span><strong>{settlement.points.opponentSide}</strong></div>
+          <div><span>You + North</span><strong>{settlement.points.playerSide}</strong></div>
+          <div><span>East + West</span><strong>{settlement.points.opponentSide}</strong></div>
           <div aria-label={rubber ? "Whist rubber games" : undefined}><span>{rubber ? "Games" : "Hands"}</span><strong>{rubber ? `${settlement.games.playerSide}-${settlement.games.opponentSide}` : session.results.length}</strong></div>
           {#if hand.whistDealer !== undefined}
-            <div><span>Dealer</span><strong aria-label="Whist dealer">{["Barbu", "Right", "You", "Left"][hand.whistDealer]}{#if turnedVisible && hand.whistTurnedTrump} <b class="whist-turned-card" aria-label="Turned trump">{formatCardLabel(hand.whistTurnedTrump)}</b>{/if}</strong></div>
+            <div><span>Dealer</span><strong aria-label="Whist dealer">{["North", "East", "You", "West"][hand.whistDealer]}{#if turnedVisible && hand.whistTurnedTrump} <b class="whist-turned-card" aria-label="Turned trump">{formatCardLabel(hand.whistTurnedTrump)}</b>{/if}</strong></div>
           {/if}
         </div>{/if}
       </div>
@@ -92,22 +90,17 @@
   {#snippet panel()}
     {#if complete}
       <GameResult game="Whist" completion={guided ? null : completion} title={guided ? "Guided hand complete" : result.heading}
-        summary={guided ? "All 13 tricks are played. You and Barbu score together; only tricks above six earn points." : result.summary} />
-      {#if performance && milestone}
-        <MatchMilestoneNotice {...whistMilestonePresentation(milestone, hand.opponentProfile, session.mode)}
-          note={completedChallenges.length ? `${completedChallenges.length} ${completedChallenges.length === 1 ? "challenge" : "challenges"} completed` : undefined} />
-      {:else if performance && completedChallenges.length}
-        <MatchMilestoneNotice title={completedChallenges.length === 1 ? "Challenge complete" : "Challenges complete"} detail={completedChallenges.join(". ")} ariaLabel="Challenge complete" />
-      {/if}
-      {#if !guided}<TableReaction character={opponent.character} name={opponent.name} message={reaction} />{/if}
-      {#if performance}<AchievementSummary {...whistMatchAchievements(performance)} difficulty={opponent.difficulty} />
-      {:else if handPerformance}<AchievementSummary {...whistHandAchievements(handPerformance)} difficulty={guided ? undefined : opponent.difficulty} />{/if}
+        summary={guided ? "All 13 tricks are played. You and North score together; only tricks above six earn points." : result.summary} />
+      <MatchProgressionResult profile={hand.opponentProfile} guided={Boolean(guided)} {completedChallenges}
+        celebration={performance && milestone ? whistMilestonePresentation(milestone, hand.opponentProfile, session.mode) : undefined}
+        reaction={reaction}
+        achievement={performance ? whistMatchAchievements(performance) : handPerformance ? whistHandAchievements(handPerformance) : undefined} />
       {#if guided}<WhistGuidedRecap {hand} {decisions} />{:else}
       <div class="hearts-result-stack" aria-label="Whist hand score">
         <div class="hearts-hand-breakdown" aria-label="Whist partnership breakdown">
           <div class="hearts-hand-breakdown-row whist-score-row header"><span>Partnership</span><span>Game</span><span>Tricks</span><span>Odd</span></div>
-          <div class="hearts-hand-breakdown-row whist-score-row active"><span>You + Barbu</span><strong>{settlement.points.playerSide}</strong><strong>{tricks.playerSide}</strong><strong>{odd.playerSideOddTricks}</strong></div>
-          <div class="hearts-hand-breakdown-row whist-score-row"><span>Left + Right</span><strong>{settlement.points.opponentSide}</strong><strong>{tricks.opponentSide}</strong><strong>{odd.opponentSideOddTricks}</strong></div>
+          <div class="hearts-hand-breakdown-row whist-score-row active"><span>You + North</span><strong>{settlement.points.playerSide}</strong><strong>{tricks.playerSide}</strong><strong>{odd.playerSideOddTricks}</strong></div>
+          <div class="hearts-hand-breakdown-row whist-score-row"><span>East + West</span><strong>{settlement.points.opponentSide}</strong><strong>{tricks.opponentSide}</strong><strong>{odd.opponentSideOddTricks}</strong></div>
         </div>
       </div>
       {#key hand.id}<WhistIndependentReview {session} onLesson={onReviewLesson} />{/key}

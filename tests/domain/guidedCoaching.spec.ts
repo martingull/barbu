@@ -40,9 +40,9 @@ test("Whist selected-card guidance distinguishes overtaking partner, leaving par
   const position = { ...whistLearningPosition(createWhistSession(8).fullHand), trump: "D" as const,
     playerHand: [card("AC"), card("2C")], legalCardIds: ["AC", "2C"],
     currentTrick: [{ seat: "Tutor" as const, card: card("KC") }, { seat: "Right" as const, card: card("3C") }] };
-  expect(whistGuidance(position, "AC").tip).toContain("overtakes Barbu's K♣");
+  expect(whistGuidance(position, "AC").tip).toContain("overtakes North's K♣");
   expect(whistGuidance(position, "AC").tip).toContain("may change the winner");
-  expect(whistGuidance(position, "2C").tip).toContain("leaves Barbu's K♣ ahead");
+  expect(whistGuidance(position, "2C").tip).toContain("leaves North's K♣ ahead");
   const trump = { ...position, playerHand: [card("2D")], legalCardIds: ["2D"] };
   expect(whistGuidance(trump, "2D").tip).toContain("wins with trump");
   const hidden = { ...createWhistSession(8).fullHand, hands: [[], [], [], []] };
@@ -75,7 +75,7 @@ test("Spades proposed winners follow nil, failed-nil and bag objectives rather t
   expect(spadesLearningRecommendation([], bags.bids)).toBe("bid");
   expect(spadesLearningRecommendation([], position.bids)).toBe("nil");
   const partnerNil = { ...position, bids: { ...position.bids, You: 2, Tutor: 0 } };
-  expect(spadesGuidance(partnerNil, "2C").tip).toContain("Barbu's nil would be at risk");
+  expect(spadesGuidance(partnerNil, "2C").tip).toContain("North's nil would be at risk");
   expect(spadesGuidance({ ...position, playStarted: false, bids: { ...position.bids, You: 13 } }).tip).toContain("above that estimate");
 });
 

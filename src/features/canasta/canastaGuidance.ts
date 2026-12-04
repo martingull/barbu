@@ -36,7 +36,7 @@ export function canastaGuidance(observation: CanastaObservation, selectedId = ""
   const hand = observation.hand, cards = hand.hands[0], side = hand.sides[0];
   const selected = cards.find(card => card.id === selectedId);
   const minimum = initialCanastaMinimum(observation.scores[0]);
-  const facts = `You + Barbu: ${completedCanastas(side)} canastas (2 needed to go out). ${side.opened ? "Your team has made its first melds." : `Your team's first melds normally need ${minimum} card points.`}`;
+  const facts = `You + North: ${completedCanastas(side)} canastas (2 needed to go out). ${side.opened ? "Your team has made its first melds." : `Your team's first melds normally need ${minimum} card points.`}`;
   const three = cards.find(card => card.rank === "3");
   if (three && (canastaNeedsThrees(hand) || selected?.rank === "3")) return { facts, title: "Expose a three",
     rule: hand.stock.length ? "Choose Expose three to replace it with a stock card." : "No replacement card remains. Expose three ends the hand.",
@@ -62,7 +62,7 @@ export function canastaGuidance(observation: CanastaObservation, selectedId = ""
     tip: "This award replaces your team's ordinary score. You may declare now or keep playing; melding first gives up this option." };
   if (cards.length === 1 && completedCanastas(side) >= 2 && legalCanastaDiscards(hand).length) return { facts, title: "3. Go out",
     rule: selected ? "Choose Go out to discard your last card and finish the hand." : "Select your last card, then choose Go out.",
-    tip: "Two canastas are the minimum, not a guarantee of profit. Going out adds 100 points; unfinished penalty melds and cards left with Barbu still count against your team." };
+    tip: "Two canastas are the minimum, not a guarantee of profit. Going out adds 100 points; unfinished penalty melds and cards left with North still count against your team." };
   if (selected) {
     const discard = canastaDiscardLearning(observation, selected.id)!;
     const comparison = canastaDiscardComparison(observation, selected.id);

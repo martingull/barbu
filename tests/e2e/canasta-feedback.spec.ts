@@ -125,14 +125,14 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { 
     const table = page.getByRole("table", { name: "Canasta hand scoring", exact: true });
     for (const [label, us, them] of [
       ["Natural fours canasta", "+500", "-"], ["Mixed queens canasta", "-", "+300"],
-      ["Unfinished sevens", "-2500", "-"], ["Barbu: 3 aces held", "-1500", "-"],
+      ["Unfinished sevens", "-2500", "-"], ["North: 3 aces held", "-1500", "-"],
       ["Red threes (1 exposed; one canasta: no score)", "0", "-"],
       ["Cards left with both partners", "-70", "0"], ["Total", "-3520", "+390"]
     ]) {
       const row = table.getByRole("row").filter({ has: page.getByRole("rowheader", { name: label, exact: true }) });
       await expect(row.getByRole("cell")).toHaveText([us, them]);
     }
-    await expect(page.getByText("Barbu: 3 aces held", { exact: true })).toBeVisible();
+    await expect(page.getByText("North: 3 aces held", { exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.getByRole("button", { name: "Next hand", exact: true }).scrollIntoViewIfNeeded();
     const button = (await page.getByRole("button", { name: "Next hand", exact: true }).boundingBox())!;

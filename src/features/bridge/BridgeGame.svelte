@@ -4,10 +4,6 @@
   import { createGuidedLearningNavigation } from "../guidedHandFeature";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
-  import OpponentProfilePicker from "../../components/OpponentProfilePicker.svelte";
-  import MatchChallengesPanel from "../../components/MatchChallengesPanel.svelte";
-  import MatchRecordsPanel from "../../components/MatchRecordsPanel.svelte";
-  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   import { bridgeChallengeProgress, bridgeNewChallenges, bridgePersonalRecords } from "./bridgeProgression";
   import BridgeAuction from "./BridgeAuction.svelte";
   import BridgeHandView from "./BridgeHandView.svelte";
@@ -81,14 +77,9 @@
         footerNote={bridgeSystemAgreement($systemChoice)}
         primaryDisabled={$feature.dealing} primaryWarning={$feature.error} onPrimary={() => void feature.start()}
         resumeLabel={$feature.saved ? "Continue Bridge" : undefined} resumeNote={$feature.saved ? savedBridgeRunSummary($feature.saved) : undefined}
-        onResume={$feature.saved ? feature.resume : undefined}>
-        <OpponentProfilePicker unit="board" selected={$opponentPreference} onChange={opponentPreference.set} records={$activeRecords} />
-        <small class="saved-run-note">Difficulty applies to East and West's card play. All seats use the selected bidding system. Continuing a table keeps its original choices.</small>
-        {#snippet afterActions()}
-          <MatchChallengesPanel unit="board" {...bridgeChallengeProgress($activeRecords)} />
-          <MatchRecordsPanel unit="board" opponent={opponentProfilePresentation($opponentPreference).title} entries={bridgePersonalRecords($activeRecords[$opponentPreference])} />
-        {/snippet}
-      </PlayTabPanel>
+        onResume={$feature.saved ? feature.resume : undefined}
+        progression={{ selected: $opponentPreference, onChange: opponentPreference.set, records: $activeRecords, challenges: bridgeChallengeProgress($activeRecords),
+          entries: bridgePersonalRecords($activeRecords[$opponentPreference]), note: "Difficulty applies to East and West's card play. All seats use the selected bidding system. Continuing a table keeps its original choices.", unit: "board" }} />
     {/snippet}
   </GameLearning>
   {/key}

@@ -2,7 +2,7 @@ import type { GameReference } from "./referenceCatalog";
 export const canastaReference: GameReference = {
   id: "canasta", title: "Canasta", family: "Rummy", baselineLabel: "Modern American",
   baseline: "Modern American Canasta: Pagat table rules",
-  overview: "You and Barbu share melds and a score against West and East. Build seven-card canastas, protect your partnership from penalties, and aim for 8500 points.",
+  overview: "You and North share melds and a score against West and East. Build seven-card canastas, protect your partnership from penalties, and aim for 8500 points.",
   sections: [
     { id: "values", title: "Card values", body: "Jokers: 50 points each. Aces and twos: 20 each. Eights, nines, tens, jacks, queens and kings: 10 each. Fours, fives, sixes and sevens: 5 each. Suits do not change the value. Three queens count 30; two kings and two jokers count 120. Together they total 150 card points. Threes do not count toward an opening: expose and replace them; their separate scoring is explained below. A three left in hand costs 5 points." },
     { id: "deal", title: "Players and deal", body: "Four players use two packs and four jokers. Each receives 13 cards. Play moves clockwise from the dealer's left; the dealer rotates after each hand. The discard pile begins empty." },

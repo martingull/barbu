@@ -1,3 +1,4 @@
+import { expectProgressionResultLayout } from "../fixtures/progressionResultLayout";
 import { expect, test, type Page } from "@playwright/test";
 import { createBeloteSession, beloteComplete, belotePosition, transitionBeloteSession, type BeloteSession } from "../../src/domain/beloteSession";
 import { advanceBeloteOpponents, chooseBeloteAction } from "../../src/domain/belotePolicy";
@@ -92,6 +93,7 @@ test("Belote awards game achievements once, with a scrolling settlement and pers
   await page.getByRole("button", { name: "Play card", exact: true }).click();
   await expect(page.getByRole("region", { name: "Match achievements" })).toContainText(`${performance.stars} / 3 stars`);
   await expect(page.getByRole("region", { name: "New milestone" })).toContainText("First victory");
+  await expectProgressionResultLayout(page);
   await expect(page.locator(".app-shell")).not.toHaveClass(/fixed-play-screen/);
   const score = page.getByLabel("Belote score calculation");
   const review = page.getByRole("button", { name: "Review your decisions", exact: true });

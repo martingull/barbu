@@ -34,7 +34,7 @@ test("Spades topics have ordered stages, distinct bounded companions and engine-
           else {
             expect(table.map(play => play.seat)).toEqual(["Left", "Tutor", "Right", "You"]);
             const winner = trickWinner(table, "S")!;
-            expect(example.breakdownByCard![choice.id].rows[0].value).toContain(winner.seat === "Tutor" ? "Barbu" : winner.seat);
+            expect(example.breakdownByCard![choice.id].rows[0].value).toContain(({ Tutor: "North", Right: "East", You: "You", Left: "West" } as const)[winner.seat]);
           }
         }
       }
@@ -91,7 +91,7 @@ test("Spades coaching sees public facts only and distinguishes nil, breaking and
   expect(spadesGuidance(follow).rule).toContain("must follow clubs");
   expect(spadesGuidance({ ...follow, playerHand: [card("2D")] }).rule).toContain("do not have to trump");
   expect(spadesGuidance({ ...position, bids: { ...position.bids, You: 0 } }).tip).toContain("Your nil is intact");
-  expect(spadesGuidance({ ...position, bids: { ...position.bids, Tutor: 0 } }).tip).toContain("Barbu's nil is intact");
+  expect(spadesGuidance({ ...position, bids: { ...position.bids, Tutor: 0 } }).tip).toContain("North's nil is intact");
 });
 
 test("scoring recap separates made and missed contracts, nil success/failure and bag rollover", () => {
@@ -111,7 +111,7 @@ test("scoring recap separates made and missed contracts, nil success/failure and
   expect(recap.find(moment => moment.targetReached)?.number).toBe(4);
   const position = { ...spadesLearningPosition(createSpadesSession(8)), bids, playStarted: true,
     completedTricks: history.slice(0, 3) };
-  expect(spadesGuidance(position).tip).toContain("Barbu still needs 1 bid trick.");
+  expect(spadesGuidance(position).tip).toContain("North still needs 1 bid trick.");
   expect(spadesGuidance(position).tip).not.toContain("has covered");
   expect(spadesGuidance(position).tip).toContain("Your winners cannot fulfil that bid");
   expect(spadesGuidance({ ...position, bids: { ...bids, You: 3, Tutor: 0 } }).tip).toContain("still needs 2 bid tricks");

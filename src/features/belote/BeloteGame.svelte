@@ -2,9 +2,6 @@
   import GuidedHandRun from "../../components/GuidedHandRun.svelte";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
-  import OpponentProfilePicker from "../../components/OpponentProfilePicker.svelte";
-  import MatchChallengesPanel from "../../components/MatchChallengesPanel.svelte";
-  import MatchRecordsPanel from "../../components/MatchRecordsPanel.svelte";
   import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   import { beloteChallengeProgress, beloteNewChallenges, belotePersonalRecords } from "./beloteProgression";
   import { untrack } from "svelte";
@@ -50,13 +47,8 @@
     {#snippet play()}<PlayTabPanel table={beloteDef.table} {...beloteDef.playTabConfig} primaryWarning={$feature.error} primaryDisabled={$feature.dealing}
       onPrimary={() => void feature.start()} resumeLabel={$feature.saved ? "Continue Belote" : undefined}
       resumeNote={$feature.saved ? `Deal ${$feature.saved.handNumber}, ${$feature.saved.scores.join(" - ")} · ${opponentProfilePresentation($feature.saved.opponentProfile).difficulty}` : undefined}
-      onResume={$feature.saved ? feature.resume : undefined}>
-        <OpponentProfilePicker selected={$opponentPreference} onChange={opponentPreference.set} records={$records} />
-        <small class="saved-run-note">North remains your partner. East and West use the selected difficulty for taking and card play.</small>
-        {#snippet afterActions()}
-          <MatchChallengesPanel {...beloteChallengeProgress($records)} />
-          <MatchRecordsPanel opponent={opponentProfilePresentation($opponentPreference).title} entries={belotePersonalRecords($records[$opponentPreference])} />
-        {/snippet}
-      </PlayTabPanel>{/snippet}
+      onResume={$feature.saved ? feature.resume : undefined}
+        progression={{ selected: $opponentPreference, onChange: opponentPreference.set, records: $records, challenges: beloteChallengeProgress($records),
+          entries: belotePersonalRecords($records[$opponentPreference]), note: "North remains your partner. East and West use the selected difficulty for taking and card play." }} />{/snippet}
   </GameLearning>
 {/if}

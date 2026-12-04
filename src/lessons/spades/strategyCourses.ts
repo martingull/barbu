@@ -33,17 +33,17 @@ const copy = {
     "You can remove an outstanding spade by leading a higher trump. Do not assume who holds an unseen card."
   ], "Your queen becomes the top spade.", "A♠ and K♠ were played earlier. You hold Q♠ and a few plain-suit cards. Spades are broken, and you need a book. Leading the queen now guarantees a winner because no higher spade remains.", "Keep track of top remaining cards, trump length and observed voids. Use what you know, and distinguish it from what you merely suspect."),
   "cover-nil": lesson("Your partner's zero bid changes your priorities.", [
-    "If Barbu bid nil, he must lose every trick. His success is worth 100 points, separately from your positive bid. Protecting it is called covering nil.",
+    "If North bid nil, he must lose every trick. His success is worth 100 points, separately from your positive bid. Protecting it is called covering nil.",
     "When you play last and partner is winning, beat his card if you legally can.",
     "If an opponent already beats the nil player's card, you do not need to overtake just to protect nil. Keep a strong cover card for later if your bid allows.",
     "If partner is winning with a spade and you are void in the led suit, a higher spade can cover him. Follow suit still comes first."
-  ], "Take a dangerous trick away from Barbu.", "Left leads 5♦, Barbu plays J♦ and Right plays 8♦. Barbu bid nil. You hold K♦ and 2♦. Play K♦: the king keeps his nil safe, and your own book counts toward the positive bid. Playing low would break his nil.", "Protect an intact nil, but do not spend your high cards when another player has already covered it. After nil fails, return to the positive bid."),
+  ], "Take a dangerous trick away from North.", "West leads 5♦, North plays J♦ and East plays 8♦. North bid nil. You hold K♦ and 2♦. Play K♦: the king keeps his nil safe, and your own book counts toward the positive bid. Playing low would break his nil.", "Protect an intact nil, but do not spend your high cards when another player has already covered it. After nil fails, return to the positive bid."),
   "attack-nil": lesson("An opposing nil is another way to gain a scoring advantage.", [
     "An opponent who bids nil loses 100 points if they win any trick instead of gaining 100. Their teammate may try to cover them.",
     "When you play last and the nil bidder is winning, duck below that card if your partnership can afford to lose.",
     "When void, discard a plain-suit card rather than trumping a winning nil card. An unnecessary overtake can save the other side's nil.",
     "If your own bid is in danger, compare the competing goals. After an opposing nil fails once, there is no extra nil penalty for another trick."
-  ], "Leave an opposing nil ahead.", "Your side has made its bid. Right bid nil and is winning with J♣; you play last with A♣ and 2♣. Play the two. Right gets the unwanted book, failing nil. The ace would take that book away from Right.", "Attack intact nil when your side can afford it. Once nil is broken, focus on the remaining positive contracts and bags."),
+  ], "Leave an opposing nil ahead.", "Your side has made its bid. East bid nil and is winning with J♣; you play last with A♣ and 2♣. Play the two. East gets the unwanted book, failing nil. The ace would take that book away from East.", "Attack intact nil when your side can afford it. Once nil is broken, focus on the remaining positive contracts and bags."),
   "match-plan": lesson("Winning more tricks is not always the best scoring decision.", [
     "You have learned how to count actual books, contract points, nil and bags. Now compare the results for both partnerships when there is a choice.",
     "Making your own bid can be worth much more than giving away a trick. Setting the opposing bid can also be worth an extra bag.",
@@ -55,8 +55,8 @@ const copy = {
 const examples: Partial<Record<typeof spadesStrategyTopics[number]["action"], { ids: string; trick?: boolean; note: string }>> = {
   "bid-risk": { ids: "KC KH 2H 8H", note: "The heart king has lower cards in its suit; the club king does not." },
   counting: { ids: "QS 3H 6D", note: "A♠ and K♠ have been played. Q♠ is now the highest trump." },
-  "cover-nil": { ids: "5D JD 8D KD", trick: true, note: "You win with K♦ instead of Barbu. His nil remains intact." },
-  "attack-nil": { ids: "6C 8C JC 2C", trick: true, note: "Right wins with J♣ and breaks nil. You saved your ace." }
+  "cover-nil": { ids: "5D JD 8D KD", trick: true, note: "You win with K♦ instead of North. His nil remains intact." },
+  "attack-nil": { ids: "6C 8C JC 2C", trick: true, note: "East wins with J♣ and breaks nil. You saved your ace." }
 };
 
 export const spadesStrategyCourses: CourseContent[] = spadesStrategyTopics.map(topic => {

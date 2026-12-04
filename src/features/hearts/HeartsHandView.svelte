@@ -4,8 +4,7 @@
   import ExerciseFeedback from "../../components/ExerciseFeedback.svelte";
   import GameResult from "../../components/GameResult.svelte";
   import AchievementSummary from "../../components/AchievementSummary.svelte";
-  import TableReaction from "../../components/TableReaction.svelte";
-  import MatchMilestoneNotice from "../../components/MatchMilestoneNotice.svelte";
+  import MatchProgressionResult from "../../components/MatchProgressionResult.svelte";
   import type { MatchMilestone } from "../../domain/matchRecords";
   import { autoAdvanceReview } from "../../presentation/trickPlayback";
   import HeartsHandRecap from "./HeartsHandRecap.svelte";
@@ -126,15 +125,10 @@
   {#snippet panel()}
     {#if complete}
       <GameResult game="Hearts" completion={settlement.complete ? "match" : null} title={guided ? "Guided hand complete" : heartsResult.heading} summary={guided ? guidedSummary : heartsResult.summary} />
-      {#if performance && milestone}
-        <MatchMilestoneNotice {...heartsMilestonePresentation(milestone, hand.heartsOpponentProfile, performance.sharedFirst)}
-          note={completedChallenges.length ? `${completedChallenges.length} ${completedChallenges.length === 1 ? "challenge" : "challenges"} completed` : undefined} />
-      {:else if performance && completedChallenges.length}
-        <MatchMilestoneNotice title={completedChallenges.length === 1 ? "Challenge complete" : "Challenges complete"} detail={completedChallenges.join(". ")} ariaLabel="Challenge complete" />
-      {/if}
-      {#if !guided}<TableReaction character={opponent.character} name={opponent.name} message={heartsTableReaction(settlement.complete, heartsStandings, raw, hand.heartsOpponentProfile, handPerformance?.moonDefended)} />{/if}
-      {#if performance}<AchievementSummary {...heartsAchievementPresentation(performance)} difficulty={opponent.difficulty} />
-      {:else if !guided && handPerformance}<AchievementSummary {...heartsHandAchievementPresentation(handPerformance)} difficulty={opponent.difficulty} />{/if}
+      <MatchProgressionResult profile={hand.heartsOpponentProfile} guided={Boolean(guided)} {completedChallenges}
+        celebration={performance && milestone ? heartsMilestonePresentation(milestone, hand.heartsOpponentProfile, performance.sharedFirst) : undefined}
+        reaction={heartsTableReaction(settlement.complete, heartsStandings, raw, hand.heartsOpponentProfile, handPerformance?.moonDefended)}
+        achievement={performance ? heartsAchievementPresentation(performance) : !guided && handPerformance ? heartsHandAchievementPresentation(handPerformance) : undefined} />
       {#if guided}
         {#if !recommendation}<GuidedHandActions {onReplay} {onBack} onIndependentPlay={onNextHand} />{/if}
         {#if prioritisePractice && recommendation}<GuidedPracticeLink {recommendation} primary />{/if}

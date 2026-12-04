@@ -2,15 +2,17 @@
   import type { Snippet } from "svelte";
   import type { CourseContent, CourseStage } from "../lessons/courseTypes";
   import CardFace from "./CardFace.svelte";
-  import { compassSeatLabels, formatCardText } from "../presentation/cardDisplay";
+  import { formatCardText } from "../presentation/cardDisplay";
+  import type { Seat } from "../domain/types";
   import TablePlaySurface from "./TablePlaySurface.svelte";
   import LearningCoach from "./LearningCoach.svelte";
   import { learningGuide } from "../presentation/learningCharacters";
   import type { CardDisplayComparator } from "../presentation/cardOrdering";
 
-  let { course, stage, onBack, onContinue, customExample, compareCards }: {
+  let { course, stage, onBack, onContinue, customExample, compareCards, seatLabels = {} }: {
     course: CourseContent; stage: CourseStage; onBack: () => void; onContinue: () => void; customExample?: Snippet<[CourseContent]>;
     compareCards?: CardDisplayComparator;
+    seatLabels?: Partial<Record<Seat, string>>;
   } = $props();
   let copy = $derived(stage === "concept" ? course.concept : course.example);
   let points = $derived(stage === "example" ? course.example.sequence.map(step => ({ marker: step.label, text: step.text }))
@@ -26,7 +28,7 @@
   showTable={stage === "example" && (!!customExample || course.example.tableCards.length > 0)}
   tableAriaLabel={course.example.ariaLabel} tableCards={course.example.tableCards}
   pendingBySeat={course.example.pendingBySeat} useCustomTable={singleHand || !!customExample}
-  seatLabels={course.game === "bridge" ? compassSeatLabels : {}}
+  {seatLabels}
   panelAriaLabel="Lesson explanation" {onBack}>
   {#snippet summary()}
     <div class="learning-copy">

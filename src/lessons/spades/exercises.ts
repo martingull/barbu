@@ -6,7 +6,7 @@ const spadesFollowSuitDrillStep: DrillStep = {
   title: "Follow suit",
   trick: {
     title: "Follow before trump",
-    beforeResult: "Neither partner bid nil. Left led clubs and Barbu is winning with K♣. You still have clubs; follow suit and save your ace.",
+    beforeResult: "Neither partner bid nil. West led clubs and North is winning with K♣. You still have clubs; follow suit and save your ace.",
     afterResult: "In Spades, fixed trump does not override the follow-suit rule.",
     emptyExplanation: "Clubs were led. Choose a legal club before thinking about trump.",
     legalCardIds: ["3C", "AC"],
@@ -43,7 +43,7 @@ const spadesFollowSuitDuckDrillStep: DrillStep = {
   title: "Follow suit",
   trick: {
     title: "Follow low when partner is safe",
-    beforeResult: "Neither partner bid nil. Barbu is winning with K♦. Diamonds were led, and you have diamonds.",
+    beforeResult: "Neither partner bid nil. North is winning with K♦. Diamonds were led, and you have diamonds.",
     afterResult: "Following suit can still preserve strength when partner already controls the trick.",
     emptyExplanation: "Diamonds were led. Follow diamonds without overtaking partner.",
     legalCardIds: ["4D", "AD"],
@@ -61,7 +61,7 @@ const spadesFollowSuitDuckDrillStep: DrillStep = {
     pendingBySeat: { You: "follow diamonds" },
     playedExplanations: {
       "4D": "4D is good. You follow suit and let partner keep the trick.",
-      AD: "AD is legal, but it overtakes Barbu and spends a winner your side may need later.",
+      AD: "AD is legal, but it overtakes North and spends a winner your side may need later.",
       QS: "QS is illegal while you still have diamonds."
     },
     cardOutcomes: {
@@ -80,7 +80,7 @@ const spadesFollowSuitCoverDrillStep: DrillStep = {
   title: "Follow suit",
   trick: {
     title: "Cover the opponent",
-    beforeResult: "Your side still needs a book and neither partner bid nil. Hearts were led. Right is winning with QH, and you can follow hearts.",
+    beforeResult: "Your side still needs a book and neither partner bid nil. Hearts were led. East is winning with QH, and you can follow hearts.",
     afterResult: "A follow-suit card can still win a needed book when it beats the opponent.",
     emptyExplanation: "Hearts were led. Follow hearts and decide whether your side needs to win.",
     legalCardIds: ["4H", "KH"],
@@ -97,8 +97,8 @@ const spadesFollowSuitCoverDrillStep: DrillStep = {
     tableAfterChoice: [],
     pendingBySeat: { You: "last to play" },
     playedExplanations: {
-      "4H": "4H follows suit, but it lets Right win the book.",
-      KH: "KH follows suit and covers Right, taking the book for your side.",
+      "4H": "4H follows suit, but it lets East win the book.",
+      KH: "KH follows suit and covers East, taking the book for your side.",
       "6S": "6S is illegal while you still have hearts."
     },
     cardOutcomes: {
@@ -117,7 +117,7 @@ const spadesTrumpCutDrillStep: DrillStep = {
   title: "Trump or discard",
   trick: {
     title: "Cut with the low spade",
-    beforeResult: "Your side still needs a book and neither partner bid nil. Hearts were led. You are void in hearts, and Right is winning with AH.",
+    beforeResult: "Your side still needs a book and neither partner bid nil. Hearts were led. You are void in hearts, and East is winning with AH.",
     afterResult: "Any spade beats a plain-suit card. Use the lowest spade that wins.",
     emptyExplanation: "You are void in hearts. Choose whether to cut the trick.",
     legalCardIds: ["4S", "QS", "7D"],
@@ -156,7 +156,7 @@ const spadesTrumpPreserveDrillStep: DrillStep = {
   title: "Trump or discard",
   trick: {
     title: "Discard when partner is winning",
-    beforeResult: "Neither partner bid nil. Clubs were led. You are void in clubs, and Barbu is already winning with A♣.",
+    beforeResult: "Neither partner bid nil. Clubs were led. You are void in clubs, and North is already winning with A♣.",
     afterResult: "When partner has the book, throwing a side card can preserve spade control.",
     emptyExplanation: "You are void in clubs. Decide whether this trick needs a spade.",
     legalCardIds: ["5S", "JS", "8D"],
@@ -195,9 +195,9 @@ const spadesTrumpOvertrumpDrillStep: DrillStep = {
   title: "Trump or discard",
   trick: {
     title: "Overtrump the opponent",
-    beforeResult: "Your side still needs a book and neither partner bid nil. Diamonds were led. You are void, and Right has cut with 7S.",
+    beforeResult: "Your side still needs a book and neither partner bid nil. Diamonds were led. You are void, and East has cut with 7S.",
     afterResult: "If an opponent has already trumped, a higher spade can win the book back.",
-    emptyExplanation: "Beat Right's spade if taking this book helps your bid.",
+    emptyExplanation: "Beat East's spade if taking this book helps your bid.",
     legalCardIds: ["9S", "KS", "5H"],
     hand: [
       { id: "9S", rank: "9", suit: "S", label: "9S" },
@@ -212,9 +212,9 @@ const spadesTrumpOvertrumpDrillStep: DrillStep = {
     tableAfterChoice: [],
     pendingBySeat: { You: "void: overtrump" },
     playedExplanations: {
-      "9S": "9S is good. It overtrumps Right and is enough to win.",
+      "9S": "9S is good. It overtrumps East and is enough to win.",
       KS: "KS wins, but 9S already did the job.",
-      "5H": "5H is legal, but it lets Right's spade win."
+      "5H": "5H is legal, but it lets East's spade win."
     },
     cardOutcomes: {
       "9S": "good",
@@ -234,7 +234,7 @@ const spadesBagsDuckDrillStep: DrillStep = {
   title: "Avoid bags",
   trick: {
     title: "Duck after making the bid",
-    beforeResult: "Neither partner bid nil. Your side bid five and has five books. Clubs were led; Right is winning. Avoid an extra bag.",
+    beforeResult: "Neither partner bid nil. Your side bid five and has five books. Clubs were led; East is winning. Avoid an extra bag.",
     afterResult: "After making the bid, another unnecessary book becomes a bag.",
     emptyExplanation: "Follow clubs without creating an extra bag if you can.",
     legalCardIds: ["4C", "AC"],
@@ -251,7 +251,7 @@ const spadesBagsDuckDrillStep: DrillStep = {
     tableAfterChoice: [],
     pendingBySeat: { You: "avoid bag" },
     playedExplanations: {
-      "4C": "4C is good. You follow suit and let Right keep the trick.",
+      "4C": "4C is good. You follow suit and let East keep the trick.",
       AC: "AC wins an extra book after your side has made the bid. That is a bag.",
       "8S": "8S is illegal while you still have clubs."
     },
@@ -271,7 +271,7 @@ const spadesBagsDiscardDrillStep: DrillStep = {
   title: "Avoid bags",
   trick: {
     title: "Throw away instead of trumping",
-    beforeResult: "Neither partner bid nil and your side has made its bid. You are void in diamonds; Left is winning. Avoid an extra bag.",
+    beforeResult: "Neither partner bid nil and your side has made its bid. You are void in diamonds; West is winning. Avoid an extra bag.",
     afterResult: "When the contract is safe, discarding can avoid another bag.",
     emptyExplanation: "You are void in diamonds. Avoid taking an extra book.",
     legalCardIds: ["6S", "JS", "4H"],
@@ -310,9 +310,9 @@ const spadesBagsProtectNilDrillStep: DrillStep = {
   title: "Avoid bags",
   trick: {
     title: "Bag pressure versus nil protection",
-    beforeResult: "Barbu's nil is still intact. Your side already has its positive bid, but Barbu's 9♥ is winning. Overtake in hearts to protect nil.",
+    beforeResult: "North's nil is still intact. Your side already has its positive bid, but North's 9♥ is winning. Overtake in hearts to protect nil.",
     afterResult: "Sometimes you accept a possible extra book to protect partner's nil bonus.",
-    emptyExplanation: "Hearts were led. Protect Barbu's nil if you can.",
+    emptyExplanation: "Hearts were led. Protect North's nil if you can.",
     legalCardIds: ["KH", "4H"],
     hand: [
       { id: "KH", rank: "K", suit: "H", label: "KH" },
@@ -327,8 +327,8 @@ const spadesBagsProtectNilDrillStep: DrillStep = {
     tableAfterChoice: [],
     pendingBySeat: { You: "protect nil" },
     playedExplanations: {
-      KH: "KH is good. You take the trick away from Barbu and protect the nil.",
-      "4H": "4H avoids a possible bag, but Barbu would win a trick and miss nil.",
+      KH: "KH is good. You take the trick away from North and protect the nil.",
+      "4H": "4H avoids a possible bag, but North would win a trick and miss nil.",
       "7S": "7S is illegal while you still have hearts."
     },
     cardOutcomes: {

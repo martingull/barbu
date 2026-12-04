@@ -217,7 +217,7 @@
       onRetry={startReview} canRetry={suggestedReview.length > 0} onSurfaceChange={fixed => { reviewFixed = fixed; }} />
   {/key}
 {:else if view === "course" && course}
-  <CourseLesson {course} {stage} {compareCards} customExample={courseExampleFor?.(course)} onBack={table} onContinue={continueCourse} />
+  <CourseLesson {course} {stage} {compareCards} {seatLabels} customExample={courseExampleFor?.(course)} onBack={table} onContinue={continueCourse} />
 {:else if view === "drill"}
   <DrillScreen step={steps[index]} selectedCardId={selected} checkedCardId={checked} {results} total={steps.length} {index}
     coach={introduction ? "barbu" : learningGuide(definition.table.id)}

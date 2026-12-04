@@ -7,7 +7,9 @@
   import { formatCardList } from "../../presentation/cardDisplay";
   import { formatSignedScore } from "../../presentation/scorePresentation";
   import { canastaRiskLabel } from "./canastaScorePresentation";
-  let { session, pickup = false, guided = false, lesson, onConfirm, onClose }: {
+  import type { HapticFeedback } from "../hapticFeedback";
+  let { session, pickup = false, guided = false, lesson, haptics, onConfirm, onClose }: {
+    haptics?: HapticFeedback;
     session: CanastaSession; pickup?: boolean; guided?: boolean; lesson?: { pair: string[]; hint: string }; onConfirm: (action: CanastaAction) => boolean; onClose: () => void;
   } = $props();
   let dialog: HTMLDialogElement;
@@ -58,7 +60,7 @@
           <button class="secondary-action" onclick={() => { groups = groups.filter(item => item !== group); }} type="button" aria-label={`Remove ${group.rank} group`}>Remove</button></div>
       {:else}<p>No cards staged</p>{/each}
     </div>
-    <CanastaCards cards={available} {selected} onSelect={card => { selected = selected.includes(card.id) ? selected.filter(id => id !== card.id) : [...selected, card.id]; target = ""; }} label="Cards for melding" />
+    <CanastaCards cards={available} {selected} onSelect={card => { selected = selected.includes(card.id) ? selected.filter(id => id !== card.id) : [...selected, card.id]; target = ""; haptics?.emit("selection"); }} label="Cards for melding" />
     {#if chosen.length && chosen.every(isCanastaWild)}
       <fieldset><legend>Meld rank</legend><div class="ranks">{#each canastaRanks.filter(value => value !== "7") as value}
         <label><input type="radio" name="meld-rank" value={value} checked={rank === value} onchange={() => { target = value; }} />{value}</label>

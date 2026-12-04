@@ -1,12 +1,10 @@
 <script lang="ts">
+  import { partnershipSeatLabels } from "../../presentation/cardDisplay";
   import GuidedHandRun from "../../components/GuidedHandRun.svelte";
   import { untrack } from "svelte";
   import { createGuidedLearningNavigation } from "../guidedHandFeature";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
-  import OpponentProfilePicker from "../../components/OpponentProfilePicker.svelte";
-  import MatchRecordsPanel from "../../components/MatchRecordsPanel.svelte";
-  import MatchChallengesPanel from "../../components/MatchChallengesPanel.svelte";
   import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   import { whistChallengeProgress, whistNewChallenges, whistPersonalRecords } from "./whistProgression";
   import WhistHandView from "./WhistHandView.svelte";
@@ -49,7 +47,7 @@
     dealing={$feature.dealing} onBack={() => feature.openTable()} onSelect={feature.select} onPlay={() => feature.play()}
     onNextTrick={feature.nextTrick} onNextHand={() => void feature.start(true)} onReplay={feature.replay} onReviewLesson={guided.lesson} />
 {:else}
-  <GameLearning {...services} definition={whistDef} gameName="Whist" tab={$feature.tab}
+  <GameLearning {...services} definition={whistDef} gameName="Whist" seatLabels={partnershipSeatLabels} tab={$feature.tab}
     reviewAdapter={whistReviewAdapter}
     onTab={feature.openTable} onSurfaceChange={fixed => { learningFixed = fixed; }}
     onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
@@ -64,19 +62,14 @@
       <PlayTabPanel table={whistDef.table} {...whistDef.playTabConfig}
         primaryDisabled={$feature.dealing} primaryWarning={$feature.error} onPrimary={() => void feature.start()}
         resumeLabel={$feature.saved ? "Continue Whist" : undefined} resumeNote={$feature.saved ? `${savedWhistRunSummary($feature.saved)} · ${savedOpponent.title} (${savedOpponent.difficulty})` : undefined}
-        onResume={$feature.saved ? feature.resume : undefined}>
+        onResume={$feature.saved ? feature.resume : undefined}
+        progression={{ selected: $opponentPreference, onChange: opponentPreference.set, records: matchRecords, challenges: challengeProgress,
+          entries: whistPersonalRecords(matchRecords[$opponentPreference], $feature.mode), note: "North remains your partner. East and West use the selected difficulty.", scope: $feature.mode === "rubber" ? "Rubber" : "Single game" }}>
         <fieldset class="whist-session-options" role="radiogroup" aria-label="Whist session">
           <legend>Session</legend>
           <label><input type="radio" name="whist-session" value="game" checked={$feature.mode === "game"} onchange={() => feature.setMode("game")} /><span>Single game<small>First to 5 points</small></span></label>
           <label><input type="radio" name="whist-session" value="rubber" checked={$feature.mode === "rubber"} onchange={() => feature.setMode("rubber")} /><span>Rubber<small>Best of three games</small></span></label>
         </fieldset>
-        <OpponentProfilePicker selected={$opponentPreference} onChange={opponentPreference.set} records={matchRecords} />
-        <small class="saved-run-note">Barbu is your partner. Both opponents play at the selected difficulty.</small>
-        {#snippet afterActions()}
-          <MatchChallengesPanel {...challengeProgress} />
-          <MatchRecordsPanel opponent={`${opponentProfilePresentation($opponentPreference).title} · ${$feature.mode === "rubber" ? "Rubber" : "Single game"}`}
-            entries={whistPersonalRecords(matchRecords[$opponentPreference], $feature.mode)} />
-        {/snippet}
       </PlayTabPanel>
     {/snippet}
   </GameLearning>

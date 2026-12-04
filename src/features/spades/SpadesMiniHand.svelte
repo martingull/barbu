@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { partnershipSeatLabels } from "../../presentation/cardDisplay";
   import TrickMiniHand from "../../components/TrickMiniHand.svelte";
   import { createSpadesMiniHand, savedTrumpGoalMet, spadesMiniHandComplete, spadesMiniHandLength, transitionSpadesMiniHand } from "../../domain/spadesMiniHand";
   import type { ReviewedHandEvent } from "../../domain/reviewedHand";
@@ -15,7 +16,7 @@
   }
 </script>
 
-<TrickMiniHand {session} title={spadesPartnerMiniHand.title} gameName="Spades" coach={context.coach} total={spadesMiniHandLength}
+<TrickMiniHand seatLabels={partnershipSeatLabels} {session} title={spadesPartnerMiniHand.title} gameName="Spades" coach={context.coach} total={spadesMiniHandLength}
   onRetry={savedTrumpGoalMet(session.fullHand.completedTricks) ? undefined : () => { session = createSpadesMiniHand(); }}
   prompt={spadesMiniHandPrompt} explain={(trick, number) => spadesMiniHandReview(session.fullHand, trick, number)}
   onBack={context.onBack} onTransition={transition} />

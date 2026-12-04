@@ -5,6 +5,9 @@ export const compassSeatLabels: Record<Seat, string> = {
   Tutor: "North", Right: "East", You: "South", Left: "West"
 };
 
+export const partnershipSeatLabels: Record<Seat, string> = { ...compassSeatLabels, You: "You" };
+export const partnershipSeatLabel = (seat: Seat) => partnershipSeatLabels[seat];
+
 const suitSymbols: Record<Suit, string> = {
   C: "♣",
   D: "♦",

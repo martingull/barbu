@@ -139,10 +139,10 @@ test("Canasta stages melds without changing the match until confirmed", async ({
   const stagedIds = new Set(suggested.flatMap(group => group.cardIds));
   expect(await editorHand.getByRole("button").evaluateAll(buttons => buttons.map(button => button.getAttribute("aria-label")))).toEqual(ordered(session.hand.hands[0].filter(card => !stagedIds.has(card.id))).map(label));
   await expect(page.getByRole("button", { name: "Confirm melds", exact: true })).toBeEnabled();
-  expect(await saved(page)).toEqual(session);
+  expect(await saved(page)).toEqual({ ...session, matchId: expect.any(String) });
   await page.screenshot({ path: info.outputPath("canasta-melds.png"), fullPage: true });
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  expect(await saved(page)).toEqual(session);
+  expect(await saved(page)).toEqual({ ...session, matchId: expect.any(String) });
   await page.getByRole("button", { name: "Meld cards", exact: true }).click();
   await page.getByRole("button", { name: "Suggest groups", exact: true }).click();
   await page.getByRole("button", { name: "Confirm melds", exact: true }).click();

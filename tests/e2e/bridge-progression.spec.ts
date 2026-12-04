@@ -1,3 +1,4 @@
+import { expectProgressionResultLayout } from "../fixtures/progressionResultLayout";
 import { expect, test, type Page } from "@playwright/test";
 import { createBridgeSession, transitionBridgeSession, type BridgeSession } from "../../src/domain/bridgeSession";
 import { bridgeBoardPerformance } from "../../src/domain/bridgeAchievements";
@@ -82,6 +83,7 @@ test("Bridge records a successful board once, with system-specific progress", as
   await play(page);
   await expect(page.getByRole("region", { name: "Board achievements" })).toBeVisible();
   await expect(page.getByRole("region", { name: "New milestone" })).toContainText("First successful board");
+  await expectProgressionResultLayout(page, "Board achievements");
   await page.screenshot({ path: info.outputPath("bridge-result.png"), fullPage: true, scale: "css" });
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   await picker(page).getByText("Jack of Clubs", { exact: true }).click();

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { partnershipSeatLabels } from "../../presentation/cardDisplay";
   import GuidedTrickRecap from "../../components/GuidedTrickRecap.svelte";
   import { whistDecisionReview, type WhistDecisionMoment } from "../../domain/whistDecisionReview";
   import { whistLearningPosition, whistLearningRecap } from "../../domain/whistLearning";
@@ -18,4 +19,4 @@
   }));
 </script>
 
-<GuidedTrickRecap {moments} />
+<GuidedTrickRecap seatLabels={partnershipSeatLabels} {moments} />

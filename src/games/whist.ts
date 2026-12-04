@@ -27,7 +27,7 @@ export const whistDef: GameDefinition<WhistLearnPathAction | typeof whistReturnM
     family: "Whist",
     referenceId: "whist",
     guided: {
-      goal: "You and Barbu win tricks together. Each trick won above six earns your side one point.",
+      goal: "You and North win tricks together. Each trick won above six earns your side one point.",
       firstDecision: "Check which suit is trump. On your turn, follow the suit of the first card if you can; a trump can beat the other suits only if you are free to play it."
     },
     scorecard: {
@@ -55,7 +55,7 @@ export const whistDef: GameDefinition<WhistLearnPathAction | typeof whistReturnM
         eyebrow: "Play",
         title: "Play a partnership hand.",
         summary:
-          "Play classic Whist: You and Barbu against Left and Right, no bidding, trump from the dealer's last card and honours off."
+          "Play classic Whist: You and North against West and East, no bidding, trump from the dealer's last card and honours off."
       },
       perfect: {
         eyebrow: "Pro",

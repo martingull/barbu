@@ -1,8 +1,8 @@
 import { standardDeck } from "../../domain/deck";
 import { trickWinner } from "../../domain/trickTakingRules";
 import type { Suit, TableCard } from "../../domain/types";
-import { formatCardLabel } from "../../presentation/cardDisplay";
-import { scoreSeatLabel } from "../../presentation/scorePresentation";
+import { formatCardLabel, partnershipSeatLabel } from "../../presentation/cardDisplay";
+
 import type { DrillStep } from "../drillDecision";
 import { teachingStages } from "../learningPresentation";
 
@@ -18,9 +18,9 @@ function winnerQuestion(position: Position): DrillStep {
     return { card, seat: (["Left", "Tutor", "Right", "You"] as const)[index] };
   });
   const winner = trickWinner(table, position.trump)!;
-  const side = winner.seat === "You" || winner.seat === "Tutor" ? "You + Barbu" : "Left + Right";
+  const side = winner.seat === "You" || winner.seat === "Tutor" ? "You + North" : "East + West";
   const reason = winner.card.suit === position.trump ? "Highest trump" : "Highest card of the led suit";
-  const next = `${scoreSeatLabel(winner.seat)} ${winner.seat === "You" ? "lead" : "leads"} next.`;
+  const next = `${partnershipSeatLabel(winner.seat)} ${winner.seat === "You" ? "lead" : "leads"} next.`;
   const explanation = `${formatCardLabel(winner.card)} wins: ${reason.toLowerCase()}. ${side} take this trick. ${next}`;
   return {
     scenarioId: `whist-object-${position.id}`, contract: "Whist", title: "Win tricks together",
@@ -37,9 +37,9 @@ function winnerQuestion(position: Position): DrillStep {
     breakdownByCard: Object.fromEntries(table.map(({ card }) => [card.id, { label: "Whist decision breakdown", rows: [
       { label: "Led suit", value: suitNames[table[0].card.suit] },
       { label: "Trump", value: suitNames[position.trump] },
-      { label: "Winner", value: `${scoreSeatLabel(winner.seat)}: ${formatCardLabel(winner.card)}` },
+      { label: "Winner", value: `${partnershipSeatLabel(winner.seat)}: ${formatCardLabel(winner.card)}` },
       { label: "Why", value: reason }, { label: "Trick for", value: side },
-      { label: "Next lead", value: scoreSeatLabel(winner.seat) }
+      { label: "Next lead", value: partnershipSeatLabel(winner.seat) }
     ] }]))
   };
 }
@@ -47,9 +47,9 @@ function winnerQuestion(position: Position): DrillStep {
 export function whistFoundationSteps(): DrillStep[] {
   const positions: Position[] = [
     { id: "partner-wins", title: "A trick for your partnership", trump: "S", cards: ["9C", "KC", "4C", "3C"],
-      prompt: "Left led clubs. No trump was played. Barbu sits opposite you and is your partner. Choose the winning card." },
+      prompt: "West led clubs. No trump was played. North sits opposite you and is your partner. Choose the winning card." },
     { id: "small-trump", title: "Trump changes the winner", trump: "H", cards: ["AD", "2H", "KD", "QD"],
-      prompt: "Diamonds were led. Barbu had no diamonds and played a heart. A trump beats every card of a plain suit. Which card wins?" },
+      prompt: "Diamonds were led. North had no diamonds and played a heart. A trump beats every card of a plain suit. Which card wins?" },
     { id: "opponents-win", title: "Who takes this trick?", trump: "D", cards: ["8S", "10S", "QS", "AH"],
       prompt: "Spades were led. All four players have played. Choose the winning card, then check which side takes the trick and who leads next." }
   ];
@@ -57,7 +57,7 @@ export function whistFoundationSteps(): DrillStep[] {
     { id: "partner-wins-again", title: "Find the winning partnership", trump: "H", cards: ["6D", "JD", "KD", "3D"],
       prompt: "Diamonds were led and no trump appeared. Choose the card that takes this trick for its side." },
     { id: "small-trump-again", title: "Compare two trumps", trump: "C", cards: ["KS", "4C", "AS", "8C"],
-      prompt: "Spades were led. Barbu and You had no spades and trumped. Which card wins now?" },
+      prompt: "Spades were led. North and You had no spades and trumped. Which card wins now?" },
     { id: "opponents-win-again", title: "Follow the led suit", trump: "S", cards: ["7H", "9H", "QH", "AC"],
       prompt: "Hearts were led. You had no hearts and discarded an ace. Which card wins this trick?" }
   ];
@@ -65,7 +65,7 @@ export function whistFoundationSteps(): DrillStep[] {
     const step = winnerQuestion(position);
     const answer = step.trick.hand.find(card => step.trick.cardOutcomes[card.id] === "good")!;
     return { ...step, teaching: { stage: teachingStages[index], guidance: index === 0
-      ? `Choose ${formatCardLabel(answer)}. A king beats the lower clubs; Barbu's trick belongs to your side.` : index === 1 ? principle : undefined },
+      ? `Choose ${formatCardLabel(answer)}. A king beats the lower clubs; North's trick belongs to your side.` : index === 1 ? principle : undefined },
       followUp: { ...winnerQuestion(companions[index]), teaching: { stage: "reinforcement" } } };
   });
 }

@@ -5,9 +5,6 @@
   import type { HeartsGuidedSuggestion } from "./heartsGuidance";
   import GameLearning from "../GameLearning.svelte";
   import PlayTabPanel from "../../components/PlayTabPanel.svelte";
-  import OpponentProfilePicker from "../../components/OpponentProfilePicker.svelte";
-  import MatchRecordsPanel from "../../components/MatchRecordsPanel.svelte";
-  import MatchChallengesPanel from "../../components/MatchChallengesPanel.svelte";
   import { heartsChallengeProgress, heartsNewChallenges } from "./heartsChallenges";
   import { heartsPersonalRecords } from "./heartsPresentation";
   import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
@@ -117,14 +114,9 @@
       <PlayTabPanel table={heartsDef.table} {...heartsDef.playTabConfig}
         primaryDisabled={$feature.dealing} primaryWarning={$feature.error} onPrimary={() => void feature.start()}
         resumeLabel={$feature.saved ? "Continue Hearts" : undefined} resumeNote={$feature.saved ? `${savedHeartsRunSummary($feature.saved)} · ${savedOpponent.name} (${savedOpponent.difficulty})` : undefined}
-        onResume={$feature.saved ? feature.resume : undefined}>
-        <OpponentProfilePicker selected={$opponentPreference} onChange={opponentPreference.set} records={$matchRecords} />
-        {#snippet afterActions()}
-          <MatchChallengesPanel {...challengeProgress} />
-          <MatchRecordsPanel opponent={opponentProfilePresentation($opponentPreference).title}
-            entries={heartsPersonalRecords($matchRecords[$opponentPreference])} />
-        {/snippet}
-      </PlayTabPanel>
+        onResume={$feature.saved ? feature.resume : undefined}
+        progression={{ selected: $opponentPreference, onChange: opponentPreference.set, records: $matchRecords, challenges: challengeProgress,
+          entries: heartsPersonalRecords($matchRecords[$opponentPreference]) }} />
     {/snippet}
   </GameLearning>
 {/if}
