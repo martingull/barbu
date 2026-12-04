@@ -232,6 +232,7 @@
             <strong>{bridgeVisibleContract.label}</strong>
             <span>{bridgeSeatLabel(bridgeVisibleContract.declarer)} declares; {bridgeSeatLabel(bridgeVisibleContract.dummy)} is dummy.</span>
           </p>
+          <p>{bridgeControlSummary(bridgeVisibleContract)}</p>
         </div>
       </div>
     {/if}

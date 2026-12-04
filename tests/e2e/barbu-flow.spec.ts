@@ -1123,7 +1123,7 @@ test("Bridge play starts from a rotating auction into a scored contract hand", a
   const bridgeDummyCardBox = await page.locator(".bridge-seat-north .full-hand-card").first().boundingBox();
   expect(bridgeTableCardBox).not.toBeNull();
   expect(bridgeDummyCardBox).not.toBeNull();
-  expect(Math.abs((bridgeTableCardBox?.width ?? 0) - (bridgeThumbCardBox?.width ?? 0))).toBeLessThanOrEqual(1);
+  await expect.poll(async () => Math.abs(((await page.locator(".bridge-felt .table-card").first().boundingBox())?.width ?? 0) - (bridgeThumbCardBox?.width ?? 0))).toBeLessThanOrEqual(1);
   expect(Math.abs((bridgeDummyCardBox?.width ?? 0) - (bridgeThumbCardBox?.width ?? 0))).toBeLessThanOrEqual(1);
   await expectBridgeTableHandsUseSevenCardRows(page);
   await expectBridgeTrickSlotsDoNotOverlap(page);
@@ -1581,11 +1581,14 @@ test("Bridge table does not duplicate the South dummy hand", async ({ page }) =>
   await expect(page.locator(".bridge-felt .cardholder-label > small")).toHaveText(["Decl.", "Def.", "Def.", "Dummy"]);
   await expect(page.getByLabel("Current hand")).not.toContainText("Score");
   await expect(page.getByLabel("Bridge score")).toContainText("Score");
-  await expect(page.getByLabel("North hand hidden")).toBeVisible();
-  await expect(page.locator(".bridge-table-hand")).toHaveCount(0);
+  await expect(page.getByLabel("North Declarer hand", { exact: true })).toBeVisible();
   await expect(page.getByLabel("South dummy hand")).toBeVisible();
   await expect(page.locator(".bridge-thumb-hand .hand-card")).toHaveCount(13);
-  await expect(page.locator(".bridge-seat-north .hand-card")).toHaveCount(0);
+  await expect(page.locator(".bridge-seat-north .hand-card")).toHaveCount(13);
+  await page.locator(".bridge-thumb-hand .legal").first().click();
+  await page.getByRole("button", { name: "Play card", exact: true }).click();
+  await expect(page.getByLabel("North Bridge hand", { exact: true })).toBeVisible();
+  await expect(page.locator(".bridge-seat-label")).toHaveText("South Dummy");
 });
 
 test("Bridge exposed dummy row names the actual dummy seat", async ({ page }) => {

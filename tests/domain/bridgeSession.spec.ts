@@ -8,6 +8,7 @@ import { createBridgeSession, transitionBridgeSession, bridgeSessionSettlement, 
 import { bridgeHandEngine } from "../../src/domain/handEngine";
 import { trickTakingSeats as seats } from "../../src/domain/trickTakingScore";
 import { normalizeBridgeSave, saveBridgeSession, restoreBridgeSession } from "../../src/persistence/bridgeSave";
+import { bridgeActivePlay } from "../../src/domain/bridgeControl";
 
 function auction(text: string, dealer: number): BridgeAuctionCall[] {
   return text ? text.split(" ").map((call, i) => ({ seat: seats[(dealer + i) % 4], call })) : [];
@@ -16,7 +17,7 @@ function contractSession(seed: number, declarer: number): BridgeSession {
   const session = createBridgeSession(seed, declarer + 1);
   return transitionBridgeSession({ ...session, auctionCalls: auction("1NT Pass Pass Pass", declarer) }, { type: "start-play" });
 }
-const legal = (hand: FullHandState) => hand.currentPlayerIndex === 2 ? hand.legalCardIds : hand.dummyLegalCardIds!;
+const legal = (hand: FullHandState) => bridgeActivePlay(hand).legalCardIds;
 function finish(session: BridgeSession): BridgeSession {
   for (let n = 0; n < 60 && session.fullHand.status !== "complete"; n++) {
     session = transitionBridgeSession(session, session.fullHandReviewTrickCount
@@ -30,6 +31,19 @@ test("Bridge resumes pre-migration v1 saves with identical next cards at all dec
   for (const { saved, cardId, next } of bridgeLegacyCases) {
     const restored = normalizeBridgeSave(saved);
     expect(restored).not.toBeNull();
+    if (saved.fullHand.bridgeContract?.declarer === "Tutor") {
+      expect(restored!.fullHand.hands).toEqual(saved.fullHand.hands);
+      expect(restored!.fullHand.completedTricks).toEqual(saved.fullHand.completedTricks);
+      expect(restored!.fullHand.currentTrick).toEqual(saved.fullHand.currentTrick);
+      expect(restored!.fullHand.bridgeNorthControlFrom).toBe(saved.fullHand.completedTricks.length * 4 + saved.fullHand.currentTrick.length);
+      expect(restored!.fullHand.bridgeDeclarerHand).toEqual(saved.fullHand.hands[0]);
+      const session = transitionBridgeSession(restoreBridgeSession(restored!), { type: "next-trick" });
+      const played = transitionBridgeSession(session, { type: "play-card", cardId }).fullHand;
+      expect(played).not.toEqual(session.fullHand);
+      expect(played.completedTricks.slice(0, saved.fullHand.completedTricks.length)).toEqual(saved.fullHand.completedTricks);
+      expect(played.hands[2]).not.toContainEqual(saved.fullHand.hands[2].find(card => card.id === cardId));
+      continue;
+    }
     expect(restored!.fullHand).toEqual(saved.fullHand);
     const session = transitionBridgeSession(restoreBridgeSession(restored!), { type: "next-trick" });
     expect(transitionBridgeSession(session, { type: "play-card", cardId }).fullHand).toEqual(next);

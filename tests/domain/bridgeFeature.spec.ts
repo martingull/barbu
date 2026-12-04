@@ -58,7 +58,8 @@ test("Bridge feature selects only the active hand at every declarer seat", () =>
     feature.select(fixture.cardId);
     expect(get(feature).selectedCardId).toBe(fixture.cardId);
     feature.select(fixture.cardId);
-    expect(get(feature).session!.fullHand).toEqual(fixture.next);
+    expect(get(feature).session!.fullHand).toEqual(before.fullHand.bridgeContract?.declarer === "Tutor"
+      ? transitionBridgeSession(before, { type: "play-card", cardId: fixture.cardId }).fullHand : fixture.next);
     expect(get(feature).selectedCardId).toBe("");
     let current = get(feature).session!;
     for (let n = 0; n < 3 && !current.fullHandReviewTrickCount; n++) {

@@ -9,18 +9,11 @@ import { formatSignedScore } from "../../presentation/scorePresentation";
 import type { SavedBridgeRun } from "../../persistence/bridgeSave";
 import { bridgeBiddingSystems } from "../../domain/bridgeSystems";
 import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+import { bridgeActivePlay } from "../../domain/bridgeControl";
 
 export const bridgeSeatLabel = (seat: Seat | "Unknown") => seat === "Unknown" ? seat : compassSeatLabels[seat];
 
-export function bridgeActiveHand(hand: FullHandState) {
-  const dummySeat = hand.bridgeContract?.dummy ?? "Tutor";
-  const declarerSeat = hand.bridgeContract?.declarer ?? "You";
-  const declares = bridgeSideForSeat(declarerSeat) === "NS";
-  const isDummyTurn = declares && hand.currentPlayer === dummySeat;
-  return { dummySeat, declarerSeat, declares, isDummyTurn,
-    cards: isDummyTurn ? hand.dummyHand ?? [] : hand.playerHand,
-    legalCardIds: isDummyTurn ? hand.dummyLegalCardIds ?? [] : hand.legalCardIds };
-}
+export const bridgeActiveHand = bridgeActivePlay;
 
 export function bridgeAuctionSummary(calls: BridgeAuctionCall[]) {
   return calls.length

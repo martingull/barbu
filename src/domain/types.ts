@@ -184,6 +184,9 @@ export type FullHandState = {
   dummySeat?: Seat;
   dummyHand?: Card[];
   dummyLegalCardIds?: string[];
+  bridgeDeclarerHand?: Card[];
+  bridgeDeclarerLegalCardIds?: string[];
+  bridgeNorthControlFrom?: number;
   bridgeAuction?: BridgeAuctionCall[];
   bridgeContract?: BridgeContractState;
   bridgeDealer?: Seat;

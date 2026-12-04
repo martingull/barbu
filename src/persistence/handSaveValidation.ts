@@ -33,7 +33,8 @@ export function isSavedTrickHand(value: unknown, contract: Exclude<FullHandContr
   if (new Set(value.currentTrick.map(item => item.seat)).size !== value.currentTrick.length) return false;
   if (!value.hands.every((hand, index) => hand.length + played.filter(item => item.seat === seats[index]).length === 13)) return false;
   const controlledSeat = value.currentPlayerIndex === 2 || contract === "Bridge" && value.currentPlayerIndex === 0
-    && record(value.bridgeContract) && value.bridgeContract.declarer === "You" && value.bridgeContract.dummy === "Tutor";
+    && record(value.bridgeContract) && (value.bridgeContract.declarer === "You" && value.bridgeContract.dummy === "Tutor"
+      || value.bridgeContract.declarer === "Tutor" && value.bridgeContract.dummy === "You");
   return value.status === "complete"
     ? value.completedTricks.length === 13 && value.currentTrick.length === 0
     : value.completedTricks.length < 13 && (controlledSeat || bidding && value.completedTricks.length === 0 && value.currentTrick.length === 0)

@@ -221,9 +221,9 @@ opening notrump ranges must not be applied to responses or rebids. Existing call
 meanings supply conventional semantics (for example Stayman and transfers), not a
 new interpretation engine. Card-play review names the controlled hand's actual
 cards and recommends a registered, system-aware lesson without changing a save or
-awarding progress. When North declares and South is dummy, coaching explicitly
-describes the existing practice-table exception: North plays automatically while
-the learner selects South dummy's cards; at a club, declarer directs dummy.
+awarding progress. When North declares and South is dummy, the learner takes over
+North's declarer decisions and directs both North and South. The auction still
+uses South's own hand; the additional declaring hand is revealed after the opening lead.
 Barbu's six trick-taking contracts also reuse the selected-trick helper, with
 contract scoring determining whether taking a trick is a penalty or a reward.
 No Last Two advice distinguishes the score-free early tricks from tricks 12 and
@@ -490,10 +490,11 @@ Whist, Hearts, Spades, Bridge and Barbu have isolated frontends under their resp
   `BridgeGuidedHand` uses `guidedHandFeature` and the normal session, from the
   natural auction through thirteen tricks or a passed-out board. Always-visible
   coaching receives a public observation from `bridgeLearningPosition`, never
-  hidden hands or the shuffle seed. The normal declarer/dummy convention remains:
-  South declarer directs North dummy; when North declares, North plays automatically
-  and the learner chooses South dummy's cards. Guidance explains this training
-  convention rather than implying that club dummy chooses independently.
+  hidden defender hands or the shuffle seed. `bridgeControl.ts` shares the actual
+  controlled seat and legal cards with the hand engine, guidance and presentation.
+  The learner directs both North-South hands whenever their side declares;
+  when defending, only South is controlled. Legacy saves retain their history,
+  and earlier automatic North declarer plays are excluded from decision review.
   `bridgeDecisionReview.ts` reconstructs actual auction and controlled-card
   observations from the completed board, not a rerun of the opponent policy.
   `BridgeBoardReview` shares the auction history and compass `GuidedTrickRecap`
@@ -989,7 +990,9 @@ number of reviewed tricks. Each game supplies its normal session transitions
 and coaching. Spades' **Save your trump** shows how overtaking a partner
 changes the lead; Whist's **Win and return the suit** shows what earning the
 lead lets the player do for their partner.
-Bridge's **Save the entry to dummy** is shared across bidding systems. It uses
+Bridge's **Play both hands** and **Save the entry to dummy** are shared across bidding systems.
+The first uses a three-trick North-declaring position to practise selecting each
+hand on its own turn before teaching more advanced bidding. The second uses
 the normal Bridge engine, exposed-hand table and both declarer-controlled hands
 in a four-trick no-trump ending. Credit requires getting back to dummy after
 the club ace is out and actually winning a club there.

@@ -158,16 +158,17 @@ The original Barbu Natural topics have three decisions; named profiles can
 expand a topic as needed. Defense exercises remain defensive. Legal cards
 are checked separately from tactical grades, and scripts must contain four unique
 seats in clockwise order with no duplicated cards.
-The seven-topic path starts with reading contracts and controlling dummy,
-before opening bids, responding to 1NT, supporting partner's major, declarer tactics and defense. Dummy has its own three
+The foundational path starts with reading contracts, identifying declarer, opening leader and dummy,
+controlling both hands in a three-trick mini-hand, and counting sure winners before opening bids,
+responding to 1NT, supporting partner's major, declarer tactics and defense. Dummy has its own three
 reduced-hand positions, not a replay of declarer tactics. The shared drill view
 supports an explicit playing seat and a read-only reference hand; selected dummy
 cards render at North, and South's cards remain separate. Contract targets use
 the auction engine's bid metadata. Bidding choices start unselected. Existing
 progress keys and match saves are retained.
 
-`src/lessons/bridge/learning.ts` adapts the seven topics into worked, supported
-and independent decisions, with twenty-one base positions and twenty-one distinct
+`src/lessons/bridge/learning.ts` adapts the nine foundational topics into worked, supported
+and independent decisions, with twenty-seven base positions and twenty-seven distinct
 reinforcement positions. Shared feedback and decision review preserve the
 original visible information. Contract/bidding questions use the shared learning
 session controller rather than maintaining a separate completion model.
@@ -176,9 +177,12 @@ Learn also offers an unsaved guided board using the normal auction and hand
 engine. Coaching is always visible and uses public information; the recap reviews
 actual tricks. Replay preserves the original auction/deal, and guided play never
 overwrites a match save or awards lesson completion. When South declares, the
-learner controls South and North dummy. When North declares, North plays
-automatically and the learner chooses South dummy's cards: this is a training
-convention, not the club rule that dummy makes independent decisions.
+learner controls South and North dummy. When North declares, the learner takes over North's
+declarer decisions and directs both North and South dummy, retaining the actual compass positions
+and auction. Both hands become available after the opening lead; defenders still see only their
+own cards and the exposed dummy. At a club, dummy never makes independent tactical choices.
+Existing saves retain completed cards and the original contract; North's previously automatic
+plays are not attributed to the learner. Replay starts with both-hand control from the first trick.
 
 The `bridge-responding` lesson adds three full-hand choices after North's 1NT
 and East's pass: pass with 7 HCP, invite with 9, and bid 3NT with 10. Fresh
@@ -226,8 +230,8 @@ trump-aware winner function. `scoring.ts` uses the duplicate score engine for
 partscore, game bonuses, vulnerability, overtricks, undertricks and doubles.
 Each decision has a separate reinforcement position and can be revisited.
 
-Standard American has 18 topics plus a mini-hand (69 base decisions and 69
-companions); Acol has 17 topics plus the same mini-hand (60 + 60). The number
+Standard American has 20 topics plus two mini-hands (75 base decisions and 75
+companions); Acol has 19 topics plus the same mini-hands (66 + 66). The number
 of decisions follows the content rather than a fixed quota. Shared card-play
 and scoring completion transfers between these systems; bidding completion does
 not. The legacy Barbu Natural curriculum and its progress keys remain unchanged.
@@ -243,9 +247,10 @@ or expert declarer play; the lead problems teach specific partnership agreements
 Guided and independent board review use `domain/bridgeDecisionReview.ts`. The
 review reconstructs South's original auction hand and each controlled hand at
 the moment of play from recorded calls and tricks, without rerunning opponents.
-Dummy enters the visible observation only after the opening lead. North's
-automatic declarer plays are not treated as the learner's choices when South is
-dummy. The same public-only card comparison also supplies selected-card hints.
+Dummy enters the visible observation only after the opening lead. North declarer
+decisions are reviewed when controlled by the learner; earlier automatically played
+cards in a legacy save are excluded using the recorded takeover position.
+The same public-only card comparison also supplies selected-card hints.
 
 | Skill | Review evidence |
 | --- | --- |

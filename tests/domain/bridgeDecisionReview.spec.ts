@@ -21,7 +21,7 @@ test("Bridge compares proven last-seat alternatives from the controlled hand onl
   expect(bridgeCardDecision(position, "2C")).toMatchObject({ kind: "missed-win", seat: "Tutor", alternative: { id: "QC" } });
   expect(bridgeCardDecision(position, "AC")).toMatchObject({ kind: "cheaper-win", seat: "Tutor", alternative: { id: "QC" } });
   expect(bridgeCardDecision(position, "AS")).toBeUndefined();
-  expect(bridgeCardDecision({ ...position, contract: { ...contract, declarer: "Tutor", dummy: "You" } }, "AC")).toBeUndefined();
+  expect(bridgeCardDecision({ ...position, contract: { ...contract, declarer: "Tutor", dummy: "You" }, declarerHand: position.activeHand, dummyHand: position.playerHand }, "AC")).toMatchObject({ kind: "cheaper-win", seat: "Tutor" });
   expect(bridgeCardDecision({ ...position, currentTrick: position.currentTrick.slice(0, 2) }, "2C")).toBeUndefined();
   const leading = { ...position, currentPlayer: "You" as const, currentTrick: [], playerHand: cards("2C 3D"), activeHand: cards("2C 3D"),
     dummyHand: cards("AC AS"), legalCardIds: ["2C", "3D"] };
@@ -67,7 +67,7 @@ test("Bridge completed review matches live auction and card observations across 
     different += review.auction.filter(moment => moment.call !== moment.suggested).length;
     for (const moment of review.cards) {
       kinds.add(moment.kind);
-      expect(moment.seat === "You" || session.fullHand.bridgeContract?.declarer === "You" && moment.seat === "Tutor").toBe(true);
+      expect(moment.seat === "You" || ["You", "Tutor"].includes(session.fullHand.bridgeContract!.declarer) && moment.seat === "Tutor").toBe(true);
     }
     const chosen = bridgeReviewMoments(review);
     expect(chosen.cards.length).toBeLessThanOrEqual(2);

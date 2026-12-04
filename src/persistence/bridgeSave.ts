@@ -57,7 +57,13 @@ export function normalizeBridgeSave(value: unknown): SavedBridgeRun | null {
   const boardNumber = hand.bridgeBoardNumber ?? value.results.length + 1;
   if (!natural(boardNumber) || boardNumber < 1) return null;
   // Rebuild derived hands and legal choices rather than trusting stored UI caches.
+  const played = hand.completedTricks.length * 4 + hand.currentTrick.length;
+  // Older boards may contain automatic North declarer plays. Do not grade those as learner decisions.
+  const bridgeNorthControlFrom = contract?.declarer === "Tutor"
+    ? natural(hand.bridgeNorthControlFrom) && hand.bridgeNorthControlFrom <= played ? hand.bridgeNorthControlFrom : played
+    : undefined;
   const fullHand = hydrateFullHandState({ ...JSON.parse(JSON.stringify(hand)), bridgeBoardNumber: boardNumber,
+    bridgeNorthControlFrom,
     bridgeContract: contract ?? undefined, bridgeAuction: contract ? calls : undefined,
     trumpSuit: contract ? contract.strain === "NT" ? null : contract.strain : null,
     dummySeat: contract?.dummy });

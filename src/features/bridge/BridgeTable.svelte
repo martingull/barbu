@@ -9,36 +9,36 @@
     ariaLabel?: string;
     dummyHand?: Card[];
     playerHand?: Card[];
+    declarerHand?: Card[];
     dummySeat?: Seat;
     declarerSeat?: Seat;
     isDummyTurn?: boolean;
     isReviewing?: boolean;
     winningCardId?: string;
     animateCards?: boolean;
-    showRemainingHand?: boolean;
     pendingBySeat?: Partial<Record<Seat, string>>;
     tableCards: TableCard[];
   };
 
   let {
     ariaLabel = "Bridge table",
-    dummyHand = [],
+    dummyHand,
     playerHand = [],
+    declarerHand,
     dummySeat = "Tutor",
     declarerSeat = "You",
     isDummyTurn = false,
     isReviewing = false,
     winningCardId,
     animateCards = false,
-    showRemainingHand = false,
     pendingBySeat = {},
     tableCards
   }: Props = $props();
 
   // Keep the other visible hand above the table, never a second copy of the active hand.
-  const showDeclarerHand = $derived(isDummyTurn && (!isReviewing || showRemainingHand) && dummySeat === "Tutor");
-  const referenceSeat = $derived(showDeclarerHand ? "You" : dummySeat === "You" ? "Tutor" : dummySeat);
-  const referenceCards = $derived(showDeclarerHand ? playerHand : dummySeat === "You" ? [] : dummyHand);
+  const activeNorth = $derived(declarerSeat === "You" && isDummyTurn || declarerSeat === "Tutor" && !isDummyTurn);
+  const referenceSeat = $derived(activeNorth ? "You" : dummySeat === "You" ? "Tutor" : dummySeat);
+  const referenceCards = $derived(referenceSeat === "You" ? playerHand : referenceSeat === declarerSeat ? declarerHand : dummyHand);
   const bridgeTableSeatLabels: Record<Seat, string> = $derived({
     Tutor: compassLabel("Tutor"),
     Left: compassLabel("Left"),
@@ -89,7 +89,7 @@
 <section class="bridge-table" aria-label={ariaLabel}>
   <div class="bridge-seat bridge-seat-north" aria-label="Visible reference hand">
     <span class="bridge-seat-label">{seatRoleLabel(referenceSeat)}</span>
-    {#if referenceCards.length}
+    {#if referenceCards?.length}
       <div class="hand full-hand-cards bridge-table-hand" aria-label={`${seatRoleLabel(referenceSeat)} hand`}>
         {#each sortCardsForDisplay(referenceCards) as card (card.id)}
           <span class="card hand-card full-hand-card bridge-mini-card">
@@ -97,12 +97,12 @@
           </span>
         {/each}
       </div>
-    {:else if isReviewing && dummySeat !== "You"}
+    {:else if referenceCards !== undefined || isReviewing}
       <span>No cards remaining.</span>
-    {:else if dummySeat !== "You"}
+    {:else if referenceSeat === dummySeat}
       <div class="bridge-dummy-hidden" aria-label="Dummy hidden">Dummy appears after the opening lead.</div>
     {:else}
-      <div class="bridge-dummy-hidden" aria-label="North hand hidden">Declarer's hand stays hidden.</div>
+      <div class="bridge-dummy-hidden">The declaring hand appears after the opening lead.</div>
     {/if}
   </div>
 

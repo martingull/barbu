@@ -5,6 +5,7 @@ import { trickLearningSelection } from "./trickTakingLearning";
 import { bridgeHighCardPoints, bridgeIsBalanced, bridgeSuitCount, parseBridgeBid, suggestBridgeCall } from "./bridgeBidding";
 import { bridgeBiddingSystems, type BridgeBiddingSystemId } from "./bridgeSystems";
 import { trickTakingSeats } from "./trickTakingScore";
+import { bridgeActivePlay } from "./bridgeControl";
 
 export type BridgeAuctionLearningPosition = {
   playerHand: Card[]; calls: BridgeAuctionCall[]; dealer: Seat; system: BridgeBiddingSystemId;
@@ -30,14 +31,14 @@ export function bridgeLearningAuction(position: BridgeAuctionLearningPosition, s
     lastCall: ownIndex >= 0 ? { call: calls[ownIndex].call, before: calls.slice(0, ownIndex) } : undefined };
 }
 
-// Coaching receives only South's cards, exposed dummy and public play, never a deal seed or hidden hands.
+// Coaching receives only the controlled hands, exposed dummy and public play, never a deal seed or hidden defenders.
 export function bridgeLearningPosition(hand: FullHandState) {
   const contract = hand.bridgeContract!;
-  const isDummyTurn = bridgeSideForSeat(contract.declarer) === "NS" && hand.currentPlayer === contract.dummy;
+  const active = bridgeActivePlay(hand);
   return { contract, currentPlayer: hand.currentPlayer, currentTrick: hand.currentTrick,
     completedTricks: hand.completedTricks, playerHand: hand.playerHand, dummyHand: hand.dummyHand,
-    activeHand: isDummyTurn ? hand.dummyHand ?? [] : hand.playerHand,
-    legalCardIds: isDummyTurn ? hand.dummyLegalCardIds ?? [] : hand.legalCardIds };
+    declarerHand: hand.bridgeDeclarerHand,
+    activeHand: active.cards, legalCardIds: active.legalCardIds };
 }
 export type BridgeLearningPosition = ReturnType<typeof bridgeLearningPosition>;
 
@@ -71,7 +72,6 @@ export function bridgeLearningRecap(tricks: CompletedHandTrick[], contract: Brid
 
 export function bridgeLearningRecommendation(tricks: CompletedHandTrick[], contract?: BridgeContractState) {
   if (!contract) return "bidding";
-  if (contract.dummy === "You") return "dummy";
   if (bridgeSideForSeat(contract.declarer) === "EW") return "defense";
   const decisive = bridgeLearningRecap(tricks, contract).find(moment => moment.kind === "contract");
   return decisive?.trick.winner === contract.dummy ? "dummy" : "declarer";

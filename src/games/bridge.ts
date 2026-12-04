@@ -2,7 +2,7 @@ import type { GameDefinition } from "./gameRegistry";
 import { createGameTableDefinition, gameRulesCopy, type LearnPathStep } from "./tableFactory";
 import { bridgeSystemAgreement, type BridgeBiddingSystemId } from "../domain/bridgeSystems";
 
-export type BridgeLearnPathAction = "contracts" | "bidding" | "responding" | "support" | "rebidding" | "stayman" | "transfers"
+export type BridgeLearnPathAction = "contracts" | "roles" | "winners" | "bidding" | "responding" | "support" | "rebidding" | "stayman" | "transfers"
   | "declarer" | "dummy" | "defense" | "strong-opening" | "suit-response" | "notrump-choice" | "competitive"
   | "loser-plan" | "suit-declarer" | "suit-defense" | "score";
 export type BridgePracticeAction = Exclude<BridgeLearnPathAction, "contracts" | "dummy">;
@@ -16,8 +16,12 @@ export const bridgeEntryMiniHand = {
   id: "bridge-save-entry", step: "Mini-hand", kind: "mini-hand", action: "save-entry",
   title: "Save the entry to dummy", summary: "Set up a club winner, then use dummy's ace to get back and take it."
 } satisfies LearnPathStep;
+export const bridgeBothHandsMiniHand = {
+  id: "bridge-both-hands", step: "Mini-hand", kind: "mini-hand", action: "both-hands",
+  title: "Play both hands", summary: "Take over North's declarer decisions and play three tricks from North and South dummy."
+} satisfies LearnPathStep;
 
-export const bridgeDef: GameDefinition<BridgeLearnPathAction | BridgePracticeAction | typeof bridgeEntryMiniHand.action> = {
+export const bridgeDef: GameDefinition<BridgeLearnPathAction | BridgePracticeAction | typeof bridgeEntryMiniHand.action | typeof bridgeBothHandsMiniHand.action> = {
   catalog: { group: "partners-tricks", title: "Bridge", card: { rank: "K", suit: "D" },
     summary: "Bid a contract, then play as declarer or defend." },
   table: createGameTableDefinition({
@@ -82,9 +86,15 @@ export const bridgeDef: GameDefinition<BridgeLearnPathAction | BridgePracticeAct
       summary: "Find the trump suit and the number of tricks your partnership needs.", action: "contracts"
     },
     {
+      id: "bridge-roles", step: "Seats", title: "Who declares?",
+      summary: "Find declarer, the opening leader and dummy from the auction.", action: "roles"
+    },
+    {
       id: "bridge-dummy", step: "Seats", title: "The Dummy",
       summary: "Declarer directs dummy: follow suit from the hand whose turn it is, not the other hand.", action: "dummy"
     },
+    bridgeBothHandsMiniHand,
+    { id: "bridge-winners", step: "Count", title: "Count sure winners", summary: "Count top cards across both hands in no trump, without counting the same trick twice.", action: "winners" },
     {
       id: "bridge-bidding",
       step: "System",
@@ -181,10 +191,10 @@ export function bridgeDefinitionFor(system: BridgeBiddingSystemId): GameDefiniti
       ? "Count points, use a weak 1NT, or open a four-card suit with a plan for your rebid."
       : "Count points, show five-card majors first, and recognise when to open notrump or a minor."
       : step.summary }));
-  learnSteps.splice(5, 0,
+  learnSteps.splice(learnSteps.findIndex(step => step.action === "support") + 1, 0,
     { id: bridgeBiddingSkillId("bridge-rebidding", system), step: "Rebid", title: "Rebid in notrump", action: "rebidding", summary: system === "acol-foundation" ? "Show 15-19 balanced after opening a suit and hearing a one-level response." : "Use the opening suit and strength to choose a balanced rebid or jump rebid." },
     { id: bridgeBiddingSkillId("bridge-stayman", system), step: "Enquire", title: "Find a major with Stayman", action: "stayman", summary: "Ask about a four-card major, interpret the answer and choose the target." });
-  if (system === "standard-american") learnSteps.splice(7, 0, {
+  if (system === "standard-american") learnSteps.splice(learnSteps.findIndex(step => step.action === "stayman") + 1, 0, {
     id: bridgeBiddingSkillId("bridge-transfers", system), step: "Transfer", title: "Use Jacoby transfers", action: "transfers", summary: "Show a five-card major, let partner bid it, then describe your strength." });
   const addAfter = (after: string, action: BridgeLearnPathAction, step: string, title: string, summary: string) => {
     learnSteps.splice(learnSteps.findIndex(item => item.action === after) + 1, 0,

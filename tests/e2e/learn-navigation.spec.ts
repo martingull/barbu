@@ -26,9 +26,11 @@ async function expectLearningLayout(page: Page) {
   if (board) expect(board.y + board.height).toBeLessThanOrEqual(panel!.y);
   const hand = surface.locator(".full-hand-cards");
   if (await hand.count()) {
-    const cards = await hand.boundingBox();
     const actions = await surface.locator(".action-row").boundingBox();
-    expect(cards!.y + cards!.height + 4).toBeLessThanOrEqual(actions!.y);
+    for (const row of await hand.all()) {
+      const cards = await row.boundingBox();
+      expect(cards!.y + cards!.height + 4).toBeLessThanOrEqual(actions!.y);
+    }
     expect(actions!.y + actions!.height).toBeLessThanOrEqual(await page.evaluate(() => innerHeight));
   }
 }
@@ -157,6 +159,18 @@ test("Bridge guided topics use the common lesson loop and preserve progress on r
   for (const [index, step] of path.entries()) {
     await page.getByLabel("Continue learning").getByRole("button").click();
     if (step.kind === "mini-hand") {
+      if (step.action === "both-hands") {
+        for (const [i, pair] of [["A D", "2 D"], ["K H", "A H"], ["K C", "A C"]].entries()) {
+          for (const card of pair) {
+            await page.getByRole("button", { name: card, exact: true }).click();
+            await page.getByRole("button", { name: "Play card", exact: true }).click();
+          }
+          await page.getByRole("button", { name: i === 2 ? "Finish mini-hand" : "Next trick", exact: true }).click();
+        }
+        await expect(page.getByRole("status")).toHaveText("Mini-hand complete.");
+        await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+        continue;
+      }
       for (const [trick, cards] of [["2 D", "K D"], ["2 C", "Q C"], ["A D", "3 D"], ["K C", "2 H"]].entries()) {
         for (const card of cards) {
           await page.getByRole("button", { name: card, exact: true }).click();
@@ -172,12 +186,16 @@ test("Bridge guided topics use the common lesson loop and preserve progress on r
     await expect(page.getByRole("heading", { name: course.title, exact: true })).toBeVisible();
     await expectLearningLayout(page);
     await page.getByRole("button", { name: "See example", exact: true }).click();
-    await expect(page.getByLabel(course.example.ariaLabel)).toBeVisible();
+    await expect(page.getByLabel(course.example.tableCards.length ? course.example.ariaLabel : "Bridge trick sequence")).toBeVisible();
     await expectLearningLayout(page);
     await page.screenshot({ path: info.outputPath(`${course.id}-example.png`), fullPage: true });
     await page.getByRole("button", { name: "Try cards", exact: true }).click();
     for (let decision = 0; decision < 3; decision++) {
-      if (course.id === "bridge-contracts" || course.id === "bridge-bidding" || course.id === "bridge-responding" || course.id === "bridge-support") {
+      if (step.action === "roles" || step.action === "winners") {
+        const choice = bridgeChoiceSteps(step.action)[decision];
+        await page.getByRole("button", { name: choice.options.find(option => option.id === choice.correct)!.label, exact: true }).click();
+        await page.getByRole("button", { name: "Check answer", exact: true }).click();
+      } else if (course.id === "bridge-contracts" || course.id === "bridge-bidding" || course.id === "bridge-responding" || course.id === "bridge-support") {
         await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeDisabled();
         await page.getByRole("button", { name: course.id === "bridge-contracts"
           ? `${bridgeContractSteps[decision].contract.target} tricks` : course.id === "bridge-responding"

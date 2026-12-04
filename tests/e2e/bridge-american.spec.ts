@@ -63,11 +63,23 @@ test("the default Standard American path completes the expanded curriculum on a 
   expect(settingsGap).toBeGreaterThanOrEqual(12);
   expect(settingsGap).toBeLessThanOrEqual(20);
   await page.screenshot({ path: info.outputPath("american-learn-divider.png"), fullPage: true });
-  await expect(page.getByLabel("Bridge course progress")).toContainText("0 / 19 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText("0 / 22 complete");
   const definition = bridgeDefinitionFor(system), courses = bridgeCoursesFor(system);
   for (const [topicIndex, topic] of definition.learnSteps.entries()) {
     await page.locator(`[data-skill="${topic.id}"] .lesson-topic`).click();
     if (topic.kind === "mini-hand") {
+      if (topic.action === "both-hands") {
+        for (const [i, pair] of [["A D", "2 D"], ["K H", "A H"], ["K C", "A C"]].entries()) {
+          for (const card of pair) {
+            await page.getByRole("button", { name: card, exact: true }).click();
+            await page.getByRole("button", { name: "Play card", exact: true }).click();
+          }
+          await page.getByRole("button", { name: i === 2 ? "Finish mini-hand" : "Next trick", exact: true }).click();
+        }
+        await expect(page.getByRole("status")).toHaveText("Mini-hand complete.");
+        await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
+        continue;
+      }
       await expect(page.getByLabel("South Declarer hand", { exact: true }).locator("img")).toHaveCount(4);
       for (const [i, pair] of [["2 D", "K D"], ["2 C", "Q C"], ["A D", "3 D"], ["K C", "2 H"]].entries()) {
         for (const card of pair) {
@@ -105,7 +117,7 @@ test("the default Standard American path completes the expanded curriculum on a 
           await expect(images).toHaveCount(13);
           await expect.poll(() => images.evaluateAll(images => images.every(image => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
         }
-        await page.getByLabel(topic.action === "score" ? "Score choices" : step.hand.length ? "Bridge bidding choices" : "Trick targets").getByRole("button", { name: step.options.find(option => option.id === step.correct)!.label, exact: true }).click();
+        await page.getByLabel(topic.action === "roles" ? "Seat choices" : topic.action === "score" ? "Score choices" : step.hand.length ? "Bridge bidding choices" : "Trick targets").getByRole("button", { name: step.options.find(option => option.id === step.correct)!.label, exact: true }).click();
         await page.getByRole("button", { name: "Check answer", exact: true }).click();
         await expect(page.locator(".outcome")).toHaveText("Good");
         const next = page.getByRole("button", { name: i === steps.length - 1 ? "Finish topic" : "Next decision", exact: true });
@@ -119,9 +131,9 @@ test("the default Standard American path completes the expanded curriculum on a 
     await expect(page.getByRole("status")).toHaveText(topicIndex === definition.learnSteps.length - 1 ? "Bridge learning path complete." : "Topic complete.");
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   }
-  await expect(page.getByLabel("Bridge course progress")).toContainText("19 / 19 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText("22 / 22 complete");
   await page.getByRole("button", { name: "Acol Foundation", exact: true }).click();
-  await expect(page.getByLabel("Bridge course progress")).toContainText("9 / 18 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText("12 / 21 complete");
   expect(await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey)).toBe(saved);
   expect(errors).toEqual([]);
 });

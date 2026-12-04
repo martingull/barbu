@@ -6,6 +6,7 @@ import { standardDeck } from "./deck";
 import { cardRank, legalCards } from "./trickTakingRules";
 import { trickTakingSeats } from "./trickTakingScore";
 import type { BridgeAuctionCall, Card, Seat, TableCard } from "./types";
+import { bridgeControlsSeat } from "./bridgeControl";
 
 export type BridgeAuctionMoment = {
   number: number; before: BridgeAuctionCall[]; call: string; suggested: string;
@@ -38,7 +39,7 @@ function auctionTopic(before: BridgeAuctionCall[], call: string, suggested: stri
 
 export function bridgeCardDecision(position: BridgeLearningPosition, selected: string): BridgeCardMoment | undefined {
   const seat = position.currentPlayer;
-  if (seat === "Unknown" || seat !== "You" && !(position.contract.declarer === "You" && seat === position.contract.dummy)) return;
+  if (seat === "Unknown" || !bridgeControlsSeat(position.contract, seat)) return;
   const selection = bridgeLearningSelection(position, selected);
   if (!selection) return;
   const { card, winner, previousWinner, last, playerLed } = selection;
@@ -68,12 +69,13 @@ export function bridgeCardDecision(position: BridgeLearningPosition, selected: s
     }
   }
   if (!playerLed || !choices.length) return;
-  const visible = [...position.playerHand, ...(position.dummyHand ?? []), ...completedTricks.flatMap(trick => trick.cards.map(play => play.card)), ...currentTrick.map(play => play.card)];
+  const visible = [...position.playerHand, ...(position.dummyHand ?? []), ...(position.declarerHand ?? []), ...completedTricks.flatMap(trick => trick.cards.map(play => play.card)), ...currentTrick.map(play => play.card)];
   const known = new Set(visible.map(item => item.id));
   const outside = standardDeck().filter(item => !known.has(item.id));
   if (trump && card.suit === trump) return { ...base, kind: "trump-lead", outsideTrumps: outside.filter(item => item.suit === trump).length };
-  if (contract.declarer === "You" && position.dummyHand) {
-    const otherHand = seat === "You" ? position.dummyHand : position.playerHand;
+  const northHand = contract.declarer === "You" ? position.dummyHand : position.declarerHand;
+  if (declaring && northHand) {
+    const otherHand = seat === "You" ? northHand : position.playerHand;
     const entry = [...otherHand].sort((a, b) => cardRank(a) - cardRank(b)).find(other => other.suit === card.suit && cardRank(other) > cardRank(card)
       && outside.every(unseen => unseen.suit !== other.suit || cardRank(unseen) < cardRank(other)));
     const established = otherHand.some(other => other.suit !== card.suit && outside.every(unseen => unseen.suit !== other.suit || cardRank(unseen) < cardRank(other)));
@@ -103,13 +105,16 @@ export function bridgeCompletedReview(session: BridgeSession): BridgeBoardReview
   const cards: BridgeCardMoment[] = [];
   if (complete && contract) for (const [index, trick] of tricks.entries()) {
     for (const [offset, play] of trick.cards.entries()) {
-      if (play.seat !== "You" && !(contract.declarer === "You" && play.seat === contract.dummy)) continue;
+      if (!bridgeControlsSeat(contract, play.seat) || play.seat === "Tutor" && contract.declarer === "Tutor"
+        && index * 4 + offset < (hand.bridgeNorthControlFrom ?? 52)) continue;
       const currentTrick = trick.cards.slice(0, offset);
       const remaining = (seat: Seat) => [...trick.cards.slice(offset), ...tricks.slice(index + 1).flatMap(item => item.cards)]
         .filter(item => item.seat === seat).map(item => item.card);
       const playerHand = remaining("You"), dummyHand = index > 0 || offset > 0 ? remaining(contract.dummy) : undefined;
-      const activeHand = play.seat === "You" ? playerHand : dummyHand ?? [];
-      const position = { contract, currentPlayer: play.seat, currentTrick, completedTricks: tricks.slice(0, index), playerHand, dummyHand,
+      const declarerHand = contract.declarer === "Tutor" && index * 4 + offset >= (hand.bridgeNorthControlFrom ?? 52)
+        ? remaining("Tutor") : undefined;
+      const activeHand = play.seat === "You" ? playerHand : declarerHand ?? dummyHand ?? [];
+      const position = { contract, currentPlayer: play.seat, currentTrick, completedTricks: tricks.slice(0, index), playerHand, dummyHand, declarerHand,
         activeHand, legalCardIds: legalCards(activeHand, currentTrick[0]?.card.suit).map(card => card.id) };
       const moment = bridgeCardDecision(position, play.card.id);
       if (moment) cards.push({ ...moment, cards: trick.cards });

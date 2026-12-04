@@ -5,6 +5,20 @@ import { applyBrowserBridgeAuction } from "./trickTakingHand";
 import type { CompletedHandTrick } from "./types";
 
 export const bridgeMiniLength = 4;
+export const bridgeBothHandsLength = 3;
+
+export function createBridgeBothHandsMiniHand(): ReviewedHand {
+  const deck = standardDeck();
+  const hands = [["AH", "KC", "2D"], ["QH", "QC", "3D"], ["KH", "AC", "AD"], ["JH", "JC", "4D"]]
+    .map(ids => ids.map(id => deck.find(card => card.id === id)!));
+  const fullHand = applyBrowserBridgeAuction({ ...bridgeHandEngine.start({ seed: 0 }), hands },
+    { label: "1NT", level: 1, target: 7, strain: "NT", declarer: "Tutor", dummy: "You", vulnerability: "None" }, []);
+  return { fullHand, fullHandReviewTrickCount: 0 };
+}
+
+export function bridgeBothHandsGoalMet(tricks: readonly CompletedHandTrick[]) {
+  return tricks.length === bridgeBothHandsLength && tricks.every(trick => trick.winnerIndex % 2 === 0);
+}
 
 export function createBridgeMiniHand(): ReviewedHand {
   const deck = standardDeck();

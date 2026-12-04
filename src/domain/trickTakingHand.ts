@@ -9,6 +9,7 @@ export { spadesHaveBeenBroken } from "./spadesRules";
 import { heartsPoints, legalHeartsCards, heartsHaveBeenBroken } from "./heartsRules";
 import { chooseWhistCard, whistPositionFromHand } from "./whistPolicy";
 import { bridgeBoardConditions } from "./bridgeBoard";
+import { bridgeControlsSeat } from "./bridgeControl";
 import { bridgePositionFromHand, chooseBridgeCard } from "./bridgePolicy";
 import { chooseHeartsCard, chooseHeartsPass, heartsPositionFromHand } from "./heartsPolicy";
 import { defaultOpponentProfile, normalizeOpponentProfile, type OpponentProfile } from "./opponentProfiles";
@@ -66,7 +67,7 @@ export function replayHeartsHand(state: FullHandState): FullHandState {
 export function replayBridgeHand(state: FullHandState): FullHandState {
   if (!state.bridgeContract) return state;
   const declarer = playerNames.indexOf(state.bridgeContract.declarer);
-  return replayTrickTakingHand(state, (declarer + 1) % 4);
+  return replayTrickTakingHand(state, (declarer + 1) % 4, { bridgeNorthControlFrom: declarer === 0 ? 0 : undefined });
 }
 
 function replayTrickTakingHand(state: FullHandState, leader?: number, metadata: Partial<FullHandState> = {}): FullHandState {
@@ -166,6 +167,7 @@ export function applyBrowserBridgeAuction(
       ...cloneState(state),
       bridgeAuction,
       bridgeContract,
+      bridgeNorthControlFrom: declarerIndex === 0 ? 0 : undefined,
       bridgeDealer: bridgeContract.dealer ?? state.bridgeDealer,
       bridgeVulnerability: bridgeContract.vulnerability,
       trumpSuit: bridgeContract.strain === "NT" ? null : bridgeContract.strain,
@@ -404,12 +406,12 @@ function browserSeatNeedsUserInput(state: FullHandState) {
     return true;
   }
 
-  return state.contract === "Bridge" && userControlsBridgeDummy(state) && state.currentPlayerIndex === bridgeDummyIndex(state);
+  return state.contract === "Bridge" && bridgeControlsSeat(state.bridgeContract, playerNames[state.currentPlayerIndex]);
 }
 
 function browserPlayableSeatIndex(state: FullHandState) {
-  if (state.contract === "Bridge" && userControlsBridgeDummy(state) && state.currentPlayerIndex === bridgeDummyIndex(state)) {
-    return bridgeDummyIndex(state);
+  if (state.contract === "Bridge" && bridgeControlsSeat(state.bridgeContract, playerNames[state.currentPlayerIndex])) {
+    return state.currentPlayerIndex;
   }
 
   return 2;
@@ -583,6 +585,10 @@ export function hydrateFullHandState(state: FullHandState): FullHandState {
       ? [...state.hands[dummyIndex]]
       : undefined
     : state.dummyHand;
+  const northDeclares = state.contract === "Bridge" && state.bridgeContract?.declarer === "Tutor";
+  const bridgeDeclarerHand = northDeclares && bridgeDummyIsRevealed(state) ? [...state.hands[0]] : undefined;
+  const bridgeDeclarerLegalCardIds = northDeclares && state.status === "in_progress" && state.currentPlayerIndex === 0
+    ? legalCardsForState(state, 0).map(card => card.id) : undefined;
 
   if (state.status === "complete") {
     state.legalCardIds = [];
@@ -590,6 +596,8 @@ export function hydrateFullHandState(state: FullHandState): FullHandState {
     return {
       ...state,
       dummyHand,
+      bridgeDeclarerHand,
+      bridgeDeclarerLegalCardIds,
       playerHand: [...state.hands[2]],
       currentPlayer: playerNames[state.currentPlayerIndex],
       playerPenalty: state.completedTricks
@@ -623,6 +631,8 @@ export function hydrateFullHandState(state: FullHandState): FullHandState {
     currentPlayer: playerNames[state.currentPlayerIndex],
     playerHand: [...playerHand],
     dummyHand,
+    bridgeDeclarerHand,
+    bridgeDeclarerLegalCardIds,
     playerPenalty,
     totalPenalty,
     cardsRemaining: state.hands.flat().length,
@@ -735,8 +745,8 @@ function promptForState(state: FullHandState, playerPenalty: number) {
         }
 
         return bridgeDeclarer === "You" || bridgeDummy === "You"
-          ? `You lead for declarer in ${bridgeContractLabel}. Choose a suit that builds winners.`
-          : `You are defending ${bridgeContractLabel}. Make the opening lead before dummy appears.`;
+          ? `${bridgeSeatLabel(bridgeDeclarer)} declares ${bridgeContractLabel}. Lead from this hand to build winners.`
+          : !state.completedTricks.length ? `You are defending ${bridgeContractLabel}. Make the opening lead before dummy appears.` : `You lead as defender in ${bridgeContractLabel}.`;
       }
       if (state.contract === "Spades" && !spadesHaveBeenBroken(state)) {
         return "You lead. Spades are trump, but you cannot lead spades until they are broken unless you only hold spades.";

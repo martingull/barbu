@@ -6,6 +6,7 @@ import { trickTakingSeats } from "../../src/domain/trickTakingScore";
 import { sortCardsForDisplay } from "../../src/presentation/cardOrdering";
 import { formatCardLabel } from "../../src/presentation/cardDisplay";
 import { legacyBridgePreference } from "../fixtures/legacyBridgePreference";
+import { bridgeActivePlay } from "../../src/domain/bridgeControl";
 
 test.beforeEach(async ({ page }) => legacyBridgePreference(page));
 
@@ -48,22 +49,23 @@ test("Bridge keeps distinct visible hands and only the thumb hand is playable", 
     let sawDummy = false;
     let sawDeclarer = false;
     let tableBox: { y: number; height: number } | null = null;
-    for (let turn = 0; turn < (declarer === 2 ? 8 : 1); turn++) {
+    for (let turn = 0; turn < (declarer % 2 === 0 ? 8 : 1); turn++) {
       if (await page.getByRole("button", { name: "Next trick", exact: true }).isVisible()) {
         await page.getByRole("button", { name: "Next trick", exact: true }).click();
       }
       const { fullHand: hand } = await saved(page);
       const dummyTurn = declarer % 2 === 0 && hand.currentPlayer === hand.bridgeContract.dummy;
-      const active = dummyTurn ? hand.dummyHand : hand.playerHand;
-      const reference = declarer === 0 ? [] : dummyTurn ? hand.playerHand : hand.dummyHand;
+      const active = bridgeActivePlay(hand).cards;
+      const reference = declarer % 2 === 0 && hand.currentPlayer === "Tutor" ? hand.playerHand : declarer === 0 ? hand.bridgeDeclarerHand : hand.dummyHand;
       expect(await page.locator(".bridge-thumb-hand button").evaluateAll(nodes => nodes.map(node => node.getAttribute("aria-label")))).toEqual(
         sortCardsForDisplay(active).map(card => `${card.rank} ${card.suit}`));
       expect(await page.locator(".bridge-table-hand img").evaluateAll(nodes => nodes.map(node => node.getAttribute("alt")))).toEqual(
         sortCardsForDisplay(reference ?? []).map(formatCardLabel));
       await expect(page.locator(".bridge-seat-north button, .bridge-seat-north .legal, .bridge-seat-north .illegal, .bridge-seat-north .selected")).toHaveCount(0);
-      await expect(page.locator(".bridge-active-hand-label")).toHaveText(declarer === 0 ? "South · Dummy" : declarer === 2 ? dummyTurn ? "North · Dummy" : "South · Declarer" : "South · Defender");
-      if (declarer === 2) {
-        await expect(page.locator(".bridge-seat-label")).toHaveText(dummyTurn ? "South Declarer" : "North Dummy");
+      const compass = hand.currentPlayer === "Tutor" ? "North" : "South";
+      await expect(page.locator(".bridge-active-hand-label")).toHaveText(`${compass} · ${declarer % 2 ? "Defender" : dummyTurn ? "Dummy" : "Declarer"}`);
+      if (declarer % 2 === 0) {
+        await expect(page.locator(".bridge-seat-label")).toHaveText(`${compass === "North" ? "South" : "North"} ${dummyTurn ? "Declarer" : "Dummy"}`);
         sawDummy ||= dummyTurn;
         sawDeclarer ||= !dummyTurn;
         const box = await page.locator(".bridge-table").boundingBox();
@@ -79,7 +81,7 @@ test("Bridge keeps distinct visible hands and only the thumb hand is playable", 
         await page.getByRole("button", { name: "Play card", exact: true }).click();
       }
     }
-    if (declarer === 2) expect(sawDummy && sawDeclarer).toBe(true);
+    if (declarer % 2 === 0) expect(sawDummy && sawDeclarer).toBe(true);
   }
 });
 
@@ -155,7 +157,7 @@ test("Bridge replay preserves the deal, next board settles once, and practice ca
     session = transitionBridgeSession(session, { type: "next-trick" });
     const hand = session.fullHand;
     session = transitionBridgeSession(session, { type: "play-card",
-      cardId: (hand.currentPlayerIndex === 2 ? hand.legalCardIds : hand.dummyLegalCardIds!)[0] });
+      cardId: bridgeActivePlay(hand).legalCardIds[0] });
   }
   const complete = saveBridgeSession(session, "legacy");
   await resume(page, complete);

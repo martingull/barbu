@@ -14,8 +14,9 @@ test("completed Bridge learners discover and finish the new bidding lesson witho
   await page.goto("/");
   await page.getByRole("button", { name: "Open Bridge", exact: true }).click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Bridge course progress")).toContainText("6 / 8 complete");
-  await page.getByLabel("Continue learning").getByRole("button").click();
+  await expect(page.getByLabel("Bridge course progress")).toContainText("6 / 11 complete");
+  await expect(page.getByLabel("Continue learning")).toContainText("Who declares?");
+  await page.locator('[data-skill="bridge-responding"] .lesson-topic').click();
   await expect(page.getByRole("heading", { name: "Respond to 1NT", exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath("responding-concept.png"), fullPage: true });
   await page.getByRole("button", { name: "See example", exact: true }).click();

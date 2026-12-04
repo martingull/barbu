@@ -41,16 +41,15 @@
   let winningCardId = $derived(review?.cards.find(play => play.seat === review?.winner)?.card.id);
   let opponent = $derived(opponentProfilePresentation(hand.opponentProfile));
   let performance = $derived(bridgeBoardPerformance(session));
-  let pending = $derived(!review && !complete ? hand.currentPlayer === "You" ? { You: "You" }
-    : hand.currentPlayer === "Tutor" ? { Tutor: "Dummy" } : {} : {});
+  let pending = $derived(!review && !complete ? { [active.activeSeat]: "Your turn" } : {});
   let tricks = $derived(bridgeDeclarerTrickCounts(hand));
   let settlement = $derived(bridgeSessionSettlement(session));
   let result = $derived(bridgeResultCopy(hand, settlement.scores));
   let ledSuit = $derived(hand.currentTrick[0]?.card.suit);
   const suitNames = { C: "Clubs", D: "Diamonds", H: "Hearts", S: "Spades" };
-  let prompt = $derived(ledSuit ? `Led: ${suitNames[ledSuit]}. Follow suit if you can.`
+  let prompt = $derived(ledSuit ? `Led: ${suitNames[ledSuit]}. Follow suit from ${bridgeSeatLabel(active.activeSeat)} if possible.`
     : hand.completedTricks.length === 0 ? "Make the opening lead." : "Lead any card.");
-  let activeLabel = $derived(`${bridgeSeatLabel(active.isDummyTurn ? active.dummySeat : "You")} · ${active.isDummyTurn || active.dummySeat === "You" ? "Dummy" : active.declares ? "Declarer" : "Defender"}`);
+  let activeLabel = $derived(`${bridgeSeatLabel(active.activeSeat)} · ${active.isDummyTurn ? "Dummy" : active.declares ? "Declarer" : "Defender"}`);
   let guidance = $derived(guided ? bridgeGuidance(bridgeLearningPosition(hand), selectedCardId) : null);
   let guidedReview = $derived(guided && review ? bridgeGuidedReview(hand.completedTricks.slice(0, session.fullHandReviewTrickCount), contract) : null);
 </script>
@@ -61,9 +60,9 @@
   showTable={!complete} {tableCards} tableVariant="bridge" panelAriaLabel="Bridge hand decision"
   {onBack} onSurfaceClick={review ? onNextTrick : undefined} useCustomTable>
   {#snippet table()}
-    <BridgeTable ariaLabel="Bridge hand table" dummyHand={hand.dummyHand} playerHand={hand.playerHand}
+    <BridgeTable ariaLabel="Bridge hand table" dummyHand={hand.dummyHand} playerHand={hand.playerHand} declarerHand={hand.bridgeDeclarerHand}
       dummySeat={active.dummySeat} declarerSeat={active.declarerSeat} isDummyTurn={active.isDummyTurn}
-      isReviewing={!!review} showRemainingHand={!guided} pendingBySeat={pending} {tableCards} {winningCardId} animateCards={!guided} />
+      isReviewing={!!review} pendingBySeat={pending} {tableCards} {winningCardId} animateCards={!guided} />
   {/snippet}
   {#snippet summary()}
     {#if !complete}
@@ -130,7 +129,7 @@
           result={guidance ? `Rule: ${guidance.rule}` : prompt} explanation={guidance ? `Tactic: ${guidance.tip}` : ""} {error} />
         {#if !guided}<div class="bridge-active-hand-label">{activeLabel}</div>{/if}
       </div>
-      <CardChoiceHand cards={active.cards} ariaLabel={active.isDummyTurn ? `${bridgeSeatLabel(active.dummySeat)} dummy hand` : "South Bridge hand"}
+      <CardChoiceHand cards={active.cards} ariaLabel={active.isDummyTurn ? `${bridgeSeatLabel(active.activeSeat)} dummy hand` : `${bridgeSeatLabel(active.activeSeat)} Bridge hand`}
         className="hand full-hand-cards bridge-thumb-hand" cardClassName="card hand-card full-hand-card"
         getCardClasses={card => ({ heart: card.suit === "H", legal: legal.has(card.id), illegal: !legal.has(card.id), selected: selectedCardId === card.id })}
         isPressed={card => selectedCardId === card.id} onSelect={card => onSelect(card.id)} />

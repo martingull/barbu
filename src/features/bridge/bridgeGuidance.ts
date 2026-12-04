@@ -30,7 +30,7 @@ export function bridgeAuctionGuidance(position: BridgeAuctionLearningPosition, s
 
 export function bridgeControlSummary(contract: BridgeContractState) {
   if (contract.declarer === "You") return "You are South declarer. Choose from South and, on its turn, North's exposed dummy. Declarer directs both hands.";
-  if (contract.dummy === "You") return "You are South dummy. North declares automatically at this practice table; you choose South's exposed cards. At a club table, North would direct dummy.";
+  if (contract.dummy === "You") return "North declares; South is dummy. At a club, North would direct both hands. Here you take over North's declarer decisions and choose cards from both hands after the opening lead.";
   return `You defend as South with North as partner. ${bridgeSeatLabel(contract.declarer)} declares; ${bridgeSeatLabel(contract.dummy)} is the exposed dummy after the opening lead. Choose only South's cards.`;
 }
 
@@ -50,8 +50,7 @@ function bridgeTurnGuidance(position: BridgeLearningPosition) {
     : role === "defender" ? position.dummyHand ? "Support partner's lead and use dummy's exposed cards to judge which honours are still missing."
       : "Dummy is still hidden. Consider the auction and your own suit lengths when choosing the opening lead."
     : "Count likely winners in your hand and dummy, and preserve entries between them. A finesse offers a chance, not a guaranteed trick.";
-  if (contract.dummy === "You") tip = "North declares and plays automatically at this table; you choose South dummy's cards. In club play, declarer directs dummy. Follow suit from South; North's hand remains hidden.";
-  else if (role === "dummy") tip = "As declarer, choose from dummy's hand now, not your own. " + tip;
+  if (role === "dummy") tip = `As declarer, choose from ${bridgeSeatLabel(contract.dummy)} dummy now. ` + tip;
   tip += ` ${contract.strain === "NT" ? "No suit is trump." : `${suitName(contract.strain)} are trump.`} Declarer has ${counts.declarer}/${contract.target} tricks; defense needs ${14 - contract.target} to defeat the contract.`;
   return { rule, tip };
 }
@@ -77,8 +76,7 @@ export function bridgeGuidance(position: BridgeLearningPosition, selectedId = ""
   if (moment?.alternative) choice += ` ${formatCardLabel(moment.alternative)} would ${moment.kind === "partner-ahead" ? "leave your partnership ahead" : "win this trick for your side"} instead.`;
   else if (moment?.kind === "entry") choice += ` ${formatCardLabel(moment.entry!)} in the other hand offers a possible entry.`;
   else if (moment?.kind === "trump-lead") choice += ` ${moment.outsideTrumps} trumps remain outside the visible hands.`;
-  const control = contract.dummy === "You" ? "North directs dummy at a club; here you choose South's cards. "
-    : currentPlayer === contract.dummy ? "Choose from North dummy, not your South hand. " : "";
+  const control = currentPlayer === contract.dummy ? `Choose from ${bridgeSeatLabel(contract.dummy)} dummy, not the other hand. ` : "";
   return { rule: guidance.rule, tip: `${control}${choice} ${target}` };
 }
 
@@ -87,7 +85,7 @@ export function bridgeGuidedReview(tricks: CompletedHandTrick[], contract: Bridg
   const facts = last && bridgeLearningTrick(last, contract);
   if (!facts) return null;
   const counts = bridgeLearningCounts(tricks, contract);
-  const controlled = contract.declarer === "You" ? ["You", contract.dummy] : ["You"];
+  const controlled = bridgeSideForSeat(contract.declarer) === "NS" ? ["You", "Tutor"] : ["You"];
   const choices = last!.cards.filter(play => controlled.includes(play.seat)).map(play =>
     `${bridgeSeatLabel(play.seat)}${play.seat === contract.dummy ? " dummy" : ""} ${play === last!.cards[0] ? "led" : play.card.suit === last!.cards[0].card.suit ? "followed suit with" : "played off-suit with"} ${formatCardLabel(play.card)}`);
   return {

@@ -20,8 +20,9 @@ test("existing Bridge learners discover major support, reinforce a mistake and p
   await page.getByRole("button", { name: "Open Bridge", exact: true }).click();
   await expect(page.getByRole("tabpanel", { name: "Play", exact: true })).toContainText("Not Acol or complete SAYC");
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  await expect(page.getByLabel("Bridge course progress")).toContainText("6 / 8 complete");
-  await page.getByLabel("Continue learning").getByRole("button").click();
+  await expect(page.getByLabel("Bridge course progress")).toContainText("6 / 11 complete");
+  await expect(page.getByLabel("Continue learning")).toContainText("Who declares?");
+  await page.locator('[data-skill="bridge-support"] .lesson-topic').click();
   await expect(page.getByRole("heading", { name: "Support partner's major", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "See example", exact: true }).click();
   await expect(page.getByLabel("Bridge major support example").locator("img")).toHaveCount(3);

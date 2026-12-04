@@ -9,9 +9,9 @@
   import BridgeHandView from "./BridgeHandView.svelte";
   import BridgeChoiceExercise from "./BridgeChoiceExercise.svelte";
   import BridgeGuidedHand from "./BridgeGuidedHand.svelte";
-  import { bridgeDefinitionFor, bridgeEntryMiniHand } from "../../games/bridge";
+  import { bridgeDefinitionFor, bridgeEntryMiniHand, bridgeBothHandsMiniHand } from "../../games/bridge";
   import BridgeMiniHand from "./BridgeMiniHand.svelte";
-  import { bridgeEntryTakeaway } from "../../lessons/bridge/miniHand";
+  import { bridgeEntryTakeaway, bridgeBothHandsTakeaway } from "../../lessons/bridge/miniHand";
   import { bridgeSystemAgreement } from "../../domain/bridgeSystems";
   import { bridgeCoursesFor } from "../../lessons/bridge/courses";
   import { bridgeReviewAdapterFor } from "../../lessons/bridge/review";
@@ -64,12 +64,12 @@
     loadExercise={action => isBridgeCardTopic(action) ? bridgeLearningSteps(action) : { seed: 0 }}
     exerciseTitle={action => `Bridge practice: ${definition.learnSteps.find(step => step.action === action)?.title ?? action}`} drillTitle={() => "Bridge lesson"} drillEyebrow="Bridge" seatLabels={compassSeatLabels}
     onGuidedPlay={guided.start} entry={$guided.entry} onEntryConsumed={guided.consumeEntry}
-    resultMessage={(_, action) => action === bridgeEntryMiniHand.action ? bridgeEntryTakeaway : bridgeTakeaway(action, $systemChoice)}>
+    resultMessage={(_, action) => action === bridgeEntryMiniHand.action ? bridgeEntryTakeaway : action === bridgeBothHandsMiniHand.action ? bridgeBothHandsTakeaway : bridgeTakeaway(action, $systemChoice)}>
     {#snippet settings()}
       <BridgeSystemSettings system={$systemChoice} savedSystem={$feature.saved?.biddingSystem} onSelect={feature.selectSystem} />
     {/snippet}
     {#snippet customExercise(context)}
-      {#if context.action === bridgeEntryMiniHand.action}<BridgeMiniHand {context} />
+      {#if context.action === bridgeEntryMiniHand.action || context.action === bridgeBothHandsMiniHand.action}<BridgeMiniHand {context} />
       {:else}<BridgeChoiceExercise {context} system={$systemChoice} />{/if}
     {/snippet}
     {#snippet play()}

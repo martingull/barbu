@@ -59,7 +59,7 @@ test("North dummy selection uses North's cards and seat, never South's hand", ()
   expect(choice.winner.seat).toBe("Tutor");
   expect(choice.winner.card.id).toBe("AC");
   expect(bridgeLearningSelection(position, "AD")).toBeNull();
-  expect(bridgeGuidance(position, "AC").tip).toContain("North dummy, not your South hand");
+  expect(bridgeGuidance(position, "AC").tip).toContain("North dummy, not the other hand");
   expect(bridgeGuidance(position, "AC").tip).toContain("Players still to act may change the winner");
   const changed = { ...hand, hands: [[], [], [], []], id: "hidden-deal" };
   expect(bridgeGuidance(bridgeLearningPosition(changed), "AC")).toEqual(bridgeGuidance(position, "AC"));
@@ -83,8 +83,8 @@ test("last-seat trumping, overtaking and defensive targets use the actual role a
 
 test("role guidance explicitly distinguishes declaring, defending and South-dummy practice", () => {
   expect(bridgeControlSummary(contract)).toContain("Choose from South");
-  expect(bridgeControlSummary({ ...contract, declarer: "Tutor", dummy: "You" })).toContain("North declares automatically");
-  expect(bridgeControlSummary({ ...contract, declarer: "Tutor", dummy: "You" })).toContain("At a club table");
+  expect(bridgeControlSummary({ ...contract, declarer: "Tutor", dummy: "You" })).toContain("you take over North's declarer decisions");
+  expect(bridgeControlSummary({ ...contract, declarer: "Tutor", dummy: "You" })).toContain("At a club");
   expect(bridgeControlSummary({ ...contract, declarer: "Left", dummy: "Right" })).toContain("only South");
 });
 
@@ -98,7 +98,7 @@ test("trick review names both controlled cards and recommends a related register
   expect(review.choice).toContain("South followed suit with 2♣");
   expect(review.choice).toContain("need not win it with South personally");
   expect(bridgeLearningRecommendation([], { ...contract, declarer: "Right", dummy: "Left" })).toBe("defense");
-  expect(bridgeLearningRecommendation([], { ...contract, declarer: "Tutor", dummy: "You" })).toBe("dummy");
+  expect(bridgeLearningRecommendation([], { ...contract, declarer: "Tutor", dummy: "You" })).toBe("declarer");
   expect(bridgeLearningRecommendation([])).toBe("bidding");
   for (const system of ["barbu-natural", "acol-foundation", "standard-american"] as const) {
     for (const current of [undefined, contract, { ...contract, declarer: "Tutor" as Seat, dummy: "You" as Seat },

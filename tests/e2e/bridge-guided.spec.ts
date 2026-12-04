@@ -109,7 +109,7 @@ for (const { width, height, role } of [
     expect(await auctionHand.evaluateAll(cards => cards.map(card => card.getAttribute("alt")))).toEqual(opening);
     await page.getByRole("button", { name: "Table", exact: true }).first().click();
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    await expect(page.getByLabel("Bridge course progress")).toContainText("0 / 8 complete");
+    await expect(page.getByLabel("Bridge course progress")).toContainText("0 / 11 complete");
     expect(await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey)).toBe(saved);
     expect(errors).toEqual([]);
   });
@@ -182,5 +182,5 @@ test("Bridge choice lessons record follow-ups, lock answers and complete all sev
     await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   }
-  await expect(page.getByLabel("Bridge course progress")).toContainText("7 / 8 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText("7 / 11 complete");
 });

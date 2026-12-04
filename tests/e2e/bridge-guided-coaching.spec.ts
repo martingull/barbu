@@ -113,7 +113,7 @@ for (const system of ["acol-foundation", "standard-american"] as const) {
         const dummy = page.getByLabel("North dummy hand", { exact: true });
         const isDummy = await dummy.isVisible();
         await page.locator(".bridge-thumb-hand .legal").first().click();
-        if (isDummy) { sawDummy = true; await expect(guidance).toContainText("North dummy, not your South hand"); }
+        if (isDummy) { sawDummy = true; await expect(guidance).toContainText("North dummy, not the other hand"); }
         const bounds = (await board.boundingBox())!;
         expect(Math.abs(bounds.y - baseline.y)).toBeLessThanOrEqual(1);
         expect(Math.abs(bounds.height - baseline.height)).toBeLessThanOrEqual(1);
@@ -136,7 +136,7 @@ for (const system of ["acol-foundation", "standard-american"] as const) {
     await lesson.click();
     await expect(page.getByRole("button", { name: "Check answer", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Table", exact: true }).first().click();
-    await expect(page.getByLabel("Bridge course progress")).toContainText(system === "acol-foundation" ? "0 / 18" : "0 / 19");
+    await expect(page.getByLabel("Bridge course progress")).toContainText(system === "acol-foundation" ? "0 / 21" : "0 / 22");
     expect(await page.evaluate(() => localStorage.getItem("barbu.learningEvidence.v1"))).toBeNull();
     expect(await page.evaluate(key => localStorage.getItem(key), bridgeSaveKey)).toBe(saved);
     expect(errors).toEqual([]);

@@ -22,12 +22,16 @@ export function fitBridgeCardSize(surface: HTMLElement, enabled: boolean) {
       const actionsHeight = panel.querySelector(".action-row")?.getBoundingClientRect().height ?? 44;
       const stableFeedback = surface.classList.contains("stable-feedback");
       const reservedSpace = stableFeedback ? 0 : parseFloat(surfaceStyle.getPropertyValue("--flow-panel-space"));
-      const hasHand = Boolean(panel.querySelector(".full-hand-cards"));
+      const hand = panel.querySelector<HTMLElement>(".full-hand-cards");
+      const hasHand = Boolean(hand);
       const handSpace = hasHand ? 0 : Math.max(0, parseFloat(panelStyle.minHeight) - reservedSpace);
       const contentSpace = feedbackHeight + actionsHeight + (feedback.length + 1) * parseFloat(panelStyle.rowGap);
       // Guided decisions and reviews reserve identical space. Their CSS budget
       // is a calc(), so measure the fixed feedback viewport instead of parsing it.
-      const panelSpace = stableFeedback ? contentSpace : Math.max(reservedSpace, contentSpace - handSpace);
+      const cardWidth = parseFloat(surface.style.getPropertyValue("--flow-card-width"));
+      const stableHandSpace = hand?.getBoundingClientRect().height ?? (Number.isFinite(cardWidth) ? cardWidth * 2.8 + 8 : 0);
+      const panelSpace = stableFeedback ? Math.max(contentSpace, parseFloat(panelStyle.minHeight) - stableHandSpace)
+        : Math.max(reservedSpace, contentSpace - handSpace);
       const surfaceGap = parseFloat(surfaceStyle.rowGap);
       const available = surface.clientHeight - summary.getBoundingClientRect().height - panelSpace - surfaceGap * 2 - 2;
       // Reserve board labels/gaps and 8px between hand rows before sizing six rows.

@@ -11,6 +11,8 @@ import { bridgeSuitPlaySteps, suitPlayPrinciples } from "./suitPlay";
 import { bridgeScoringPrinciple, bridgeScoringSteps } from "./scoring";
 import { bridgeLoserPrinciple, bridgeLoserSteps } from "./losers";
 
+import { bridgeRolePrinciple, bridgeRoleSteps, bridgeWinnerPrinciple, bridgeWinnerSteps } from "./playFoundations";
+
 const courses: CourseContent[] = [
   {
     id: "bridge-contracts", game: "bridge", pathStepId: "bridge-contracts",
@@ -37,6 +39,32 @@ const courses: CourseContent[] = [
       ]
     },
     review: { heading: "Read the target before playing.", body: "Contract level plus six gives the partnership target. Check the strain separately: a suit or no trump.", points: [] }
+  },
+  {
+    id: "bridge-roles", game: "bridge", pathStepId: "bridge-roles", contract: "Bridge", title: "Who declares?",
+    practiceTarget: { kind: "practice", game: "bridge", action: "roles" },
+    concept: { heading: "The auction assigns four roles.", body: bridgeRolePrinciple, points: [
+      { marker: "First", text: "The player who first named the final strain declares, even if their partner made the last bid." },
+      { marker: "Lead", text: "The defender clockwise after declarer plays the first card." },
+      { marker: "Dummy", text: "Declarer's partner reveals their cards only after that lead and does not choose plays independently." }
+    ] },
+    example: { heading: "North opens hearts. South raises to game.", body: bridgeRoleSteps()[0].context,
+      ariaLabel: "Bridge roles example", pendingBySeat: { Tutor: "North Declarer", Right: "East leads", You: "South Dummy", Left: "West Defender" },
+      tableCards: [], sequence: [{ label: "Roles", text: bridgeRoleSteps()[0].explanations.Tutor }] },
+    review: { heading: "Find declarer first.", body: bridgeRolePrinciple, points: [] }
+  },
+  {
+    id: "bridge-winners", game: "bridge", pathStepId: "bridge-winners", contract: "Bridge", title: "Count sure winners",
+    practiceTarget: { kind: "practice", game: "bridge", action: "winners" },
+    concept: { heading: "Plan before playing the first card.", body: bridgeWinnerPrinciple, points: [
+      { marker: "Top", text: "Start with the ace, then count consecutive top ranks across both hands." },
+      { marker: "Length", text: "Do not count more tricks than the longer hand's length in the suit." },
+      { marker: "Entry", text: "A winner must be reachable. Keep a card that transfers the lead to the hand with winners." }
+    ] },
+    example: { heading: "Two hands, three sure tricks.", body: bridgeWinnerSteps()[0].contextDetail!,
+      ariaLabel: "Bridge sure winners example", pendingBySeat: {}, tableCards: [],
+      sequence: [{ label: "Count", text: bridgeWinnerSteps()[0].explanations["3"] }] },
+    review: { heading: "Count tricks, not just high cards.", body: bridgeWinnerPrinciple, points: [] }
   },
   {
     id: "bridge-bidding", game: "bridge", pathStepId: "bridge-bidding",
@@ -197,7 +225,7 @@ const courses: CourseContent[] = [
     contract: "Bridge", title: "The Dummy",
     concept: {
       heading: "One player directs two separate hands.",
-      body: "After the opening lead, declarer's partner exposes their cards as dummy. Declarer chooses dummy's plays, but the two hands remain separate.",
+      body: "After the opening lead, declarer's partner exposes their cards as dummy. At a club, dummy plays only the cards declarer names. Here you direct both hands whenever North-South declares, even when North won the auction. The two hands remain separate.",
       points: [
         { marker: "Reveal", text: "Dummy becomes visible only after the opening lead." },
         { marker: "Turn", text: "Play from whichever hand is next in clockwise order." },

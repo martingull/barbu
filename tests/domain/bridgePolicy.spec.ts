@@ -100,12 +100,13 @@ test("Bridge complete deals remain legal and conserve all fifty two cards", () =
     let state = applyBrowserBridgeAuction(initial, { level: 1, strain: trump, label: `1${trump}`, declarer: seats[declarer], dummy: seats[(declarer + 2) % 4], target: 7, vulnerability: initial.bridgeVulnerability! }, []);
     let decisions = 0;
     while (state.status !== "complete") {
-      const legal = state.currentPlayerIndex === 2 ? state.legalCardIds : state.dummyLegalCardIds ?? [];
+      const legal = state.currentPlayerIndex === 2 ? state.legalCardIds : state.dummyLegalCardIds?.length ? state.dummyLegalCardIds : state.bridgeDeclarerLegalCardIds ?? [];
       expect(legal.length, `seed ${seed}, trick ${state.trickNumber}, seat ${state.currentPlayer}`).toBeGreaterThan(0);
       state = playBrowserBridgeCard(state, legal[0]);
       expect(++decisions).toBeLessThanOrEqual(26);
     }
     expect(state.completedTricks).toHaveLength(13);
+    expect(decisions).toBe(declarer % 2 === 0 ? 26 : 13);
     const seen = new Set<string>();
     for (const trick of state.completedTricks) for (const play of trick.cards) {
       const index = seats.indexOf(play.seat);

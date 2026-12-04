@@ -11,7 +11,7 @@ import type { Seat, TableCard } from "../../src/domain/types";
 
 test("Bridge starts with contracts and separate hands without reusing declarer questions", () => {
   expect(bridgeDef.learnSteps.map(step => step.id)).toEqual([
-    "bridge-contracts", "bridge-dummy", "bridge-bidding", "bridge-responding", "bridge-support", "bridge-declarer", "bridge-save-entry", "bridge-defense"
+    "bridge-contracts", "bridge-roles", "bridge-dummy", "bridge-both-hands", "bridge-winners", "bridge-bidding", "bridge-responding", "bridge-support", "bridge-declarer", "bridge-save-entry", "bridge-defense"
   ]);
   expect(bridgeCourses.map(course => course.pathStepId)).toEqual(bridgeDef.learnSteps.filter(step => step.kind !== "mini-hand").map(step => step.id));
   expect(bridgeCourses.find(course => course.pathStepId === "bridge-dummy")!.practiceTarget).toMatchObject({ action: "dummy" });

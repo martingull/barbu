@@ -3,6 +3,17 @@ import type { FullHandState, CompletedHandTrick } from "../../domain/types";
 import { compassSeatLabels, formatCardLabel } from "../../presentation/cardDisplay";
 
 export const bridgeEntryTakeaway = "An entry is a way to get on lead in the other hand. Keep it until that hand has a winner to cash.";
+export const bridgeBothHandsTakeaway = "Declarer directs two hands. Each contributes exactly one card per trick and the winning hand leads next.";
+
+export function bridgeBothHandsPrompt(hand: FullHandState, n: number) {
+  const active = hand.currentPlayer === "Tutor" ? "North declarer" : "South dummy";
+  return `${n === 1 && hand.currentTrick.length === 1 ? "East led; South dummy is now exposed. You direct both hands. " : ""}${active} plays. ${hand.currentTrick.length ? "Follow suit from this hand." : "Lead from this hand."} Win all three tricks together.`;
+}
+
+export function bridgeBothHandsReview(trick: CompletedHandTrick, n: number) {
+  const winner = trick.cards.find(play => play.seat === trick.winner)!;
+  return `${compassSeatLabels[winner.seat]} wins with ${formatCardLabel(winner.card)}. ${n === 3 ? "You directed both hands for all three tricks." : `${compassSeatLabels[winner.seat]} leads next. Both declaring hands still contribute one card per trick.`}`;
+}
 
 export function bridgeEntryPrompt(hand: FullHandState, n: number) {
   const seat = hand.currentPlayer === "Tutor" ? "North (dummy)" : "South";

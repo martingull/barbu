@@ -15,6 +15,7 @@ import { compassSeatLabels, formatCardLabel, formatCardList, suitSymbol } from "
 import { drillTableCards, type DrillStep } from "../drillDecision";
 import { teachingStages, type Teaching } from "../learningPresentation";
 import { bridgeContractSteps, bridgeBiddingPracticeSteps, bridgeDummyDrillPool, bridgeDeclarerDrillPool, bridgeDefenseDrillPool } from "./exercises";
+import { bridgeRolePrinciple, bridgeRoleSteps, bridgeWinnerPrinciple, bridgeWinnerSteps } from "./playFoundations";
 
 const pools = { dummy: bridgeDummyDrillPool, declarer: bridgeDeclarerDrillPool, defense: bridgeDefenseDrillPool };
 type CardTopic = keyof typeof pools;
@@ -32,7 +33,8 @@ const principles = {
   defense: "Defenders work together: support partner's lead, use exposed dummy, and preserve partnership winners."
 };
 export const bridgeTakeaway = (action: string, system: BridgeBiddingSystemId = defaultBridgeSystem) =>
-  action === "score" ? bridgeScoringPrinciple
+  action === "roles" ? bridgeRolePrinciple : action === "winners" ? bridgeWinnerPrinciple
+    : action === "score" ? bridgeScoringPrinciple
     : action === "loser-plan" ? bridgeLoserPrinciple
     : action === "suit-declarer" || action === "suit-defense" ? suitPlayPrinciples[action]
     : isAdvancedBiddingTopic(action) ? advancedBiddingPrinciples(system)[action]
@@ -124,6 +126,7 @@ export function bridgeLearningSteps(topic: BridgeCardTopic): DrillStep[] {
 export type BridgeChoiceStep = {
   id: string; title: string; prompt: string; context: string; contextDetail?: string; hand: Card[]; options: { id: string; label: string }[];
   correct: string; explanations: Record<string, string>; teaching: Teaching; followUp?: BridgeChoiceStep; auction?: BridgeAuctionCall[];
+  visibleHands?: { label: string; cards: Card[] }[];
 };
 function targetChoice(bid: string, title: string, options: string[], teaching: Teaching): BridgeChoiceStep {
   const contract = bridgeBidById(bid);
@@ -216,8 +219,10 @@ function supportChoices(american = false): BridgeChoiceStep[] {
   });
 }
 
-export type BridgeChoiceTopic = "contracts" | "bidding" | "responding" | "support" | "rebidding" | "stayman" | "transfers" | AdvancedBiddingTopic | "score" | "loser-plan";
+export type BridgeChoiceTopic = "contracts" | "roles" | "winners" | "bidding" | "responding" | "support" | "rebidding" | "stayman" | "transfers" | AdvancedBiddingTopic | "score" | "loser-plan";
 export function bridgeChoiceSteps(topic: BridgeChoiceTopic, system: BridgeBiddingSystemId = defaultBridgeSystem): BridgeChoiceStep[] {
+  if (topic === "roles") return bridgeRoleSteps();
+  if (topic === "winners") return bridgeWinnerSteps();
   if (topic === "score") return bridgeScoringSteps();
   if (topic === "loser-plan") return bridgeLoserSteps();
   if (isAdvancedBiddingTopic(topic)) return advancedBiddingSteps(topic, system);
