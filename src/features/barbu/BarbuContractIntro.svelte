@@ -4,6 +4,7 @@
   import { contractIntro } from "./contractIntros";
   import { fullHandContracts } from "../../domain/contractRegistry";
   import type { BarbuSession } from "../../domain/barbuSession";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   export let session: BarbuSession;
   export let error = "";
   export let dealing = false;
@@ -17,7 +18,7 @@
     <header class="topbar run-intro-topbar" aria-label={`${pendingRunContract} game intro`}>
       <button class="back-button" onclick={onBack} type="button">Table</button>
       <div>
-        <p class="eyebrow">Play Barbu</p>
+        <p class="eyebrow">Play Barbu · {opponentProfilePresentation(session.opponentProfile).difficulty}</p>
         <h1>{pendingRunContract}</h1>
       </div>
       <div class="contract-status">
@@ -41,7 +42,7 @@
             <strong>{pendingRunSurfaceLabel}</strong>
           </div>
           <div>
-            <span>Sequence</span>
+            <span>Sequence · {opponentProfilePresentation(session.opponentProfile).difficulty}</span>
             <strong>{pendingRunSequenceLabel}</strong>
           </div>
         </div>

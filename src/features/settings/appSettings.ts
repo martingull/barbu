@@ -3,6 +3,7 @@ import { createHapticFeedback } from "../hapticFeedback";
 import { createTrickPacePreference } from "../trickPacePreference";
 
 const paceGames = [
+  { id: "barbu", title: "Barbu", ariaLabel: "Automatically advance Barbu tricks" },
   { id: "hearts", title: "Hearts", ariaLabel: "Automatically continue tricks" },
   { id: "whist", title: "Whist", ariaLabel: "Automatically advance Whist tricks" },
   { id: "spades", title: "Spades", ariaLabel: "Automatically advance Spades tricks" },

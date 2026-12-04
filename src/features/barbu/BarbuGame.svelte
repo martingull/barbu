@@ -20,6 +20,8 @@
   import type { CourseContent } from "../../lessons/courseTypes";
   import type { FeatureServices, LearningEntry } from "../featureServices";
   import type { BarbuFeature } from "./barbuFeature";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+  import { barbuChallengeProgress, barbuPersonalRecords } from "./barbuProgression";
 
   let { feature, initialEntry, ...services }: FeatureServices & {
     feature: BarbuFeature; initialEntry?: LearningEntry;
@@ -28,11 +30,13 @@
   let entry = $state<LearningEntry | undefined>(untrack(() => initialEntry));
   let practice = $state<{ contract: FullHandContract; seed: number; guided?: boolean } | null>(null);
   let learningFixed = $state(false);
+  const { opponentPreference, records, haptics } = untrack(() => feature);
   const loader = createBarbuPracticeLoader(() => typeof localStorage === "undefined" ? undefined : localStorage, () => services.nextSeed());
   const lessonEntries = guidedLessons.filter(lesson => lesson.contract !== "Domino");
   let attempts = $derived(services.history.filter(isBarbuAttempt).slice(0, 3));
   $effect(() => services.onSurfaceChange(route === "hand" || (route === "table"
-    && ($feature.view === "hand" || learningFixed))));
+    && ($feature.view === "hand" && $feature.session?.fullHand?.status !== "complete" &&
+      $feature.session?.dominoHand?.status !== "complete" || learningFixed))));
 
   function table() { route = "table"; entry = undefined; learningFixed = false; feature.openTable(); }
   function leaveGuided(tab: "learn" | "play") { table(); feature.openTable(tab); }
@@ -72,7 +76,7 @@
     }} />
 {:else if route === "hand" && practice}
   <GuidedHandRun seed={practice.seed} onNext={nextGuidedHand}>
-    <BarbuPracticeHand initialContract={practice.contract} initialSeed={practice.seed} nextSeed={services.nextSeed}
+    <BarbuPracticeHand initialContract={practice.contract} initialSeed={practice.seed} nextSeed={services.nextSeed} {haptics}
       guided={practice.guided} onBack={table}
       onIndependentPlay={() => leaveGuided("play")}
       onLesson={reviewLesson} />
@@ -101,7 +105,7 @@
         {#if context.action === barbuExitMiniHand.action}
         <BarbuMiniHand {context} />
         {:else}
-        <BarbuPracticeHand initialContract="Domino" initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack} />
+        <BarbuPracticeHand initialContract="Domino" initialSeed={context.seed} nextSeed={services.nextSeed} {haptics} onBack={context.onBack} />
         {/if}
       {/key}
     {/snippet}
@@ -109,8 +113,11 @@
       <PlayTabPanel table={barbuDef.table} {...barbuDef.playTabConfig}
         primaryDisabled={$feature.dealing} primaryWarning={$feature.error} onPrimary={() => void feature.start()}
         resumeLabel={$feature.saved ? "Continue Play Barbu" : undefined}
-        resumeNote={$feature.saved ? savedPlayBarbuRunSummary($feature.saved) : undefined}
-        onResume={$feature.saved ? feature.resume : undefined} />
+        resumeNote={$feature.saved ? `${savedPlayBarbuRunSummary($feature.saved)} · ${opponentProfilePresentation($feature.saved.opponentProfile).difficulty}` : undefined}
+        onResume={$feature.saved ? feature.resume : undefined}
+        progression={{ selected: $opponentPreference, onChange: opponentPreference.set, records: $records,
+          challenges: barbuChallengeProgress($records), entries: barbuPersonalRecords($records[$opponentPreference]),
+          note: "All three opponents use the selected difficulty." }} />
     {/snippet}
   </GameLearning>
 {/if}

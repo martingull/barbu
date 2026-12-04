@@ -57,8 +57,8 @@ function match<S extends { savedAt: string }, F extends Controller<S>>(
 
 export function createGameRoutes(options: FeatureOptions, settings = createAppSettings(options.storage)) {
   const routes: Route[] = [
-    match("barbu", createBarbuFeature(options), () => import("./barbu/BarbuGame.svelte"),
-      savedPlayBarbuRunSummary),
+    match("barbu", createBarbuFeature(options, settings.haptics, settings.pace.barbu), () => import("./barbu/BarbuGame.svelte"),
+      save => `${savedPlayBarbuRunSummary(save)} · ${opponentProfilePresentation(save.opponentProfile).difficulty}`),
     match("hearts", createHeartsFeature(options, settings.haptics, settings.pace.hearts), () => import("./hearts/HeartsGame.svelte"),
       save => `${savedHeartsRunSummary(save)} · ${opponentProfilePresentation((save.fullHand ?? save.heartsPassingHand)?.heartsOpponentProfile).difficulty}`),
     match("whist", createWhistFeature(options, settings.haptics, settings.pace.whist), () => import("./whist/WhistGame.svelte"),

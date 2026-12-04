@@ -5,11 +5,14 @@ import { typescriptHandEngine } from "./handEngine";
 import { dominoHandEngine } from "./dominoHand";
 import { transitionReviewedHand, type ReviewedHandEvent } from "./reviewedHand";
 import { emptySeatPenalties, seatPenaltiesForTricks, trickTakingSeats, type SeatScores } from "./trickTakingScore";
+import type { OpponentProfile } from "./opponentProfiles";
 
 export type BarbuHandResult = {
   contract: FullHandContract; playerPenalty: number; totalPenalty: number; seatPenalties: SeatScores;
 };
 export type BarbuSession = {
+  opponentProfile?: OpponentProfile;
+  matchId?: string;
   seed: number;
   view: "runContractIntro" | "fullHand" | "dominoHand";
   pendingContract: FullHandContract;
@@ -21,9 +24,9 @@ export type BarbuSession = {
 export type BarbuSessionEvent = ReviewedHandEvent | { type: "pass" } | { type: "start-hand" }
   | { type: "next-contract" } | { type: "replay" };
 
-export function createBarbuSession(seed: number): BarbuSession {
+export function createBarbuSession(seed: number, opponentProfile?: OpponentProfile): BarbuSession {
   if (!Number.isSafeInteger(seed) || seed < 1) throw new Error("Invalid Barbu seed");
-  return { seed, view: "runContractIntro", pendingContract: fullHandContracts[0], results: [],
+  return { seed, ...(opponentProfile ? { opponentProfile } : {}), view: "runContractIntro", pendingContract: fullHandContracts[0], results: [],
     fullHand: null, dominoHand: null, fullHandReviewTrickCount: 0 };
 }
 
@@ -69,8 +72,8 @@ export function transitionBarbuSession(session: BarbuSession, event: BarbuSessio
     const contract = session.pendingContract;
     const seed = barbuSeedForContract(session.seed, contract);
     return { ...session, view: contract === "Domino" ? "dominoHand" : "fullHand", fullHandReviewTrickCount: 0,
-      fullHand: contract === "Domino" ? null : typescriptHandEngine(contract)!.start({ seed }),
-      dominoHand: contract === "Domino" ? dominoHandEngine.start({ seed }) : null };
+      fullHand: contract === "Domino" ? null : typescriptHandEngine(contract)!.start({ seed, opponentProfile: session.opponentProfile }),
+      dominoHand: contract === "Domino" ? dominoHandEngine.start({ seed, opponentProfile: session.opponentProfile }) : null };
   }
   const hand = session.view === "fullHand" ? session.fullHand : session.view === "dominoHand" ? session.dominoHand : null;
   if (!hand) return session;

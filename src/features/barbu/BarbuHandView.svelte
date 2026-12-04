@@ -12,18 +12,23 @@
   import { barbuLearningPosition } from "../../domain/barbuLearning";
   import { barbuGuidance, barbuGuidedReview, barbuHandSuggestion } from "./barbuGuidance";
   import BarbuSessionResult from "./BarbuSessionResult.svelte";
+  import BarbuProgressionResult from "./BarbuProgressionResult.svelte";
+  import { autoAdvanceReview } from "../../presentation/trickPlayback";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+  import type { MatchMilestone } from "../../domain/matchRecords";
   import type { FullHandState } from "../../domain/types";
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
-  import { barbuSessionComplete, barbuSeatTotals, type BarbuSession } from "../../domain/barbuSession";
+  import { barbuSessionComplete, barbuSeatTotals, barbuHandResult, type BarbuSession } from "../../domain/barbuSession";
   import { fullHandContracts } from "../../domain/contractRegistry";
   import { contractScoreMeta } from "../../domain/contractScoring";
   import { formatSignedScore, scoreSeats, scoreSeatRunLabel } from "../../presentation/scorePresentation";
   import { noLastTwoPhaseLabel, noLastTwoPhaseValue, fullHandTrickFeedback, fullHandResultHeading,
     fullHandResultText, fullHandBestTrickLabel, fullHandWorstTrickLabel, formatHandValue } from "./barbuPresentation";
 
-  let { hand, session, reviewCount = 0, selectedCardId = "", error = "", dealing = false, guided = false,
+  let { hand, session, reviewCount = 0, selectedCardId = "", error = "", dealing = false, guided = false, automatic = false, milestone, completedChallenges = [],
     onBack, onSelect, onPlay, onNextTrick, onNextHand, onReplay, onReplayWeakest, onNewGame, recommendation, onReviewLesson }: {
     hand: FullHandState; session?: BarbuSession; reviewCount?: number; selectedCardId?: string; error?: string; dealing?: boolean; guided?: boolean;
+    automatic?: boolean; milestone?: MatchMilestone; completedChallenges?: string[];
     onBack: () => void; onSelect: (cardId: string) => void; onPlay: () => void; onNextTrick: () => void;
     onNextHand: () => void; onReplay: () => void; onReplayWeakest?: () => void; onNewGame?: () => void;
     recommendation?: GuidedHandRecommendation;
@@ -37,6 +42,7 @@
   let review = $derived(!complete && reviewCount > 0 ? hand.completedTricks[reviewCount - 1] : undefined);
   let tableCards = $derived(review?.cards ?? (hand.currentTrick.length ? hand.currentTrick
     : complete ? hand.completedTricks.at(-1)?.cards ?? [] : []));
+  let winningCardId = $derived(review?.cards.find(play => play.seat === review?.winner)?.card.id);
   let legal = $derived(new Set(hand.legalCardIds));
   let position = $derived(barbuLearningPosition(hand));
   let guidance = $derived(guided ? barbuGuidance(position, selectedCardId) : null);
@@ -46,10 +52,10 @@
     : complete ? "Complete" : `Trick ${hand.trickNumber}`);
 </script>
 
-<TablePlaySurface flowLayout stableFeedback={guided} mode={complete ? "result" : "play"} ariaLabel={`${hand.contract} full hand`}
-  title={`${guided ? "Guided " : ""}${hand.contract}${guided ? "" : " hand"}`} eyebrow={session ? "Play Barbu" : "Contract hand"} {statusLabel}
+<TablePlaySurface flowLayout stableFeedback surfaceClassName={guided ? "" : session ? "compact-feedback barbu-session-surface" : "compact-feedback"} mode={complete ? "result" : "play"} ariaLabel={`${hand.contract} full hand`}
+  title={`${guided ? "Guided " : ""}${hand.contract}${guided ? "" : " hand"}`} eyebrow={session ? `Play Barbu · ${opponentProfilePresentation(session.opponentProfile).difficulty}` : "Contract hand"} {statusLabel}
   statusValue={formatHandValue(hand.playerPenalty, hand.contract)} tableAriaLabel={`${hand.contract} hand table`}
-  {tableCards} showTable={!complete}
+  {tableCards} showTable={!complete} animateCards={!guided} {winningCardId}
   pendingBySeat={!review && !complete && hand.currentTrick.length < 4 && hand.currentPlayer === "You" ? { You: "You" } : {}}
   panelAriaLabel={`${hand.contract} hand decision`} {onBack} onSurfaceClick={review ? onNextTrick : undefined}>
   {#snippet summary()}
@@ -80,7 +86,7 @@
   {#snippet panel()}
     {#if complete}
       {#if runComplete && session}
-        <BarbuSessionResult {session} />
+        <BarbuSessionResult {session} {milestone} {completedChallenges} />
       {:else}
         <GameResult game={hand.contract} completion={null} title={guided ? "Guided hand complete" : fullHandResultHeading(hand)} summary={fullHandResultText(hand)} />
         {#if guided}<BarbuGuidedRecap {hand} {decisions} />{:else}
@@ -90,6 +96,7 @@
         </div>
         {/if}
       {/if}
+      {#if session && !guided && !runComplete}<BarbuProgressionResult {session} result={barbuHandResult(hand)} />{/if}
       {#if !guided && onReviewLesson}
         {#key hand.id}
           <IndependentHandReview loadReview={() => barbuCompletedDecisions(hand)}
@@ -107,14 +114,13 @@
           result={guidedReview?.winning} resultAriaLabel="Trick winner explained"
           explanation={guidedReview ? `${guidedReview.scoring} ${guidedReview.choice}` : ""} outcome={guidedReview?.next} />
       {:else}
-      <div class="lesson-heading"><p class="eyebrow">Trick complete</p><h2>Read the table</h2></div>
-      <p class:warning={meta.kind === "avoidance" && review.outcome === "captured_penalty"} class="outcome">{fullHandTrickFeedback(review, hand)}</p>
-      <p class="explanation">{hand.contract === "No Last Two"
-        ? "Check the trick number first. Tap the table or press Next trick when you are ready."
-        : "Left's card is on the table. Tap the table or press Next trick when you are ready."}</p>
+      <ExerciseFeedback reserveSpace eyebrow="Trick complete" title="Read the table" outcome={fullHandTrickFeedback(review, hand)}
+        warning={meta.kind === "avoidance" && review.outcome === "captured_penalty"} {error} />
+      <CardChoiceHand cards={hand.playerHand} ariaLabel={`Your remaining ${hand.contract} hand`} className="hand full-hand-cards"
+        cardClassName="card hand-card full-hand-card" readonly onSelect={() => {}} />
       {/if}
     {:else}
-      <ExerciseFeedback coach={guided ? "barbu" : undefined} reserveSpace={guided} eyebrow="Your turn" title="Choose your card"
+      <ExerciseFeedback coach={guided ? "barbu" : undefined} reserveSpace eyebrow="Your turn" title="Choose your card"
         result={guidance ? `Rule: ${guidance.rule}` : hand.prompt} explanation={guidance ? `Tactic: ${guidance.tip}` : ""} {error} />
       <CardChoiceHand cards={hand.playerHand} ariaLabel={`Your ${hand.contract} hand`} className="hand full-hand-cards"
         cardClassName="card hand-card full-hand-card"
@@ -134,7 +140,8 @@
           <button class="primary-action" disabled={dealing} onclick={onNextHand} type="button">{session ? "Next contract" : "Try another"}</button>
         {/if}
       {:else if review}
-        <button class="primary-action" onclick={onNextTrick} type="button">Next trick</button>
+        <button class="primary-action" onclick={onNextTrick} type="button"
+          use:autoAdvanceReview={{ automatic: Boolean(session) && !guided && automatic && !dealing && !error, key: `${hand.id}:${reviewCount}` }}>Next trick</button>
       {:else}
         <button class="primary-action" disabled={dealing || !legal.has(selectedCardId)} onclick={onPlay} type="button">Play card</button>
       {/if}

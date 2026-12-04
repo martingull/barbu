@@ -10,7 +10,10 @@
   import type { GuidedHandRecommendation } from "../../presentation/guidedLearning";
   import { formatCardLabel } from "../../presentation/cardDisplay";
   import BarbuSessionResult from "./BarbuSessionResult.svelte";
-  import { barbuSessionComplete, barbuSeatTotals, dominoSeatScores, type BarbuSession } from "../../domain/barbuSession";
+  import BarbuProgressionResult from "./BarbuProgressionResult.svelte";
+  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
+  import type { MatchMilestone } from "../../domain/matchRecords";
+  import { barbuSessionComplete, barbuSeatTotals, dominoSeatScores, barbuHandResult, type BarbuSession } from "../../domain/barbuSession";
   import { fullHandContracts } from "../../domain/contractRegistry";
   import { scoreSeats, scoreSeatRunLabel, formatSignedScore } from "../../presentation/scorePresentation";
   import type { Card, DominoHandState, Seat } from "../../domain/types";
@@ -19,6 +22,8 @@
   export let dominoHand: DominoHandState;
   export let session: BarbuSession | undefined = undefined;
   export let guided = false;
+  export let milestone: MatchMilestone | undefined = undefined;
+  export let completedChallenges: string[] = [];
   export let guidedMoves: DominoLearningMove[] = [];
   export let recommendation: GuidedHandRecommendation | undefined = undefined;
   export let dominoSelectedCardId = "";
@@ -61,7 +66,7 @@
         mode={dominoHand.status === "complete" ? "result" : "play"}
         ariaLabel="Domino hand"
         title={fullHandRunIsComplete ? "Barbu session" : guided ? "Guided Domino" : "Domino hand"}
-        eyebrow={fullHandRunActive ? "Play Barbu" : "Contract hand"}
+        eyebrow={session ? `Play Barbu · ${opponentProfilePresentation(session.opponentProfile).difficulty}` : "Contract hand"}
         statusLabel={guided && dominoHand.status !== "complete" ? "Cards left" : fullHandRunStatusLabel}
         statusValue={guided && dominoHand.status !== "complete" ? String(dominoHand.cardsRemaining) : `${formatSignedScore(resultScores.You)} points`}
         tableAriaLabel="Domino layout"
@@ -69,7 +74,7 @@
         flowLayout
         stableFeedback={guided}
         useCustomTable
-        surfaceClassName={guided ? "domino-play-surface guided-domino" : "domino-play-surface"}
+        surfaceClassName={guided ? "domino-play-surface guided-domino" : session ? "domino-play-surface barbu-session-surface" : "domino-play-surface"}
         showTable={dominoHand.status !== "complete"}
         panelAriaLabel="Domino hand decision"
         onBack={onBack}
@@ -134,7 +139,7 @@
         {#snippet panel()}
           {#if dominoHand.status === "complete"}
             {#if fullHandRunIsComplete}
-              <BarbuSessionResult session={session!} />
+              <BarbuSessionResult session={session!} {milestone} {completedChallenges} />
             {:else}
               <div class="domino-result-card">
                 <div class="lesson-heading">
@@ -169,6 +174,7 @@
                 ] }} />
               {/if}
             {/if}
+            {#if session && !guided && !fullHandRunIsComplete}<BarbuProgressionResult {session} result={barbuHandResult(dominoHand)} />{/if}
             {#if !guided && recommendation}<GuidedPracticeLink {recommendation} />{/if}
           {:else}
             <ExerciseFeedback

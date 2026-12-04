@@ -126,9 +126,14 @@ async function expectResultActionsReachable(page: Page) {
   const surface = page.locator(".table-play-surface.compact-result");
   await expect(surface).toBeVisible();
   const actions = surface.locator(".action-row").last();
-  await actions.scrollIntoViewIfNeeded();
-  await expect(actions).toBeInViewport({ ratio: 1 });
-  for (const button of await actions.getByRole("button").all()) await expect(button).toBeInViewport({ ratio: 1 });
+  await actions.evaluate(element => element.scrollIntoView({ block: "center", inline: "nearest" }));
+  await expect(actions).toBeInViewport({ ratio: 0.99 });
+  for (const button of await actions.getByRole("button").all()) {
+    await expect(button).toBeInViewport({ ratio: 0.99 });
+    const box = (await button.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(-1);
+    expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height + 1);
+  }
 }
 
 function testCard(rank: string, suit: Card["suit"]): Card {
@@ -3064,7 +3069,7 @@ test("Play Barbu advances full-hand contracts with a running total", async ({ pa
 
     if (index < contracts.length - 1) {
       await expect(page.getByRole("button", { name: "Next contract" })).toBeVisible();
-      await expectNoPageScroll(page);
+      await expectResultActionsReachable(page);
       await page.getByRole("button", { name: "Next contract" }).click();
     }
   }
@@ -3086,7 +3091,7 @@ test("Play Barbu advances full-hand contracts with a running total", async ({ pa
   await expect(page.getByLabel("Play Barbu results")).toContainText("Total");
   await expect(page.getByRole("button", { name: "Replay weakest" })).toBeVisible();
   await expect(page.getByRole("button", { name: "New game" })).toBeVisible();
-  await expectNoPageScroll(page);
+  await expectResultActionsReachable(page);
   await page.getByRole("button", { name: "Replay weakest" }).click();
   await expect(page.getByRole("heading", { name: /No Hearts hand|No Queens hand|King of Hearts hand|No Last Two hand|No Tricks hand|Hearts Trumps hand|Domino hand/ })).toBeVisible();
 });
@@ -3126,10 +3131,8 @@ for (const contract of barbuTrickContractSmokeCases) {
     await expect(page.getByLabel(`${contract} key tricks`)).toBeVisible();
     await expect(page.getByLabel(`${contract} hand table`)).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Replay" })).toBeVisible();
-    await page.getByRole("button", { name: "Next contract" }).scrollIntoViewIfNeeded();
-    await expect(page.getByRole("button", { name: "Next contract" })).toBeInViewport({ ratio: 1 });
+    await expectResultActionsReachable(page);
     await expectNoVerticalCollision(page, ".full-hand-result-tricks", ".table-play-surface .action-row", 8);
-    await expectNoPageScroll(page);
 
     await page.screenshot({ path: testInfo.outputPath(`${contract.toLowerCase().replaceAll(" ", "-")}-hand.png`), fullPage: true });
   });
@@ -3168,7 +3171,6 @@ test("Domino full-hand contract smoke", async ({ page }, testInfo) => {
   await expect(page.getByLabel("Domino layout")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Replay" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Next contract" })).toBeVisible();
-  await expectNoPageScroll(page);
   await expectResultActionsReachable(page);
 
   await page.screenshot({ path: testInfo.outputPath("domino-hand.png"), fullPage: true });

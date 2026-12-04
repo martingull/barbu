@@ -2,20 +2,21 @@ import type { Card, DominoHandState } from "./types";
 import { trickTakingSeats as seats } from "./trickTakingScore";
 import { dealDomino, dominoRanks, dominoSuits, compareDominoCards } from "./dominoDeal";
 import { chooseDominoCard, dominoObservation, legalDominoCards } from "./dominoPolicy";
+import { normalizeOpponentProfile, type OpponentProfile } from "./opponentProfiles";
 
 export type DominoAction = { type: "play-card"; cardId: string } | { type: "pass" } | { type: "replay" };
 
 // Same start/transition boundary as trick hands, but no trick-taking state or review gates.
 export const dominoHandEngine = {
-  start({ seed, startRank = "7" }: { seed: number; startRank?: string }): DominoHandState {
+  start({ seed, startRank = "7", opponentProfile }: { seed: number; startRank?: string; opponentProfile?: OpponentProfile }): DominoHandState {
     if (!dominoRanks.includes(startRank)) throw new Error("Invalid Domino start rank");
-    return startDeal(`domino-hand-${seed}`, dealDomino(seed), startRank);
+    return startDeal(`domino-hand-${seed}`, dealDomino(seed), startRank, opponentProfile);
   },
   transition(state: DominoHandState, action: DominoAction): DominoHandState {
     if (state.contract !== "Domino") throw new Error("Expected a Domino hand");
     if (action.type === "replay") {
       if (!state.initialHands) throw new Error("Original Domino deal is unavailable");
-      return startDeal(state.id, state.initialHands, state.startRank ?? "7");
+      return startDeal(state.id, state.initialHands, state.startRank ?? "7", state.opponentProfile);
     }
     if (state.status === "complete" || state.currentPlayerIndex !== 2) return state;
     const legal = legalDominoCards(state, 2);
@@ -27,9 +28,9 @@ export const dominoHandEngine = {
   }
 };
 
-function startDeal(id: string, hands: Card[][], startRank: string): DominoHandState {
+function startDeal(id: string, hands: Card[][], startRank: string, opponentProfile?: OpponentProfile): DominoHandState {
   const initialHands = hands.map(hand => hand.map(card => ({ ...card })).sort(compareDominoCards));
-  return advanceToPlayer({ id, contract: "Domino", initialHands, hands: initialHands.map(hand => [...hand]),
+  return advanceToPlayer({ id, contract: "Domino", initialHands, hands: initialHands.map(hand => [...hand]), ...(opponentProfile ? { opponentProfile } : {}),
     currentPlayerIndex: 0, currentPlayer: "Tutor", startRank, layout: [[], [], [], []], passedPlayers: [], outOrder: [],
     playerHand: [], legalCardIds: [], scores: [0, 0, 0, 0], cardsRemaining: 52, status: "in_progress", prompt: "" });
 }
@@ -40,7 +41,7 @@ function clone(state: DominoHandState): DominoHandState {
 }
 
 function advanceToPlayer(state: DominoHandState): DominoHandState {
-  while (state.status === "in_progress" && state.currentPlayerIndex !== 2) advanceTurn(state, chooseDominoCard(dominoObservation(state)));
+  while (state.status === "in_progress" && state.currentPlayerIndex !== 2) advanceTurn(state, chooseDominoCard(dominoObservation(state), normalizeOpponentProfile(state.opponentProfile)));
   return hydrateDominoHand(state);
 }
 

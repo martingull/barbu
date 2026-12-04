@@ -40,15 +40,16 @@ with partnership canasta/go-out highlights, settled hand ratings and 8,500-point
 match records; completed melds are highlighted and the shared haptic setting
 applies to legal actions. Cribbage shares the non-trick progression factory with
 three discard/pegging policies, deal and 121-point match achievements and
-accepted-action haptics. Physical-device
-acceptance is still pending. Other games already use the shared learning, table and result
-foundations, but do not yet have this complete progression experience.
+accepted-action haptics. Barbu completes the rollout with seven-contract
+training-session progression, contract-specific ratings, Domino finishing-order
+achievements, trick review pacing and accepted-action haptics. Physical-device
+acceptance is still pending.
 Winner highlighting also exists in some mini-hands and the Tarot preview;
 do not confuse that with adoption of the full Play progression system.
 
 ## Generalize Through Actual Reuse
 
-- The nine completed adapters supply `PlayTabPanel` with progression data
+- The ten completed adapters supply `PlayTabPanel` with progression data
   (selected profile, scoped records, challenges, record rows and optional
   partnership note). The panel owns the picker and both progress sections.
   `MatchProgressionResult` owns the celebration, reaction and achievement order;
@@ -101,12 +102,32 @@ do not confuse that with adoption of the full Play progression system.
 | 6 | Belote | Implemented: taking and card-play difficulty, captured-point ratings, contract/capot/Belote highlights, 1,000-point game records, and shared trick feedback. See [Belote progression](belote.md#independent-play-progression). |
 | 7 | Canasta | Implemented: draw/pile/discard difficulty, meld and go-out highlights, hand/match ratings, shared haptics and records. See [Canasta progression](canasta.md#independent-play-progression). |
 | 8 | Cribbage | Implemented: discard and pegging difficulty, settled deal/match ratings, pegging and counted-hand highlights, shared haptics and 121-point match records. See [Cribbage progression](cribbage.md#independent-play-progression). |
-| 9 | Barbu | Respect the existing seven-contract training session, including Domino; achievements must reflect individual contracts rather than one generic trick objective. |
+| 9 | Barbu | Implemented: three public-information policies for all computer seats, seven-contract training-session records and contract-specific achievements including Domino. See [Barbu training progression](#barbu-training-progression). |
 
 French Tarot remains a development preview and follows only after its core
 learning/play readiness work. Card Counting is a learning skill, not an
 opponent-based match; use memory accuracy and skill progress rather than forcing
 the three-difficulty match template onto it.
+
+## Barbu Training Progression
+
+The existing fixed-order seven-contract training session remains unchanged,
+not a canonical dealer-selected Barbu settlement. Jack plays straightforward
+legal cards; Black Lady ducks immediate tricks or takes available trump tricks
+without the original policy's danger-card and endgame priorities. Domino's
+levels choose the first legal card, favor a long suit, or retain the original
+lane-opening policy. Barbu (Hard) is the unchanged baseline. All three computer
+seats use the chosen level, which persists throughout the session and replays.
+Guided and standalone contract practice retain the original policy.
+
+Avoidance-contract stars reward completion, at most one quarter of the
+available penalties, and zero penalties. Hearts Trumps rewards four or five
+tricks; Domino rewards second or first out. Session stars reward completion,
+top-two placement and first place (including a shared first). Records compare
+signed net scores at the same difficulty and count only settled contracts of
+a completed session. Replay replaces the previous contract result. Challenges
+and celebrations reuse the common record store. Trick pacing is available in
+Settings; guided tricks and Domino placements remain manual.
 
 For each game, first port the shared table/haptic feedback where applicable,
 then policies and persistence, then result ratings/records, then challenges

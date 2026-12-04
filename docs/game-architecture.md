@@ -74,7 +74,7 @@ Use a stable match identity through save, resume, and replay; record the final
 match before clearing its active save, and deduplicate by identity. The shared
 Play picker and records panel render these totals. Guided hands never write
 independent match records. `createMatchProgression` shares preference, identity,
-legacy recovery and terminal-record wiring across Hearts, Whist, Gin Rummy, Spades, Bridge, Euchre, Belote, Canasta and Cribbage.
+legacy recovery and terminal-record wiring across Hearts, Whist, Gin Rummy, Spades, Bridge, Euchre, Belote, Canasta, Cribbage and Barbu.
 Games supply legacy identity extraction; progression does not require a trick
 hand. It supports separate comparable scopes (Whist game/rubber and Gin scoring
 agreements, plus Bridge bidding systems) without changing existing records.
@@ -93,14 +93,14 @@ match records (completion, first place or earned highlight). `matchChallenges`
 derives the completion status of every objective and the completed count; the
 shared Play checklist requires no selection and does not alter a saved match.
 No separate mission save or rules variant is introduced. Newly completed
-objectives reuse the result notice. Hearts, Whist, Gin, Spades, Bridge, Euchre, Belote, Canasta and Cribbage supply their own objectives.
+objectives reuse the result notice. Hearts, Whist, Gin, Spades, Bridge, Euchre, Belote, Canasta, Cribbage and Barbu supply their own objectives.
 Pass progression data to `PlayTabPanel` instead of assembling separate picker,
 challenge and record panels in game views. Use `MatchProgressionResult` for
 celebrations, reactions and star summaries; the individual game supplies the
 settlement data. Partnership displays use compass names without changing legacy
 seat keys. Lesson templates accept the same seat-label mapping as gameplay.
 Haptic feedback is a shared device preference and event adapter used by Hearts,
-Whist, Gin, Spades, Bridge, Euchre, Belote, Canasta and Cribbage independent and guided hands. `withHapticFeedback` observes accepted
+Whist, Gin, Spades, Bridge, Euchre, Belote, Canasta, Cribbage and Barbu independent and guided hands. `withHapticFeedback` observes accepted
 state transitions. `reviewedTrickHaptics` adapts reviewed trick decisions and
 Gin uses action-log growth; Euchre and Belote share `reviewedActionLogHaptics`
 to observe that growth without pulsing on trick review advancement. Games supply success criteria and legal selections.

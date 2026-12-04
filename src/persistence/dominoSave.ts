@@ -4,6 +4,7 @@ import { hydrateDominoHand } from "../domain/dominoHand";
 import { cardRank } from "../domain/trickTakingRules";
 import { trickTakingSeats as seats } from "../domain/trickTakingScore";
 import { card, natural, record, seat } from "./handSaveValidation";
+import { isOpponentProfile } from "../domain/opponentProfiles";
 
 const fourHands = (value: unknown): value is Card[][] => Array.isArray(value) && value.length === 4
   && value.every(hand => Array.isArray(hand) && hand.length <= 13 && hand.every(card));
@@ -16,7 +17,8 @@ export function normalizeDominoHand(value: unknown): DominoHandState | null {
     || !fourHands(value.hands) || !fourHands(value.layout)
     || !natural(value.currentPlayerIndex) || value.currentPlayerIndex > 3
     || !seatList(value.outOrder) || !seatList(value.passedPlayers)
-    || !["in_progress", "complete"].includes(String(value.status))) return null;
+    || !["in_progress", "complete"].includes(String(value.status))
+    || value.opponentProfile !== undefined && !isOpponentProfile(value.opponentProfile)) return null;
   const startRank = value.startRank ?? "7";
   if (typeof startRank !== "string" || !dominoRanks.includes(startRank)) return null;
   const allCards = [...value.hands.flat(), ...value.layout.flat()];

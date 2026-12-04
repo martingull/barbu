@@ -33,8 +33,9 @@ export function barbuRunPresentation(barbuSession: BarbuSession) {
   const fullHandRunResultSummary = fullHandRunIsComplete
     ? runResultSummary(fullHandRunStandings, fullHandRunResults.length)
     : "";
+  const winners = fullHandRunStandings.filter(standing => standing.rank === 1);
   const fullHandRunWinnerLabel = fullHandRunLeader
-    ? `${scoreSeatLabel(fullHandRunLeader.seat)} wins with ${formatSignedScore(fullHandRunLeader.score)}`
+    ? `${winners.map(standing => scoreSeatLabel(standing.seat)).join(" & ")} · ${formatSignedScore(fullHandRunLeader.score)}`
     : "Game complete";
   const fullHandRunBestContractLabel = fullHandRunBestContract
     ? `${fullHandRunBestContract.contract}: ${runContractValueLabel(fullHandRunBestContract)}`

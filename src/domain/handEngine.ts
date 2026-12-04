@@ -52,7 +52,7 @@ export const bridgeHandEngine = createHandEngine("Bridge",
 
 const engines: Partial<Record<FullHandContract, HandEngine>> = {
   ...Object.fromEntries(barbuTrickContracts.map(contract => [contract,
-    createHandEngine(contract, ({ seed }) => startBarbuHand(contract, seed), playBarbuCard, replayBarbuHand)])),
+    createHandEngine(contract, ({ seed, opponentProfile }) => startBarbuHand(contract, seed, opponentProfile), playBarbuCard, replayBarbuHand)])),
   Whist: whistHandEngine, Hearts: heartsHandEngine, Spades: spadesHandEngine, Bridge: bridgeHandEngine
 };
 

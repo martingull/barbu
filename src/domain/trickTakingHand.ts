@@ -294,9 +294,9 @@ export function applyBrowserHeartsPass(state: FullHandState, cardIds: string[], 
   return advanceToPlayerTurn(nextState);
 }
 
-export function startBarbuHand(contract: BarbuTrickContract, seed: number): FullHandState {
+export function startBarbuHand(contract: BarbuTrickContract, seed: number, opponentProfile?: OpponentProfile): FullHandState {
   if (!isBarbuTrickContract(contract) || !Number.isSafeInteger(seed) || seed < 0) throw new Error("Invalid Barbu deal");
-  return startBrowserFullHand(contract, seed);
+  return startBrowserFullHand(contract, seed, { opponentProfile });
 }
 
 export function replayBarbuHand(state: FullHandState): FullHandState {
@@ -306,7 +306,7 @@ export function replayBarbuHand(state: FullHandState): FullHandState {
 function startBrowserFullHand(
   contract: FullHandContract,
   seed: number,
-  options: { startAtTwoOfClubs?: boolean; startingPlayerIndex?: number; heartsOpponentProfile?: OpponentProfile } = {}
+  options: { startAtTwoOfClubs?: boolean; startingPlayerIndex?: number; heartsOpponentProfile?: OpponentProfile; opponentProfile?: OpponentProfile } = {}
 ): FullHandState {
   const deck = shuffledDeck(seed);
   const hands: Card[][] = [[], [], [], []];
@@ -321,6 +321,7 @@ function startBrowserFullHand(
       id,
       contract,
       ...(options.heartsOpponentProfile ? { heartsOpponentProfile: options.heartsOpponentProfile } : {}),
+      ...(options.opponentProfile ? { opponentProfile: options.opponentProfile } : {}),
       hands,
       currentPlayerIndex,
       currentPlayer: playerNames[currentPlayerIndex],
@@ -631,7 +632,7 @@ export function hydrateFullHandState(state: FullHandState): FullHandState {
 
 function chooseOpponentCard(state: FullHandState) {
   if (isBarbuTrickContract(state.contract)) return chooseBarbuCard(state.contract, state.hands[state.currentPlayerIndex],
-    state.currentTrick, playerNames[state.currentPlayerIndex], state.completedTricks.length);
+    state.currentTrick, playerNames[state.currentPlayerIndex], state.completedTricks.length, normalizeOpponentProfile(state.opponentProfile));
   if (state.contract === "Whist") return chooseWhistCard(whistPositionFromHand(state),
     state.currentPlayerIndex % 2 === 0 ? defaultOpponentProfile : normalizeOpponentProfile(state.opponentProfile));
   const legal = legalCardsForState(state, state.currentPlayerIndex);

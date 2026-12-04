@@ -201,6 +201,7 @@ export type DominoHandState = {
   currentPlayerIndex: number;
   currentPlayer: Seat | "Unknown";
   startRank?: string;
+  opponentProfile?: OpponentProfile;
   layout: Card[][];
   passedPlayers: Array<Seat | "Unknown">;
   outOrder: Array<Seat | "Unknown">;
