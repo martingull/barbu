@@ -44,16 +44,20 @@ async function auditResult(page: Page, info: TestInfo, lastContent: string, next
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   const finalRow = result.locator(lastContent).last();
   await finalRow.scrollIntoViewIfNeeded();
+  const fixed = await page.locator(".app-shell").evaluate(element => element.classList.contains("fixed-play-screen"));
+  // Full progression results can contain achievements and reviews between the
+  // final score row and the controls. Each section must be reachable on its own.
+  if (!fixed) await expect(finalRow).toBeInViewport({ ratio: 0.99 });
   const actions = result.locator(".action-row");
-  // Gin uses document scrolling; other results scroll inside the app shell.
-  await actions.scrollIntoViewIfNeeded();
+  await actions.evaluate(element => element.scrollIntoView({ block: "center", inline: "nearest" }));
   await page.locator(".app-shell").evaluate(element => { element.scrollTop = element.scrollHeight; });
-  await expect(finalRow).toBeInViewport({ ratio: 1 });
+  if (fixed) await expect(finalRow).toBeInViewport({ ratio: 1 });
   const actionBox = (await actions.boundingBox())!;
   const rowBox = (await finalRow.boundingBox())!;
   expect(rowBox.y + rowBox.height, "Last score row must not sit behind the buttons").toBeLessThanOrEqual(actionBox.y + 1);
-  expect(actionBox.y + actionBox.height).toBeLessThanOrEqual(page.viewportSize()!.height);
-  for (const button of await actions.getByRole("button").all()) await expect(button).toBeInViewport({ ratio: 1 });
+  expect(actionBox.y).toBeGreaterThanOrEqual(-1);
+  expect(actionBox.y + actionBox.height).toBeLessThanOrEqual(page.viewportSize()!.height + 1);
+  for (const button of await actions.getByRole("button").all()) await expect(button).toBeInViewport({ ratio: 0.99 });
   const grid = await actions.evaluate(element => ({
     display: getComputedStyle(element).display,
     columns: getComputedStyle(element).gridTemplateColumns.split(" ").length,

@@ -57,6 +57,42 @@ Canasta saves but hides them until access is available.
 
 [Apple's internal testing restrictions](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers).
 
+### December 4 Candidate
+
+Uploaded **1.0.13 (14)** at 11:56 Europe/Oslo for internal-only TestFlight
+testing after the Account Holder confirmed the build number and approved the
+upload. Xcode reported "Upload succeeded" and Apple began processing the
+build. Encryption compliance, internal testing availability and physical
+acceptance remain pending. No App Review submission or Android release was made.
+
+Built from commit `cf57ffe`, completing the shared independent-play progression
+rollout across all ten card games. Each game has three opponent profiles,
+outcome-specific achievements, stars, automatic challenges, personal records,
+milestones and device haptic feedback. Trick-taking games share the review and
+pace settings; guided hands stay manual and separate from match records.
+Canasta, Euchre and Cribbage are unlocked only for internal testing, purchases
+are disabled, and French Tarot remains hidden.
+
+- Archive: `release/app-store/Barbu-canasta-preview-v1.0.13-build14.xcarchive`
+- IPA, verification and upload log: `release/app-store/canasta-preview-v1.0.13-build14/`
+- Tester checklist: `release/app-store/what-to-test-v1.0.13-build14.txt`
+- IPA SHA-256: `69d7f535424fd8626d126a4c208d63db73cca802fd5da42560763248a482391b`
+- Source fingerprint: `6934e4106c2b55c727d9526c2e9f24f9e419b6934497ec2fafc1986645fefa86`
+
+The 645 domain tests passed on the packaged source. Five mobile configuration
+checks, 338 consolidated browser progression/layout scenarios (333 on the first
+run; five Domino result assertions corrected and verified in the complete
+156-case result-layout rerun), ten packaged preview checks, and two packaged
+public-access checks passed. Verified the distribution signature, provisioning,
+iPhone-only portrait targeting, iOS 15 minimum, privacy manifest, dependency
+notices and all 169 bundled frontend assets. Apple repeated the non-blocking
+April 2027 iOS 27 SDK/Xcode 27 requirement warning.
+
+The iPhone 16 was unavailable, the paired iPhone 13 was locked, and the Samsung
+was not connected. The Account Holder chose TestFlight for later iPhone testing
+and deferred the physical Android check. No direct device installation, saved
+game deletion or physical-device pass is claimed.
+
 ### December 3 Candidate
 
 Uploaded **1.0.13 (13)** at 17:49 Europe/Oslo for internal-only TestFlight

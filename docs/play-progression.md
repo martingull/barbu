@@ -152,3 +152,17 @@ and celebrations. Finish one complete game before expanding the abstraction.
 - Run domain and focused browser tests plus a packaged iPhone and Android device
   check before claiming equivalent game feel. Haptic feel requires physical
   devices; simulated vibration tests are not hardware verification.
+
+## Consolidated Acceptance
+
+On 4 December 2026, all ten adapters were exercised together on iPhone XR and
+Galaxy S9 browser profiles, including compact and tablet widths. The 645 domain
+tests passed on the build source. All 338 browser scenarios passed across the
+initial run and the full 156-case result-layout rerun, which now checks that
+scrollable score sections and action rows can each be reached without overlap.
+Compiled iOS preview and public-catalog isolation checks also passed.
+
+Internal TestFlight `1.0.13 (14)` contains the complete rollout. See
+[the December 4 release record](app-store-release.md#december-4-candidate)
+for the artifact and tester checklist. Physical iPhone and Samsung acceptance
+remains outstanding; no production rollout is implied by these checks.
