@@ -1,5 +1,6 @@
 <script lang="ts">
   import CardFace from "./CardFace.svelte";
+  import { compassSeatLabels } from "../presentation/cardDisplay";
   import type { Seat } from "../domain/types";
   import type { DisplayTableCard } from "../presentation/cardArt";
 
@@ -30,7 +31,7 @@
   }
 
   function seatLabel(seat: Seat) {
-    return seatLabels[seat] ?? (seat === "Tutor" ? "Barbu" : seat);
+    return seatLabels[seat] ?? compassSeatLabels[seat];
   }
 
   function seatRoleLabel(seat: Seat) {

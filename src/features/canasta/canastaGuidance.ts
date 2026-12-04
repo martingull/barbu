@@ -36,7 +36,7 @@ export function canastaGuidance(observation: CanastaObservation, selectedId = ""
   const hand = observation.hand, cards = hand.hands[0], side = hand.sides[0];
   const selected = cards.find(card => card.id === selectedId);
   const minimum = initialCanastaMinimum(observation.scores[0]);
-  const facts = `You + North: ${completedCanastas(side)} canastas (2 needed to go out). ${side.opened ? "Your team has made its first melds." : `Your team's first melds normally need ${minimum} card points.`}`;
+  const facts = `North + South: ${completedCanastas(side)} canastas (2 needed to go out). ${side.opened ? "Your team has made its first melds." : `Your team's first melds normally need ${minimum} card points.`}`;
   const three = cards.find(card => card.rank === "3");
   if (three && (canastaNeedsThrees(hand) || selected?.rank === "3")) return { facts, title: "Expose a three",
     rule: hand.stock.length ? "Choose Expose three to replace it with a stock card." : "No replacement card remains. Expose three ends the hand.",

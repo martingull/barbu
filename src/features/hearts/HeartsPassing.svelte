@@ -41,11 +41,11 @@
         <span class="summary-row-label">Passing</span>
         <div>
           <span>You pass</span>
-          <strong>{heartsPassTargetLabel(heartsPassDirection, opponent.name)}</strong>
+          <strong>{heartsPassTargetLabel(heartsPassDirection)}</strong>
         </div>
         <div>
           <span>You receive</span>
-          <strong>{heartsPassReceiveLabel(heartsPassDirection, opponent.name)}</strong>
+          <strong>{heartsPassReceiveLabel(heartsPassDirection)}</strong>
         </div>
         <div>
           <span>Cards</span>
@@ -66,8 +66,8 @@
     </div>
 
     <p class="result">
-      Choose exactly three cards to pass to {heartsPassTargetLabel(heartsPassDirection, opponent.name)}. You will receive three cards
-      from {heartsPassReceiveLabel(heartsPassDirection, opponent.name)}.
+      Choose exactly three cards to pass to {heartsPassTargetLabel(heartsPassDirection)}. You will receive three cards
+      from {heartsPassReceiveLabel(heartsPassDirection)}.
     </p>
     {#if heartsPassSelectedCards.length}
       <p class="explanation">

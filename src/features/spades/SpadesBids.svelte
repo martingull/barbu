@@ -64,7 +64,7 @@
   </p>
   <p class="spades-bid-summary">
     Team bids:
-    <strong>You + North {spadesPartnershipBids.playerSide}</strong>
+    <strong>North + South {spadesPartnershipBids.playerSide}</strong>
     <strong>East + West {spadesPartnershipBids.opponentSide}</strong>
     <span>Table total {spadesBidTotal}</span>
   </p>

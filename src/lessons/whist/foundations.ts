@@ -18,9 +18,9 @@ function winnerQuestion(position: Position): DrillStep {
     return { card, seat: (["Left", "Tutor", "Right", "You"] as const)[index] };
   });
   const winner = trickWinner(table, position.trump)!;
-  const side = winner.seat === "You" || winner.seat === "Tutor" ? "You + North" : "East + West";
+  const side = winner.seat === "You" || winner.seat === "Tutor" ? "North + South" : "East + West";
   const reason = winner.card.suit === position.trump ? "Highest trump" : "Highest card of the led suit";
-  const next = `${partnershipSeatLabel(winner.seat)} ${winner.seat === "You" ? "lead" : "leads"} next.`;
+  const next = `${partnershipSeatLabel(winner.seat)} leads next.`;
   const explanation = `${formatCardLabel(winner.card)} wins: ${reason.toLowerCase()}. ${side} take this trick. ${next}`;
   return {
     scenarioId: `whist-object-${position.id}`, contract: "Whist", title: "Win tricks together",

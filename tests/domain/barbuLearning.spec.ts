@@ -63,7 +63,7 @@ test("feedback follows alternative cards and does not mark forced penalties as m
   const domino = guidedLessons.find(lesson => lesson.contract === "Domino")!.tricks[0];
   expect(barbuGuidedResult("Domino", domino, domino.hand.find(card => card.id === "7H")!)).toBe("You played 7H and opened hearts.");
   const trump = guidedLessons.find(lesson => lesson.contract === "Hearts Trumps")!.tricks[0];
-  expect(barbuGuidedResult("Hearts Trumps", trump, trump.hand.find(card => card.id === "2D")!)).toBe("Right wins with AC. 5 reward points for Right.");
+  expect(barbuGuidedResult("Hearts Trumps", trump, trump.hand.find(card => card.id === "2D")!)).toBe("East wins with AC. 5 reward points for East.");
   const late = guidedLessons.find(lesson => lesson.contract === "No Last Two")!.tricks;
   const high = late[0].hand.find(card => card.id === "QS")!;
   expect(barbuGuidedResult("No Last Two", late[0], high)).toBe("You win with QS. 10 penalty points for you.");

@@ -6,7 +6,6 @@
   import IndependentHandReview from "../../components/IndependentHandReview.svelte";
   import HeartsHandRecap from "./HeartsHandRecap.svelte";
   import { heartsHandRecommendation } from "./heartsGuidance";
-  import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   let { session, onLesson }: { session: HeartsSession; onLesson?: (action: string) => void } = $props();
   function recommendationFor(decisions: HeartsDecisionMoment[]) {
     const suggestion = heartsHandRecommendation(session.fullHand.completedTricks, decisions);
@@ -16,6 +15,6 @@
 
 <IndependentHandReview loadReview={() => heartsCompletedDecisions(session)} {recommendationFor}>
   {#snippet recap(decisions)}
-    <HeartsHandRecap tricks={session.fullHand.completedTricks} {decisions} opponent={opponentProfilePresentation(session.fullHand.heartsOpponentProfile).name} />
+    <HeartsHandRecap tricks={session.fullHand.completedTricks} {decisions} />
   {/snippet}
 </IndependentHandReview>

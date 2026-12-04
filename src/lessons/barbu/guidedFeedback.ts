@@ -3,6 +3,7 @@ import { barbuTrickPoints, isBarbuTrickContract } from "../../domain/barbuRules"
 import { isLegalDominoPlacement } from "../../domain/dominoRules";
 import { trickWinner } from "../../domain/trickTakingRules";
 import type { Card, GuidedTrick } from "../../domain/types";
+import { seatActorLabel } from "../../presentation/cardDisplay";
 
 const deck = standardDeck();
 export function lessonCards(...ids: string[]): Card[] {
@@ -24,7 +25,7 @@ export function barbuGuidedResult(contract: string, trick: GuidedTrick, card: Ca
   if (!isBarbuTrickContract(contract)) throw Error(`Unknown lesson contract: ${contract}`);
   const plays = [...trick.tableBeforeChoice, { seat: "You" as const, card }, ...trick.tableAfterChoice];
   const winner = trickWinner(plays, contract === "Hearts Trumps" ? "H" : null)!;
-  const name = { Tutor: "Barbu", Right: "Right", You: "You", Left: "Left" }[winner.seat];
+  const name = seatActorLabel(winner.seat);
   const points = barbuTrickPoints(contract, plays, trick.trickNumber ?? 1);
   const result = `${name} ${winner.seat === "You" ? "win" : "wins"} with ${winner.card.id}.`;
   return `${result} ${points === 0 ? "No penalty points in this trick." : `${points} ${contract === "Hearts Trumps" ? "reward" : "penalty"} points ${winner.seat === "You" ? "for you" : `for ${name}`}.`}`;

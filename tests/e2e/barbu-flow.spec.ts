@@ -1,4 +1,5 @@
 import { heartsDef } from "../../src/games/hearts";
+import { barbuDef } from "../../src/games/barbu";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { chooseBrowserOpponentCardForState } from "../../src/domain/trickTakingHand";
@@ -704,7 +705,7 @@ test("catalog opens Barbu's table", async ({ page }, testInfo) => {
 
   await openBarbuTab(page, "Learn");
   await expect(page.getByRole("button", { name: /^1 Meet the contract/ })).toBeVisible();
-  await expect(page.getByLabel("Barbu course progress")).toContainText("0 / 8 complete");
+  await expect(page.getByLabel("Barbu course progress")).toContainText(`0 / ${barbuDef.learnSteps.length} complete`);
   await expect(page.getByLabel("Barbu lesson path")).toContainText("Meet the contract");
   await expect(page.getByLabel("Barbu lesson path")).not.toContainText("Quick drill");
   await expect(page.getByRole("button", { name: /Barbu contracts/ })).toBeVisible();
@@ -897,7 +898,7 @@ test("Whist play starts a partnership trump hand", async ({ page }, testInfo) =>
   await expect(page.getByLabel("Whist hand score")).toContainText("Opponents");
   await expect(page.getByLabel("Whist hand score")).toContainText("To odd");
   await expect(page.getByLabel("Whist match score")).toContainText("Game to 5");
-  await expect(page.getByLabel("Whist match score")).toContainText("You + North");
+  await expect(page.getByLabel("Whist match score")).toContainText("North + South");
   await expect(page.getByLabel("Whist match score")).toContainText("East + West");
   await expect(page.getByLabel("Whist hand table")).toBeVisible();
   await expect(page.getByLabel("Your Whist hand")).toBeVisible();
@@ -929,7 +930,7 @@ test("Spades play starts a bid-scored partnership hand", async ({ page }, testIn
   await expect(page.getByLabel("Spades hand score")).toContainText("Your books");
   await expect(page.getByLabel("Spades hand score")).toContainText("Their books");
   await expect(page.getByLabel("Spades hand score")).toContainText("Bid");
-  await expect(page.getByLabel("Spades match score")).toContainText("You + North");
+  await expect(page.getByLabel("Spades match score")).toContainText("North + South");
   await expect(page.getByLabel("Spades match score")).toContainText("Bags");
   await expect(page.getByLabel("Spades hand table")).toBeVisible();
   await expect(page.getByLabel("Your Spades hand")).toBeVisible();
@@ -952,7 +953,7 @@ test("Spades play starts a bid-scored partnership hand", async ({ page }, testIn
   await expect(page.getByRole("button", { name: "Decrease West bid" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Increase East bid" })).toHaveCount(0);
   await expect(page.getByText("Auto")).toHaveCount(3);
-  await expect(page.locator(".spades-bid-summary")).toContainText("You + North");
+  await expect(page.locator(".spades-bid-summary")).toContainText("North + South");
   await expect(page.locator(".spades-bid-summary")).toContainText("East + West");
   await expect(spadesFullHand.getByRole("button", { name: "Show cards" })).toBeVisible();
 
@@ -1013,8 +1014,8 @@ test("Spades bid controls estimate the table and only let the player adjust", as
   const expectSummaryMatchesBids = async () => {
     const bids = await readTeamBids();
     await expect(page.getByLabel("Spades hand score")).toContainText(`${bids.playerSide}-${bids.opponentSide}`);
-    await expect(bidSummary).toContainText(`You + Barbu ${bids.playerSide}`);
-    await expect(bidSummary).toContainText(`Left + Right ${bids.opponentSide}`);
+    await expect(bidSummary).toContainText(`North + South ${bids.playerSide}`);
+    await expect(bidSummary).toContainText(`East + West ${bids.opponentSide}`);
     await expect(await readTotal()).toBe(bids.playerSide + bids.opponentSide);
   };
 
@@ -1027,7 +1028,7 @@ test("Spades bid controls estimate the table and only let the player adjust", as
 
   await setBid(0, 0, youBidDown, youBidUp);
   await expect(page.getByLabel("You bid 0")).toBeVisible();
-  await expect(page.getByText("You nil")).toBeVisible();
+  await expect(page.getByText("South nil")).toBeVisible();
   await expectSummaryMatchesBids();
   await expect(page.getByRole("status")).not.toBeVisible();
   await expect(spadesFullHand.getByRole("button", { name: "Start hand" })).toBeEnabled();
@@ -1636,7 +1637,7 @@ test("Whist completed hand score fits the phone screen", async ({ page }, testIn
   await expect(page.getByRole("heading", { name: /Your partnership won|Opponents won the hand|Whist hand tied/ })).toBeVisible();
   const resultPanel = page.getByRole("region", { name: "Whist hand decision" });
   await expect(resultPanel.getByLabel("Whist hand score")).toContainText("Game");
-  await expect(resultPanel.getByLabel("Whist partnership breakdown")).toContainText("You + North");
+  await expect(resultPanel.getByLabel("Whist partnership breakdown")).toContainText("North + South");
   await expect(resultPanel.getByLabel("Whist partnership breakdown")).toContainText("East + West");
   await expectNoPageScroll(page);
   await expectResultActionsReachable(page);
@@ -2098,7 +2099,7 @@ test("Hearts play starts with a rotating pass phase before the hand", async ({ p
 
   await expect(page.getByRole("heading", { name: "Pass cards" })).toBeVisible();
   await expect(page.getByLabel("Hearts pass summary")).toContainText("You pass");
-  await expect(page.getByLabel("Hearts pass summary")).toContainText("Left");
+  await expect(page.getByLabel("Hearts pass summary")).toContainText("West");
   await expect(page.getByLabel("Hearts pass cards")).toContainText("Choose exactly three cards");
   await expectNoPageScroll(page);
   await expectGameplayActionRowPinned(page);
@@ -2110,10 +2111,10 @@ test("Hearts play starts with a rotating pass phase before the hand", async ({ p
   await expect(page.getByRole("heading", { name: "Hearts hand" })).toBeVisible();
   await expect(page.getByLabel("Hearts hand score")).toContainText("Your hand");
   await expect(page.getByLabel("Hearts hand score")).toContainText("26");
-  await expect(page.getByLabel("Hearts table score")).toContainText("Your total");
-  await expect(page.getByLabel("Hearts table score")).toContainText("Barbu total");
-  await expect(page.getByLabel("Hearts table score")).toContainText("Left total");
-  await expect(page.getByLabel("Hearts table score")).toContainText("Right total");
+  await expect(page.getByLabel("Hearts table score")).toContainText("South total");
+  await expect(page.getByLabel("Hearts table score")).toContainText("North total");
+  await expect(page.getByLabel("Hearts table score")).toContainText("West total");
+  await expect(page.getByLabel("Hearts table score")).toContainText("East total");
   await expect(page.getByLabel("Hearts hand table")).toBeVisible();
   await expectTableSlotsSeparated(page);
   await expectTableCardholdersDoNotOverlap(page);
@@ -2222,7 +2223,7 @@ test("Hearts next hand carries score and starts with passing again", async ({ pa
   await page.getByRole("button", { name: "Next hand" }).click();
 
   await expect(page.getByRole("heading", { name: "Pass cards" })).toBeVisible();
-  await expect(page.getByLabel("Hearts pass summary")).toContainText("Right");
+  await expect(page.getByLabel("Hearts pass summary")).toContainText("East");
   await passThreeHeartsCards(page);
   await expect(page.getByRole("heading", { name: "Hearts hand" })).toBeVisible();
   await expect(page.getByLabel("Hearts table score")).toContainText(/[1-9]\d*/);
@@ -2753,7 +2754,7 @@ test("guided lesson accepts a legal card play", async ({ page }) => {
   await page.getByRole("button", { name: "Check answer" }).click();
 
   await expect(page.getByText("Good")).toBeVisible();
-  await expect(page.getByText("Left wins with A♣. 2 penalty points for Left.")).toBeVisible();
+  await expect(page.getByText("West wins with A♣. 2 penalty points for West.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Next decision" })).toBeVisible();
 });
 
@@ -2766,11 +2767,11 @@ test("No Hearts example shows clockwise order after Barbu leads", async ({ page 
 
   const sequence = page.getByLabel("No Hearts trick sequence");
 
-  await expect(page.getByRole("heading", { name: "Barbu leads clubs. Right discards a heart into that trick." })).toBeVisible();
-  await expect(sequence).toContainText("Barbu plays 9♣");
-  await expect(sequence).toContainText("Right has no club and discards 4♥");
+  await expect(page.getByRole("heading", { name: "North leads clubs. East discards a heart into that trick." })).toBeVisible();
+  await expect(sequence).toContainText("North plays 9♣");
+  await expect(sequence).toContainText("East has no club and discards 4♥");
   await expect(sequence).toContainText("You still have clubs, so you must follow clubs");
-  await expect(sequence).not.toContainText("Left has no club and discards 4♥");
+  await expect(sequence).not.toContainText("West has no club and discards 4♥");
 });
 
 test("Barbu reference exposes baseline rules and varieties", async ({ page }, testInfo) => {
@@ -2781,7 +2782,7 @@ test("Barbu reference exposes baseline rules and varieties", async ({ page }, te
 
   await expect(page.getByRole("heading", { name: "Barbu rules" })).toBeVisible();
   await expect(page.getByText("David Parlett, The Penguin Book of Card Games")).toBeVisible();
-  await expect(page.getByText("Barbu -> Right -> You -> Left when Barbu leads")).toBeVisible();
+  await expect(page.getByText("North -> East -> South -> West when North leads")).toBeVisible();
   await expect(page.getByText("Follow the led suit when you can")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Barbu contracts" })).toBeVisible();
   await expect(page.getByLabel("Contract rules").getByText("No Hearts", { exact: true })).toBeVisible();
@@ -3040,10 +3041,10 @@ test("Play Barbu advances full-hand contracts with a running total", async ({ pa
     await expect(page.getByLabel("Play Barbu session summary")).toContainText("Your place");
     await expect(page.getByLabel("Play Barbu session summary")).toContainText("Remaining");
     await expect(page.getByLabel("Play Barbu scorecard")).toContainText("Contract");
-    await expect(page.getByLabel("Play Barbu scorecard")).toContainText("You");
-    await expect(page.getByLabel("Play Barbu scorecard")).toContainText("Barbu");
-    await expect(page.getByLabel("Play Barbu scorecard")).toContainText("Left");
-    await expect(page.getByLabel("Play Barbu scorecard")).toContainText("Right");
+    await expect(page.getByLabel("Play Barbu scorecard")).toContainText("South");
+    await expect(page.getByLabel("Play Barbu scorecard")).toContainText("North");
+    await expect(page.getByLabel("Play Barbu scorecard")).toContainText("West");
+    await expect(page.getByLabel("Play Barbu scorecard")).toContainText("East");
     await expect(page.getByLabel("Play Barbu scorecard")).toContainText(contract);
     await expect(page.getByLabel("Play Barbu scorecard")).toContainText(index === 0 ? "Now" : "Complete");
     await expect(page.getByLabel("Play Barbu scorecard")).toContainText("Total");
@@ -3052,10 +3053,10 @@ test("Play Barbu advances full-hand contracts with a running total", async ({ pa
 
     await expect(page.getByRole("heading", { name: `${contract} hand` })).toBeVisible();
     await expect(page.getByText(`Contract ${index + 1} of ${contracts.length}`)).toBeVisible();
-    await expect(page.getByLabel(`${contract} hand score`)).toContainText("Your score");
-    await expect(page.getByLabel(`${contract} hand score`)).toContainText("Barbu score");
-    await expect(page.getByLabel(`${contract} hand score`)).toContainText("Left score");
-    await expect(page.getByLabel(`${contract} hand score`)).toContainText("Right score");
+    await expect(page.getByLabel(`${contract} hand score`)).toContainText("South score");
+    await expect(page.getByLabel(`${contract} hand score`)).toContainText("North score");
+    await expect(page.getByLabel(`${contract} hand score`)).toContainText("West score");
+    await expect(page.getByLabel(`${contract} hand score`)).toContainText("East score");
     await expectNoPageScroll(page);
 
     if (contract === "Domino") {
@@ -3075,10 +3076,10 @@ test("Play Barbu advances full-hand contracts with a running total", async ({ pa
   }
 
   await expect(page.getByRole("heading", { name: /You won the game|You tied for 1st|You finished/ })).toBeVisible();
-  await expect(page.getByLabel("Play Barbu score")).toContainText("You");
-  await expect(page.getByLabel("Play Barbu score")).toContainText("Barbu");
-  await expect(page.getByLabel("Play Barbu score")).toContainText("Left");
-  await expect(page.getByLabel("Play Barbu score")).toContainText("Right");
+  await expect(page.getByLabel("Play Barbu score")).toContainText("South");
+  await expect(page.getByLabel("Play Barbu score")).toContainText("North");
+  await expect(page.getByLabel("Play Barbu score")).toContainText("West");
+  await expect(page.getByLabel("Play Barbu score")).toContainText("East");
   await expect(page.getByLabel("Play Barbu settlement")).toContainText("Winner");
   await expect(page.getByLabel("Play Barbu settlement")).toContainText("Your place");
   await expect(page.getByLabel("Play Barbu settlement")).toContainText("Strongest");
@@ -3186,9 +3187,9 @@ test("finishing a lesson advances course progress", async ({ page }, testInfo) =
   await expect(page.getByRole("heading", { name: "Each Barbu deal has its own goal." })).toBeVisible();
   await page.getByRole("button", { name: "See example" }).click();
 
-  await expect(page.getByRole("heading", { name: /Barbu leads clubs/ })).toBeVisible();
-  await expect(page.getByLabel("No Hearts trick sequence")).toContainText("Barbu plays 9♣");
-  await expect(page.getByLabel("No Hearts trick sequence")).toContainText("Right has no club");
+  await expect(page.getByRole("heading", { name: /North leads clubs/ })).toBeVisible();
+  await expect(page.getByLabel("No Hearts trick sequence")).toContainText("North plays 9♣");
+  await expect(page.getByLabel("No Hearts trick sequence")).toContainText("East has no club");
   await expect(page.getByLabel("No Hearts trick sequence")).toContainText("You still have clubs");
   await expect(page.getByLabel("No Hearts example table")).toBeVisible();
   await expect(page.getByLabel("No Hearts example table").getByRole("img")).toHaveCount(2);
@@ -3209,7 +3210,7 @@ test("finishing a lesson advances course progress", async ({ page }, testInfo) =
   await page.getByRole("button", { name: "Back to Learn" }).click();
 
   await expect(page.getByRole("heading", { name: "Barbu's table" })).toBeVisible();
-  await expect(page.getByText("1 / 8 complete")).toBeVisible();
+  await expect(page.getByText(`1 / ${barbuDef.learnSteps.length} complete`)).toBeVisible();
   await expect(page.getByRole("button", { name: /^2 Spot the danger/ })).toContainText("Next");
   await expect(page.getByRole("button", { name: /Meet the contract/ })).toContainText("Complete");
 });
@@ -3225,9 +3226,9 @@ test("No Queens course has concept example play and review", async ({ page }) =>
   await expect(page.getByText("queens are only dangerous when they land in a trick you win")).toBeVisible();
   await page.getByRole("button", { name: "See example" }).click();
 
-  await expect(page.getByRole("heading", { name: /Barbu leads diamonds/ })).toBeVisible();
-  await expect(page.getByLabel("No Queens trick sequence")).toContainText("Barbu plays 8♦");
-  await expect(page.getByLabel("No Queens trick sequence")).toContainText("Right follows diamonds");
+  await expect(page.getByRole("heading", { name: /North leads diamonds/ })).toBeVisible();
+  await expect(page.getByLabel("No Queens trick sequence")).toContainText("North plays 8♦");
+  await expect(page.getByLabel("No Queens trick sequence")).toContainText("East follows diamonds");
   await expect(page.getByLabel("No Queens trick sequence")).toContainText("You must follow diamonds");
   await expect(page.getByLabel("No Queens example table")).toBeVisible();
   await page.getByRole("button", { name: "Try cards" }).click();
@@ -3245,7 +3246,7 @@ test("No Queens course has concept example play and review", async ({ page }) =>
   await expect(page.getByText("No Queens rewards patience")).toBeVisible();
   await page.getByRole("button", { name: "Back to Learn" }).click();
 
-  await expect(page.getByText("2 / 8 complete")).toBeVisible();
+  await expect(page.getByText(`2 / ${barbuDef.learnSteps.length} complete`)).toBeVisible();
   await expect(page.getByRole("button", { name: /^3 Play the trick/ })).toContainText("Next");
   await expect(page.getByRole("button", { name: /Spot the danger/ })).toContainText("Complete");
 });
@@ -3265,9 +3266,9 @@ test("King of Hearts course has concept example play and review", async ({ page 
   await page.screenshot({ path: testInfo.outputPath("king-of-hearts-concept.png"), fullPage: true });
   await page.getByRole("button", { name: "See example" }).click();
 
-  await expect(page.getByRole("heading", { name: /Barbu leads hearts/ })).toBeVisible();
-  await expect(page.getByLabel("King of Hearts trick sequence")).toContainText("Barbu plays 10♥");
-  await expect(page.getByLabel("King of Hearts trick sequence")).toContainText("Right follows with K♥");
+  await expect(page.getByRole("heading", { name: /North leads hearts/ })).toBeVisible();
+  await expect(page.getByLabel("King of Hearts trick sequence")).toContainText("North plays 10♥");
+  await expect(page.getByLabel("King of Hearts trick sequence")).toContainText("East follows with K♥");
   await expect(page.getByLabel("King of Hearts example table")).toBeVisible();
   await page.getByRole("button", { name: "Try cards" }).click();
 
@@ -3284,7 +3285,7 @@ test("King of Hearts course has concept example play and review", async ({ page 
   await expect(page.getByText("locate K♥, then ask who wins this trick")).toBeVisible();
   await page.getByRole("button", { name: "Back to Learn" }).click();
 
-  await expect(page.getByText("3 / 8 complete")).toBeVisible();
+  await expect(page.getByText(`3 / ${barbuDef.learnSteps.length} complete`)).toBeVisible();
   await expect(page.getByRole("button", { name: /^4 Avoid the final tricks/ })).toContainText("Next");
   await expect(page.getByRole("button", { name: /Play the trick/ })).toContainText("Complete");
 });
@@ -3300,7 +3301,7 @@ test("No Last Two course has concept example play and review", async ({ page }) 
 
   await expect(page.getByRole("heading", { name: /Trick 12 starts with spades/ })).toBeVisible();
   await expect(page.getByLabel("No Last Two trick sequence")).toContainText("This is trick 12");
-  await expect(page.getByLabel("No Last Two trick sequence")).toContainText("Barbu overtakes with J♠");
+  await expect(page.getByLabel("No Last Two trick sequence")).toContainText("North overtakes with J♠");
   await expect(page.getByLabel("No Last Two example table")).toBeVisible();
   await page.getByRole("button", { name: "Try cards" }).click();
 
@@ -3331,9 +3332,9 @@ test("No Tricks course has concept example play and review", async ({ page }) =>
   await expect(page.getByText("control is the thing you avoid")).toBeVisible();
   await page.getByRole("button", { name: "See example" }).click();
 
-  await expect(page.getByRole("heading", { name: /Barbu leads clubs/ })).toBeVisible();
-  await expect(page.getByLabel("No Tricks trick sequence")).toContainText("Barbu plays 9♣");
-  await expect(page.getByLabel("No Tricks trick sequence")).toContainText("Right plays K♣");
+  await expect(page.getByRole("heading", { name: /North leads clubs/ })).toBeVisible();
+  await expect(page.getByLabel("No Tricks trick sequence")).toContainText("North plays 9♣");
+  await expect(page.getByLabel("No Tricks trick sequence")).toContainText("East plays K♣");
   await expect(page.getByLabel("No Tricks example table")).toBeVisible();
   await page.getByRole("button", { name: "Try cards" }).click();
 
@@ -3364,7 +3365,7 @@ test("Hearts Trumps course has concept example play and review", async ({ page }
   await expect(page.getByText("hearts can beat the led suit")).toBeVisible();
   await page.getByRole("button", { name: "See example" }).click();
 
-  await expect(page.getByRole("heading", { name: /Barbu leads clubs/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /North leads clubs/ })).toBeVisible();
   await expect(page.getByLabel("Hearts Trumps trick sequence")).toContainText("5♥ can trump");
   await expect(page.getByLabel("Hearts Trumps example table")).toBeVisible();
   await page.getByRole("button", { name: "Try cards" }).click();

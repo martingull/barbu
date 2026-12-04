@@ -34,7 +34,7 @@ test("Spades topics have ordered stages, distinct bounded companions and engine-
           else {
             expect(table.map(play => play.seat)).toEqual(["Left", "Tutor", "Right", "You"]);
             const winner = trickWinner(table, "S")!;
-            expect(example.breakdownByCard![choice.id].rows[0].value).toContain(({ Tutor: "North", Right: "East", You: "You", Left: "West" } as const)[winner.seat]);
+            expect(example.breakdownByCard![choice.id].rows[0].value).toContain(({ Tutor: "North", Right: "East", You: "South", Left: "West" } as const)[winner.seat]);
           }
         }
       }

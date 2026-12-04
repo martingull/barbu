@@ -85,7 +85,7 @@ export function belotePrompt(q: BeloteQuestion): string {
   if (q.kind === "trick") return q.goal === "winner" ? "All four cards are played. Who wins this trick?" : "North wins. How many card points does your partnership collect in this trick?";
   return q.kind === "value" ? "How many card points is this card worth?" : q.kind === "rank" ? "Choose the highest-ranking card shown."
     : q.kind === "take" ? "Which taking plan does the visible hand support?" : q.kind === "belote" ? "How many belote/rebelote bonus points can this hand earn?"
-    : q.kind === "score" ? "How many points are added to You + North for this deal?" : q.goal === "support" ? "You play last and North is winning. Feed the most valuable legal card."
+    : q.kind === "score" ? "How many points are added to North + South for this deal?" : q.goal === "support" ? "You play last and North is winning. Feed the most valuable legal card."
     : q.goal === "win-enough" ? "You play last. Choose the lowest-ranking legal card that wins the trick for you."
     : q.goal === "protect-points" ? "An opponent will win. Play the legal card worth the fewest points." : "Choose a legal card for South.";
 }
@@ -100,7 +100,7 @@ export function beloteExplanation(q: BeloteQuestion): string {
   if (q.kind === "take") return `${answer === "pass" ? "Pass is the cautious recommendation" : `Taking ${suitSymbol(answer as Suit)} is the recommendation`} from the five visible cards and upcard. Strong trumps and outside aces support taking; the remaining cards are still unknown. Other available calls are legal, not guaranteed mistakes.`;
   if (q.kind === "score") {
     const result = scoreBeloteHand(q.taker, q.points, q.tricks, q.last, q.bonus);
-    return `${result.kind === "set" ? "Takers failed: defenders receive the deal's card points; Belote stays with its owner." : result.capot !== null ? "All eight tricks: replace the last-trick 10 with 100, making 252." : "Contract made: each side keeps its card points and bonus."} You + North add ${answer}. Card points include the final-trick bonus; tricks alone do not determine the contract.`;
+    return `${result.kind === "set" ? "Takers failed: defenders receive the deal's card points; Belote stays with its owner." : result.capot !== null ? "All eight tricks: replace the last-trick 10 with 100, making 252." : "Contract made: each side keeps its card points and bonus."} North + South add ${answer}. Card points include the final-trick bonus; tricks alone do not determine the contract.`;
   }
   if (q.goal === "win-enough") return `${formatCardLabel(q.hand.find(card => card.id === answer)!)} is the lowest winning legal card. Keep the higher rank for a later trick. When trump is led, you must overtrump if possible.`;
   if (q.goal === "protect-points") return `${formatCardLabel(q.hand.find(card => card.id === answer)!)} gives the opponents only ${beloteCardPoints(q.hand.find(card => card.id === answer)!, q.trump)} card points from your hand. Follow suit and trump obligations still apply.`;
@@ -133,8 +133,8 @@ export function beloteBreakdown(q: BeloteQuestion): FeedbackBreakdown {
   if (q.kind === "score") rows.push(
     { label: "Card points, before last trick", value: `${q.points[0]} / ${q.points[1]}` },
     { label: "Tricks: You+North / East+West", value: `${q.tricks[0]} / ${q.tricks[1]}` },
-    { label: "Last trick", value: q.last === 0 ? "You + North" : "East + West" },
-    { label: "Takers", value: q.taker === 0 ? "You + North" : "East + West" },
-    { label: "Belote bonus", value: q.bonus === null ? "None" : q.bonus === 0 ? "You + North: 20" : "East + West: 20" });
+    { label: "Last trick", value: q.last === 0 ? "North + South" : "East + West" },
+    { label: "Takers", value: q.taker === 0 ? "North + South" : "East + West" },
+    { label: "Belote bonus", value: q.bonus === null ? "None" : q.bonus === 0 ? "North + South: 20" : "East + West: 20" });
   return { label: "Belote position", rows };
 }

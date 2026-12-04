@@ -7,7 +7,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["{low}{suit}", "{high}{suit}", "8H", "{offRank}{off}"],
         "before": [["Tutor", "{lead}{suit}"], ["Right", "{heart}H"]], "after": [["Left", "A{suit}"]],
-        "prompt": "Tutor led {lead}{suit}. Right is void in {ledName} and discarded {heart}H. Choose a legal card."
+        "prompt": "North led {lead}{suit}. East is void in {ledName} and discarded {heart}H. Choose a legal card."
       },
       {
         "id": "no-hearts-void-discard", "title": "Discard while void in the led suit", "ledSuit": "{suit}",
@@ -15,7 +15,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["{offRank}{off}", "Q{off}", "{heart}H", "8H"],
         "before": [["Tutor", "{lead}{suit}"], ["Right", "{right}{suit}"]], "after": [["Left", "A{suit}"]],
-        "prompt": "Tutor led {lead}{suit}. Right followed {right}{suit}. You have no {ledName}. Choose a discard."
+        "prompt": "North led {lead}{suit}. East followed {right}{suit}. You have no {ledName}. Choose a discard."
       },
       {
         "id": "no-hearts-void-dump-danger", "title": "Dump hearts under a locked winner", "ledSuit": "{suit}",
@@ -23,14 +23,14 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["AH", "QH", "2{off}", "K{off}"],
         "before": [["Left", "{lead}{suit}"], ["Tutor", "{tutor}{suit}"], ["Right", "A{suit}"]], "after": [],
-        "prompt": "Left led {lead}{suit}. Tutor followed {tutor}{suit}. Right is winning with A{suit}. You have no {ledName}, so you can unload danger."
+        "prompt": "West led {lead}{suit}. North followed {tutor}{suit}. East is winning with A{suit}. You have no {ledName}, so you can unload danger."
       },
       {
         "id": "no-hearts-ace-duck", "title": "Duck the ace of hearts", "ledSuit": "H",
         "draws": { "lead": ["8", "9"], "tutor": ["10", "J"], "right": ["3", "4", "5"] },
         "hand": ["2H", "AH", "QS", "7C"],
         "before": [["Left", "{lead}H"], ["Tutor", "{tutor}H"], ["Right", "{right}H"]], "after": [],
-        "prompt": "Left led {lead}H. Tutor followed {tutor}H. Right followed {right}H. Avoid taking the heart trick with AH."
+        "prompt": "West led {lead}H. North followed {tutor}H. East followed {right}H. Avoid taking the heart trick with AH."
       }
     ] },
     { "contract": "No Queens", "scenarios": [
@@ -40,7 +40,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["{low}{suit}", "{high}{suit}", "9H", "{offRank}{off}"],
         "before": [["Left", "{lead}{suit}"], ["Tutor", "Q{suit}"], ["Right", "{right}{suit}"]], "after": [],
-        "prompt": "Left led {lead}{suit}. Tutor played Q{suit}. Right followed {right}{suit}. Choose without capturing the queen."
+        "prompt": "West led {lead}{suit}. North played Q{suit}. East followed {right}{suit}. Choose without capturing the queen."
       },
       {
         "id": "no-queens-void-discard", "title": "Discard when the queen is already loose", "ledSuit": "{suit}",
@@ -48,7 +48,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["{offRank}{off}", "K{off}", "QH", "8H"],
         "before": [["Tutor", "{lead}{suit}"], ["Right", "Q{suit}"]], "after": [["Left", "A{suit}"]],
-        "prompt": "Tutor led {lead}{suit}. Right played Q{suit}. You are void in {ledName}. Choose a discard."
+        "prompt": "North led {lead}{suit}. East played Q{suit}. You are void in {ledName}. Choose a discard."
       },
       {
         "id": "no-queens-void-dump-queen", "title": "Dump a queen under a locked winner", "ledSuit": "{suit}",
@@ -56,7 +56,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["QH", "Q{off}", "2{off}", "K{off}"],
         "before": [["Left", "{lead}{suit}"], ["Tutor", "{tutor}{suit}"], ["Right", "A{suit}"]], "after": [],
-        "prompt": "Left led {lead}{suit}. Tutor followed {tutor}{suit}. Right is winning with A{suit}. You have no {ledName}, so a queen discard is safe for you."
+        "prompt": "West led {lead}{suit}. North followed {tutor}{suit}. East is winning with A{suit}. You have no {ledName}, so a queen discard is safe for you."
       },
       {
         "id": "no-queens-follow-under-ace", "title": "Shed a queen under the ace", "ledSuit": "{suit}",
@@ -64,7 +64,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["2{suit}", "Q{suit}", "9H", "K{off}"],
         "before": [["Left", "{lead}{suit}"], ["Tutor", "A{suit}"], ["Right", "{right}{suit}"]], "after": [],
-        "prompt": "Left led {lead}{suit}. Tutor is already winning with A{suit}. Right followed {right}{suit}. If you must follow, a queen can be safe under the ace."
+        "prompt": "West led {lead}{suit}. North is already winning with A{suit}. East followed {right}{suit}. If you must follow, a queen can be safe under the ace."
       }
     ] },
     { "contract": "King of Hearts", "scenarios": [
@@ -73,7 +73,7 @@
         "draws": { "lead": ["9", "10", "J"], "low": ["2", "3", "4", "5"], "off": ["C", "D", "S"], "offRank": ["7", "8", "9", "10"] },
         "hand": ["{low}H", "AH", "QS", "{offRank}{off}"],
         "before": [["Tutor", "{lead}H"], ["Right", "KH"]], "after": [["Left", "QH"]],
-        "prompt": "Tutor led {lead}H. Right played KH, the contract card. Choose a heart without capturing it."
+        "prompt": "North led {lead}H. East played KH, the contract card. Choose a heart without capturing it."
       },
       {
         "id": "king-of-hearts-void-discard", "title": "Escape the king when you are void", "ledSuit": "H",
@@ -81,7 +81,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["{first}{suit}", "{second}{off}", "QS", "AC"],
         "before": [["Tutor", "{lead}H"], ["Right", "KH"]], "after": [["Left", "AH"]],
-        "prompt": "Tutor led {lead}H. Right played KH. You have no hearts, so choose any discard."
+        "prompt": "North led {lead}H. East played KH. You have no hearts, so choose any discard."
       },
       {
         "id": "king-of-hearts-void-dump-king", "title": "Dump Barbu under a locked winner", "ledSuit": "{suit}",
@@ -89,14 +89,14 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["KH", "QH", "2{off}", "K{off}"],
         "before": [["Left", "{lead}{suit}"], ["Tutor", "{tutor}{suit}"], ["Right", "A{suit}"]], "after": [],
-        "prompt": "Left led {lead}{suit}. Tutor followed {tutor}{suit}. Right is winning with A{suit}. You are void in {ledName}, so KH can be unloaded safely."
+        "prompt": "West led {lead}{suit}. North followed {tutor}{suit}. East is winning with A{suit}. You are void in {ledName}, so KH can be unloaded safely."
       },
       {
         "id": "king-of-hearts-follow-under-ace", "title": "Shed KH under the ace", "ledSuit": "H",
         "draws": { "lead": ["8", "9"], "right": ["3", "4", "5"] },
         "hand": ["2H", "KH", "QS", "7C"],
         "before": [["Left", "{lead}H"], ["Tutor", "AH"], ["Right", "{right}H"]], "after": [],
-        "prompt": "Left led {lead}H. Tutor is already winning with AH. Right followed {right}H. KH can be shed when the ace is locked above it."
+        "prompt": "West led {lead}H. North is already winning with AH. East followed {right}H. KH can be shed when the ace is locked above it."
       }
     ] },
     { "contract": "No Last Two", "scenarios": [
@@ -106,7 +106,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["2{suit}", "Q{suit}", "{offRank}{off}"],
         "before": [["Left", "{lead}{suit}"], ["Tutor", "J{suit}"], ["Right", "{right}{suit}"]], "after": [],
-        "prompt": "This is trick 12. Left led {lead}{suit}. Tutor played J{suit}. Right followed {right}{suit}. Avoid winning the late trick."
+        "prompt": "This is trick 12. West led {lead}{suit}. North played J{suit}. East followed {right}{suit}. Avoid winning the late trick."
       },
       {
         "id": "no-last-two-forced-win", "title": "Forced late winner", "ledSuit": "{suit}", "trickNumber": 13,
@@ -114,7 +114,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["K{suit}", "3{off}"],
         "before": [["Left", "{lead}{suit}"], ["Tutor", "{tutor}{suit}"], ["Right", "10{suit}"]], "after": [],
-        "prompt": "This is trick 13. Left led {lead}{suit}. Tutor played {tutor}{suit}. Right followed 10{suit}. Your only led-suit card is dangerous."
+        "prompt": "This is trick 13. West led {lead}{suit}. North played {tutor}{suit}. East followed 10{suit}. Your only led-suit card is dangerous."
       },
       {
         "id": "no-last-two-setup", "title": "Prepare for the final tricks", "ledSuit": "{suit}", "trickNumber": 11,
@@ -122,7 +122,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["2{suit}", "Q{suit}", "{offRank}{off}"],
         "before": [["Left", "{lead}{suit}"], ["Tutor", "10{suit}"], ["Right", "{right}{suit}"]], "after": [],
-        "prompt": "This is trick 11. Left led {lead}{suit}. Tutor played 10{suit}. Right followed {right}{suit}. Avoid taking the lead into the final two tricks."
+        "prompt": "This is trick 11. West led {lead}{suit}. North played 10{suit}. East followed {right}{suit}. Avoid taking the lead into the final two tricks."
       },
       {
         "id": "no-last-two-early-setup", "title": "Keep an exit before the finish", "ledSuit": "{suit}", "trickNumber": 10,
@@ -130,7 +130,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["2{suit}", "K{suit}", "4{off}"],
         "before": [["Left", "{lead}{suit}"], ["Tutor", "{tutor}{suit}"], ["Right", "J{suit}"]], "after": [],
-        "prompt": "This is trick 10. Left led {lead}{suit}. Tutor played {tutor}{suit}. Right is winning with J{suit}. Stay out of lead before the dangerous finish."
+        "prompt": "This is trick 10. West led {lead}{suit}. North played {tutor}{suit}. East is winning with J{suit}. Stay out of lead before the dangerous finish."
       }
     ] },
     { "contract": "No Tricks", "scenarios": [
@@ -140,7 +140,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["2{suit}", "A{suit}", "{offRank}{off}"],
         "before": [["Tutor", "{lead}{suit}"], ["Right", "K{suit}"]], "after": [["Left", "{left}{suit}"]],
-        "prompt": "Tutor led {lead}{suit}. Right followed with K{suit}. Avoid taking control of the trick."
+        "prompt": "North led {lead}{suit}. East followed with K{suit}. Avoid taking control of the trick."
       },
       {
         "id": "no-tricks-forced-win", "title": "Forced trick winner", "ledSuit": "{suit}",
@@ -148,7 +148,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["K{suit}", "3{off}"],
         "before": [["Left", "{lead}{suit}"], ["Tutor", "{tutor}{suit}"], ["Right", "9{suit}"]], "after": [],
-        "prompt": "Left led {lead}{suit}. Tutor played {tutor}{suit}. Right followed 9{suit}. Your only led-suit card wins."
+        "prompt": "West led {lead}{suit}. North played {tutor}{suit}. East followed 9{suit}. Your only led-suit card wins."
       },
       {
         "id": "no-tricks-void-discard", "title": "Discard under a locked winner", "ledSuit": "{suit}",
@@ -156,7 +156,7 @@
         "otherSuits": { "off": ["{suit}", "H"], "second": ["{suit}", "{off}"] },
         "hand": ["2{off}", "K{off}", "4{second}", "Q{second}"],
         "before": [["Left", "{lead}{suit}"], ["Tutor", "{tutor}{suit}"], ["Right", "A{suit}"]], "after": [],
-        "prompt": "Left led {lead}{suit}. Tutor followed {tutor}{suit}. Right is winning with A{suit}. You have no {ledName}, so any discard stays clear."
+        "prompt": "West led {lead}{suit}. North followed {tutor}{suit}. East is winning with A{suit}. You have no {ledName}, so any discard stays clear."
       },
       {
         "id": "no-tricks-last-seat-duck", "title": "Duck from last seat", "ledSuit": "{suit}",
@@ -164,7 +164,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["2{suit}", "A{suit}", "9{off}"],
         "before": [["Left", "{lead}{suit}"], ["Tutor", "Q{suit}"], ["Right", "{right}{suit}"]], "after": [],
-        "prompt": "Left led {lead}{suit}. Tutor is winning with Q{suit}. Right followed {right}{suit}. You can see the whole trick before choosing."
+        "prompt": "West led {lead}{suit}. North is winning with Q{suit}. East followed {right}{suit}. You can see the whole trick before choosing."
       }
     ] },
     { "contract": "Hearts Trumps", "scenarios": [
@@ -174,7 +174,7 @@
         "otherSuits": { "off": ["{suit}", "H"], "second": ["{suit}", "{off}", "H"] },
         "hand": ["{heart}H", "7H", "{low}{off}", "K{second}"],
         "before": [["Tutor", "{lead}{suit}"], ["Right", "A{suit}"]], "after": [["Left", "{left}{off}"]],
-        "prompt": "Tutor led {lead}{suit}. Right followed A{suit}. Hearts are trumps, and you have no {ledName}."
+        "prompt": "North led {lead}{suit}. East followed A{suit}. Hearts are trumps, and you have no {ledName}."
       },
       {
         "id": "hearts-trumps-follow-win", "title": "Win while following suit", "ledSuit": "{suit}",
@@ -182,7 +182,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["2{suit}", "A{suit}", "7H", "K{off}"],
         "before": [["Tutor", "{lead}{suit}"], ["Right", "{right}{suit}"]], "after": [["Left", "{left}{suit}"]],
-        "prompt": "Tutor led {lead}{suit}. Right followed {right}{suit}. You can follow {ledName} and still chase the trick."
+        "prompt": "North led {lead}{suit}. East followed {right}{suit}. You can follow {ledName} and still chase the trick."
       },
       {
         "id": "hearts-trumps-overtrump", "title": "Overtrump for the trick", "ledSuit": "{suit}",
@@ -190,7 +190,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["3H", "QH", "4{off}", "K{off}"],
         "before": [["Tutor", "{lead}{suit}"], ["Right", "{right}H"]], "after": [["Left", "{left}{suit}"]],
-        "prompt": "Tutor led {lead}{suit}. Right already trumped with {right}H. You are void in {ledName}, so choose whether to overtrump."
+        "prompt": "North led {lead}{suit}. East already trumped with {right}H. You are void in {ledName}, so choose whether to overtrump."
       },
       {
         "id": "hearts-trumps-follow-before-trump", "title": "Follow before trumping", "ledSuit": "{suit}",
@@ -198,7 +198,7 @@
         "otherSuits": { "off": ["{suit}", "H"] },
         "hand": ["2{suit}", "A{suit}", "6H", "K{off}"],
         "before": [["Tutor", "{lead}{suit}"], ["Right", "{right}{suit}"]], "after": [["Left", "{left}{suit}"]],
-        "prompt": "Tutor led {lead}{suit}. Right followed {right}{suit}. Hearts are trumps, but you still hold {ledName} and must follow before trumping."
+        "prompt": "North led {lead}{suit}. East followed {right}{suit}. Hearts are trumps, but you still hold {ledName} and must follow before trumping."
       }
     ] },
     { "contract": "Domino", "scenarios": [

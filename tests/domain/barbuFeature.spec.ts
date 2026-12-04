@@ -98,6 +98,6 @@ test("Domino result copy maps the leader by engine seat, not display position", 
     const hand = dominoHandEngine.start({ seed: 8 });
     hand.scores = ["Tutor", "Right", "You", "Left"].map(seat => seat === winner ? 45 : -5);
     expect(dominoSeatScores(hand)[winner]).toBe(45);
-    expect(dominoResultText(hand)).toContain(winner === "You" ? "You scored +45" : `${winner === "Tutor" ? "Barbu" : winner} led Domino with +45`);
+    expect(dominoResultText(hand)).toContain(winner === "You" ? "You scored +45" : `${({ Tutor: "North", Right: "East", You: "South", Left: "West" })[winner]} led Domino with +45`);
   }
 });

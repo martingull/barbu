@@ -47,7 +47,7 @@ test("Whist has six tactical topics with distinct bounded companions, legal play
             expect(table).toHaveLength(4);
             table.slice(1).forEach((play, i) => expect(seats.indexOf(play.seat)).toBe((seats.indexOf(table[i].seat) + 1) % 4));
             const winner = trickWinner(table, trump)!;
-            expect(rows.find(row => row.label === "Winner")!.value).toContain(({ Tutor: "North", Right: "East", You: "You", Left: "West" } as const)[winner.seat]);
+            expect(rows.find(row => row.label === "Winner")!.value).toContain(({ Tutor: "North", Right: "East", You: "South", Left: "West" } as const)[winner.seat]);
             if (topic === "odd") expect(rows.at(-1)!.value).toContain("points above six");
           }
         }
@@ -93,9 +93,9 @@ test("Whist foundations identify real winners, partnerships and next leaders wit
         expect(review.groups).toHaveLength(1);
         expect(review.groups[0].cards).toHaveLength(4);
         expect(review.breakdown!.rows.find(row => row.label === "Next lead")!.value)
-          .toBe(({ Tutor: "North", Right: "East", You: "You", Left: "West" } as const)[winner.seat]);
+          .toBe(({ Tutor: "North", Right: "East", You: "South", Left: "West" } as const)[winner.seat]);
         expect(review.breakdown!.rows.find(row => row.label === "Trick for")!.value)
-          .toBe(winner.seat === "Tutor" || winner.seat === "You" ? "You + North" : "East + West");
+          .toBe(winner.seat === "Tutor" || winner.seat === "You" ? "North + South" : "East + West");
       }
     }
   }

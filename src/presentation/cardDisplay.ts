@@ -1,12 +1,11 @@
 import type { Card, Seat, Suit } from "../domain/types";
 import { sortCardsForDisplay } from "./cardOrdering";
+import { compassSeatLabels } from "../domain/seatPositions";
+export { compassSeatLabels, compassSeatNames } from "../domain/seatPositions";
 
-export const compassSeatLabels: Record<Seat, string> = {
-  Tutor: "North", Right: "East", You: "South", Left: "West"
-};
-
-export const partnershipSeatLabels: Record<Seat, string> = { ...compassSeatLabels, You: "You" };
+export const partnershipSeatLabels = compassSeatLabels;
 export const partnershipSeatLabel = (seat: Seat) => partnershipSeatLabels[seat];
+export const seatActorLabel = (seat: Seat) => seat === "You" ? "You" : compassSeatLabels[seat];
 
 const suitSymbols: Record<Suit, string> = {
   C: "♣",

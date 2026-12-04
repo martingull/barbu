@@ -19,12 +19,12 @@ export const barbuCourses: CourseContent[] = [
       ]
     },
     example: {
-      heading: "Barbu leads clubs. Right discards a heart into that trick.",
+      heading: "North leads clubs. East discards a heart into that trick.",
       body:
-        "Right had no clubs, so discarding a heart was legal. The heart cannot win a club trick, but whoever wins takes its penalty.",
+        "East had no clubs, so discarding a heart was legal. The heart cannot win a club trick, but whoever wins takes its penalty.",
       sequence: [
-        { label: "Lead", text: "Barbu plays 9C, so clubs are the led suit." },
-        { label: "Then", text: "Right has no club and discards 4H." },
+        { label: "Lead", text: "North plays 9C, so clubs are the led suit." },
+        { label: "Then", text: "East has no club and discards 4H." },
         { label: "Your turn", text: "You still have clubs, so you must follow clubs." }
       ],
       ariaLabel: "No Hearts example table",
@@ -63,12 +63,12 @@ export const barbuCourses: CourseContent[] = [
       ]
     },
     example: {
-      heading: "Barbu leads diamonds. Right follows with QD, loading the trick.",
+      heading: "North leads diamonds. East follows with QD, loading the trick.",
       body:
         "The first card sets diamonds as the led suit. The queen is dangerous, but only the player who wins the trick takes the queen penalty.",
       sequence: [
-        { label: "Lead", text: "Barbu plays 8D, so diamonds are the led suit." },
-        { label: "Then", text: "Right follows diamonds with QD." },
+        { label: "Lead", text: "North plays 8D, so diamonds are the led suit." },
+        { label: "Then", text: "East follows diamonds with QD." },
         { label: "Your turn", text: "You must follow diamonds without taking control." }
       ],
       ariaLabel: "No Queens example table",
@@ -107,13 +107,13 @@ export const barbuCourses: CourseContent[] = [
       ]
     },
     example: {
-      heading: "Barbu leads hearts. Right plays KH into the trick.",
+      heading: "North leads hearts. East plays KH into the trick.",
       body:
         "Hearts are the led suit, so hearts must be followed. The danger is not holding a heart; the danger is winning the trick that contains KH.",
       sequence: [
-        { label: "Lead", text: "Barbu plays 10H, so hearts are the led suit." },
-        { label: "Then", text: "Right follows with KH, the contract card." },
-        { label: "Your turn", text: "Follow low to avoid overtaking Right. Left still has a turn." }
+        { label: "Lead", text: "North plays 10H, so hearts are the led suit." },
+        { label: "Then", text: "East follows with KH, the contract card." },
+        { label: "Your turn", text: "Follow low to avoid overtaking East. West still has a turn." }
       ],
       ariaLabel: "King of Hearts example table",
       tableCards: [
@@ -151,13 +151,13 @@ export const barbuCourses: CourseContent[] = [
       ]
     },
     example: {
-      heading: "Trick 12 starts with spades. Barbu is already winning.",
+      heading: "Trick 12 starts with spades. North is already winning.",
       body:
         "When only two tricks remain, staying under the current winner is often the whole decision. A high card that was safe earlier can now score against you.",
       sequence: [
         { label: "Late hand", text: "This is trick 12, so the trick winner takes a penalty." },
-        { label: "Lead", text: "Left plays 7S and Barbu overtakes with JS." },
-        { label: "Your turn", text: "You can follow low and leave the penalty with Barbu." }
+        { label: "Lead", text: "West plays 7S and North overtakes with JS." },
+        { label: "Your turn", text: "You can follow low and leave the penalty with North." }
       ],
       ariaLabel: "No Last Two example table",
       tableCards: [
@@ -196,12 +196,12 @@ export const barbuCourses: CourseContent[] = [
       ]
     },
     example: {
-      heading: "Barbu leads clubs. Right takes control with KC.",
+      heading: "North leads clubs. East takes control with KC.",
       body:
-        "In No Tricks, Right winning is good for you. The danger is overtaking with a higher club and taking the trick yourself.",
+        "In No Tricks, East winning is good for you. The danger is overtaking with a higher club and taking the trick yourself.",
       sequence: [
-        { label: "Lead", text: "Barbu plays 9C, so clubs are the led suit." },
-        { label: "Then", text: "Right plays KC and becomes the current winner." },
+        { label: "Lead", text: "North plays 9C, so clubs are the led suit." },
+        { label: "Then", text: "East plays KC and becomes the current winner." },
         { label: "Your turn", text: "You can follow with 2C and avoid taking control." }
       ],
       ariaLabel: "No Tricks example table",
@@ -240,12 +240,12 @@ export const barbuCourses: CourseContent[] = [
       ]
     },
     example: {
-      heading: "Barbu leads clubs. You have no clubs, but you have hearts.",
+      heading: "North leads clubs. You have no clubs, but you have hearts.",
       body:
-        "You have no clubs, so you may play any card. A heart is trump and takes the lead over the clubs. Left could still play a higher heart.",
+        "You have no clubs, so you may play any card. A heart is trump and takes the lead over the clubs. West could still play a higher heart.",
       sequence: [
-        { label: "Lead", text: "Barbu plays 9C, so clubs are the led suit." },
-        { label: "Then", text: "Right follows with AC and is winning for now." },
+        { label: "Lead", text: "North plays 9C, so clubs are the led suit." },
+        { label: "Then", text: "East follows with AC and is winning for now." },
         { label: "Your turn", text: "You are void in clubs, so 5H can trump." }
       ],
       ariaLabel: "Hearts Trumps example table",

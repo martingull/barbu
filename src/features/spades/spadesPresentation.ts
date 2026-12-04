@@ -35,13 +35,13 @@ export function spadesResultCopy(result: SpadesHandResult | null, scores: Spades
     const playerWon = scores.playerSide > scores.opponentSide;
     return {
       heading: playerWon ? "Your partnership won the match" : "Opponents won the match",
-      summary: `${playerWon ? "You + North" : "East + West"} reached ${Math.max(scores.playerSide, scores.opponentSide)} points. Final match score: ${matchScore}.`
+      summary: `${playerWon ? "North + South" : "East + West"} reached ${Math.max(scores.playerSide, scores.opponentSide)} points. Final match score: ${matchScore}.`
     };
   }
   if (!result) return { heading: "Spades hand complete", summary: "Play to 500 points." };
   const nilText = spadesNilSummary(result.nilResults);
   const penaltyText = [
-    result.playerSideBagPenalty ? `You + North took a ${result.playerSideBagPenalty}-point bag penalty` : "",
+    result.playerSideBagPenalty ? `North + South took a ${result.playerSideBagPenalty}-point bag penalty` : "",
     result.opponentSideBagPenalty ? `East + West took a ${result.opponentSideBagPenalty}-point bag penalty` : ""
   ].filter(Boolean).join("; ");
   const tiedAtTarget = scores.playerSide === scores.opponentSide && scores.playerSide >= spadesMatchTarget;
@@ -49,7 +49,7 @@ export function spadesResultCopy(result: SpadesHandResult | null, scores: Spades
     heading: tiedAtTarget ? "Spades match tied: play on"
       : result.playerSideScore === result.opponentSideScore ? "Spades hand tied"
       : result.playerSideScore > result.opponentSideScore ? "Your partnership scored the hand" : "Opponents scored the hand",
-    summary: `Bid ${result.playerSideBid}-${result.opponentSideBid}. You + North took ${result.playerSideTricks} tricks for ${formatSignedScore(result.playerSideScore)}; East + West took ${result.opponentSideTricks} tricks for ${formatSignedScore(result.opponentSideScore)}. ${nilText ? `${nilText}. ` : ""}${penaltyText ? `${penaltyText}. ` : ""}Match score: ${matchScore}.${tiedAtTarget ? " Play another hand to break the tie." : ""}`
+    summary: `Bid ${result.playerSideBid}-${result.opponentSideBid}. North + South took ${result.playerSideTricks} tricks for ${formatSignedScore(result.playerSideScore)}; East + West took ${result.opponentSideTricks} tricks for ${formatSignedScore(result.opponentSideScore)}. ${nilText ? `${nilText}. ` : ""}${penaltyText ? `${penaltyText}. ` : ""}Match score: ${matchScore}.${tiedAtTarget ? " Play another hand to break the tie." : ""}`
   };
 }
 

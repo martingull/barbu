@@ -90,14 +90,14 @@ export function barbuGuidedReview(position: BarbuLearningPosition, number: numbe
   const trumped = position.contract === "Hearts Trumps" && winner.card.suit === "H";
   const player = trick.cards.find(play => play.seat === "You")!.card;
   const led = trick.cards[0];
-  return { winning: `${scoreSeatLabel(winner.seat)} ${winner.seat === "You" ? "win" : "wins"} with ${formatCardLabel(winner.card)}, the highest ${trumped ? "trump" : `card of the led suit (${suitName(led.card.suit)})`}.`,
+  return { winning: `${scoreSeatLabel(winner.seat)} wins with ${formatCardLabel(winner.card)}, the highest ${trumped ? "trump" : `card of the led suit (${suitName(led.card.suit)})`}.`,
     scoring: `${points} ${position.contract === "Hearts Trumps" ? "reward" : "penalty"} points${points ? ` for ${scoreSeatLabel(winner.seat)}` : " in this trick"}.`,
     choice: `You ${led.seat === "You" ? "led" : player.suit === led.card.suit ? "followed suit with" : "were void and played"} ${formatCardLabel(player)}. ${position.contract === "Hearts Trumps"
       ? winner.seat === "You" ? "You collected a reward trick; winning is the object in this contract." : "The reward went to another player; losing alone does not prove a better legal card was available."
       : !points ? position.contract === "No Last Two" ? "This early trick costs nothing; the penalties are on tricks 12 and 13." : "No penalty card was captured in this trick."
       : winner.seat === "You" ? "You collected this penalty. A forced winner is not automatically a poor decision."
       : "You avoided this trick's penalty; it belongs to the winner, not the player who discarded it."}`,
-    next: number === 13 ? "All 13 tricks are complete." : `${scoreSeatLabel(winner.seat)} ${winner.seat === "You" ? "lead" : "leads"} next.` };
+    next: number === 13 ? "All 13 tricks are complete." : `${scoreSeatLabel(winner.seat)} leads next.` };
 }
 
 export function dominoGuidance(position: ReturnType<typeof dominoLearningPosition>, selectedId = "") {

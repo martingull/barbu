@@ -148,7 +148,7 @@ function strategyStep(topic: WhistStrategyAction, position: Position): DrillStep
   const hand = cards(position.hand), before = cards(position.table ?? ""), played = cards(position.played ?? "");
   const table = before.map((card, index) => ({ card, seat: seats[3 - before.length + index] }));
   const legal = legalCards(hand, before[0]?.suit), plan = table.length < 3;
-  const prompt = `${suitNames[position.trump]} are trumps. ${position.score ? `Game points: You + North ${position.score.points[0]}, opponents ${position.score.points[1]}. Tricks: ${position.score.tricks[0]}–${position.score.tricks[1]}. ` : ""}${position.prompt}`;
+  const prompt = `${suitNames[position.trump]} are trumps. ${position.score ? `Game points: North + South ${position.score.points[0]}, opponents ${position.score.points[1]}. Tricks: ${position.score.tricks[0]}–${position.score.tricks[1]}. ` : ""}${position.prompt}`;
   const breakdownByCard = Object.fromEntries(hand.map(card => {
     const rows = [{ label: "Trump", value: suitNames[position.trump] }];
     if (!legal.includes(card)) rows.push({ label: "Legal cards", value: formatCardList(legal) });
@@ -163,7 +163,7 @@ function strategyStep(topic: WhistStrategyAction, position: Position): DrillStep
       const winner = trickWinner([...table, { seat: "You", card }], position.trump)!;
       const ownSide = winner.seat === "You" || winner.seat === "Tutor";
       rows.push({ label: "Winner", value: `${partnershipSeatLabel(winner.seat)}: ${formatCardLabel(winner.card)}` },
-        { label: "Trick for", value: ownSide ? "You + North" : "East + West" });
+        { label: "Trick for", value: ownSide ? "North + South" : "East + West" });
       if (position.score) {
         const counts = position.score.tricks.map((count, index) => count + Number(index === (ownSide ? 0 : 1)));
         const minimum = counts.map((count, index) => position.score!.points[index] + whistOddTricksForSide(count));

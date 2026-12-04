@@ -32,7 +32,12 @@ for (const width of [320, 360, 820]) {
     const cards = page.getByLabel("Your Hearts passing hand", { exact: true }).getByRole("button");
     for (let i = 0; i < 3; i++) await cards.nth(i).click();
     await page.getByRole("button", { name: "Pass cards", exact: true }).click();
-    await expect(page.getByLabel("Hearts hand table", { exact: true })).toContainText("Jack");
+    const table = page.getByLabel("Hearts hand table", { exact: true });
+    await expect(table.locator(".tutor-slot .cardholder-label span")).toHaveText("North");
+    await expect(table.locator(".right-slot .cardholder-label span")).toHaveText("East");
+    await expect(table.locator(".you-slot .cardholder-label span")).toHaveText("South");
+    await expect(table.locator(".left-slot .cardholder-label span")).toHaveText("West");
+    await expect(table).not.toContainText("Jack");
     await expect(page.getByLabel("Hearts hand", { exact: true })).toContainText("Hand 1 · Easy");
     await expect(picker).toHaveCount(0);
     await page.getByLabel("Hearts full hand", { exact: true }).getByRole("button", { name: "Table", exact: true }).click();
@@ -42,7 +47,7 @@ for (const width of [320, 360, 820]) {
     expect(await savedProfile()).toBe("jack");
     await expect(page.locator(".saved-run-note")).toContainText("Jack (Easy)");
     await page.getByRole("button", { name: "Continue Hearts", exact: true }).click();
-    await expect(page.getByLabel("Hearts hand table", { exact: true })).toContainText("Jack");
+    await expect(table.locator(".tutor-slot .cardholder-label span")).toHaveText("North");
     await expect(page.getByLabel("Hearts hand", { exact: true })).toContainText("Hand 1 · Easy");
     await page.getByLabel("Hearts full hand", { exact: true }).getByRole("button", { name: "Table", exact: true }).click();
     await page.getByRole("tab", { name: "Play", exact: true }).click();

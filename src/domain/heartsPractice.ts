@@ -1,3 +1,4 @@
+import { compassSeatLabels } from "./seatPositions";
 import content from "../../content/hearts-practice.json" with { type: "json" };
 import followUps from "../../content/hearts-follow-ups.json" with { type: "json" };
 import guidedFollowUps from "../../content/hearts-guided-follow-ups.json" with { type: "json" };
@@ -129,28 +130,28 @@ function evaluateChoice(s: GeneratedPracticeScenario, template: Template, topic:
     explanation = won
       ? `${card.id} is legal and wins this clean trick for 0 points. You lead next. Playing low would meet this exercise's goal of leaving the lead to someone else; winning is not a rules mistake.`
       : card.suit !== s.ledSuit
-        ? `${card.id} is a legal non-penalty discard because you have no clubs. ${winner} wins for 0 points and leads next.`
-        : `${card.id} follows clubs without winning. ${winner} takes 0 points and leads next. Following suit is required; playing low is a tactic.`;
+        ? `${card.id} is a legal non-penalty discard because you have no clubs. ${compassSeatLabels[winner]} wins for 0 points and leads next.`
+        : `${card.id} follows clubs without winning. ${compassSeatLabels[winner]} takes 0 points and leads next. Following suit is required; playing low is a tactic.`;
   } else if (missedHeart) {
-    explanation = `${card.id} is legal, but you missed a chance to move a heart while ${winner} controls the trick.`;
+    explanation = `${card.id} is legal, but you missed a chance to move a heart while ${compassSeatLabels[winner]} controls the trick.`;
   } else if (missedQueen) {
     explanation = `${card.id} is legal, but the queen of spades stays in your hand. Use the void turn to move it when someone else is winning.`;
   } else if (topic === "stop-moon") {
     explanation = won && penalty > 0
       ? `${card.id} takes ${penalty} points away from the moon threat. That is good defense even though points normally hurt.`
-      : `${card.id} lets ${winner} keep control of the loaded trick. That can feed a moon attempt.`;
+      : `${card.id} lets ${compassSeatLabels[winner]} keep control of the loaded trick. That can feed a moon attempt.`;
   } else if (card.suit !== "H" && card.suit !== "S" && penalty === 0) {
-    explanation = `${card.id} follows ${suitNames[s.ledSuit]}. ${winner} wins the trick, and no Hearts penalty was added.`;
+    explanation = `${card.id} follows ${suitNames[s.ledSuit]}. ${compassSeatLabels[winner]} wins the trick, and no Hearts penalty was added.`;
   } else if (won && penalty > 0) {
     explanation = `${card.id} follows ${suitNames[s.ledSuit]}. You win the trick and take ${penalty} Hearts penalty points.`;
   } else if (card.id === "QS" && !won) {
-    explanation = `Queen of Spades leaves your hand. ${winner} wins the trick and takes the 13-point danger card.`;
+    explanation = `Queen of Spades leaves your hand. ${compassSeatLabels[winner]} wins the trick and takes the 13-point danger card.`;
   } else if (card.suit === "H" && !won) {
-    explanation = `${card.id} moves a heart point away from you. ${winner} wins the trick and takes ${penalty} Hearts penalty points.`;
+    explanation = `${card.id} moves a heart point away from you. ${compassSeatLabels[winner]} wins the trick and takes ${penalty} Hearts penalty points.`;
   } else if (won) {
     explanation = `${card.id} takes control. That is legal, but winning clean tricks in Hearts can put you on lead.`;
   } else {
-    explanation = `${card.id} is legal. ${winner} wins the trick and takes ${penalty} Hearts penalty points.`;
+    explanation = `${card.id} is legal. ${compassSeatLabels[winner]} wins the trick and takes ${penalty} Hearts penalty points.`;
   }
   return { ...outcome, winner, penalty, completedTrick, outcomeKind, reason, explanation };
 }

@@ -27,6 +27,14 @@ asking for a decision that depends on it. Keep turn order and visible cards
 consistent between the example and the exercises. Name the player's role and
 objective in that game, even when a shared engine handles the same moves.
 
+Four-player tables use North (top), East (right), South (the player, bottom)
+and West (left) consistently in Learn, Guided, Play, scores and trick reviews.
+Use the common compass labels in `src/presentation/cardDisplay.ts`; retain
+the historical engine and persisted seat keys `Tutor`, `Right`, `You` and
+`Left`. Instructions can address the learner as "you". Opponent difficulty
+characters are not seat names. Two-player games retain their player/opponent
+labels.
+
 ## Implementation Pattern
 
 ### Source Map

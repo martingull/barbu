@@ -8,12 +8,13 @@ import { isLegalDominoPlacement } from "../../src/domain/dominoRules";
 import { legalCards, trickWinner } from "../../src/domain/trickTakingRules";
 import type { Card, FullHandContract, GeneratedPracticeScenario, TableCard } from "../../src/domain/types";
 
-// Native hashes cover the entire DTO except two deliberately corrected classes of feedback copy.
+// Native hashes cover the entire DTO except deliberate feedback and seat-label copy corrections.
+const nativePrompt = (prompt: string) => prompt.replace(/\bNorth\b/g, "Tutor").replace(/\bEast\b/g, "Right").replace(/\bWest\b/g, "Left");
 function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);
   if (value && typeof value === "object") return Object.fromEntries(Object.entries(value)
     .filter(([key]) => key !== "explanation").sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
-    .map(([key, field]) => [key, canonical(field)]));
+    .map(([key, field]) => [key, key === "prompt" && typeof field === "string" ? nativePrompt(field) : canonical(field)]));
   return value;
 }
 async function hash(value: unknown) {
@@ -40,7 +41,7 @@ test("Barbu preserves all 28 native practice patterns and feedback, with explici
         outcome.explanation = previous.explanation;
       }
     }
-    expect(compact(s), s.id).toEqual(native.scenarios[index]);
+    expect({ ...compact(s), prompt: nativePrompt(s.prompt), outcomes: compact(s).outcomes.map(o => ({ ...o, explanation: nativePrompt(o.explanation).replace(/\bSouth\b/g, "You") })) }, s.id).toEqual(native.scenarios[index]);
   });
 });
 

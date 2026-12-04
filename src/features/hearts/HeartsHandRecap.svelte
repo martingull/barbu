@@ -5,17 +5,17 @@
   import { heartsDecisionCopy, heartsGuidedReview } from "./heartsGuidance";
   import { heartsPreferredDecision, type HeartsDecisionMoment } from "../../domain/heartsDecisionReview";
 
-  let { tricks, decisions = [], preferredNumber, opponent = "Barbu" }: { tricks: CompletedHandTrick[]; decisions?: HeartsDecisionMoment[]; preferredNumber?: number; opponent?: string } = $props();
+  let { tricks, decisions = [], preferredNumber }: { tricks: CompletedHandTrick[]; decisions?: HeartsDecisionMoment[]; preferredNumber?: number } = $props();
   let selected = $derived(decisions.find(moment => moment.number === preferredNumber) ?? heartsPreferredDecision(decisions));
   let factual = $derived(heartsLearningRecap(tricks).map(moment => {
-    const review = heartsGuidedReview(moment.trick, false, opponent)!;
+    const review = heartsGuidedReview(moment.trick, false)!;
     return { number: moment.number, title: moment.facts.queen ? "Q♠" : moment.facts.hearts ? "Heart points" : "Your off-suit discard",
       summary: `${review.scoring} ${review.choice}`, explanation: review.winning, cards: moment.trick.cards };
   }));
   let moments = $derived.by(() => {
     if (!selected) return factual;
-    const copy = heartsDecisionCopy(selected, opponent);
-    const result = heartsGuidedReview(tricks[selected.number - 1], false, opponent)!;
+    const copy = heartsDecisionCopy(selected);
+    const result = heartsGuidedReview(tricks[selected.number - 1], false)!;
     const actual = { number: selected.number, title: copy.title, summary: `${result.scoring} ${copy.summary}`, explanation: result.winning, cards: selected.cards };
     const rest = factual.filter(moment => moment.number !== actual.number).sort((a, b) =>
       Number(tricks[b.number - 1].cards.some(play => play.card.id === "QS")) - Number(tricks[a.number - 1].cards.some(play => play.card.id === "QS")));
@@ -23,4 +23,4 @@
   });
 </script>
 
-<GuidedTrickRecap {moments} seatLabels={{ Tutor: opponent }} />
+<GuidedTrickRecap {moments} />

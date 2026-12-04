@@ -9,7 +9,7 @@ const trick = (winner: Seat): CompletedHandTrick => ({
 });
 
 test("Spades feedback uses the winning side's bid, not Whist odd tricks", () => {
-  expect(spadesTrickFeedback([trick("You")], bids)).toBe("You won the trick. You + North: 1 of 3 bid tricks; 2 still needed.");
+  expect(spadesTrickFeedback([trick("You")], bids)).toBe("South won the trick. North + South: 1 of 3 bid tricks; 2 still needed.");
   expect(spadesTrickFeedback([trick("You"), trick("Right")], bids)).toContain("East + West: 1 of 7 bid tricks; 6 still needed.");
   expect(spadesTrickFeedback([], bids)).toBe("");
 });
@@ -24,10 +24,10 @@ test("Spades reports a made bid and bags instead of praising every win", () => {
 test("nil feedback distinguishes intact nil, first failure and later wins", () => {
   const nilBids = { ...bids, You: 0 };
   expect(spadesTrickFeedback([trick("Tutor")], nilBids)).toContain("Nil is still intact");
-  expect(spadesTrickFeedback([trick("You")], nilBids)).toContain("You break nil; the nil scores -100.");
+  expect(spadesTrickFeedback([trick("You")], nilBids)).toContain("South breaks nil; the nil scores -100.");
   expect(spadesTrickFeedback([trick("You")], nilBids)).toContain("0 of 1 bid tricks");
   expect(spadesTrickFeedback([trick("You")], nilBids)).toContain("Nil tricks count as bags, not toward partner's bid.");
-  expect(spadesTrickFeedback([trick("You"), trick("You")], nilBids)).toContain("You have already broken nil");
+  expect(spadesTrickFeedback([trick("You"), trick("You")], nilBids)).toContain("South has already broken nil");
   expect(spadesTrickFeedback([trick("Right")], { ...bids, Right: 0 })).toContain("East breaks nil");
   expect(spadesTrickFeedback([trick("You")], { ...bids, You: 0, Tutor: 0 })).toContain("bid 0 covered, with 1 bag");
 });

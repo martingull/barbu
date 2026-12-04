@@ -47,7 +47,7 @@
   let tableCards = $derived((review?.cards ?? hand.currentTrick).map(play => ({ seat: trickTakingSeats[play.seat], card: play.card })));
   let legal = $derived(new Set(hand.phase === "playing" && hand.turn === 2 ? legalBeloteCards(hand.hands[2], hand.currentTrick, trump, 2).map(card => card.id) : []));
   let roles = $derived(Object.fromEntries(trickTakingSeats.map((seat, index) => [seat, hand.contract
-    ? hand.contract.taker === index ? "Taker" : beloteSide(index as BeloteSeat) === beloteSide(hand.contract.taker) ? "Taking side" : "Defender"
+    ? hand.contract.taker === index ? "Taker" : beloteSide(index as BeloteSeat) === beloteSide(hand.contract.taker) ? "Partner" : "Defender"
     : index === hand.dealer ? "Dealer" : ""])));
   let position = $derived(belotePosition(hand, 2));
   let guidance = $derived(beloteGuidance(position, guided ? selectedCardId : ""));
@@ -65,10 +65,10 @@
   {#snippet summary()}
     <div class="full-hand-summary grouped-play-summary" aria-label="Belote score">
       <div class="full-hand-summary-row current-hand" style="grid-template-columns:repeat(4,minmax(0,1fr))">
-        <div><span>You + North</span><strong>{session.scores[0]}</strong></div><div><span>East + West</span><strong>{session.scores[1]}</strong></div>
+        <div><span aria-label="North + South">NS</span><strong>{session.scores[0]}</strong></div><div><span aria-label="East + West">EW</span><strong>{session.scores[1]}</strong></div>
         <div><span>Card points</span><strong>{points[0]} / {points[1]}</strong></div><div><span>Tricks</span><strong>{hand.completedTricks.length} / 8</strong></div>
       </div>
-      <p class="contract-copy">{hand.contract ? `${beloteSeatNames[hand.contract.taker]} took ${suitSymbol(trump)}. Takers: ${beloteSide(hand.contract.taker) === 0 ? "South + North" : "East + West"}.` : `${beloteSeatNames[hand.dealer]} deals. You are South; partner North.`} Anticlockwise. Target 1,000{session.carry ? `; litige pot ${session.carry}` : ""}.</p>
+      <p class="contract-copy">{hand.contract ? `${beloteSeatNames[hand.contract.taker]} took ${suitSymbol(trump)}. Takers: ${beloteSide(hand.contract.taker) === 0 ? "North + South" : "East + West"}.` : `${beloteSeatNames[hand.dealer]} deals. You are South; partner North.`} Anticlockwise. Target 1,000{session.carry ? `; litige pot ${session.carry}` : ""}.</p>
     </div>
   {/snippet}
   {#snippet table()}
@@ -93,7 +93,7 @@
           reaction={handPerformance ? performance ? opponentMatchReaction(session.opponentProfile, performance.won ? "win" : "loss") : beloteHandReaction(handPerformance) : undefined}
           achievement={performance ? beloteMatchAchievements(performance) : handPerformance ? beloteHandAchievements(handPerformance) : undefined} />
         <div class="belote-calculation" aria-label="Belote score calculation">
-          <table><thead><tr><th>Points</th><th>You + North</th><th>East + West</th></tr></thead><tbody>
+          <table><thead><tr><th>Points</th><th>North + South</th><th>East + West</th></tr></thead><tbody>
             <tr><th>Cards + last trick</th><td>{result.cardPoints[0]}</td><td>{result.cardPoints[1]}</td></tr>
             <tr><th>Belote</th><td>{result.belote[0]}</td><td>{result.belote[1]}</td></tr>
             <tr><th>After settlement</th><td>{result.awarded[0]}</td><td>{result.awarded[1]}</td></tr>

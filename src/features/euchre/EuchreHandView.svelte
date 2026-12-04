@@ -74,7 +74,7 @@
   {#snippet summary()}
     <div class="full-hand-summary grouped-play-summary" aria-label="Euchre score">
       <div class="full-hand-summary-row current-hand" style="grid-template-columns:repeat(4,minmax(0,1fr))">
-        <div><span>You + North</span><strong>{session.scores[0]} / {euchreRules.target}</strong></div>
+        <div><span>North + South</span><strong>{session.scores[0]} / {euchreRules.target}</strong></div>
         <div><span>East + West</span><strong>{session.scores[1]} / {euchreRules.target}</strong></div>
         <div><span>Tricks</span><strong>{ownTricks}–{hand.completedTricks.length - ownTricks}</strong></div>
         <div><span>Hand</span><strong>{session.handNumber}</strong></div>
@@ -106,7 +106,7 @@
           achievement={performance ? euchreMatchAchievements(performance) : handPerformance ? euchreHandAchievements(handPerformance) : undefined} />
         <div class="score-calculation" aria-label="Euchre score calculation">
           {#each [0, 1] as side}
-            <p><span>{side === 0 ? "You + North" : "East + West"}</span><strong>{session.scores[side] - (result.winner === side ? result.points : 0)} + {result.winner === side ? result.points : 0} = {session.scores[side]}</strong></p>
+            <p><span>{side === 0 ? "North + South" : "East + West"}</span><strong>{session.scores[side] - (result.winner === side ? result.points : 0)} + {result.winner === side ? result.points : 0} = {session.scores[side]}</strong></p>
           {/each}
         </div>
       {/if}

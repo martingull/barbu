@@ -137,7 +137,7 @@ for (const route of ["recap", "Learn"] as const) {
     await expect(drill.getByRole("button", { name: "J H", exact: true })).toHaveCount(0);
     await drill.getByRole("button", { name: route === "recap" ? "4 D" : "K D", exact: true }).click();
     await page.getByRole("button", { name: "Check answer", exact: true }).click();
-    await expect(page.getByText(route === "recap" ? "4♦ stays below J♦. Barbu wins and takes 1 penalty point."
+    await expect(page.getByText(route === "recap" ? "4♦ stays below J♦. North wins and takes 1 penalty point."
       : "K♦ is the highest card of the led suit. You win and take 1 penalty point.", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Finish topic", exact: true })).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: info.outputPath("guided-fresh-trick-feedback.png") });

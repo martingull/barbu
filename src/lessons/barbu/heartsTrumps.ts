@@ -4,10 +4,10 @@ import { lessonCards } from "./guidedFeedback";
 export const heartsTrumpsGuidedTricks: GuidedTrick[] = [
   {
     title: "Trump when you are void",
-    beforeResult: "Barbu led 9C. Right followed with AC. You have no clubs.",
+    beforeResult: "North led 9C. East followed with AC. You have no clubs.",
     afterResult: "A heart can beat the led clubs when you are void.",
     emptyExplanation:
-      "You have no clubs. Play 5H or 7H to trump AC and win 5 points. Left will discard 4D; a plain-suit discard cannot win.",
+      "You have no clubs. Play 5H or 7H to trump AC and win 5 points. West will discard 4D; a plain-suit discard cannot win.",
     legalCardIds: ["5H", "7H", "2D", "KS"],
     hand: [
       { id: "2D", rank: "2", suit: "D", label: "2D" },
@@ -53,7 +53,7 @@ export const heartsTrumpsGuidedTricks: GuidedTrick[] = [
     ], tableAfterChoice: [], pendingBySeat: { You: "You" },
     playedExplanations: {
       AC: "AC follows clubs and wins 5 points. You do not need to trump to win a trick.",
-      "2C": "Legal, but KC keeps the trick and Right gets the 5 points. Your ace could win it.",
+      "2C": "Legal, but KC keeps the trick and East gets the 5 points. Your ace could win it.",
       KH: "You have clubs, so KH cannot be played yet. Follow suit before using a trump."
     },
     cardOutcomes: { AC: "good", "2C": "risky" },
@@ -70,8 +70,8 @@ export const heartsTrumpsGuidedTricks: GuidedTrick[] = [
       { seat: "Right", card: lessonCards("3S")[0] }
     ], tableAfterChoice: [], pendingBySeat: { You: "You" },
     playedExplanations: {
-      JH: "JH beats Barbu's 7H and wins 5 points. A trump was already winning, so you needed a higher trump.",
-      "5H": "5H is legal but lower than 7H. Barbu keeps the trick; spending a trump is not enough to win it.",
+      JH: "JH beats North's 7H and wins 5 points. A trump was already winning, so you needed a higher trump.",
+      "5H": "5H is legal but lower than 7H. North keeps the trick; spending a trump is not enough to win it.",
       "8C": "8C is legal because you have no spades, but cannot beat the trump. JH could win this trick."
     },
     cardOutcomes: { JH: "good", "5H": "risky", "8C": "risky" },

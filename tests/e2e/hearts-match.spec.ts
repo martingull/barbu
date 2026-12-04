@@ -207,7 +207,7 @@ test("Hearts identifies the low-score winner when You reach 100", async ({ page 
   const { complete, points } = finalDeal();
   await resume(page, complete, { Tutor: 0, Right: 30, You: 100 - points.You, Left: 40 });
   await expect(page.getByRole("heading", { name: "You finished 4th", exact: true })).toBeVisible();
-  await expect(page.getByLabel("Hearts result summary")).toContainText(`You reached 100 points. Barbu wins with ${points.Tutor}`);
+  await expect(page.getByLabel("Hearts result summary")).toContainText(`You reached 100 points. North wins with ${points.Tutor}`);
   await expect(page.getByRole("button", { name: "New match", exact: true })).toBeVisible();
 });
 
@@ -215,8 +215,8 @@ test("Hearts reports tied winners consistently at the match boundary", async ({ 
   const { complete, points } = finalDeal();
   await resume(page, complete, { Tutor: 30 - points.Tutor, Right: 100 - points.Right, You: 30 - points.You, Left: 40 });
   await expect(page.getByRole("heading", { name: "You tied the match", exact: true })).toBeVisible();
-  await expect(page.getByLabel("Hearts result summary")).toContainText("You and Barbu tie with 30");
-  await expect(page.getByLabel("Hearts match summary")).toContainText("You and Barbu");
+  await expect(page.getByLabel("Hearts result summary")).toContainText("You and North tie with 30");
+  await expect(page.getByLabel("Hearts match summary")).toContainText("South and North");
 });
 
 test("Hearts applies shooting the moon before checking the match target", async ({ page }) => {

@@ -15,8 +15,11 @@ test("Hearts topics retain native gameplay coverage apart from deliberate lesson
         actualScenario.title = scenario.title;
         actualScenario.prompt = scenario.prompt;
       }
+      // Compass labels are display-only; preserve the frozen native prompt for comparison.
+      actualScenario.prompt = actualScenario.prompt.replace(/\bNorth\b/g, "Barbu").replace(/\bEast\b/g, "Right").replace(/\bWest\b/g, "Left");
       for (const outcome of scenario.outcomes) {
         const replacement = actualScenario.outcomes.find(o => o.cardId === outcome.cardId)!;
+        replacement.explanation = replacement.explanation.replace(/\bNorth\b/g, "Tutor").replace(/\bEast\b/g, "Right").replace(/\bWest\b/g, "Left").replace(/\bSouth\b/g, "You");
         if (scenario.id.startsWith("hearts-first-trick-") && outcome.isLegal) replacement.explanation = outcome.explanation;
         if (scenario.id.startsWith("hearts-first-trick-void-safe-discard") && !outcome.isLegal) {
           expect(replacement.explanation).toBe(`${outcome.cardId} is not legal on the first trick while you have a non-penalty discard.`);

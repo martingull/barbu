@@ -66,10 +66,10 @@ export const referenceCatalog: GameReference[] = [
         id: "players",
         title: "Players And Seats",
         body:
-          "Barbu is played by four players. The table view keeps Barbu at the top, You at the bottom, Right on the right, and Left on the left so examples and full hands stay easy to read.",
+          "Barbu is played by four players. North sits at the top, South (you) at the bottom, East on the right and West on the left.",
         facts: [
           { label: "Players", value: "Four" },
-          { label: "Clockwise order", value: "Barbu -> Right -> You -> Left when Barbu leads" }
+          { label: "Clockwise order", value: "North -> East -> South -> West when North leads" }
         ]
       },
       {
@@ -100,7 +100,7 @@ export const referenceCatalog: GameReference[] = [
           "The leader plays the first card to a trick. Play then passes clockwise around the table. A player who can follow the led suit must do so; only a player void in that suit may discard another suit.",
         facts: [
           { label: "Led suit", value: "Set by the first card in the trick" },
-          { label: "Barbu lead order", value: "Barbu, Right, You, Left" },
+          { label: "North lead order", value: "North, East, South, West" },
           { label: "Follow-suit rule", value: "Follow the led suit when you can" }
         ]
       },
@@ -214,7 +214,7 @@ export const referenceCatalog: GameReference[] = [
         id: "players",
         title: "Players And Seats",
         body:
-          "Hearts is played by four players. Barbu teaches from the top of the table, You play from the bottom, and the side seats complete the trick-taking table.",
+          "Hearts is played by four players: North, East, South (you) and West. Barbu is your coach; the difficulty character describes the opponents, not a particular seat.",
         facts: [
           { label: "Players", value: "Four" },
           { label: "Tutor", value: "Barbu, the King of Cards" }

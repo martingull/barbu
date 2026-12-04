@@ -13,7 +13,7 @@ type Companion = { hand: string[]; table: string[]; good: string[]; tip: string;
 // Each companion revisits the same decision with a different position, not the answer just memorised.
 const companions: Record<string, Companion[]> = {
   "No Hearts": [
-    { hand: ["3C", "AC", "7H"], table: ["8C", "6H", "QC"], good: ["3C"], tip: "Follow clubs below the queen to leave the heart points with Right." },
+    { hand: ["3C", "AC", "7H"], table: ["8C", "6H", "QC"], good: ["3C"], tip: "Follow clubs below the queen to leave the heart points with East." },
     { hand: ["KS", "4H", "2D"], table: ["8S", "10S", "3S"], good: ["KS"], tip: "Your spade is forced. A trick without hearts has no penalty in this contract." },
     { hand: ["3S", "AS", "9H"], table: ["9S", "AH", "QS"], good: ["3S"], tip: "The ace of hearts is worth 6 points. Stay below the winning spade." }
   ],
@@ -24,13 +24,13 @@ const companions: Record<string, Companion[]> = {
   ],
   "King of Hearts": [
     { hand: ["3H", "AH", "6C"], table: ["8H", "JH", "KH"], good: ["3H"], tip: "Stay below the king. Taking it with the ace costs 20 points." },
-    { hand: ["KH", "5S", "9D"], table: ["8C", "QC", "AC"], good: ["KH"], tip: "You have no clubs. Unload the king while Right wins with the ace." },
+    { hand: ["KH", "5S", "9D"], table: ["8C", "QC", "AC"], good: ["KH"], tip: "You have no clubs. Unload the king while East wins with the ace." },
     { hand: ["KH", "3H", "6S"], table: ["6H", "AH", "10H"], good: ["KH"], tip: "The ace already wins. Play the king under it instead of keeping the danger." }
   ],
   "No Last Two": [
     { hand: ["3C", "KC"], table: ["8C", "JC", "6C"], good: ["3C"], number: 12, tip: "Trick 12 costs its winner 10 points. Duck below the jack." },
     { hand: ["AS"], table: ["8S", "KS", "5S"], good: ["AS"], number: 13, tip: "The final trick costs 20 points, but your only card is forced. That is not a decision mistake." },
-    { hand: ["AH", "2H"], table: ["8H", "5H", "QH"], good: ["2H"], number: 12, tip: "Use the low heart to leave the twelfth trick with Right." }
+    { hand: ["AH", "2H"], table: ["8H", "5H", "QH"], good: ["2H"], number: 12, tip: "Use the low heart to leave the twelfth trick with East." }
   ],
   "No Tricks": [
     { hand: ["2S", "AS", "8H"], table: ["8S", "KS", "6S"], good: ["2S"], tip: "Every trick costs 2 points. Follow low instead of overtaking the king." },
@@ -97,9 +97,9 @@ export function barbuLearningSteps(lessonId: string): DrillStep[] {
 type StrategyPosition = Companion & { contract: BarbuTrickContract; prompt: string };
 const strategyPositions: Record<BarbuStrategyAction, [StrategyPosition[], StrategyPosition[]]> = {
   "barbu-shed-danger": [[
-    { contract: "No Hearts", hand: ["AH", "2D", "KD"], table: ["5C", "KC", "9C"], good: ["AH"], prompt: "You have no clubs. Shed the heart worth the most penalty points while someone else wins.", tip: "A♥ sends 6 penalty points to Barbu. Keeping it risks capturing hearts later." },
-    { contract: "No Queens", hand: ["QS", "2S", "8D"], table: ["5S", "AS", "9S"], good: ["QS"], prompt: "The ace is winning. Remove your queen without taking its penalty.", tip: "Q♠ loses to the ace and sends 6 points to Barbu. The low spade can be kept." },
-    { contract: "King of Hearts", hand: ["KH", "3H", "8D"], table: ["5H", "AH", "9H"], good: ["KH"], prompt: "Only the king of hearts costs points. Shed it underneath the winning ace.", tip: "K♥ loses to A♥, sending all 20 contract penalties to Barbu." }
+    { contract: "No Hearts", hand: ["AH", "2D", "KD"], table: ["5C", "KC", "9C"], good: ["AH"], prompt: "You have no clubs. Shed the heart worth the most penalty points while someone else wins.", tip: "A♥ sends 6 penalty points to North. Keeping it risks capturing hearts later." },
+    { contract: "No Queens", hand: ["QS", "2S", "8D"], table: ["5S", "AS", "9S"], good: ["QS"], prompt: "The ace is winning. Remove your queen without taking its penalty.", tip: "Q♠ loses to the ace and sends 6 points to North. The low spade can be kept." },
+    { contract: "King of Hearts", hand: ["KH", "3H", "8D"], table: ["5H", "AH", "9H"], good: ["KH"], prompt: "Only the king of hearts costs points. Shed it underneath the winning ace.", tip: "K♥ loses to A♥, sending all 20 contract penalties to North." }
   ], [
     { contract: "No Hearts", hand: ["AH", "4H", "KS"], table: ["6D", "AD", "9D"], good: ["AH"], prompt: "You are void in diamonds. Discard the most expensive heart into another winner's trick.", tip: "A♥ costs 6, while 4♥ costs 2. Neither can win a diamond trick." },
     { contract: "No Queens", hand: ["QH", "3H", "AC"], table: ["7D", "KD", "10D"], good: ["QH"], prompt: "No diamonds remain in your hand. Send the queen to another winner.", tip: "Q♥ cannot win off suit, so the king of diamonds collects the queen penalty." },

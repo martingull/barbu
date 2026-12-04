@@ -12,7 +12,7 @@
 </script>
 
 <FeedbackBreakdown breakdown={{ label: "Whist hand scoring", rows: [
-  { label: "You + North", value: points(score.tricks.playerSide, score.points.playerSide) },
+  { label: "North + South", value: points(score.tricks.playerSide, score.points.playerSide) },
   { label: "East + West", value: points(score.tricks.opponentSide, score.points.opponentSide) },
   { label: "Honours", value: "Not scored at this table" },
   { label: "In Play", value: "First to 5 points wins a game; a rubber is first to two games." }

@@ -23,10 +23,10 @@ test("guided review explains the led-suit winner and all penalty cards", () => {
     winner: { seat: "Left", card: { id: "KC" } }, points: 14, hearts: 1, queen: true, followedSuit: false
   });
   const review = heartsGuidedReview(completed)!;
-  expect(review.winning).toBe("Left wins with K♣, the highest card in clubs.");
-  expect(review.scoring).toBe("1 heart + Q♠ (13) = 14 points for Left.");
+  expect(review.winning).toBe("West wins with K♣, the highest card in clubs.");
+  expect(review.scoring).toBe("1 heart + Q♠ (13) = 14 points for West.");
   expect(review.choice).toContain("A♥ was off-suit, so it could not win");
-  expect(review.next).toBe("Left leads next.");
+  expect(review.next).toBe("West leads next.");
 });
 
 test("clean wins and unavoidable penalties are facts, not tactical mistakes", () => {
@@ -119,7 +119,7 @@ test("review handles every winning seat and final-trick wording", () => {
     const completed = trick(["AD", "2D", "4D", "3D"], seats);
     const review = heartsGuidedReview(completed)!;
     expect(review.winning).toContain("A♦");
-    expect(review.next).toBe(`${seats[0] === "Tutor" ? "Barbu" : seats[0]} ${seats[0] === "You" ? "lead" : "leads"} next.`);
+    expect(review.next).toBe(`${({ Tutor: "North", Right: "East", You: "You", Left: "West" })[seats[0]]} ${seats[0] === "You" ? "lead" : "leads"} next.`);
     if (seats[0] === "You") expect(review.choice).toContain("You led A♦");
     expect(heartsGuidedReview(completed, true)!.next).not.toContain("next");
   }
@@ -200,7 +200,7 @@ test("selected cards explain provisional winners, actual last-seat winners and c
   expect(heartsLearningSelection(last, "AH")).toMatchObject({ contributedPoints: 1, points: 14, last: true });
   const discard = heartsGuidance(last, "AH");
   expect(discard.tip).toContain("cannot win");
-  expect(discard.tip).toContain("Its 1 point goes to Right");
+  expect(discard.tip).toContain("Its 1 point goes to East");
   expect(discard.tip).not.toContain("Later players");
   expect(heartsGuidance({ ...last, hands: [[], [], [], []] }, "AH")).toEqual(discard);
 });
@@ -218,9 +218,9 @@ test("leading and ducking advice does not promise a safe result from unfinished 
 
 test("post-trick explanations connect the choice to points without inventing an alternative", () => {
   const offSuit = heartsGuidedReview(trick(["9C", "QS", "AH", "KC"]))!;
-  expect(offSuit.choice).toContain("Its 1 point went to Left, not you");
+  expect(offSuit.choice).toContain("Its 1 point went to West, not you");
   const duck = heartsGuidedReview(trick(["AS", "QS", "3S", "4S"]))!;
-  expect(duck.choice).toContain("leaving the points and the next lead with Barbu");
+  expect(duck.choice).toContain("leaving the points and the next lead with North");
   const lead = heartsGuidedReview(trick(["AC", "2C", "4C", "3C"], ["You", "Left", "Tutor", "Right"]))!;
   expect(lead.choice).toContain("without a penalty");
 });

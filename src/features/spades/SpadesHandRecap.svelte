@@ -44,7 +44,7 @@
 
 <GuidedTrickRecap seatLabels={partnershipSeatLabels} {moments} />
 
-{#each [{ label: "You + North", seats: spadesPlayerSideSeats, bags: session.bags.playerSide }, { label: "East + West", seats: spadesOpponentSideSeats, bags: session.bags.opponentSide }] as side}
+{#each [{ label: "North + South", seats: spadesPlayerSideSeats, bags: session.bags.playerSide }, { label: "East + West", seats: spadesOpponentSideSeats, bags: session.bags.opponentSide }] as side}
   {@const score = spadesLearningScore(session.fullHand.completedTricks, session.bids, side.seats, side.bags)}
   <h3>{side.label}: {formatSignedScore(score.score)}</h3>
   <FeedbackBreakdown breakdown={{ label: `${side.label} scoring`, rows: [

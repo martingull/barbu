@@ -6,7 +6,7 @@
         {
           "id": "hearts-first-trick-follow-clubs",
           "title": "Follow clubs on the opening trick",
-          "prompt": "Goal: follow the led suit. Barbu opened with 2C. You have a club, so you must play it.",
+          "prompt": "Goal: follow the led suit. North opened with 2C. You have a club, so you must play it.",
           "ledSuit": "C",
           "hand": [
             "3C",
@@ -92,7 +92,7 @@
         {
           "id": "hearts-avoid-heart-duck",
           "title": "Avoid hearts",
-          "prompt": "Clubs were led. Right is winning with KC, and Left may add a heart. Follow clubs without taking the point.",
+          "prompt": "Clubs were led. East is winning with KC, and West may add a heart. Follow clubs without taking the point.",
           "ledSuit": "C",
           "hand": [
             "2C",
@@ -119,7 +119,7 @@
         {
           "id": "hearts-void-discard",
           "title": "Avoid hearts",
-          "prompt": "Diamonds were led. You are void, and Right is already winning. Choose a discard.",
+          "prompt": "Diamonds were led. You are void, and East is already winning. Choose a discard.",
           "ledSuit": "D",
           "hand": [
             "4C",
@@ -146,7 +146,7 @@
         {
           "id": "hearts-follow-low-heart",
           "title": "Avoid hearts",
-          "prompt": "Hearts were led. Right is winning with QH, and you must follow hearts. Stay under the winner if you can.",
+          "prompt": "Hearts were led. East is winning with QH, and you must follow hearts. Stay under the winner if you can.",
           "ledSuit": "H",
           "hand": [
             "6C",
@@ -178,7 +178,7 @@
         {
           "id": "hearts-queen-duck",
           "title": "Queen of Spades danger",
-          "prompt": "Spades were led. Right has put the queen of spades into the trick. Follow spades without winning it.",
+          "prompt": "Spades were led. East has put the queen of spades into the trick. Follow spades without winning it.",
           "ledSuit": "S",
           "hand": [
             "2S",
@@ -205,7 +205,7 @@
         {
           "id": "hearts-queen-safe-dump",
           "title": "Queen of Spades danger",
-          "prompt": "Clubs were led. You are void, and Barbu is already winning. This is a chance to move the queen of spades.",
+          "prompt": "Clubs were led. You are void, and North is already winning. This is a chance to move the queen of spades.",
           "ledSuit": "C",
           "hand": [
             "9D",
@@ -278,7 +278,7 @@
         {
           "id": "hearts-break-hearts-follow",
           "title": "Follow the heart lead",
-          "prompt": "Now consider the follower's decision. Barbu has led 2H from an all-heart hand. Choose your card.",
+          "prompt": "Now consider the follower's decision. North has led 2H from an all-heart hand. Choose your card.",
           "ledSuit": "H",
           "heartsBroken": true,
           "hand": [
@@ -312,7 +312,7 @@
         {
           "id": "hearts-stop-moon-loaded-club",
           "title": "Stop the moon",
-          "prompt": "Barbu has every point so far and is winning a loaded club trick. Decide whether to take the point away.",
+          "prompt": "North has every point so far and is winning a loaded club trick. Decide whether to take the point away.",
           "ledSuit": "C",
           "hand": [
             "2C",
@@ -339,7 +339,7 @@
         {
           "id": "hearts-stop-moon-queen-spades",
           "title": "Stop the moon",
-          "prompt": "Left is threatening to collect every point. The queen of spades is in this trick, and you can take it away.",
+          "prompt": "West is threatening to collect every point. The queen of spades is in this trick, and you can take it away.",
           "ledSuit": "S",
           "hand": [
             "4D",
@@ -366,7 +366,7 @@
         {
           "id": "hearts-stop-moon-small-heart",
           "title": "Stop the moon",
-          "prompt": "Barbu has all the points so far and is about to win another heart trick. Decide whether to take one point now.",
+          "prompt": "North has all the points so far and is about to win another heart trick. Decide whether to take one point now.",
           "ledSuit": "H",
           "hand": [
             "8D",

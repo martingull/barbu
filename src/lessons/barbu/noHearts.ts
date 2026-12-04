@@ -4,10 +4,10 @@ import { lessonCards } from "./guidedFeedback";
 export const noHeartsGuidedTricks: GuidedTrick[] = [
   {
     title: "Follow clubs without taking the heart",
-    beforeResult: "Barbu led 9C. Right could not follow clubs and discarded 4H.",
-    afterResult: "Left wins with AC and takes 2 heart penalty points from Right's 4H.",
+    beforeResult: "North led 9C. East could not follow clubs and discarded 4H.",
+    afterResult: "West wins with AC and takes 2 heart penalty points from East's 4H.",
     emptyExplanation:
-      "Follow clubs with 2C or KC. In this example Left will play AC next, so either club leaves the heart penalty to Left.",
+      "Follow clubs with 2C or KC. In this example West will play AC next, so either club leaves the heart penalty to West.",
     legalCardIds: ["2C", "KC"],
     hand: [
       { id: "2C", rank: "2", suit: "C", label: "2C" },
@@ -22,8 +22,8 @@ export const noHeartsGuidedTricks: GuidedTrick[] = [
     tableAfterChoice: [{ seat: "Left", card: { id: "AC", rank: "A", suit: "C", label: "AC" } }],
     pendingBySeat: { Left: "AC", You: "You" },
     playedExplanations: {
-      "2C": "2C follows clubs and keeps you clear of the trick. Left's AC still wins the heart penalty.",
-      KC: "KC follows clubs and cannot beat AC, so it safely leaves your hand while Left absorbs the heart penalty."
+      "2C": "2C follows clubs and keeps you clear of the trick. West's AC still wins the heart penalty.",
+      KC: "KC follows clubs and cannot beat AC, so it safely leaves your hand while West absorbs the heart penalty."
     },
     cardOutcomes: {
       "2C": "good",
@@ -36,7 +36,7 @@ export const noHeartsGuidedTricks: GuidedTrick[] = [
   },
   {
     title: "When the winner leads the next trick",
-    beforeResult: "A new position: Left leads 7S. Barbu and Right both follow spades. You play last.",
+    beforeResult: "A new position: West leads 7S. North and East both follow spades. You play last.",
     afterResult: "You win this trick with QS. No hearts were played, so there is no penalty.",
     emptyExplanation:
       "Follow the led suit. Check which cards actually score penalties in No Hearts.",
@@ -74,7 +74,7 @@ export const noHeartsGuidedTricks: GuidedTrick[] = [
       { seat: "Right", card: lessonCards("KD")[0] }
     ], tableAfterChoice: [], pendingBySeat: { You: "You" },
     playedExplanations: {
-      "2D": "2D stays below KD. Right takes the ace of hearts, worth 6 penalty points in Barbu.",
+      "2D": "2D stays below KD. East takes the ace of hearts, worth 6 penalty points in North.",
       AD: "AD wins the trick and captures AH. The ace of hearts costs 6 points, not the usual 2 for a heart.",
       KH: "You still have diamonds and must follow suit."
     },

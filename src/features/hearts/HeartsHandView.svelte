@@ -62,11 +62,11 @@
   let performance = $derived(!guided && heartsMatchIsComplete ? heartsMatchPerformance(session) : null);
   let handPerformance = $derived(complete ? heartsHandPerformance(session) : null);
   let trigger = $derived(scoreSeats.map(seat => ({ seat, score: heartsVisibleScores[seat] })).sort((a, b) => b.score - a.score)[0]);
-  let heartsResult = $derived(heartsResultCopy(settlement.complete, heartsStandings, trigger, heartsMoonShooter(raw), results.length, heartsCurrentScoredSeatPenalties.You, opponent.name));
+  let heartsResult = $derived(heartsResultCopy(settlement.complete, heartsStandings, trigger, heartsMoonShooter(raw), results.length, heartsCurrentScoredSeatPenalties.You));
   let best = $derived(heartsPlayerHandResult("best", results));
   let worst = $derived(heartsPlayerHandResult("worst", results));
-  let heartsBestHandLabel = $derived(best ? heartsHandResultLabel(best, opponent.name) : "No hands yet");
-  let heartsWorstHandLabel = $derived(worst ? heartsHandResultLabel(worst, opponent.name) : "No hands yet");
+  let heartsBestHandLabel = $derived(best ? heartsHandResultLabel(best) : "No hands yet");
+  let heartsWorstHandLabel = $derived(worst ? heartsHandResultLabel(worst) : "No hands yet");
 </script>
 
 {#snippet heartsScorecard(label = heartsScorecardMeta.label)}
@@ -79,7 +79,7 @@
     {#each scoreSeats as seat}
       <div class:active={seat === "You"} class="run-scorecard-row hearts-scorecard-row">
         <span>
-          {heartsSeatLabel(seat, opponent.name)}
+          {heartsSeatLabel(seat)}
         </span>
         <strong>{heartsVisibleScores[seat]}</strong>
         <strong>{formatOrdinal(heartsStandings.find((standing) => standing.seat === seat)?.rank ?? 1)}</strong>
@@ -99,7 +99,7 @@
 <TablePlaySurface flowLayout stableFeedback surfaceClassName={guided ? "" : "compact-feedback"} mode={complete ? "result" : "play"} ariaLabel="Hearts full hand"
   title={guided ? "Guided Hearts hand" : "Hearts hand"} eyebrow="Hearts" statusLabel={complete ? (settlement.complete ? "Match over" : "Hand scored") : `Trick ${review ? session.fullHandReviewTrickCount : hand.trickNumber}`}
   statusValue={`Hand ${session.results.length + 1}${guided ? "" : ` · ${opponent.difficulty}`}`} tableAriaLabel="Hearts hand table" {tableCards}
-  animateCards={!guided} {winningCardId} seatLabels={{ Tutor: opponent.name }}
+  animateCards={!guided} {winningCardId}
   showTable={!complete} pendingBySeat={!review && !complete && hand.currentPlayer === "You" ? { You: "You" } : {}}
   panelAriaLabel="Hearts hand decision" {onBack} onSurfaceClick={review ? onNextTrick : undefined}>
   {#snippet summary()}
@@ -114,7 +114,7 @@
         <span class="summary-row-label">Match including this hand · {opponent.difficulty}</span>
         {#each scoreSeats as seat}
           <div>
-            <span>{seat === "You" ? "Your" : heartsSeatLabel(seat, opponent.name)} total</span>
+            <span>{heartsSeatLabel(seat)} total</span>
             <strong>{heartsVisibleScores[seat]}</strong>
           </div>
         {/each}
@@ -145,7 +145,7 @@
           </div>
           {#each scoreSeats as seat}
             <div class:active={seat === "You"} class="hearts-hand-breakdown-row">
-              <span>{heartsSeatLabel(seat, opponent.name)}</span>
+              <span>{heartsSeatLabel(seat)}</span>
               <strong>{fullHandSeatTrickCounts[seat]}</strong>
               <strong>{heartsCurrentScoredSeatPenalties[seat]}</strong>
             </div>

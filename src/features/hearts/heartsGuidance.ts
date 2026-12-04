@@ -1,5 +1,5 @@
 import type { Card, CompletedHandTrick, FullHandState } from "../../domain/types";
-import { formatCardLabel, formatCardList } from "../../presentation/cardDisplay";
+import { formatCardLabel, formatCardList, seatActorLabel } from "../../presentation/cardDisplay";
 import { scoreSeatLabel } from "../../presentation/scorePresentation";
 import { heartsHaveBeenBroken, heartsPoints } from "../../domain/heartsRules";
 import { heartsLearningPass, heartsLearningSelection, heartsLearningTrick, heartsLearningRecommendation, heartsMasterCard, type heartsAvoidanceExample, type HeartsLearningPosition } from "../../domain/heartsLearning";
@@ -97,8 +97,8 @@ export function heartsGuidedRecommendation(tricks: readonly CompletedHandTrick[]
   return { action, summary: summaries[action] };
 }
 
-export function heartsDecisionCopy(moment: HeartsDecisionMoment, opponent = "Barbu") {
-  const seatLabel = (seat: Seat) => seat === "Tutor" ? opponent : scoreSeatLabel(seat);
+export function heartsDecisionCopy(moment: HeartsDecisionMoment) {
+  const seatLabel = scoreSeatLabel;
   const played = formatCardLabel(moment.played), other = formatCardLabel(moment.alternative.card);
   const comparison = `${played} left ${seatLabel(moment.actual.winner.seat)} winning; ${other} would have left ${seatLabel(moment.alternative.winner.seat)} winning.`;
   switch (moment.kind) {
@@ -132,11 +132,11 @@ export function heartsHandRecommendation(tricks: readonly CompletedHandTrick[], 
   return { action: copy.action, summary: `Trick ${preferred.number}: ${copy.title}. Practise this skill in a new position.` };
 }
 
-export function heartsGuidedReview(trick: CompletedHandTrick, final = false, opponent = "Barbu") {
+export function heartsGuidedReview(trick: CompletedHandTrick, final = false) {
   const facts = heartsLearningTrick(trick);
   if (!facts) return null;
   const { winner, player, lead, hearts, queen, points, playerLed, followedSuit } = facts;
-  const name = winner.seat === "Tutor" ? opponent : scoreSeatLabel(winner.seat);
+  const name = seatActorLabel(winner.seat);
   const winning = `${name} ${winner.seat === "You" ? "win" : "wins"} with ${formatCardLabel(winner.card)}, the highest card in ${suits[lead.card.suit]}.`;
   const source = [hearts ? `${hearts} heart${hearts === 1 ? "" : "s"}` : "", queen ? "Q♠ (13)" : ""].filter(Boolean).join(" + ");
   const scoring = points ? `${source} = ${points} point${points === 1 ? "" : "s"} for ${name}.`

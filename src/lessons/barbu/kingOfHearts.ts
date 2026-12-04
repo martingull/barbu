@@ -4,10 +4,10 @@ import { lessonCards } from "./guidedFeedback";
 export const kingOfHeartsGuidedTricks: GuidedTrick[] = [
   {
     title: "Let someone else take the king",
-    beforeResult: "Barbu led 10H. Right played KH, putting the contract card into the trick.",
+    beforeResult: "North led 10H. East played KH, putting the contract card into the trick.",
     afterResult: "The king of hearts is in this trick. Check the explanation to see who captured it.",
     emptyExplanation:
-      "Play 2H to stay below KH. Playing AH would capture the king and cost 20 points. Left will follow with QH.",
+      "Play 2H to stay below KH. Playing AH would capture the king and cost 20 points. West will follow with QH.",
     legalCardIds: ["2H", "AH"],
     hand: [
       { id: "2H", rank: "2", suit: "H", label: "2H" },
@@ -22,7 +22,7 @@ export const kingOfHeartsGuidedTricks: GuidedTrick[] = [
     tableAfterChoice: [{ seat: "Left", card: { id: "QH", rank: "Q", suit: "H", label: "QH" } }],
     pendingBySeat: { Left: "QH", You: "You" },
     playedExplanations: {
-      "2H": "2H follows hearts and stays below KH. Right keeps the trick and takes the king.",
+      "2H": "2H follows hearts and stays below KH. East keeps the trick and takes the king.",
       AH: "AH follows hearts but wins the trick. That captures KH, which is the card you are trying to avoid."
     },
     cardOutcomes: {
@@ -36,8 +36,8 @@ export const kingOfHeartsGuidedTricks: GuidedTrick[] = [
   },
   {
     title: "Discard the king when you are void",
-    beforeResult: "Left led 6S. Barbu and Right followed spades. You have no spades.",
-    afterResult: "Right's AS wins. Your chosen discard determines whether KH leaves your hand.",
+    beforeResult: "West led 6S. North and East followed spades. You have no spades.",
+    afterResult: "East's AS wins. Your chosen discard determines whether KH leaves your hand.",
     emptyExplanation:
       "When you cannot follow suit, consider which card you most want out of your hand.",
     legalCardIds: ["KH", "4D", "8C"],
@@ -54,7 +54,7 @@ export const kingOfHeartsGuidedTricks: GuidedTrick[] = [
     tableAfterChoice: [],
     pendingBySeat: { You: "You" },
     playedExplanations: {
-      KH: "KH is legal because you are void in spades. Discarding it here is ideal because Right already controls the trick with AS.",
+      KH: "KH is legal because you are void in spades. Discarding it here is ideal because East already controls the trick with AS.",
       "4D": "4D is legal, but it keeps KH in your hand for a later and possibly worse moment.",
       "8C": "8C is legal, but it misses the chance to unload the contract card while someone else is winning."
     },
@@ -80,7 +80,7 @@ export const kingOfHeartsGuidedTricks: GuidedTrick[] = [
       { seat: "Right", card: lessonCards("9H")[0] }
     ], tableAfterChoice: [], pendingBySeat: { You: "You" },
     playedExplanations: {
-      KH: "KH follows suit below AH. Left captures the king and its 20 penalty points; it cannot hurt you later.",
+      KH: "KH follows suit below AH. West captures the king and its 20 penalty points; it cannot hurt you later.",
       "2H": "Legal and safe for this trick, but KH remains in your hand. This was a chance to play it under the ace.",
       "7C": "Hearts were led and you still have hearts."
     },

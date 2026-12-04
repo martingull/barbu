@@ -78,7 +78,7 @@
         </div>
         {#if !guided}<div class="full-hand-summary-row table-score" aria-label="Spades match score">
           <span class="summary-row-label">Score to {spadesMatchTarget}</span>
-          <div><span>You + North</span><strong>{settlement.scores.playerSide}</strong></div>
+          <div><span>North + South</span><strong>{settlement.scores.playerSide}</strong></div>
           <div><span>East + West</span><strong>{settlement.scores.opponentSide}</strong></div>
           <div><span>Bags</span><strong>{settlement.bags.playerSide}-{settlement.bags.opponentSide}</strong></div>
         </div>{/if}
@@ -97,7 +97,7 @@
       <div class="hearts-result-stack" aria-label="Spades hand score">
         <div class="hearts-hand-breakdown" aria-label="Spades partnership breakdown">
           <div class="hearts-hand-breakdown-row whist-score-row header"><span>Partnership</span><span>Match</span><span>Books</span><span>Bid</span></div>
-          <div class="hearts-hand-breakdown-row whist-score-row active"><span>You + North</span><strong>{settlement.scores.playerSide}</strong><strong>{bidBooks.playerSide}</strong><strong>{bids.playerSide}</strong></div>
+          <div class="hearts-hand-breakdown-row whist-score-row active"><span>North + South</span><strong>{settlement.scores.playerSide}</strong><strong>{bidBooks.playerSide}</strong><strong>{bids.playerSide}</strong></div>
           <div class="hearts-hand-breakdown-row whist-score-row"><span>East + West</span><strong>{settlement.scores.opponentSide}</strong><strong>{bidBooks.opponentSide}</strong><strong>{bids.opponentSide}</strong></div>
         </div>
       </div>

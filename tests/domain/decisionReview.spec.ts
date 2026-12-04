@@ -23,7 +23,7 @@ test("winner review displays the four original cards only, not a duplicate answe
   const review = drillDecisionReview(step, step.trick.hand[0]);
   expect(review.groups).toHaveLength(1);
   expect(review.groups[0].cards).toHaveLength(4);
-  expect(review.groups[0].captions!["KC"]).toBe("Barbu");
+  expect(review.groups[0].captions!["KC"]).toBe("North");
 });
 
 test("review retains exposed reference hands and never includes scripted future plays", () => {

@@ -70,7 +70,7 @@ function withBreakdown(step: DrillStep): DrillStep {
     const rows = !legal ? [{ label: "Legal cards", value: formatCardList(step.trick.hand.filter(c => step.trick.legalCardIds.includes(c.id))) }]
       : winner ? [{ label: "Winner", value: `${partnershipSeatLabel(winner.seat)}: ${formatCardLabel(winner.card)}` },
         { label: "Why", value: winner.card.suit === "S" ? "Highest spade (trump)" : "Highest card of the led suit" },
-        { label: "Book for", value: winner.seat === "You" || winner.seat === "Tutor" ? "You + North" : "East + West" }]
+        { label: "Book for", value: winner.seat === "You" || winner.seat === "Tutor" ? "North + South" : "East + West" }]
       : [{ label: "Chosen lead", value: formatCardLabel(card) },
         { label: "Legal leads", value: formatCardList(step.trick.hand.filter(c => step.trick.legalCardIds.includes(c.id))) },
         { label: "Later play", value: "Not shown; this is a lead decision, not a completed trick" }];

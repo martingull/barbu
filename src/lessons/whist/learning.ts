@@ -96,7 +96,7 @@ function present(step: WhistStep, topic: WhistPracticeAction): WhistStep {
       const ownSide = winner.seat === "You" || winner.seat === "Tutor";
       rows.push({ label: "Winner", value: `${partnershipSeatLabel(winner.seat)}: ${formatCardLabel(winner.card)}` },
         { label: "Why", value: winner.card.suit === step.trump ? "Highest trump" : "Highest card of the led suit" },
-        { label: "Trick for", value: ownSide ? "You + North" : "East + West" });
+        { label: "Trick for", value: ownSide ? "North + South" : "East + West" });
       if (step.playerTricksBefore !== undefined) {
         const count = step.playerTricksBefore + Number(ownSide);
         rows.push({ label: "Your side now", value: `${count} tricks: ${whistOddTricksForSide(count)} points above six` });

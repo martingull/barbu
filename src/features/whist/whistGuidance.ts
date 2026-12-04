@@ -71,13 +71,13 @@ export function whistGuidedReview(tricks: CompletedHandTrick[], trump: Suit) {
   const score = whistLearningScore(tricks);
   return {
     winning: `${partnershipSeatLabel(winner.seat)} wins with ${formatCardLabel(winner.card)}, the highest ${trumped ? `trump (${suitName(trump)})` : `card of the led suit (${suitName(lead.card.suit)})`}.`,
-    scoring: `You + North: ${score.tricks.playerSide} tricks, ${pointsLabel(score.points.playerSide)} above six. East + West: ${score.tricks.opponentSide} tricks, ${pointsLabel(score.points.opponentSide)}.`,
+    scoring: `North + South: ${score.tricks.playerSide} tricks, ${pointsLabel(score.points.playerSide)} above six. East + West: ${score.tricks.opponentSide} tricks, ${pointsLabel(score.points.opponentSide)}.`,
     choice: player ? `You ${lead.seat === "You" ? "led" : player.card.suit === lead.card.suit ? "followed suit with" : "were void and played"} ${formatCardLabel(player.card)}. ${winner.seat === "You"
       ? "Your card secured a trick for the partnership." : winner.seat === "Tutor"
       ? "North kept the trick for your side; you did not need to win it personally."
       : "The opponents took this trick; that result alone does not show a better legal card was available."}` : "",
     next: tricks.length === 13 ? "All 13 tricks are complete. Only tricks above six score; honours are not scored here."
-      : `${partnershipSeatLabel(winner.seat)} ${winner.seat === "You" ? "lead" : "leads"} next.`
+      : `${partnershipSeatLabel(winner.seat)} leads next.`
   };
 }
 

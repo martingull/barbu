@@ -20,13 +20,13 @@ export const heartsCourses: CourseContent[] = [
       ]
     },
     example: {
-      heading: "Left leads clubs and a heart lands off-suit.",
+      heading: "West leads clubs and a heart lands off-suit.",
       body:
         "The heart is a penalty point, but it only hurts the player who wins the trick. First find the current winner, then choose a card that keeps the point away from you.",
       sequence: [
-        { label: "Lead", text: "Left plays 9C, so clubs are led." },
-        { label: "Danger", text: "Barbu has no clubs and plays 7H into the trick." },
-        { label: "Your turn", text: "Right plays KC. Follow clubs with a lower card to avoid winning the point." }
+        { label: "Lead", text: "West plays 9C, so clubs are led." },
+        { label: "Danger", text: "North has no clubs and plays 7H into the trick." },
+        { label: "Your turn", text: "East plays KC. Follow clubs with a lower card to avoid winning the point." }
       ],
       ariaLabel: "Hearts object example table",
       tableCards: [
@@ -69,8 +69,8 @@ export const heartsCourses: CourseContent[] = [
       body:
         "If you win this trick, you may collect the queen of spades. The safe card is often the one that follows suit without becoming the winner.",
       sequence: [
-        { label: "Lead", text: "Left plays JS, so spades are led." },
-        { label: "Danger", text: "Right can still place QS if void or forced." },
+        { label: "Lead", text: "West plays JS, so spades are led." },
+        { label: "Danger", text: "East can still place QS if void or forced." },
         { label: "Your turn", text: "Stay below the current winner when you can." }
       ],
       ariaLabel: "Queen of Spades example table",
@@ -114,8 +114,8 @@ export const heartsCourses: CourseContent[] = [
       body:
         "Clubs were led, so a higher club wins the trick. If you have a low club, duck under the current winner and let that player take the heart.",
       sequence: [
-        { label: "Lead", text: "Barbu leads 10C." },
-        { label: "Penalty", text: "Right discards 4H." },
+        { label: "Lead", text: "North leads 10C." },
+        { label: "Penalty", text: "East discards 4H." },
         { label: "Your turn", text: "Follow clubs without overtaking if possible." }
       ],
       ariaLabel: "Avoid hearts example table",
@@ -245,11 +245,11 @@ export const heartsCourses: CourseContent[] = [
       ]
     },
     example: {
-      heading: "Left has every penalty so far.",
+      heading: "West has every penalty so far.",
       body:
-        "If Left keeps collecting, the moon may succeed. Winning one heart yourself can be the defensive move.",
+        "If West keeps collecting, the moon may succeed. Winning one heart yourself can be the defensive move.",
       sequence: [
-        { label: "Threat", text: "Left has all current hearts and QS." },
+        { label: "Threat", text: "West has all current hearts and QS." },
         { label: "Decision", text: "You can win a small heart." },
         { label: "Defense", text: "Take the point to break the moon." }
       ],

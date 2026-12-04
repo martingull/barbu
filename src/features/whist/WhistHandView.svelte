@@ -77,7 +77,7 @@
         </div>
         {#if !guided}<div class="full-hand-summary-row table-score" aria-label="Whist match score">
           <span class="summary-row-label">Game to 5 · {opponent.difficulty}</span>
-          <div><span>You + North</span><strong>{settlement.points.playerSide}</strong></div>
+          <div><span>North + South</span><strong>{settlement.points.playerSide}</strong></div>
           <div><span>East + West</span><strong>{settlement.points.opponentSide}</strong></div>
           <div aria-label={rubber ? "Whist rubber games" : undefined}><span>{rubber ? "Games" : "Hands"}</span><strong>{rubber ? `${settlement.games.playerSide}-${settlement.games.opponentSide}` : session.results.length}</strong></div>
           {#if hand.whistDealer !== undefined}
@@ -99,7 +99,7 @@
       <div class="hearts-result-stack" aria-label="Whist hand score">
         <div class="hearts-hand-breakdown" aria-label="Whist partnership breakdown">
           <div class="hearts-hand-breakdown-row whist-score-row header"><span>Partnership</span><span>Game</span><span>Tricks</span><span>Odd</span></div>
-          <div class="hearts-hand-breakdown-row whist-score-row active"><span>You + North</span><strong>{settlement.points.playerSide}</strong><strong>{tricks.playerSide}</strong><strong>{odd.playerSideOddTricks}</strong></div>
+          <div class="hearts-hand-breakdown-row whist-score-row active"><span>North + South</span><strong>{settlement.points.playerSide}</strong><strong>{tricks.playerSide}</strong><strong>{odd.playerSideOddTricks}</strong></div>
           <div class="hearts-hand-breakdown-row whist-score-row"><span>East + West</span><strong>{settlement.points.opponentSide}</strong><strong>{tricks.opponentSide}</strong><strong>{odd.opponentSideOddTricks}</strong></div>
         </div>
       </div>

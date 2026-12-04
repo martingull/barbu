@@ -1,5 +1,6 @@
 import type { Seat, CompletedHandTrick } from "../domain/types";
 import { emptySeatPenalties, trickTakingSeats } from "../domain/trickTakingScore";
+import { compassSeatLabels } from "./cardDisplay";
 export type RunStanding = { seat: Seat; score: number; rank: number };
 export const scoreSeats: Seat[] = ["You", "Tutor", "Left", "Right"];
 
@@ -9,12 +10,12 @@ export function formatSignedScore(value: number) {
 
 
 export function scoreSeatLabel(seat: Seat) {
-  return seat === "Tutor" ? "Barbu" : seat;
+  return compassSeatLabels[seat];
 }
 
 
 export function scoreSeatRunLabel(seat: Seat) {
-  return seat === "You" ? "Your" : scoreSeatLabel(seat);
+  return scoreSeatLabel(seat);
 }
 
 

@@ -12,7 +12,7 @@ export function whistTrumpSuitFromHandId(id: string): Suit | null {
 export function whistTrickFeedback(trick: CompletedHandTrick, contract = "Whist") {
   const winnerIsPlayerSide = trick.winnerIndex === 0 || trick.winnerIndex === 2;
   const hasTag = (item: CompletedHandTrick, tag: NonNullable<CompletedHandTrick["tacticalTags"]>[number]) => (item.tacticalTags ?? []).includes(tag);
-  const partnershipLabel = winnerIsPlayerSide ? "You + North" : "East + West";
+  const partnershipLabel = winnerIsPlayerSide ? "North + South" : "East + West";
 
   if (hasTag(trick, "trump_won")) {
     return winnerIsPlayerSide
@@ -42,7 +42,7 @@ export function whistResultCopy(settlement: ReturnType<typeof settleWhistHand>, 
   const result = rubberComplete ? settlement.games : settlement.gameComplete ? settlement.points : tricks;
   const winner = result.playerSide > result.opponentSide ? "Your partnership" : "Opponents";
   const heading = `${winner} won the ${rubberComplete ? "rubber" : settlement.gameComplete ? "game" : "hand"}`;
-  const hand = `You + North won ${tricks.playerSide} tricks; East + West won ${tricks.opponentSide}.`;
+  const hand = `North + South won ${tricks.playerSide} tricks; East + West won ${tricks.opponentSide}.`;
   const points = `Game score: ${settlement.points.playerSide} - ${settlement.points.opponentSide}.`;
   const games = mode === "rubber" ? ` Rubber games: ${settlement.games.playerSide} - ${settlement.games.opponentSide}.` : "";
   const next = settlement.gameComplete && !settlement.complete ? " Next game starts at 0 - 0; first to two games wins." : "";

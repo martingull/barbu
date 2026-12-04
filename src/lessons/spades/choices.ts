@@ -37,9 +37,9 @@ function foundation(id: string, ids: string, question: "winner" | "side" | "lead
   const table = cards(ids).map((card, index) => ({ card, seat: (["Left", "Tutor", "Right", "You"] as Seat[])[index] }));
   const winner = trickWinner(table, "S")!;
   const name = partnershipSeatLabel(winner.seat), own = spadesPlayerSideSeats.includes(winner.seat);
-  const side = own ? "You + North" : "East + West";
-  const explanation = `${name} ${winner.seat === "You" ? "win" : "wins"} with ${formatCardLabel(winner.card)}, ${winner.card.suit === "S" ? "the highest spade (trump)" : "the highest card of the led suit"}. ${side} gain one book. ${name} ${winner.seat === "You" ? "lead" : "leads"} next.`;
-  const options = question === "side" ? [{ id: "You + Barbu", label: "You + North" }, { id: "Left + Right", label: "East + West" }, { id: "Neither side", label: "Neither side" }]
+  const side = own ? "North + South" : "East + West";
+  const explanation = `${name} wins with ${formatCardLabel(winner.card)}, ${winner.card.suit === "S" ? "the highest spade (trump)" : "the highest card of the led suit"}. ${side} gain one book. ${name} leads next.`;
+  const options = question === "side" ? [{ id: "You + Barbu", label: "North + South" }, { id: "Left + Right", label: "East + West" }, { id: "Neither side", label: "Neither side" }]
     : [winner.seat, ...(["Tutor", "Right", "You", "Left"] as Seat[]).filter(seat => seat !== winner.seat)].slice(0, 3).map(seat => ({ id: seat, label: partnershipSeatLabel(seat) }));
   return { id, title: "Win your books", hand: [], table, options,
     correct: question === "side" ? own ? "You + Barbu" : "Left + Right" : winner.seat,
@@ -70,7 +70,7 @@ function scoring(id: string, title: string, bid: [number, number], won: [number,
   const nilPoints = score.nilResults.reduce((sum, nil) => sum + nil.score, 0);
   const explanation = `${score.won} bid books against ${score.bid} required: ${formatSignedScore(score.contractPoints)} contract points. ${score.nilTricks ? `Failed-nil tricks count as bags, not bid books. ` : ""}${score.extra} ${score.extra === 1 ? "bag adds 1 point" : `bags add ${score.extra} points`}; nil: ${formatSignedScore(nilPoints)}. ${score.bagPenalty ? `Crossing ten bags costs ${score.bagPenalty}. ` : ""}Total: ${formatSignedScore(score.score)}; ${carriedBags + score.bags} bags carried forward.`;
   return { id, title, hand: [], table: [], score: { bids, tricks, carriedBags },
-    prompt: "All thirteen tricks are played. What is the hand score for You + North?",
+    prompt: "All thirteen tricks are played. What is the hand score for North + South?",
     options: numericChoices(score.score, alternatives, true), correct: String(score.score), explanation,
     breakdown: { label: "Spades hand score breakdown", rows: [
       { label: "Bid books / target", value: `${score.won} / ${score.bid}` },

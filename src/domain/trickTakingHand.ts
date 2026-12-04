@@ -1,5 +1,6 @@
 import { legalCards, trickWinner } from "./trickTakingRules";
 import { shuffledDeck } from "./deck";
+import { compassSeatLabels } from "./seatPositions";
 import { chooseBarbuCard } from "./barbuPolicy";
 import { barbuTrickPoints, isBarbuTrickContract, type BarbuTrickContract } from "./barbuRules";
 import { chooseSpadesCard, spadesPositionFromHand } from "./spadesPolicy";
@@ -777,15 +778,8 @@ function suitName(suit: Suit) {
   return { C: "Clubs", D: "Diamonds", H: "Hearts", S: "Spades" }[suit];
 }
 
-function scoreSeatLabel(seat: Seat) {
-  return seat === "Tutor" ? "Barbu" : seat;
-}
-
 function bridgeSeatLabel(seat: Seat) {
-  if (seat === "Tutor") return "North";
-  if (seat === "Right") return "East";
-  if (seat === "You") return "South";
-  return "West";
+  return compassSeatLabels[seat];
 }
 
 function whistDealerForSeed(seed: number) {

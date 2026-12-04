@@ -1,3 +1,4 @@
+import { compassSeatLabels } from "./seatPositions";
 import content from "../../content/barbu-practice.json" with { type: "json" };
 import type { Card, GeneratedDrillSet, GeneratedPracticeOutcome, GeneratedPracticeScenario, Seat, Suit, TableCard } from "./types";
 import { barbuTrickContracts, barbuTrickPoints, type BarbuTrickContract } from "./barbuRules";
@@ -110,20 +111,20 @@ function evaluateChoice(s: GeneratedPracticeScenario, contract: BarbuPracticeTop
   const points = pointsLabel(contract, penalty);
   let explanation: string;
   if (positive) {
-    explanation = won ? `${card.id} ${card.suit === "H" ? "is trump" : "takes control"}. ${winner} wins the trick and scores ${points}.`
-      : offSuit ? `${card.id} is legal because you are void in ${led}. ${winner} wins the trick.`
-        : `${card.id} follows ${led}. ${winner} wins the trick.`;
+    explanation = won ? `${card.id} ${card.suit === "H" ? "is trump" : "takes control"}. ${compassSeatLabels[winner]} wins the trick and scores ${points}.`
+      : offSuit ? `${card.id} is legal because you are void in ${led}. ${compassSeatLabels[winner]} wins the trick.`
+        : `${card.id} follows ${led}. ${compassSeatLabels[winner]} wins the trick.`;
   } else if (contract === "No Last Two") {
     explanation = penalty === 0
       ? won ? `${card.id} follows ${led} and wins a clean trick. That is risky here because you may lead into the final two tricks.`
         : `${card.id} follows ${led} and stays out of the lead before the final two tricks. That setup matters in No Last Two.`
       : won ? `${card.id} follows ${led}. You win the late trick and take ${points}.`
-        : `${card.id} follows ${led} and loses the late trick. That is good in No Last Two because ${winner} takes ${points} instead.`;
+        : `${card.id} follows ${led} and loses the late trick. That is good in No Last Two because ${compassSeatLabels[winner]} takes ${points} instead.`;
   } else {
     const action = offSuit ? `is a legal discard because you are void in ${led}` : `follows ${led}`;
     explanation = penalty === 0
-      ? `${card.id} ${action}. ${winner} wins the trick, and no penalty card was captured.`
-      : `${card.id} ${action}. ${winner} wins the trick and takes ${points}.`;
+      ? `${card.id} ${action}. ${compassSeatLabels[winner]} wins the trick, and no penalty card was captured.`
+      : `${card.id} ${action}. ${compassSeatLabels[winner]} wins the trick and takes ${points}.`;
   }
   return { ...outcome, outcomeKind, reason, winner, penalty, completedTrick, explanation };
 }

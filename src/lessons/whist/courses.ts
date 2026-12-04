@@ -290,7 +290,7 @@ export const whistCourses: CourseContent[] = [
     example: {
       heading: "Your side has six tricks and this trick is live.",
       body:
-        "Winning this trick would create the first odd trick for You + North. Losing it keeps your side at zero points for now.",
+        "Winning this trick would create the first odd trick for North + South. Losing it keeps your side at zero points for now.",
       sequence: [
         { label: "Score", text: "Your side has six tricks." },
         { label: "Target", text: "The seventh trick is the first point." },

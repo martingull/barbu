@@ -66,13 +66,13 @@ export function spadesGuidedReview(tricks: CompletedHandTrick[], bids: SpadesBid
   if (!facts) return null;
   const { winner, lead, player, trumped } = facts;
   const name = partnershipSeatLabel(winner.seat);
-  return { winning: `${name} ${winner.seat === "You" ? "win" : "wins"} with ${formatCardLabel(winner.card)}, ${trumped ? "the highest spade (trump)" : `the highest card in ${suits[lead.card.suit]}`}.`,
+  return { winning: `${name} wins with ${formatCardLabel(winner.card)}, ${trumped ? "the highest spade (trump)" : `the highest card in ${suits[lead.card.suit]}`}.`,
     scoring: spadesTrickFeedback(tricks, bids),
     choice: `${player.seat === lead.seat ? "You led" : player.card.suit === lead.card.suit ? "You followed suit with" : "You played off-suit with"} ${formatCardLabel(player.card)}. ${winner.seat === "You"
       ? bids.You === 0 ? "Your nil winner counts as a bag, not a book toward partner's bid." : "Your card won a book; whether it was needed depends on your side's bid."
       : winner.seat === "Tutor" ? bids.Tutor === 0 ? "North won on nil; that trick adds a bag rather than covering your bid." : "North won for your side, so you did not need to win personally."
       : "The opponents won; a losing trick is not automatically a poor decision when nil or bags matter."}`,
-    next: tricks.length === 13 ? "All 13 tricks are played. The hand is scored below." : `${name} ${winner.seat === "You" ? "lead" : "leads"} next.` };
+    next: tricks.length === 13 ? "All 13 tricks are played. The hand is scored below." : `${name} leads next.` };
 }
 
 export function spadesGuidedRecommendation(tricks: CompletedHandTrick[], bids: SpadesBidState) {

@@ -35,7 +35,7 @@ test("Hearts introduction leads through a full hand and a saved second hand", as
   for (let i = 0; i < 3; i++) await passing.nth(i).click();
   await page.getByRole("button", { name: "Pass cards", exact: true }).click();
   await expect(page.getByLabel("Current hand", { exact: true })).toContainText("Your hand");
-  await expect(page.getByLabel("Hearts table score")).toContainText("Your total");
+  await expect(page.getByLabel("Hearts table score")).toContainText("South total");
   await page.screenshot({ path: info.outputPath("hearts-first-trick.png") });
   for (let trick = 1; trick <= 13; trick++) {
     await page.locator(".full-hand-card.legal").first().click();

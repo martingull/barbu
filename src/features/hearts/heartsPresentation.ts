@@ -2,6 +2,7 @@ import type { Seat, FullHandState, CompletedHandTrick } from "../../domain/types
 import { heartsHandPenaltyTotal, heartsMoonThreatSeat, type HeartsHandResult, type HeartsPassDirection } from "../../domain/heartsSession";
 import { heartsGoodHandLimit, type heartsHandPerformance, type heartsMatchPerformance } from "../../domain/heartsAchievements";
 import { seatPenaltiesForTricks } from "../../domain/trickTakingScore";
+import { seatActorLabel } from "../../presentation/cardDisplay";
 import { scoreSeats, scoreSeatLabel, formatOrdinal, formatPointCount, type RunStanding } from "../../presentation/scorePresentation";
 import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
 import type { MatchMilestone, OpponentMatchRecord } from "../../domain/matchRecords";
@@ -30,36 +31,20 @@ export function heartsPersonalRecords(record: OpponentMatchRecord) {
   ];
 }
 
-export function heartsSeatLabel(seat: Seat, opponent = "Barbu") {
-  return seat === "Tutor" ? opponent : scoreSeatLabel(seat);
-}
+export const heartsSeatLabel = scoreSeatLabel;
 
 export function heartsPassDirectionLabel(direction: HeartsPassDirection) {
   return direction === "hold" ? "No pass" : `Pass ${direction}`;
 }
 
 
-export function heartsPassTargetLabel(direction: HeartsPassDirection, opponent = "Barbu") {
-  if (direction === "right") {
-    return "Right";
-  }
-  if (direction === "across") {
-    return opponent;
-  }
-  return "Left";
+export function heartsPassTargetLabel(direction: HeartsPassDirection) {
+  return direction === "hold" ? "No pass" : scoreSeatLabel(direction === "right" ? "Right" : direction === "across" ? "Tutor" : "Left");
 }
 
-
-export function heartsPassReceiveLabel(direction: HeartsPassDirection, opponent = "Barbu") {
-  if (direction === "right") {
-    return "Left";
-  }
-  if (direction === "across") {
-    return opponent;
-  }
-  return "Right";
+export function heartsPassReceiveLabel(direction: HeartsPassDirection) {
+  return direction === "hold" ? "No pass" : scoreSeatLabel(direction === "right" ? "Left" : direction === "across" ? "Tutor" : "Right");
 }
-
 
 export function heartsScorecardStandings(scores: Record<Seat, number>): RunStanding[] {
   const orderedScores = scoreSeats
@@ -81,13 +66,13 @@ export function heartsScorecardStandings(scores: Record<Seat, number>): RunStand
 }
 
 
-export function heartsMoonResultText(shooter: Seat, opponent = "Barbu") {
+export function heartsMoonResultText(shooter: Seat) {
   if (shooter === "You") {
     return "You shot the moon. This hand scores 0 for you and 26 for everyone else.";
   }
 
-  return `${heartsSeatLabel(shooter, opponent)} shot the moon. This hand scores 0 for ${heartsSeatLabel(
-    shooter, opponent
+  return `${heartsSeatLabel(shooter)} shot the moon. This hand scores 0 for ${heartsSeatLabel(
+    shooter
   )} and 26 for everyone else.`;
 }
 
@@ -98,29 +83,29 @@ export function heartsResultCopy(
   trigger: { seat: Seat; score: number } | undefined,
   moonShooter: Seat | undefined,
   handCount: number,
-  handPoints: number,
-  opponent = "Barbu"
+  handPoints: number
 ) {
   const player = standings.find(standing => standing.seat === "You");
   const winner = standings[0];
   const winners = standings.filter(standing => standing.rank === 1);
-  const winnerLabel = winners.map(standing => heartsSeatLabel(standing.seat, opponent)).join(" and ");
-  const moonText = moonShooter ? heartsMoonResultText(moonShooter, opponent) : "";
+  const winnerLabel = winners.map(standing => heartsSeatLabel(standing.seat)).join(" and ");
+  const winnerActors = winners.map(standing => seatActorLabel(standing.seat)).join(" and ");
+  const moonText = moonShooter ? heartsMoonResultText(moonShooter) : "";
   if (!player || !winner) return { heading: "Hearts hand complete", summary: "Low score wins.", winnerLabel };
   if (matchComplete && trigger) {
     const heading = player.rank === 1
       ? winners.length > 1 ? "You tied the match" : "You won Hearts"
       : `You finished ${formatOrdinal(player.rank)}`;
     const resultVerb = winners.length > 1 ? "tie" : winner.seat === "You" ? "win" : "wins";
-    const result = `${heartsSeatLabel(trigger.seat, opponent)} reached ${trigger.score} points. ${winnerLabel} ${resultVerb} with ${winner.score}. You finished ${formatOrdinal(player.rank)} after ${handCount} ${handCount === 1 ? "hand" : "hands"}.`;
+    const result = `${seatActorLabel(trigger.seat)} reached ${trigger.score} points. ${winnerActors} ${resultVerb} with ${winner.score}. You finished ${formatOrdinal(player.rank)} after ${handCount} ${handCount === 1 ? "hand" : "hands"}.`;
     return { heading, summary: moonText ? `${moonText} ${result}` : result, winnerLabel };
   }
   const heading = moonShooter
-    ? moonShooter === "You" ? "You shot the moon" : `${heartsSeatLabel(moonShooter, opponent)} shot the moon`
+    ? moonShooter === "You" ? "You shot the moon" : `${heartsSeatLabel(moonShooter)} shot the moon`
     : `Hand ${handCount} complete`;
   const lead = winners.length > 1
-    ? `${winnerLabel} share the lead with ${formatPointCount(winner.score)}.`
-    : `${winnerLabel} ${winner.seat === "You" ? "lead" : "leads"} with ${formatPointCount(winner.score)}.`;
+    ? `${winnerActors} share the lead with ${formatPointCount(winner.score)}.`
+    : `${winnerActors} ${winner.seat === "You" ? "lead" : "leads"} with ${formatPointCount(winner.score)}.`;
   const standing = player.rank === 1 ? "" : ` You are ${formatOrdinal(player.rank)} in the match.`;
   return { heading, summary: `${moonText || `You scored ${formatPointCount(handPoints)} this hand.`} ${lead}${standing}`, winnerLabel };
 }
@@ -144,12 +129,12 @@ export function heartsPlayerHandResult(kind: "best" | "worst", handResults: Hear
 }
 
 
-export function heartsHandResultLabel(result: HeartsHandResult, opponent = "Barbu") {
+export function heartsHandResultLabel(result: HeartsHandResult) {
   const score = result.seatPenalties.You ?? 0;
   const moonText = result.moonShooter
     ? result.moonShooter === "You"
       ? " (shot moon)"
-      : ` (${heartsSeatLabel(result.moonShooter, opponent)} shot moon)`
+      : ` (${heartsSeatLabel(result.moonShooter)} shot moon)`
     : "";
 
   return `Hand ${result.handNumber}: ${score} ${score === 1 ? "point" : "points"}${moonText}`;
@@ -248,8 +233,7 @@ export function heartsHandAchievementPresentation(performance: NonNullable<Retur
 
 
 export function heartsTrickFeedback(trick: CompletedHandTrick, hand: FullHandState) {
-  const opponent = opponentProfilePresentation(hand.heartsOpponentProfile).name;
-  const winner = trick.winner === "Unknown" ? "The winner" : heartsSeatLabel(trick.winner, opponent);
+  const winner = trick.winner === "Unknown" ? "The winner" : seatActorLabel(trick.winner);
   const queen = trick.cards.some(({ card }) => card.rank === "Q" && card.suit === "S");
   const result = trick.penalty === 0
     ? `${winner} won the trick. No points.`
@@ -262,7 +246,7 @@ export function heartsTrickFeedback(trick: CompletedHandTrick, hand: FullHandSta
   const moon = threat && points[threat] >= 13
     ? threat === "You"
       ? " You have every penalty so far; taking all 26 would shoot the moon."
-      : ` ${heartsSeatLabel(threat, opponent)} has every penalty so far; taking a heart yourself would stop their moon.`
+      : ` ${heartsSeatLabel(threat)} has every penalty so far; taking a heart yourself would stop their moon.`
     : "";
   return `${result} ${next}${moon}`;
 }

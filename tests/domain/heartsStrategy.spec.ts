@@ -40,7 +40,7 @@ test("Hearts strategy topics register complete graded positions and independent 
             expect(table).toHaveLength(4);
             if (!position.penalties) {
               expect(rows.find(row => row.label === "Trick points")?.value).toBe(String(table.reduce((sum, play) => sum + heartsPoints(play.card), 0)));
-              expect(rows.find(row => row.label === "Winner")?.value).toBe(winner.seat === "Tutor" ? "Barbu" : winner.seat);
+              expect(rows.find(row => row.label === "Winner")?.value).toBe(({ Tutor: "North", Right: "East", You: "South", Left: "West" })[winner.seat]);
             }
           }
         }
@@ -53,14 +53,14 @@ test("Hearts strategy topics register complete graded positions and independent 
 
 test("Hearts score strategy uses settled moon points and distinguishes pending penalty points", () => {
   const [lead, danger, moon] = heartsStrategySteps("match-pressure");
-  expect(lead.breakdownByCard!.QS.rows).toContainEqual({ label: "Minimum match totals", value: "You 32 · Barbu 100 · Left 53 · Right 69" });
-  expect(danger.breakdownByCard!.AD.rows).toContainEqual({ label: "Match after hand", value: "You 100 · Barbu 26 · Left 35 · Right 56" });
+  expect(lead.breakdownByCard!.QS.rows).toContainEqual({ label: "Minimum match totals", value: "South 32 · North 100 · West 53 · East 69" });
+  expect(danger.breakdownByCard!.AD.rows).toContainEqual({ label: "Match after hand", value: "South 100 · North 26 · West 35 · East 56" });
   expect(heartsScoredSeatPenalties({ You: 26, Tutor: 0, Left: 0, Right: 0 })).toEqual({ You: 0, Tutor: 26, Left: 26, Right: 26 });
-  expect(moon.breakdownByCard!.AC.rows).toContainEqual({ label: "Match after hand", value: "You 75 · Barbu 106 · Left 96 · Right 86" });
-  expect(moon.breakdownByCard!["2C"].rows).toContainEqual({ label: "Match after hand", value: "You 100 · Barbu 80 · Left 70 · Right 61" });
+  expect(moon.breakdownByCard!.AC.rows).toContainEqual({ label: "Match after hand", value: "South 75 · North 106 · West 96 · East 86" });
+  expect(moon.breakdownByCard!["2C"].rows).toContainEqual({ label: "Match after hand", value: "South 100 · North 80 · West 70 · East 61" });
   expect(moon.contextSummaryAfterByCard!["2C"]).toEqual([
-    { label: "You total", value: "100" }, { label: "Barbu total", value: "80" },
-    { label: "Left total", value: "70" }, { label: "Right total", value: "61" }
+    { label: "South total", value: "100" }, { label: "North total", value: "80" },
+    { label: "West total", value: "70" }, { label: "East total", value: "61" }
   ]);
   expect(heartsMasterCard(card("JC"), [card("AC"), card("KC")])).toBe(false);
 });

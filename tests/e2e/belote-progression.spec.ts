@@ -39,6 +39,12 @@ for (const width of [320, 360, 820]) {
     await expect(page.locator(".contract-status")).toContainText("Easy");
     await page.getByRole("button", { name: /^Take / }).first().click();
     await expect(page.getByLabel("Your Belote hand").locator(".hand-card")).toHaveCount(8);
+    await expect(table(page).locator(".tutor-slot .cardholder-label span")).toHaveText("North");
+    await expect(table(page).locator(".right-slot .cardholder-label span")).toHaveText("East");
+    await expect(table(page).locator(".you-slot .cardholder-label span")).toHaveText("South");
+    await expect(table(page).locator(".left-slot .cardholder-label span")).toHaveText("West");
+    await expect(page.getByLabel("Belote score").getByLabel("North + South")).toHaveText("NS");
+    await expect(page.getByLabel("Belote score").getByLabel("East + West")).toHaveText("EW");
     const before = (await table(page).boundingBox())!;
     await play(page);
     await expect(next(page)).toBeInViewport({ ratio: 1 });

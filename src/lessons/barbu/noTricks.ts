@@ -4,10 +4,10 @@ import { lessonCards } from "./guidedFeedback";
 export const noTricksGuidedTricks: GuidedTrick[] = [
   {
     title: "Duck every trick you can",
-    beforeResult: "Barbu led 9C. Right followed with KC.",
-    afterResult: "Right keeps control with KC unless you overtake.",
+    beforeResult: "North led 9C. East followed with KC.",
+    afterResult: "East keeps control with KC unless you overtake.",
     emptyExplanation:
-      "Play 2C below KC. Taking the trick with AC costs 2 points even without hearts or queens. Left will follow with 5C.",
+      "Play 2C below KC. Taking the trick with AC costs 2 points even without hearts or queens. West will follow with 5C.",
     legalCardIds: ["2C", "AC"],
     hand: [
       { id: "2C", rank: "2", suit: "C", label: "2C" },
@@ -21,7 +21,7 @@ export const noTricksGuidedTricks: GuidedTrick[] = [
     tableAfterChoice: [{ seat: "Left", card: { id: "5C", rank: "5", suit: "C", label: "5C" } }],
     pendingBySeat: { Left: "5C", You: "You" },
     playedExplanations: {
-      "2C": "2C follows clubs and stays below KC. Right wins the trick, so you avoid this trick penalty.",
+      "2C": "2C follows clubs and stays below KC. East wins the trick, so you avoid this trick penalty.",
       AC: "AC follows clubs but wins the trick. In No Tricks, winning any trick is a penalty."
     },
     cardOutcomes: {
@@ -35,7 +35,7 @@ export const noTricksGuidedTricks: GuidedTrick[] = [
   },
   {
     title: "When the only legal card wins",
-    beforeResult: "Left led 4D, Barbu played 8D, and Right followed with 9D.",
+    beforeResult: "West led 4D, North played 8D, and East followed with 9D.",
     afterResult: "You win with KD. The play is legal, but the trick still counts against you.",
     emptyExplanation:
       "You must follow suit even when every legal choice has a cost.",
@@ -72,7 +72,7 @@ export const noTricksGuidedTricks: GuidedTrick[] = [
       { seat: "Right", card: lessonCards("9H")[0] }
     ], tableAfterChoice: [], pendingBySeat: { You: "You" },
     playedExplanations: {
-      "4H": "4H stays below JH. Barbu wins and takes the 2-point trick penalty. Hearts do not add extra penalties in No Tricks.",
+      "4H": "4H stays below JH. North wins and takes the 2-point trick penalty. Hearts do not add extra penalties in No Tricks.",
       QH: "QH wins the trick and costs 2 points. Its rank and suit do not add further penalties in this contract.",
       AC: "Hearts were led and you must follow hearts."
     },

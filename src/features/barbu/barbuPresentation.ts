@@ -155,16 +155,16 @@ export function fullHandTrickFeedback(trick: CompletedHandTrick, fullHand: FullH
     if (fullHandTrickHasTag(trick, "overtrumped")) {
       return trick.winner === "You"
         ? `You overtrumped and banked ${penaltyText}. Good: your heart beat the previous trump.`
-        : `${trick.winner} overtrumped and banked ${penaltyText}. A higher heart took control.`;
+        : `${trick.winner === "Unknown" ? "The winner" : scoreSeatLabel(trick.winner)} overtrumped and banked ${penaltyText}. A higher heart took control.`;
     }
     if (fullHandTrickHasTag(trick, "trump_won")) {
       return trick.winner === "You"
         ? `Your heart won the trick and banked ${penaltyText}. Good: trumps beat the led suit.`
-        : `${trick.winner} won with a heart and banked ${penaltyText}. Count which trumps are still out.`;
+        : `${trick.winner === "Unknown" ? "The winner" : scoreSeatLabel(trick.winner)} won with a heart and banked ${penaltyText}. Count which trumps are still out.`;
     }
     return trick.winner === "You"
       ? `You won the trick and banked ${penaltyText}. Good: you took control without needing a trump.`
-      : `${trick.winner} won the trick and banked ${penaltyText}. Look for a heart or higher control next time.`;
+      : `${trick.winner === "Unknown" ? "The winner" : scoreSeatLabel(trick.winner)} won the trick and banked ${penaltyText}. Look for a heart or higher control next time.`;
   }
 
   if (fullHand?.contract === "No Last Two") {
@@ -172,11 +172,11 @@ export function fullHandTrickFeedback(trick: CompletedHandTrick, fullHand: FullH
     if (fullHandTrickHasTag(trick, "setup_trick")) {
       return trick.winner === "You"
         ? "You won a setup trick. No score yet; use these tricks to shed awkward high cards."
-        : `${trick.winner} won a setup trick. No score yet; the final two tricks are still ahead.`;
+        : `${trick.winner === "Unknown" ? "The winner" : scoreSeatLabel(trick.winner)} won a setup trick. No score yet; the final two tricks are still ahead.`;
     }
     return trick.winner === "You"
       ? `You won trick ${trickNumber} and took ${penaltyText}. This is one of the final two.`
-      : `${trick.winner} won trick ${trickNumber} and took ${penaltyText}. Good: you stayed out of the final-two penalty.`;
+      : `${trick.winner === "Unknown" ? "The winner" : scoreSeatLabel(trick.winner)} won trick ${trickNumber} and took ${penaltyText}. Good: you stayed out of the final-two penalty.`;
   }
 
   if (trick.outcome === "captured_penalty") {
@@ -187,12 +187,12 @@ export function fullHandTrickFeedback(trick: CompletedHandTrick, fullHand: FullH
   }
   if (trick.outcome === "avoided_penalty") {
     if (fullHandTrickHasTag(trick, "void_discard")) {
-      return `${trick.winner} won the trick and took ${penaltyText}. Good: you were void, so your discard stayed clear.`;
+      return `${trick.winner === "Unknown" ? "The winner" : scoreSeatLabel(trick.winner)} won the trick and took ${penaltyText}. Good: you were void, so your discard stayed clear.`;
     }
     if (fullHandTrickHasTag(trick, "danger_card_moved")) {
-      return `${trick.winner} won the trick and took ${penaltyText}. Good: you kept below the danger.`;
+      return `${trick.winner === "Unknown" ? "The winner" : scoreSeatLabel(trick.winner)} won the trick and took ${penaltyText}. Good: you kept below the danger.`;
     }
-    return `${trick.winner} won the trick and took ${penaltyText}. Good: you stayed out of the penalty trick.`;
+    return `${trick.winner === "Unknown" ? "The winner" : scoreSeatLabel(trick.winner)} won the trick and took ${penaltyText}. Good: you stayed out of the penalty trick.`;
   }
   if (trick.outcome === "won_clean_trick") {
     if (fullHand?.contract === "King of Hearts") {
@@ -207,15 +207,15 @@ export function fullHandTrickFeedback(trick: CompletedHandTrick, fullHand: FullH
     return `You won a clean trick. Legal, but keep checking whether ${fullHandPenaltyPlural} can still enter the trick.`;
   }
   if (fullHand?.contract === "King of Hearts") {
-    return `${trick.winner} won a clean trick. KH did not move, so you stayed clear.`;
+    return `${trick.winner === "Unknown" ? "The winner" : scoreSeatLabel(trick.winner)} won a clean trick. KH did not move, so you stayed clear.`;
   }
   if (fullHand?.contract === "No Tricks") {
-    return `${trick.winner} won the trick. Good: you stayed out of it.`;
+    return `${trick.winner === "Unknown" ? "The winner" : scoreSeatLabel(trick.winner)} won the trick. Good: you stayed out of it.`;
   }
   if (fullHandTrickHasTag(trick, "void_discard")) {
-    return `${trick.winner} won a clean trick. Good: your void discard could not take the led suit.`;
+    return `${trick.winner === "Unknown" ? "The winner" : scoreSeatLabel(trick.winner)} won a clean trick. Good: your void discard could not take the led suit.`;
   }
-  return `${trick.winner} won a clean trick. No ${fullHandPenaltyPlural} moved, so you stayed clear.`;
+  return `${trick.winner === "Unknown" ? "The winner" : scoreSeatLabel(trick.winner)} won a clean trick. No ${fullHandPenaltyPlural} moved, so you stayed clear.`;
 }
 
 
@@ -228,7 +228,7 @@ export function fullHandResultHeading(hand: FullHandState) {
     return "Clean hand";
   }
   if (hand.playerPenalty === hand.totalPenalty) {
-    return "Barbu caught you";
+    return "Caught the penalty";
   }
   return "Damage limited";
 }
@@ -280,7 +280,7 @@ export function fullHandBestTrickLabel(hand: FullHandState) {
     .sort((left, right) => right.penalty - left.penalty)[0];
 
   if (avoided) {
-    return `${avoided.winner} took ${formatFullHandPenalty(avoided.penalty)}`;
+    return `${avoided.winner === "Unknown" ? "The winner" : scoreSeatLabel(avoided.winner)} took ${formatFullHandPenalty(avoided.penalty)}`;
   }
 
   const cleanWin = hand.completedTricks.find((trick) => trick.winnerIndex === 2 && trick.penalty === 0);
@@ -295,7 +295,7 @@ export function fullHandWorstTrickLabel(hand: FullHandState) {
       .filter((trick) => trick.winnerIndex !== 2 && trick.penalty > 0)
       .sort((left, right) => right.penalty - left.penalty)[0];
 
-    return missed ? `${missed.winner} won ${formatFullHandPenalty(missed.penalty)}` : "No missed tricks";
+    return missed ? `${missed.winner === "Unknown" ? "The winner" : scoreSeatLabel(missed.winner)} won ${formatFullHandPenalty(missed.penalty)}` : "No missed tricks";
   }
 
   const captured = hand.completedTricks

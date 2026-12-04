@@ -5,7 +5,7 @@ export const noLastTwoGuidedTricks: GuidedTrick[] = [
   {
     title: "Duck the twelfth trick",
     trickNumber: 12,
-    beforeResult: "This is trick 12. Left led 7S, Barbu played JS, and Right followed with 3S.",
+    beforeResult: "This is trick 12. West led 7S, North played JS, and East followed with 3S.",
     afterResult: "The winner of trick 12 takes 10 penalty points.",
     emptyExplanation:
       "Play 2S below JS to avoid the 10-point penalty. QS would win. Each player has two cards left at trick 12.",
@@ -22,7 +22,7 @@ export const noLastTwoGuidedTricks: GuidedTrick[] = [
     tableAfterChoice: [],
     pendingBySeat: { You: "You" },
     playedExplanations: {
-      "2S": "2S follows spades and stays below JS. Barbu wins the trick, so the last-two penalty avoids you.",
+      "2S": "2S follows spades and stays below JS. North wins the trick, so the last-two penalty avoids you.",
       QS: "QS follows spades but overtakes JS. That wins trick 12, which is exactly what this contract punishes."
     },
     cardOutcomes: {
@@ -37,7 +37,7 @@ export const noLastTwoGuidedTricks: GuidedTrick[] = [
   {
     title: "Forced into the final trick",
     trickNumber: 13,
-    beforeResult: "This is trick 13. Left led 9C, Barbu played QC, and Right followed with 4C.",
+    beforeResult: "This is trick 13. West led 9C, North played QC, and East followed with 4C.",
     afterResult: "You win the final trick with AC and take the last-trick penalty.",
     emptyExplanation:
       "The final trick costs 20 points. You have only one card left; earlier decisions determine whether you can escape.",
@@ -73,7 +73,7 @@ export const noLastTwoGuidedTricks: GuidedTrick[] = [
       { seat: "Right", card: lessonCards("QD")[0] }
     ], tableAfterChoice: [], pendingBySeat: { You: "You" },
     playedExplanations: {
-      "3D": "3D leaves QD winning, so Right takes the 10 points for trick 12. This avoids the current penalty, not a promise about the final trick.",
+      "3D": "3D leaves QD winning, so East takes the 10 points for trick 12. This avoids the current penalty, not a promise about the final trick.",
       AD: "AD overtakes QD and takes the 10-point penalty for trick 12. You could duck this trick with 3D."
     },
     cardOutcomes: { "3D": "good", AD: "penalty" },
