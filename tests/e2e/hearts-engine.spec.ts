@@ -175,7 +175,10 @@ for (const nativeRuntime of [false, true]) {
       await page.getByRole("button", { name: title === "Opening trick rules" ? /^Opening trick rules\b/ : `Try cards: ${title}`, exact: title !== "Opening trick rules" }).click();
       const seen = new Set<string>();
       for (let i = 0; i < 3; i++) {
-        await expect(page.getByLabel("Drill progress")).toContainText(`${i} / 3`);
+        if (title === "Queen of Spades danger") {
+          await expect(page.getByLabel("Decision context")).toContainText("Trick winner");
+          await expect(page.getByText(`Decision ${i + 1} of 3`, { exact: true })).toBeVisible();
+        } else await expect(page.getByLabel("Drill progress")).toContainText(`${i} / 3`);
         const text = await page.getByLabel("Drill decision").textContent();
         const scenario = generateHeartsPracticeSet(0).scenarios.find(s => text?.includes(formatCardText(s.prompt)));
         expect(scenario).toBeDefined();

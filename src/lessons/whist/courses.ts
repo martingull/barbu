@@ -1,5 +1,6 @@
 import type { CourseContent } from "../courseTypes";
 import { whistStrategyCourses } from "./strategyCourses";
+import { whistTrumpExamples } from "./interactiveExamples";
 
 export const whistCourses: CourseContent[] = [
   {
@@ -118,6 +119,7 @@ export const whistCourses: CourseContent[] = [
         { label: "Your turn", text: "Void in hearts, you may cut with a spade." }
       ],
       ariaLabel: "Whist trump example table",
+      interactiveSteps: whistTrumpExamples(),
       tableCards: [
         { seat: "Left", card: { id: "8H", rank: "8", suit: "H", label: "8H" } },
         { seat: "Tutor", card: { id: "4H", rank: "4", suit: "H", label: "4H" } },

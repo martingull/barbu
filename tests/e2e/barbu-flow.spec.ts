@@ -795,7 +795,8 @@ test("Whist practice starts playable partnership drills", async ({ page }) => {
   await page.getByRole("button", { name: "Try cards: Trump or discard" }).click();
   await expect(page.getByRole("heading", { name: "Whist lesson" })).toBeVisible();
   await expect(page.getByLabel("Drill decision")).toContainText("Whist");
-  await expect(page.getByLabel("Drill progress")).toContainText("0 / 3");
+  await expect(page.getByLabel("Decision context")).toContainText("TrumpSpades");
+  await expect(page.getByText("Decision 1 of 3", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Drill decision")).toContainText(/Cut with trump|Discard when partner is winning|Overtrump the opponent/);
   await page.getByLabel("Drill decision").getByRole("button", { name: "Table" }).click();
   await expect(page.getByRole("heading", { name: "Whist table", exact: true })).toBeVisible();
@@ -863,11 +864,10 @@ test("Whist learn path opens matching practice decisions", async ({ page }, test
 
   await page.getByRole("button", { name: /^3 Trump wins/ }).click();
   await expect(page.getByRole("heading", { name: "Trump wins" })).toBeVisible();
-  await page.getByRole("button", { name: "See example" }).click();
-  await expect(page.getByLabel("Whist trump example table")).toBeVisible();
-  await page.getByRole("button", { name: "Try cards" }).click();
+  await page.getByRole("button", { name: "Play example" }).click();
+  await expect(page.getByLabel("Drill card table")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Whist lesson" })).toBeVisible();
-  await expect(page.getByLabel("Drill decision")).toContainText(/Cut with trump|Discard when partner is winning|Overtrump the opponent/);
+  await expect(page.getByLabel("Drill decision")).toContainText("Win for your side");
 
   await page.getByLabel("Drill decision").getByRole("button", { name: "Table" }).click();
   await page.getByRole("tab", { name: "Learn" }).click();
@@ -1948,7 +1948,8 @@ test("Hearts micro drills teach broken hearts moon defense and score reading", a
   await page.getByRole("button", { name: "Table" }).first().click();
 
   await page.getByRole("button", { name: "Try cards: Queen of Spades danger" }).click();
-  await expect(page.getByLabel("Drill progress")).toContainText("0 / 3");
+  await expect(page.getByLabel("Decision context")).toContainText("Trick winner");
+  await expect(page.getByText("Decision 1 of 3", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Drill decision")).toContainText("Queen of Spades");
   await expect(page.getByLabel("Drill decision")).not.toContainText("No Queens");
   await expect(page.locator(".card-table .cardholder.active.occupied")).toHaveCount(2);

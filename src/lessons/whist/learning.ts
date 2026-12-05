@@ -8,6 +8,7 @@ import { formatCardLabel, formatCardList, partnershipSeatLabel } from "../../pre
 import { drillTableCards, type DrillStep } from "../drillDecision";
 import { teachingStages } from "../learningPresentation";
 import { whistFoundationSteps } from "./foundations";
+import { withWhistTrumpSummary } from "./trumpSummary";
 import { whistStrategyPrinciples, whistStrategySteps } from "./strategy";
 import { whistFollowSuitDrillPool, whistTrumpOrDiscardDrillPool, whistThirdHandHighDrillPool,
   whistReturnPartnerSuitDrillPool, whistOpeningLeadLessonPool, whistOddTrickDrillPool } from "./exercises";
@@ -87,7 +88,7 @@ function present(step: WhistStep, topic: WhistPracticeAction): WhistStep {
   const prepared: WhistStep = { ...step, choiceMode: topic === "lead" || topic === "return" ? "select" : undefined,
     trick: { ...step.trick, beforeResult: step.trick.beforeResult.includes(`${trump} are trumps.`)
       ? step.trick.beforeResult : `${trump} are trumps. ${step.trick.beforeResult}` } };
-  return { ...prepared, breakdownByCard: Object.fromEntries(step.trick.hand.map(card => {
+  const presented = { ...prepared, breakdownByCard: Object.fromEntries(step.trick.hand.map(card => {
     const legal = step.trick.legalCardIds.includes(card.id);
     const winner = legal && !prepared.choiceMode ? trickWinner(drillTableCards(prepared, card), step.trump) : undefined;
     const rows = [{ label: "Trump", value: trump }];
@@ -105,6 +106,7 @@ function present(step: WhistStep, topic: WhistPracticeAction): WhistStep {
       { label: "Convention", value: "A partnership plan, not a compulsory play or a guaranteed winner" });
     return [card.id, { label: "Whist decision breakdown", rows }];
   })) };
+  return topic === "trump" ? withWhistTrumpSummary(presented, step.trump) : presented;
 }
 export function whistLearningSteps(topic: WhistLearnPathAction): DrillStep[] {
   if (topic === "object") return whistFoundationSteps();

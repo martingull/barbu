@@ -4,6 +4,7 @@ import type { TableCard } from "../../domain/types";
 import { formatCardLabel } from "../../presentation/cardDisplay";
 import { scoreSeatLabel } from "../../presentation/scorePresentation";
 import type { DrillStep } from "../drillDecision";
+import { withHeartsPenaltySummary } from "./penaltySummary";
 
 const deck = standardDeck();
 const card = (id: string) => deck.find(item => item.id === id)!;
@@ -17,8 +18,6 @@ function queenExample(safe: boolean): DrillStep {
     scenarioId: safe ? "hearts-example-queen-escape" : "hearts-example-queen-hold",
     contract: "Hearts", title: "Queen of Spades",
     teaching: { stage: "worked" },
-    contextSummary: [{ label: "Trick winner", value: "?" }, { label: "Your points", value: "?" }, { label: "Trick points", value: "?" }],
-    contextSummaryAfterByCard: {}, winningCardByChoice: {},
     trick: { title, trickNumber: 11,
       beforeResult: safe ? "You play last. Q♠ costs 13 points to the winner. Can you give it away without winning?"
         : "A new trick, the same choice. Can you give away Q♠ without taking its 13 points this time?",
@@ -38,10 +37,6 @@ function queenExample(safe: boolean): DrillStep {
     const winner = scoreSeatLabel(result.winner.seat);
     step.trick.cardOutcomes![choice.id] = correct ? "good" : ownPoints ? "penalty" : "risky";
     step.trick.cardReasons![choice.id] = ownPoints ? "captured_penalty" : "avoided_penalty";
-    step.winningCardByChoice![choice.id] = result.winner.card.id;
-    step.contextSummaryAfterByCard![choice.id] = [
-      { label: "Trick winner", value: winner }, { label: "Your points", value: String(ownPoints) }, { label: "Trick points", value: String(result.points) }
-    ];
     const winningCard = formatCardLabel(result.winner.card);
     step.trick.playedExplanations[choice.id] = ownPoints
       ? `Your ${winningCard} wins. You take all 13 points. Playing the lower spade here would have kept you safe.`
@@ -49,7 +44,7 @@ function queenExample(safe: boolean): DrillStep {
       : safe ? `${winningCard} wins a clean trick, but you still hold Q♠. Playing the queen here would have removed it safely.`
       : `${winningCard} wins a clean trick. You keep Q♠ instead of taking its 13 points yourself.`;
   }
-  return step;
+  return withHeartsPenaltySummary(step);
 }
 
 export function heartsQueenExamples(): DrillStep[] {

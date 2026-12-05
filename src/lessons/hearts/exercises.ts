@@ -7,9 +7,10 @@ import { heartsPoints } from "../../domain/heartsRules";
 import { formatCardLabel, formatCardList } from "../../presentation/cardDisplay";
 import { scoreSeatLabel } from "../../presentation/scorePresentation";
 import { teachingStages, type Teaching, type FeedbackBreakdown } from "../learningPresentation";
+import { withHeartsPenaltySummary } from "./penaltySummary";
 
 const topicTitles: Record<HeartsPracticeFocus, string> = {
-  "first-trick": "Opening trick", "avoid-hearts": "Avoid hearts", "queen-danger": "Queen danger",
+  "first-trick": "Opening trick", "avoid-hearts": "Avoid hearts", "queen-danger": "Queen of Spades",
   "break-hearts": "Break hearts", "stop-moon": "Stop the moon", "score-hand": "Score a hand"
 };
 
@@ -41,8 +42,8 @@ export function heartsPassBreakdown(step: HeartsPassScenario, selected: string[]
   ] };
 }
 
-function heartsScenarioStep(scenario: GeneratedPracticeScenario): DrillStep {
-  return { ...drillStepFromGeneratedScenario(scenario), breakdownByCard: Object.fromEntries(scenario.outcomes.map(outcome => {
+function heartsScenarioStep(scenario: GeneratedPracticeScenario, focus: HeartsPracticeFocus): DrillStep {
+  const step = { ...drillStepFromGeneratedScenario(scenario), breakdownByCard: Object.fromEntries(scenario.outcomes.map(outcome => {
     const card = scenario.playerHand.find(card => card.id === outcome.cardId)!;
     const hearts = outcome.completedTrick?.filter(play => play.card.suit === "H").length ?? 0;
     const queen = outcome.completedTrick?.some(play => play.card.suit === "S" && play.card.rank === "Q");
@@ -55,6 +56,7 @@ function heartsScenarioStep(scenario: GeneratedPracticeScenario): DrillStep {
       ] : [{ label: "Chosen card", value: formatCardLabel(card) }, { label: "Card points", value: String(heartsPoints(card)) }];
     return [card.id, { label: "Hearts decision breakdown", rows }];
   })) };
+  return focus === "queen-danger" ? withHeartsPenaltySummary(step) : step;
 }
 
 export function heartsPracticeSteps(seed: number, focus: HeartsPracticeFocus): DrillStep[] {
@@ -62,8 +64,8 @@ export function heartsPracticeSteps(seed: number, focus: HeartsPracticeFocus): D
   const steps = generateHeartsPracticeSet(seed, focus).scenarios
     .sort((a, b) => order.findIndex(id => a.id.startsWith(`${id}-`)) - order.findIndex(id => b.id.startsWith(`${id}-`)))
     .map((scenario, index): DrillStep => {
-    const step = heartsScenarioStep(scenario);
-    const followUp = heartsScenarioStep(generateHeartsPracticeFollowUp(step.scenarioId!, focus));
+    const step = heartsScenarioStep(scenario, focus);
+    const followUp = heartsScenarioStep(generateHeartsPracticeFollowUp(step.scenarioId!, focus), focus);
     if (focus === "score-hand") { step.choiceMode = "select"; followUp.choiceMode = "select"; }
     const example = scenario.outcomes.find(outcome => outcome.outcomeKind === "good")!;
     // Keep the header stable while the position-specific prompt changes below.

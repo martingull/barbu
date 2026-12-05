@@ -43,13 +43,14 @@ test("Whist Learn and Play stay reachable on small screens and complete each les
     await page.getByRole("tab", { name: "Learn", exact: true }).click();
     await page.locator(`[data-skill="${course.pathStepId}"] .lesson-topic`).click();
     await expect(page.getByLabel("Whist course content")).toContainText(course.concept.body);
-    await page.getByRole("button", { name: "See example" }).click();
-    await expect(page.getByLabel(course.example.ariaLabel)).toBeVisible();
+    const interactive = course.example.interactiveSteps ?? [];
+    await page.getByRole("button", { name: interactive.length ? "Play example" : "See example", exact: true }).click();
+    await expect(page.getByLabel(interactive.length ? "Drill card table" : course.example.ariaLabel)).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath(`${course.id}-example-320.png`), fullPage: true });
-    await page.getByRole("button", { name: "Try cards" }).click();
+    if (!interactive.length) await page.getByRole("button", { name: "Try cards" }).click();
     const action = course.practiceTarget.kind === "practice" ? course.practiceTarget.action as WhistLearnPathAction : "follow";
-    const steps = whistLearningSteps(action);
+    const steps = [...interactive, ...whistLearningSteps(action)];
     for (const [decision, step] of steps.entries()) {
       const card = step.trick.hand.find(card => step.trick.cardOutcomes?.[card.id] === "good")!;
       await page.getByLabel(step.handLabel ?? "Your drill hand", { exact: true }).getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();

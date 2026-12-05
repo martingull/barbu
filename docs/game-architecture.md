@@ -991,6 +991,15 @@ by Hearts' existing learning rules. The course attempt includes both examples
 and the existing three practice positions; the Try cards shortcut and review
 pool retain the original practice set. Examples use the shared drill feedback,
 progress and result flow, not a separate mode or a saved match.
+Whist's Trump wins course uses the same format: play last to win cheaply
+when an opponent is winning the trick, then preserve trump when North is already
+winning. Both show the actual winning card and partnership. The existing
+three practice positions remain available through the shortcut and review.
+Each of these courses keeps its title and summary fields stable across
+examples, practice and their follow-ups. `withTrickOutcomeSummary` supplies
+the same winner metadata for a completed legal trick; the game adapters
+provide the partnership or penalty fields. No winner is revealed before an
+answer or for an illegal choice.
 
 Hearts, Spades and Whist share `TrickMiniHand` for selecting cards and revealing
 the winner on review, and `createTrickMiniHandFlow` for stopping after a fixed
