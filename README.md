@@ -17,28 +17,40 @@ development runtime.
 
 Barbu is available on [Google Play](https://play.google.com/store/apps/details?id=com.martin.barbu). Visit the [product website](https://siliciumveritas.com/) for a preview and an introduction to the games; its source lives in [`website/`](website/).
 
-The seven released free tables are Hearts, Barbu (including Domino), Whist, Spades, Bridge, Gin Rummy and Card Counting I. Games use shared **Learn | Play** navigation; short exercises and guided hands belong inside Learn. Card Counting is a skill activity with one Learn screen: a warm-up followed by memory hands, each listed once. [Canasta](docs/canasta.md) adds Premium lessons, guided hands and partnership games. [Euchre](docs/euchre.md) now has the same shared learning and play structure in development, using the existing Premium entitlement; it is not yet included in a store release.
+## Games and Learning
 
-[Belote](docs/belote.md) adds an eighth free table in the current source: Classic
-four-player partnerships, seven Learn topics, a guided deal and saved matches
-to 1,000. It is available in the browser catalog without a preview flag or
-subscription, but is not yet included in an uploaded mobile build.
+The current source has seven free playable games plus a free skill activity,
+and three Premium games. See [the feature map](FEATURES.md) for their rules and
+product boundaries.
 
-[Cribbage](docs/cribbage.md) has an initial playable development implementation:
-two players to 121, six shared learning topics, an unsaved guided deal and saved
-independent games. It belongs to the existing Premium pack and is included in
-the internal TestFlight 1.0.11 (10) candidate, not a public release. Try its browser preview at
-http://localhost:1420/?preview=cribbage&tab=learn.
+| Access | Games |
+| --- | --- |
+| Free | Hearts, Barbu (including Domino), Whist, Spades, Bridge, Gin Rummy, [Belote](docs/belote.md), Card Counting I |
+| Premium | [Canasta](docs/canasta.md), [Euchre](docs/euchre.md), [Cribbage](docs/cribbage.md) |
+| Development preview | [French Tarot](docs/french-tarot.md) |
+
+The ten main games share **Learn | Guided | Play** navigation. Learn contains
+rules, interactive examples, short decisions, mini-hands and review. Guided
+offers full deals with automatic coaching; Play offers independent saved matches,
+three opponent difficulties, stars, personal records and challenges. Card Counting
+has Learn only. French Tarot currently has Learn and Play in its development preview.
+
+Interactive opening examples now teach a focused rule or technique in all ten
+main games. For example, Barbu's **Use trumps** compares a small winning trump
+with the higher trump needed to beat an opponent's trump. Both positions use
+Hearts Trumps; the No Hearts avoidance lesson remains separate. Existing
+practice decisions and review pools are retained. See the [shared learning
+formats](docs/game-architecture.md#shared-learning-formats).
 
 All gameplay runs locally in TypeScript, shared by browser and installed builds. Svelte owns presentation and interaction; Tauri packages the native application. Rust handles startup and native integrations, not rules or scoring. Saves and learning progress are local; there is no gameplay server or player login. The Android billing test integration uses Google Play and RevenueCat.
 
-The existing seven games and the new Belote table remain free. Premium additions, starting with Canasta,
-use an optional Premium subscription. The recorded checkout configuration enables
+The free catalog remains free. Canasta, Euchre and Cribbage use an optional
+Premium subscription on supported Android builds. The recorded checkout configuration enables
 Norway, the UK and the US; the Netherlands remains disabled. See the
 [premium setup and release gates](docs/premium.md) and
 [production preparation checklist](docs/premium-launch.md).
 
-Play is against computer opponents, not online multiplayer. **Share Barbu** shares the Google Play listing, and **Get out and play** opens an external Google Maps search for card clubs. Barbu does not operate a verified club directory, membership service or tournament booking system. Local tables may use different rules and conventions.
+Play is against computer opponents, not online multiplayer. The next release's **Share Barbu** action shares the product website, where visitors choose their phone's download store. **Get out and play** opens an external Google Maps search for card clubs. Barbu does not operate a verified club directory, membership service or tournament booking system. Local tables may use different rules and conventions.
 
 ## Device Support
 
@@ -57,48 +69,26 @@ and [iPhone release scope](docs/app-store-release.md).
 
 ## Release Status
 
-Google Play production is live. The first production release is:
+Last recorded release evidence (December 5, 2026):
 
-- Store title: **Barbu: Learn Card Games**.
-- Version: **1.0.6**, Android version code **1000007**.
-- Release: **1.0.6 - First production release**, promoting the existing closed-test bundle.
+- **Android:** the December 3 Publisher API audit confirmed production
+  `1.0.11 / 1000015` and Alpha `1.0.12 / 1000016` in review. The developer later
+  reported submitting `1.0.13 / 1000017`; its latest rollout is not independently
+  confirmed. See the [Google Play runbook](docs/google-play-release.md#current-status).
+- **iPhone:** Apple approved `1.0.13 (16)` and availability was restored on
+  December 5 for 174 territories, excluding mainland China. The initial
+  availability check showed 147 territories processing and 27 EU territories
+  awaiting trader verification. Public storefront propagation has not been
+  confirmed. This is the free catalog, with purchases disabled and Premium
+  games hidden. See the [App Store runbook](docs/app-store-release.md#december-5-distribution).
+- **Source:** `1.0.13` includes subsequent interactive examples and learning
+  refinements that are not in the recorded signed packages. A new build and
+  device verification are needed before shipping them.
 
-The English listing rename to **Learn Card Games by Barbu** and the short description
-"Learn Gin Rummy, Hearts and Whist with short lessons and guided hands." were
-saved to Play Console separately on November 24. These change store presentation,
-not the in-game Barbu name or package identifier. Both changes are now queued
-with the November 26 production submission; public visibility is not yet verified.
-See the [listing update status](docs/marketing/store-discovery.md).
-
-The Publisher API audit before the November 26 upload found
-**1.0.10 / 1000014 published** in production and closed testing.
-The earlier November 19 audit and original bundle verification are retained in
-the [release runbook](docs/google-play-release.md).
-
-The published **1.0.10 / 1000014** bundle adds Standard American Foundation/Acol
-Bridge bidding choices and matched lessons while preserving existing saved
-boards. Canasta retains Premium access. Subsequent Euchre development is **not
-in that signed bundle**: a new version/code and rebuilt, verified candidate are
-required before submitting these source changes. Martin has now uploaded the
-verified **1.0.11 / 1000015** bundle directly to production, including free Belote,
-Premium Euchre and Cribbage, Gin Rummy scoring choices and expanded Spades lessons.
-Console shows it and both listing text changes under **Changes in review**, with
-quick checks running. It is not yet confirmed published. Managed publishing is
-off, so approval can publish the full rollout automatically. Closed testing
-remains on `1000014`; exact-candidate physical upgrade/restore checks remain
-unrecorded. See the
-[release handoff](docs/google-play-release.md#current-status).
-
-Physical Samsung testing and no blocking pre-launch report errors were confirmed
-by the developer for earlier releases, not the new `1000015` candidate. Check
-Play Console's **Publishing overview** before announcing those changes. See the
-[Google Play release runbook](docs/google-play-release.md) for dated evidence and
-the [store assets](docs/store-assets/google-play/README.md) for copy, artwork and
-screenshot provenance. iPhone distribution is tracked separately in the
-[App Store runbook](docs/app-store-release.md). Internal iPhone testing now has
-**1.0.11 (10)** ready to install through the existing TestFlight group, with
-Canasta, Euchre and Cribbage unlocked for preview and purchases disabled. This is
-not an App Store submission. Android production remains unchanged.
+Check live store status before advertising availability. See the [store listing
+records](docs/marketing/store-discovery.md) and [store assets](docs/store-assets/google-play/README.md)
+for names, copy, artwork and screenshot provenance. The runbooks retain the
+dated release evidence and acceptance gates.
 
 ## Quick Start
 

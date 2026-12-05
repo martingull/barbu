@@ -11,7 +11,7 @@ David Parlett's *The Penguin Book of Card Games* is the starting reference for
 rules, terminology, and game families. For each game, record the chosen variant,
 source details available to us, intentional departures, and simplifications in
 `docs/<game>.md`. Do not invent book citations or assume all clubs use one ruleset.
-Write original teaching material. Learn (including exercises) and Play must agree on the
+Write original teaching material. Learn (including exercises), Guided and Play must agree on the
 chosen rules, scoring, and table conventions.
 
 Each game's learning path must stand on its own. Shared engines and lesson shells
@@ -44,7 +44,7 @@ src/
   App.svelte          Catalog/reference routing and shared services
   main.ts             Svelte startup and platform setup
   app.d.ts            Environment declarations
-  components/         Shared Svelte cards, tables, Learn/Play and result surfaces
+  components/         Shared Svelte cards, tables, Learn/Guided/Play and result surfaces
   features/           Per-game interaction, views and game-specific display copy
   domain/             Rules, policies, scoring, sessions and shared game types
   persistence/        Save validation and storage adapters
@@ -295,13 +295,13 @@ Partnership trick totals are shared domain calculations in `trickTakingScore.ts`
 Spades and Card Counting must not import Whist presentation to count tricks.
 
 The source-root `ProTabPanel` was unused and removed. `games/accessPolicy.ts`
-owns the free catalog and future Premium classification; the catalog factory
+owns the free catalog and Premium classification; the catalog factory
 derives access metadata and gates entry/resume without per-game purchase checks.
-Canasta's development-only preview does not grant paid access. Configured Android
-test builds use `features/premium`, `domain/premiumAccess.ts` and the native
-RevenueCat plugin for purchase UI and verified-access checks. Real purchase
-testing is outstanding; public release defaults keep billing disabled. See
-[premium setup](premium.md). Native
+The Premium previews do not grant paid access. Configured Android billing
+builds use `features/premium`, `domain/premiumAccess.ts` and the native
+RevenueCat plugin for purchase UI and verified-access checks. The normal iOS
+distribution build hides Premium games. Check the dated acceptance and rollout
+evidence in [premium setup](premium.md). Native
 packaging, public assets, release artifacts and compatibility fixtures retain their
 existing locations. The stylesheet move preserves CSS rules and load order; a
 future stylesheet decomposition must be verified independently of file organization.
@@ -310,8 +310,8 @@ future stylesheet decomposition must be verified independently of file organizat
 | --- | --- | --- |
 | Catalog and table metadata | `src/games/tableFactory.ts`, `src/games/whist.ts` | Use the factory and per-game definitions, not copied table markup. |
 | Registration | `src/games/gameRegistry.ts`, `src/games/index.ts` | Register metadata through the existing registry. |
-| Presentation | `GameTableShell`, `LearnPanel`, `CourseLesson`, `PlayTabPanel`, `TablePlaySurface`, `CardChoiceHand` | Reuse Learn/Play navigation, cards, selection, feedback, and responsive layout. |
-| Feature coordination | `src/features/{whist,hearts,spades,bridge,barbu}/`, `src/features/GameLearning.svelte` | Own game-local Learn/Play interaction and saving; compose existing engines. |
+| Presentation | `GameTableShell`, `LearnPanel`, `CourseLesson`, `PlayTabPanel`, `TablePlaySurface`, `CardChoiceHand` | Reuse Learn/Guided/Play navigation, cards, selection, feedback, and responsive layout. |
+| Feature coordination | `src/features/<game>/`, `src/features/GameLearning.svelte` | Own game-local interaction and saving; compose existing engines. |
 | Hand rules and actions | `src/domain/handEngine.ts` | Keep deterministic transitions independent of UI, storage, and Tauri. |
 | Match progression | `src/domain/whistSession.ts` | Own settlement, dealer rotation, replay, completion, and review state outside Svelte. |
 | Persistence | `src/persistence/whistSave.ts` | Validate and restore saves through an adapter; preserve compatibility or explicitly migrate it. |
@@ -397,7 +397,7 @@ replace copy-pasted screens with copy-pasted session or save implementations.
 Whist, Hearts, Spades, Bridge and Barbu have isolated frontends under their respective
 `src/features/<game>/` directories:
 
-- `WhistGame.svelte` composes the existing table metadata, Learn/Play panels,
+- `WhistGame.svelte` composes the existing table metadata, Learn/Guided/Play panels,
   courses and exercises. Its topics use the shared worked/supported/
   independent sequence through `lessons/whist/learning.ts`, with 37 decisions
   and distinct bounded companions. New strategy positions use public card
@@ -835,7 +835,7 @@ The presentation dependency check permits the existing launcher PNG as shared
 artwork; native code remains outside the presentation layer.
 
 This is an incremental frontend refactor, not another engine migration.
-All five game features and Card Counting are isolated; the shell launches them
+Game features and Card Counting are isolated; the shell launches them
 and provides catalog-wide services. `features/card-counting/CardCountingGame`
 uses `GameLearning`, `LearnPanel` and the shared flow-layout table. Its five
 exercises share a memory-question view and unboxed results. Pure question
@@ -844,7 +844,7 @@ generation and exercise transitions live in `domain/cardCountingQuestions` and
 Card Counting reuses unsaved Hearts, Whist and No Queens hands and their
 presentation helpers, never writing a saved match. It has no authored course
 completion keys. Its metadata declares `availableTabs: ["learn"]`; games without
-that option retain Learn/Play. The shared shell omits a one-tab rail, and Learn
+that option retain Learn/Guided/Play. The shared shell omits a one-tab rail, and Learn
 renders grouped activities rather than inventing a lesson path or duplicating a
 Start lesson entry. Warm up contains Count trumps; Practise in a hand contains the
 four full-hand memory activities. No exercise, save, seed or completion behavior
@@ -857,12 +857,12 @@ Add the next game using the same boundaries. Reuse the common Learn flow and gen
 controller behavior only where it removes real complexity. Do not add a
 universal controller or replace the existing metadata/engine factories.
 
-The opt-in Canasta preview (hidden in production) extends the rummy collection with its own Modern American session and
+Canasta extends the rummy collection with its own Modern American session and
 meld rules, not Gin's knock/deadwood model. It shares deterministic shuffling,
-the save-store/session controller, Learn/Play shell, card faces and completion
+the save-store/session controller, Learn/Guided/Play shell, card faces and completion
 events. Double-pack identities are local to Canasta; existing single-deck IDs
 and saves remain stable. Its policy projection removes hidden cards and stock
-order. Eight topics use `learningSession`, worked/supported/independent teaching,
+order. Ten topics use `learningSession`, worked/supported/independent teaching,
 bounded companions, decision review and completion evidence. `canastaLearning.ts`
 adapts the ordinary engine to a single unsaved guided hand with public-only
 coaching and observed action recaps. Use immutable/raw lesson state when domain
@@ -875,12 +875,12 @@ game-owned in `canastaAchievements.ts`. Only the opposing partnership changes
 policy, and guided hands stay independent of match records. See [Canasta](canasta.md) for the selected table agreements,
 source differences and verification requirements.
 
-Euchre registers the same Learn/Play metadata and shares the existing Premium
+Euchre registers the same Learn/Guided/Play metadata and shares the existing Premium
 entitlement. Its 24-card deal, calling rounds, private dealer discard and lone-hand
 seat skipping live in `domain/euchreSession.ts`, not the 13-card hand factory.
 Only effective-suit/rank hooks extend the shared trick primitives; other games
 retain their defaults. Opponents and coaching receive `euchrePosition` public
-observations. Nine topics provide 27 base decisions and 27 bounded companions;
+observations. Ten topics provide short decisions and bounded companions;
 `euchreLearning.ts` grades them through the normal rules and adapts the same engine
 to one unsaved guided hand. Features reuse `GameLearning`, `learningSession`,
 the saved-session controller and shared table/card/review surfaces. The version-1
@@ -891,7 +891,7 @@ North American profile, heuristic-opponent limits and remaining release checks.
 Belote is registered as free through the same metadata and central access policy.
 Its anticlockwise partial deal and compulsory trumping use a dedicated domain
 session, sharing the deck/trick primitives rather than changing the standard
-13-card hand model. Eight topics, guided deals and saved matches reuse the same
+13-card hand model. Ten topics, guided deals and saved matches reuse the same
 Learn, feedback, card/table and session factories. Public observations exclude
 concealed cards and the seed; save restoration replays validated actions and
 recomputes settlement. See [Belote](belote.md) for the precise Classic profile,
@@ -961,6 +961,13 @@ by a fixed number of topics or exercises. Teach terms and mechanics before
 using them in another lesson. Mark prerequisite-heavy steps with
 `decisionFirst: false` so **Next lesson** opens the concept rather than
 skipping straight to the exercise.
+
+Keep introductory examples inside the skill's stated rules and objective.
+Contrast positions by changing the relevant cards or game state, rather than
+switching contracts within a focused lesson. Reserve explicit cross-contract
+comparisons for later tactical topics where comparison is the learning goal.
+Use the existing domain rules to derive the consequence, not a scripted
+success message that assumes the learner selected the preferred answer.
 
 | Label | What it means to the player | Shared behavior |
 | --- | --- | --- |

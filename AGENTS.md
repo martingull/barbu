@@ -4,7 +4,7 @@ Guidance for coding agents working in this repository.
 
 ## Project
 
-Barbu is an iPhone-first card-game collection with Android builds and a browser development runtime. The active catalog is Hearts, Barbu, Whist, Spades, Bridge, Gin Rummy and Card Counting I. Canasta has an opt-in development preview (`VITE_CANASTA_PREVIEW=1`) and remains hidden in release builds. Hearts provides the first-use introduction; games share Learn and Play, while skill activities can declare Learn only through the table factory.
+Barbu is an iPhone-first card-game collection with Android builds and a browser development runtime. The free catalog is Hearts, Barbu, Whist, Spades, Bridge, Gin Rummy, Belote and Card Counting I. Canasta, Euchre and Cribbage share the centralized Premium entitlement and have separate development/internal previews. French Tarot is development-only. Hearts provides the first-use introduction; the ten main games share Learn, Guided and Play, while skill activities can declare Learn only through the table factory. Store availability is tracked in the dated release runbooks, not inferred from the source catalog.
 
 The product concept is that the player learns by sitting down against Barbu, a "King of Cards" figure who introduces games, sets contracts, reacts to play, and gradually raises the difficulty. Treat this persona as a teaching and progression device, not as an excuse to hide rules or make the interface theatrical at the cost of clarity.
 
@@ -85,9 +85,9 @@ Keep opponents from playing opening cards before the player locks the bids.
 Bridge reuses the same hand, reviewed-hand and save factories. Auction legality
 and contract formation live in `src/domain/bridgeAuction.ts`, duplicate scoring
 in `bridgeScoring.ts`, and board progression in `bridgeSession.ts`. Its native
-auction/scoring commands and Rust duplicate are removed. Keep the existing
-Barbu Natural bidding policy and declarer/dummy control; migration is not a
-new bidding system or an expert-strength claim.
+auction/scoring commands and Rust duplicate are removed. Keep the separate
+Standard American Foundation and Acol Foundation curricula, legacy Barbu Natural
+save compatibility and declarer/dummy control. Do not claim expert-system parity.
 Barbu's six trick-taking contracts use the same hand factory, `barbuPolicy.ts`
 and `barbuRules.ts`. Their native engines, ruleset dispatch and hand commands
 are removed. `barbuHandSave.ts` validates legacy hands; replay recovers the actual
@@ -140,20 +140,20 @@ table metadata with `createGameTableDefinition`, and register the definition in
 `src/games/index.ts`. Together these own:
 
 - catalog entries and free/pack access labels
-- the shared `Learn | Play` navigation and optional `availableTabs` for single-mode skills (future Pro metadata stays hidden)
+- the shared `Learn | Guided | Play` navigation and optional `availableTabs` for skills or previews (future Pro metadata stays hidden)
 - table title, family, reference id, scorecard direction, and default tab
 - learn path step metadata
 - practice entry and practice group metadata
 
 Register each table id once and keep it equal to the registry key. Visible tabs
-must be unique Learn/Play modes and include the default. Shared shells must not
+must be unique Learn/Guided/Play modes and include the default. Shared shells must not
 branch on individual game ids or import their definitions; use metadata and
 feature adapters. Architecture and registry tests enforce these boundaries.
 
 `src/App.svelte` should consume that metadata through the shared table shell before adding game-specific behavior. The intended split is:
 
 - render the topbar and tab rail from `gameTableDefinitions` and `tableTabsFor`
-- render guided lessons, topic exercises, progress, and reference together with `LearnPanel`
+- render lessons, topic exercises, review, progress, and Game rules together with `LearnPanel`; keep full coached deals in Guided
 - render concept/example/review stages with `CourseLesson` and interactive decisions with `TablePlaySurface` in `flowLayout` mode, just like Play
 - reuse `PlayTabPanel` and shared card/table components for presentation
 - keep catalog-wide routing and services in `App.svelte`; game-local selection, navigation and dispatch belong under `src/features/<game>/`, as demonstrated by `features/whist`; rules and settlement remain in the domain
@@ -168,7 +168,12 @@ Show each skill once: a guided lesson with an optional `Try cards` shortcut,
 matched by action (or lesson id for Barbu). Use `exerciseAction` only for an
 explicit mapping such as Domino. Do not add a second list of the same topics or
 a prominent mixed Quick drill. Review is secondary, not a required lesson;
-adaptive review of learned skills and mistakes remains future work.
+reuse the shared evidence-based Practise what you missed adapter for eligible
+topics. Long-term mastery and spaced repetition remain future work.
+Use the shared interactive example and mini-hand formats where appropriate.
+Keep introductory lessons focused on their named objective: in Barbu, Use
+trumps stays within Hearts Trumps rather than mixing avoidance contracts.
+Show actual consequences using the domain rules and keep table geometry stable.
 New games must use the same learning menu and compact card/action layout;
 special rules belong in game content and action handlers, not a new learning shell.
 

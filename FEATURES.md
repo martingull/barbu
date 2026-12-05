@@ -1,6 +1,6 @@
 # Barbu Feature Map
 
-Current product scope; catalog and Premium notes updated on November 18, 2026.
+Current source product scope, updated December 5, 2026.
 This is a working product document, not store copy or proof of release approval.
 See [SCREEN_PLAN.md](SCREEN_PLAN.md) for navigation and
 [game architecture](docs/game-architecture.md) for implementation boundaries.
@@ -27,33 +27,42 @@ opponents. Keep game-specific limitations explicit.
 | Collection | Available tables | Play scope |
 | --- | --- | --- |
 | Hearts & changing contracts | Hearts, Barbu | Black Lady-style Hearts matches; a seven-contract Barbu training session including Domino |
-| Partners & tricks | Whist, Spades, Bridge | Partnership Whist, bidding/nil/bags in Spades, natural Bridge auctions into scored boards |
-| Rummy games | Gin Rummy | Two-player draw/discard, melds, knock/gin, layoffs and match scoring |
+| Partners & tricks | Whist, Spades, Bridge, Belote, Euchre (Premium) | Partnership tricks, bidding, trump calling and contract scoring |
+| Rummy games | Gin Rummy, Canasta (Premium) | Draw/discard, melds, hand and match settlement |
+| Combinations & counting | Cribbage (Premium) | Crib, pegging, hand counting and games to 121 |
 | Card Skills | Card Counting I | Unsaved observation and memory exercises using shared card and hand mechanics |
 
-These seven tables remain free. Canasta is implemented as the first Premium
-candidate, with lessons, guided hands and full Modern American games. It is
-available in development/internal iOS previews and configured Android billing
-builds, not the current public release. Card Counting II and Solitaire remain
-hidden. See [Premium and billing](docs/premium.md) for access and release gates.
+Eight catalog entries remain free (seven playable games and Card Counting I).
+Canasta, Euchre and Cribbage share the Premium entitlement, with Android billing
+and separate internal iOS preview access. The normal iPhone distribution build
+hides Premium games. French Tarot has a development-only Learn/Play preview;
+Card Counting II and Solitaire remain hidden. See [Premium and billing](docs/premium.md)
+and the [release runbooks](docs/README.md#release-operations) for packaged scope.
 
 ## Shared Learning Experience
 
-- Each table exposes Learn and Play. Practice is an activity within Learn, not
-  a third tab; Pro is hidden.
-- Learn separates the next lesson, individual skills, guided hands and reference.
+- The main games expose Learn, Guided and Play. Practice is an activity within
+  Learn; Pro is hidden. Card Counting and the Tarot preview declare fewer tabs.
+- Learn separates the next lesson, individual skills, review and Game rules.
   Topic exercises are attached to skills rather than duplicated in a Quick Drill menu.
 - Shared lessons use worked, supported and independent decisions where authored,
   with game-specific evaluation and bounded reinforcement after mistakes.
+- Interactive opening examples are available in all ten main games. They keep
+  the introductory lesson focused on a single objective, followed by existing
+  practice decisions. Barbu's Use trumps teaches trumping and overtrumping
+  without mixing in No Hearts. Mini-hands connect decisions across turns.
+- Practise what you missed uses evidence from completed attempts and rotates
+  independent companion positions; it is not a spaced-repetition mastery model.
 - Feedback explains the actual choice. Review decisions preserves the visible
   position, selected cards and explanation without revealing hidden hands.
 - Completion offers retry and the next lesson together; Play and return-to-Learn
   actions remain secondary. Finishing a path leads onward rather than repeating
   its first lesson. Reset lessons allows an intentional restart.
-- Hearts, Gin Rummy, Spades, Whist, Bridge, Barbu and the Canasta candidate have unsaved guided hands
+- All ten main games have unsaved guided hands on the Guided tab
   using their normal engines. Hints and explanations are shown automatically;
   recaps use actual play. Guided hands do not replace saved matches or award
-  course completion merely for playing a hand.
+  course completion merely for playing a hand. Recaps can link to relevant
+  lessons; Next guided hand starts a fresh deal without changing saved games.
 - Shared coach portraits use the custom deck identity. Coaching should clarify
   decisions, not obscure cards or become long dialogue.
 - Card Counting uses one shared Learn screen with a warm-up and four memory hands,
@@ -80,13 +89,15 @@ Content ownership and detailed learning contracts are in
   and match completion are implemented; blind nil is not. Shared bidding logic
   lives in `src/domain/spadesBidding.ts`, settlement in `spadesScoring.ts`.
 - **Bridge:** rotating legal auctions, doubles/redoubles, declarer/dummy roles,
-  vulnerability, passed-out boards and duplicate contract scoring. Barbu Natural
-  is a limited natural bidding system, not SAYC or expert play. Session totals
+  vulnerability, passed-out boards and duplicate contract scoring. Standard
+  American Foundation and Acol Foundation have matched lessons and bidding
+  policies; the legacy Barbu Natural profile remains supported. These are
+  teaching profiles, not complete expert convention systems. Session totals
   are contract points, not matchpoints or IMP comparisons. The South-dummy
   training convention is documented. See [Bridge](docs/bridge.md).
-- **Gin Rummy:** classic scoring with automatic meld/layoff selection, not every
+- **Gin Rummy:** classic and American scoring with automatic meld/layoff selection, not every
   regional rummy variant. See [Gin Rummy](docs/gin-rummy.md).
-- **Canasta candidate:** the documented Modern American profile, rank-first hands,
+- **Canasta:** the documented Modern American profile, rank-first hands,
   opening requirements, restricted discard-pile pickup, canastas, going out and
   detailed hand scoring. Shared lessons and guided play use the same domain
   rules as full games. Opponents are heuristics, not expert players.
@@ -94,6 +105,12 @@ Content ownership and detailed learning contracts are in
   dealer-selected contracts, doubling or full historical settlement. Domino
   starts at sevens; opponents use their own cards and public lanes, not concealed
   hands. They are deterministic heuristics, not expert opponents.
+- **Belote:** classic four-player partnership play, without full announcement
+  or Coinche rules. See [Belote](docs/belote.md).
+- **Euchre:** North American profile with trump calling, bowers and lone hands.
+  See [Euchre](docs/euchre.md).
+- **Cribbage:** two-player games to 121, with crib discards, pegging and hand
+  counting. See [Cribbage](docs/cribbage.md).
 
 ### Barbu Contract Values
 
@@ -120,9 +137,12 @@ Full-hand and generated-practice scoring must stay aligned.
   history are local; failed persistence must not silently claim a successful save.
 - Stable table geometry, readable cards and reachable thumb controls are shared
   layout requirements. Feedback must not move the board between decisions.
+- Shared Play progression covers all ten main games: three difficulty profiles,
+  result stars, achievements, personal records, challenges and accepted-action
+  haptics. See [Play progression](docs/play-progression.md) for scope and limitations.
 - Catalog actions offer Share Barbu and an external Google Maps search for card
   clubs. These are not multiplayer, a club directory or a membership service.
-  Sharing currently targets Google Play; verify public listing availability
+  The prepared sharing update targets the common download page; verify public listing availability
   before advertising it to people outside the test.
 
 ## Next Priorities
@@ -137,9 +157,8 @@ Full-hand and generated-practice scoring must stay aligned.
    connect useful memory skills to real game decisions.
 4. Opponent quality: strengthen game-specific policies with reproducible cases,
    including stronger public-information Domino planning and Barbu endgame choices.
-   Extend Hearts' independent-play progression (difficulty, stars, achievements,
-   records, challenges and tactile feedback) through the shared foundations in
-   the [Play progression roadmap](docs/play-progression.md).
+   Validate the existing shared progression across physical devices and use
+   player feedback to improve the game-specific challenges and difficulty.
 5. Catalog growth: resume additional games only after existing journeys are
    dependable; use the architecture checklist and document each rules profile.
 
@@ -147,7 +166,7 @@ Full-hand and generated-practice scoring must stay aligned.
 
 Accounts, cloud sync, multiplayer, tournaments and usage meters are not implemented.
 Optional Android subscriptions use Google Play and RevenueCat with centralized
-verified access; they are still under controlled testing, not publicly launched.
+verified access; consult the release and billing runbooks for actual rollout.
 iOS billing and cross-platform purchase access are not implemented. Existing
 free games do not require a subscription. No advertising SDK is integrated.
 
