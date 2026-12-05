@@ -8,7 +8,7 @@
   import DrillResultScreen from "../components/DrillResultScreen.svelte";
   import TablePlaySurface from "../components/TablePlaySurface.svelte";
   import { courseCatalog as defaultCourses } from "../lessons/courses";
-  import type { CourseContent, CourseStage } from "../lessons/courseTypes";
+  import { courseHasInteractiveExample, type CourseContent, type CourseStage } from "../lessons/courseTypes";
   import { drillDecision, type DrillStep, type DrillResult } from "../lessons/drillDecision";
   import type { GameDefinition } from "../games/gameRegistry";
   import { tableTabsFor, type LearnPathStep, type TableMode } from "../games/tableFactory";
@@ -135,7 +135,7 @@
   }
   function continueCourse() {
     if (!course) return;
-    if (stage === "concept" && !course.example.interactiveSteps?.length) stage = "example";
+    if (stage === "concept" && !courseHasInteractiveExample(course)) stage = "example";
     else startExercise(course.practiceTarget.kind === "practice"
       ? course.practiceTarget.action : course.practiceTarget.lessonId, true);
   }

@@ -3,7 +3,7 @@ import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { createGinSession, ginComplete, transitionGinSession, type GinSession } from "../../src/domain/ginRummySession";
 import { advanceGinOpponent, chooseGinAction, ginObservation } from "../../src/domain/ginRummyPolicy";
 import { ginSaveKey, restoreGinSession, saveGinSession } from "../../src/persistence/ginRummySave";
-import { ginExercises, ginLearningSteps, ginExerciseAnswer, ginExerciseChoices, ginSelectsCard, ginFeedbackBreakdown } from "../../src/lessons/gin-rummy/exercises";
+import { ginExercises, ginLearningSteps, ginCourseLearningSteps, ginHasInteractiveExample, ginExerciseAnswer, ginExerciseChoices, ginSelectsCard, ginFeedbackBreakdown } from "../../src/lessons/gin-rummy/exercises";
 import { ginRummyDef } from "../../src/games/ginRummy";
 
 const lessonCount = ginRummyDef.learnSteps.length;
@@ -191,7 +191,8 @@ test("Gin teaches every authored decision and persists progress separately from 
   const before = await saved(page);
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
-  for (const [topic, steps] of Object.entries(ginExercises)) {
+  for (const topic of Object.keys(ginExercises)) {
+    const steps = ginCourseLearningSteps(topic);
     if (topic === "knock") {
       await page.getByRole("button", { name: "Continue lesson", exact: true }).click();
       await expect(page.getByRole("heading", { name: "Build a run", exact: true })).toBeVisible();
@@ -205,8 +206,8 @@ test("Gin teaches every authored decision and persists progress separately from 
       await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
     }
     await page.getByRole("button", { name: /^(Start lesson|Continue lesson)$/ }).click();
-    await page.getByRole("button", { name: "See example", exact: true }).click();
-    await page.getByRole("button", { name: "Try cards", exact: true }).click();
+    await page.getByRole("button", { name: ginHasInteractiveExample(topic) ? "Play example" : "See example", exact: true }).click();
+    if (!ginHasInteractiveExample(topic)) await page.getByRole("button", { name: "Try cards", exact: true }).click();
     for (let index = 0; index < steps.length; index++) {
       const step = steps[index];
       const choices = ginExerciseChoices(topic, step);

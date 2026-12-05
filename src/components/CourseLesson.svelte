@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { CourseContent, CourseStage } from "../lessons/courseTypes";
+  import { courseHasInteractiveExample, type CourseContent, type CourseStage } from "../lessons/courseTypes";
   import CardFace from "./CardFace.svelte";
   import { formatCardText } from "../presentation/cardDisplay";
   import type { Seat } from "../domain/types";
@@ -54,7 +54,7 @@
     <div class="action-row">
       <button class="secondary-action" onclick={onBack} type="button">Table</button>
       <button class="primary-action" onclick={onContinue} type="button">
-        {stage === "concept" ? course.example.interactiveSteps?.length ? "Play example" : "See example" : "Try cards"}
+        {stage === "concept" ? courseHasInteractiveExample(course) ? "Play example" : "See example" : "Try cards"}
       </button>
     </div>
   {/snippet}

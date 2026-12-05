@@ -216,6 +216,27 @@ export function ginLearningSteps(action: string, settings: GinSettings = default
   });
 }
 
+const interactiveExamples: Partial<Record<string, GinExerciseStep[]>> = {
+  overlap: [
+    { title: "Keep the heart run", hand: ginCards("3C 4C 5C 7D 7H 7S 9H 10H JH JD QH"),
+      teaching: { stage: "worked", guidance: "Keep the four hearts together. Try discarding J♦, which has no set." } },
+    { title: "One card changes the plan", hand: ginCards("3C 4C 5C 7D 7H 7S 9H 10H JH JD JC"),
+      teaching: { stage: "supported", guidance: "The Q♥ is now J♣. Compare the three jacks with the heart run. Which discard leaves fewer points?" } }
+  ]
+};
+
+export const ginHasInteractiveExample = (action: string) => Boolean(interactiveExamples[action]?.length);
+
+export function ginCourseLearningSteps(action: string, settings: GinSettings = defaultGinSettings): GinExerciseStep[] {
+  return [...(interactiveExamples[action] ?? []).map(step => ({ ...step, settings: { ...settings } })),
+    ...ginLearningSteps(action, settings)];
+}
+
+export function ginDiscardOutcome(step: GinExerciseStep, selected: string) {
+  const remaining = step.hand.filter(card => card.id !== selected);
+  return { remaining, layout: bestMeldLayout(remaining) };
+}
+
 export function advanceGinLearningSession<R extends { clean: boolean }, V>(
   session: LearningSession<GinExerciseStep, R, V>, selected: string
 ): LearningSession<GinExerciseStep, R, V> {
@@ -373,7 +394,7 @@ export function ginExerciseAnswer(action: string, step: GinExerciseStep, selecte
   }
   if (action === "melds" || action === "overlap") {
     const minimum = Math.min(...step.hand.map(card => bestMeldLayout(step.hand.filter(c => c.id !== card.id)).points));
-    const points = bestMeldLayout(step.hand.filter(card => card.id !== selected)).points;
+    const points = ginDiscardOutcome(step, selected).layout.points;
     return { good: points === minimum, text: `That leaves ${points} deadwood points. The lowest possible total is ${minimum}; each card can belong to only one meld.` };
   }
   if (action === "draw" && step.upcard) {

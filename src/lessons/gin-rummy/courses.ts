@@ -1,6 +1,6 @@
 import type { CourseContent } from "../courseTypes";
 import { ginTopics, ginSkillId } from "../../games/ginRummy";
-import { ginCards } from "./exercises";
+import { ginCards, ginHasInteractiveExample } from "./exercises";
 import { defaultGinSettings, ginRulesFor, type GinSettings } from "../../domain/ginRummyRules";
 
 export function ginCoursesFor(settings: GinSettings = defaultGinSettings): CourseContent[] {
@@ -74,6 +74,7 @@ export function ginCoursesFor(settings: GinSettings = defaultGinSettings): Cours
     return { id, game: "gin-rummy", pathStepId: id, practiceTarget: { kind: "practice", game: "gin-rummy", action: topic.action },
       contract: "Gin Rummy", title: topic.title, concept: { heading: copy.heading, body: copy.body, points },
       example: { heading: topic.title, body: copy.example, sequence: [{ label: "Notice", text: topic.summary }], ariaLabel: "Gin Rummy example",
+        customInteractive: ginHasInteractiveExample(topic.action),
         tableCards: ginCards(copy.cards).map(card => ({ seat: "You", card })), pendingBySeat: {} },
       review: { heading: "Bring it to the table", body: copy.review, points } };
   });

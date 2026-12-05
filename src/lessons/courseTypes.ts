@@ -45,6 +45,11 @@ export type CourseContent = {
     tableCards: TableCard[];
     pendingBySeat: Partial<Record<Seat, string>>;
     interactiveSteps?: DrillStep[];
+    customInteractive?: boolean;
   };
   review: CoursePanel & { points: CoursePoint[] };
 };
+
+export function courseHasInteractiveExample(course: CourseContent): boolean {
+  return Boolean(course.example.interactiveSteps?.length || course.example.customInteractive);
+}
