@@ -1,5 +1,5 @@
 import { cribbageTopics } from "../../games/cribbage";
-import { cribbageLearningSteps, cribbageExplanation } from "./exercises";
+import { cribbageLearningSteps, cribbageExplanation, cribbageHasInteractiveExample } from "./exercises";
 import { cribbageCards } from "../../domain/cribbage";
 import type { CourseContent } from "../courseTypes";
 
@@ -68,7 +68,7 @@ export const cribbageCourses: CourseContent[] = cribbageTopics.map(topic => {
       { marker: "121", text: "The crib can also score nobs. Heels was scored when a jack starter appeared, not again here. Stop immediately at 121, even before the later hands are counted." }
     ]
   },
-  example: { heading: "At the table", body: `${cribbageExplanation(question)}${question.kind === "count" ? ` The last card shown is the starter: ${question.starter}.` : ""}`, sequence: topic.action === "pegging" ? [
+  example: { heading: "At the table", body: `${cribbageExplanation(question)}${question.kind === "count" ? ` The last card shown is the starter: ${question.starter}.` : ""}`, customInteractive: cribbageHasInteractiveExample(topic.action), sequence: topic.action === "pegging" ? [
     { label: "Add", text: "The ten is already down: the count is 10. You play a five, so 10 + 5 = 15." },
     { label: "Check", text: "Your play reached exactly fifteen. That scoring combination earns 2 points." },
     { label: "Peg", text: "Add 2 to your score, not 15. The running count stays at 15 for the next card; it does not restart when you score." }

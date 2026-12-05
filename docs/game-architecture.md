@@ -1027,6 +1027,12 @@ heart lead but cannot follow a diamond lead when the player holds a real
 diamond. The summary shows the left bower's effective suit and only reveals
 the completed winner after legal play; the ordinary partial-trick practice
 positions never invent other players' cards.
+Cribbage's Choose a scoring play course contrasts the same three-card hand
+after different preceding cards: making fifteen and a run together, then
+scoring a pair. The custom adapter uses the normal pegging calculation to
+append only a legal selected card, update the running count and show the
+points actually earned. Earlier count-versus-score exercises and the existing
+practice and review positions remain unchanged.
 
 Hearts, Spades and Whist share `TrickMiniHand` for selecting cards and revealing
 the winner on review, and `createTrickMiniHandFlow` for stopping after a fixed

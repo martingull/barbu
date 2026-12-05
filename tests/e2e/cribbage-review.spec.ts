@@ -56,6 +56,10 @@ async function answer(page: Page, decision: ReviewDecision, good = true, openPoi
   await expect(page.getByRole("region", { name: "Cribbage scoring breakdown", exact: true })).toHaveCount(0);
   for (const group of cribbageExerciseGroups(q)) {
     const cards = group.preserveOrder ? group.cards : sortCardsForDisplay(group.cards, compareCribbageCardsForDisplay);
+    if (q.kind === "peg-choice" && group.label === "Your remaining cards") {
+      expect(await page.getByLabel(group.label, { exact: true }).getByRole("button").evaluateAll(buttons => buttons.map(button => button.getAttribute("aria-label")))).toEqual(cards.map(formatCardLabel));
+      continue;
+    }
     expect(await page.getByLabel("Cribbage exercise position", { exact: true }).getByLabel(group.label, { exact: true }).locator("img")
       .evaluateAll(images => images.map(image => image.getAttribute("alt")))).toEqual(cards.map(formatCardLabel));
   }
@@ -68,6 +72,20 @@ async function next(page: Page, last: boolean) {
   await expect(button).toBeInViewport({ ratio: 1 });
   await button.click();
 }
+test("Cribbage scoring-play review uses the same playable cards and outcome", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const evidence = { "cribbage-peg-choice": weak };
+  await seed(page, evidence);
+  const before = await stored(page), plan = planFor(evidence);
+  await page.getByRole("button", { name: "Practise what you missed", exact: true }).click();
+  for (const [index, decision] of plan.entries()) {
+    await answer(page, decision, true, index === 0);
+    await expect(page.getByLabel("Your remaining cards", { exact: true }).locator(".played")).toHaveCount(1);
+    await expect(page.getByLabel("Pegging outcome")).not.toContainText("Points earned—");
+    await next(page, index === plan.length - 1);
+  }
+  expect((await stored(page)).saved).toBe(before.saved);
+});
 async function fits(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const actions = (await page.locator(".table-play-panel > .action-row").boundingBox())!;

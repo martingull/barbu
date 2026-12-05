@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { cribbageDef, cribbageTopics } from "../../src/games/cribbage";
-import { cribbageLearningSteps, cribbageQuestionAnswer, cribbageAnswerLabel } from "../../src/lessons/cribbage/exercises";
+import { cribbageLearningSteps, cribbageCourseLearningSteps, cribbageQuestionAnswer, cribbageAnswerLabel } from "../../src/lessons/cribbage/exercises";
 import { cribbageSaveKey, restoreCribbageSession } from "../../src/persistence/cribbageSave";
 import { cribbageCards, cribbageSuggestion, cribbageComplete } from "../../src/domain/cribbage";
 const learn = "/?preview=cribbage&tab=learn&seed=42";
@@ -119,7 +119,8 @@ test("Cribbage Learn completes eight staged topics and records review on a small
       await page.getByRole("button", { name: "See example", exact: true }).click();
       await page.getByRole("button", { name: "Try cards", exact: true }).click();
     }
-    for (const [index, step] of cribbageLearningSteps(topic.action).entries()) {
+    const steps = cribbageCourseLearningSteps(topic.action);
+    for (const [index, step] of steps.entries()) {
       await expect(page.getByLabel("Cribbage exercise", { exact: true })).toBeVisible();
       await fits(page);
       if (["hand", "keep-choice", "peg-choice"].includes(topic.action) && index === 0) await page.screenshot({ path: info.outputPath(`learn-${topic.action}-320.png`) });
@@ -127,7 +128,7 @@ test("Cribbage Learn completes eight staged topics and records review on a small
       await page.getByRole("button", { name: "Check answer", exact: true }).click();
       await expect(page.locator(".coach-feedback")).toContainText("Good");
       await fits(page);
-      await page.getByRole("button", { name: index === 2 ? "Finish topic" : "Next decision", exact: true }).click();
+      await page.getByRole("button", { name: index === steps.length - 1 ? "Finish topic" : "Next decision", exact: true }).click();
     }
     expect(await page.evaluate(id => JSON.parse(localStorage.getItem("barbu.courseProgress.v1") ?? "{}")[id], topic.id)).toBe(true);
     await page.getByText("Review decisions", { exact: true }).click();

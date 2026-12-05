@@ -152,4 +152,44 @@ export function cribbageLearningSteps(action: string): CribbageExerciseStep[] {
   });
   return pool.slice(0, 3).map((question, index) => ({ ...make(question, index), followUp: make(pool[index + 3], index, true) }));
 }
+export const cribbageHasInteractiveExample = (action: string) => action === "peg-choice";
+
+export function cribbageCourseLearningSteps(action: string): CribbageExerciseStep[] {
+  const practice = cribbageLearningSteps(action);
+  if (!cribbageHasInteractiveExample(action)) return practice;
+  const hand = ["5H", "7S", "KC"];
+  const examples: CribbageExerciseStep[] = [
+    { title: practice[0].title, question: { kind: "peg-choice", run: ["4C", "6D"], hand },
+      teaching: { stage: "worked", guidance: "Play 5♥. It makes fifteen and completes the run 4, 5, 6. Both combinations score." } },
+    { title: practice[0].title, question: { kind: "peg-choice", run: ["8C", "7D"], hand },
+      teaching: { stage: "supported", guidance: "Same cards in your hand, but the last card played is a seven. Look for a scoring play even though the count is already fifteen." } }
+  ];
+  return [...examples, ...practice];
+}
+
+export function cribbagePegPlayOutcome(question: Extract<CribbageQuestion, { kind: "peg-choice" }>, selected?: string) {
+  const position = pegQuestionPosition(question);
+  const choice = selected ? cribbagePegLearning(position, selected) : null;
+  const recommended = selected ? cribbagePegLearning(position, cribbageQuestionAnswer(question)) : null;
+  const countBonus = choice?.reasons.find(reason => reason === "fifteen" || reason === "thirty-one");
+  const otherReasons = choice?.reasons.filter(reason => reason !== countBonus) ?? [];
+  const earned = choice?.points
+    ? countBonus && otherReasons.length
+      ? `You earn ${choice.points} points: 2 for ${countBonus} and ${choice.points - 2} for ${otherReasons.join(" and ")}.`
+      : `You earn ${choice.points} points for ${choice.reasons.join(" and ")}.`
+    : "No scoring combination: you earn 0 points.";
+  const explanation = !selected ? undefined : !choice
+    ? `${position.count} + ${cribbageValue(selected)} = ${position.count + cribbageValue(selected)}. That exceeds 31. Your card stays in your hand; you earn no points.`
+    : `${choice.before} + ${choice.value} = ${choice.after}. ${earned}${choice.after === 31 ? " The next count starts at zero." : ""}${recommended && recommended.points > choice.points ? ` ${cribbageAnswerLabel(recommended.card, question)} earns ${recommended.points} instead.` : ""}`;
+  return {
+    played: cribbageCards(choice ? [...position.run, choice.card] : position.run),
+    playedCardId: choice?.card,
+    summary: [
+      { label: "Count", value: String(choice?.after ?? position.count) },
+      { label: "Added", value: choice ? String(choice.value) : "—" },
+      { label: "Points earned", value: selected ? String(choice?.points ?? 0) : "—" }
+    ],
+    explanation
+  };
+}
 export { cribbageQuestionAnswer, cribbageQuestionChoices };
