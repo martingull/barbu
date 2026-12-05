@@ -1000,6 +1000,11 @@ examples, practice and their follow-ups. `withTrickOutcomeSummary` supplies
 the same winner metadata for a completed legal trick; the game adapters
 provide the partnership or penalty fields. No winner is revealed before an
 answer or for an illegal choice.
+Spades' Avoid extra bags course contrasts the same last-seat position before
+and after the side makes its bid. Its stable summary shows side bid, positive
+books, bags in this hand and North's nil status, calculated by `spadesBooksForSide`.
+The examples and existing three practice positions use the same summary;
+failed nil tricks add bags without credit toward the positive bid.
 
 Hearts, Spades and Whist share `TrickMiniHand` for selecting cards and revealing
 the winner on review, and `createTrickMiniHandFlow` for stopping after a fixed

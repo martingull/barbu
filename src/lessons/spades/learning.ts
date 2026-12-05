@@ -9,6 +9,7 @@ import { spadesFollowSuitDrillPool, spadesTrumpOrDiscardDrillPool, spadesAvoidBa
 import { spadesTacticSteps, type SpadesTacticTopic } from "./tactics";
 import { spadesStrategyCardPrinciples } from "./strategyPositions";
 import { spadesStrategyChoicePrinciples } from "./strategyChoices";
+import { spadesBagPracticePositions, withSpadesBagSummary } from "./bagSummary";
 
 export type SpadesLearningTopic = "follow" | "trump" | "bags" | SpadesTacticTopic;
 type ExistingTopic = Exclude<SpadesLearningTopic, SpadesTacticTopic>;
@@ -43,7 +44,7 @@ const companions: Record<ExistingTopic, Companion[]> = {
   bags: [
     { hand: "3H AH 9S", table: "8H 2H KH", good: "3H", prompt: "Your side bid five and has five books. No partner bid nil. Avoid an extra book while following hearts.", explanation: "3♥ leaves the trick with East. A♥ wins an extra bag; 9♠ is illegal because you still have hearts." },
     { hand: "5S QS 2C", table: "KD 3D AD", good: "2C", prompt: "Your side has made its bid, with no nil to protect. You have no diamonds. Avoid another bag.", explanation: "2♣ discards without winning. Either spade would trump A♦ and add a bag." },
-    { hand: "QD 4D 7S", table: "3D JD 9D", good: "QD", prompt: "North's nil is still intact, but J♦ is winning. Your partnership already has its bid. Protect nil.", explanation: "Q♦ takes the trick away from North, preserving the possible +100 nil bonus even if you gain a bag. 4♦ breaks North's nil; 7♠ is illegal." }
+    { hand: "QD 4D 7S", table: "3D JD 9D", good: "QD", prompt: "North's nil is still intact, but J♦ is winning. Your partnership already has its bid. Protect nil.", explanation: "Q♦ wins an extra book and adds a bag, keeping North's nil intact. 4♦ lets North win, failing nil and still adding a bag; 7♠ is illegal." }
   ]
 };
 const cards = (ids: string) => ids ? ids.split(" ").map(id => {
@@ -54,7 +55,7 @@ const cards = (ids: string) => ids ? ids.split(" ").map(id => {
 function companionStep(spec: Companion, topic: ExistingTopic, index: number): DrillStep {
   const hand = cards(spec.hand);
   const table = cards(spec.table).map((card, i) => ({ card, seat: (["Left", "Tutor", "Right"] as Seat[])[i] }));
-  return { scenarioId: `spades-${topic}-follow-up-${index}`, contract: "Spades", title: pools[topic][index].title,
+  const step: DrillStep = { scenarioId: `spades-${topic}-follow-up-${index}`, contract: "Spades", title: pools[topic][index].title,
     trick: {
       title: "Another example", hand, tableBeforeChoice: table, tableAfterChoice: [], pendingBySeat: { You: "Your choice" },
       legalCardIds: legalCards(hand, table[0]?.card.suit).map(card => card.id),
@@ -62,6 +63,7 @@ function companionStep(spec: Companion, topic: ExistingTopic, index: number): Dr
       playedExplanations: Object.fromEntries(hand.map(card => [card.id, spec.explanation])),
       cardOutcomes: Object.fromEntries(hand.map(card => [card.id, card.id === spec.good ? "good" : "risky"]))
     } };
+  return topic === "bags" ? withSpadesBagSummary(step, spadesBagPracticePositions[index]) : step;
 }
 function withBreakdown(step: DrillStep): DrillStep {
   return { ...step, breakdownByCard: Object.fromEntries(step.trick.hand.map(card => {

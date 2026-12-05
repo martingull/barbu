@@ -1,4 +1,5 @@
 import type { DrillStep } from "../drillDecision";
+import { spadesBagPracticePositions, withSpadesBagSummary } from "./bagSummary";
 
 const spadesFollowSuitDrillStep: DrillStep = {
   scenarioId: "spades-follow-suit-clubs",
@@ -327,8 +328,8 @@ const spadesBagsProtectNilDrillStep: DrillStep = {
     tableAfterChoice: [],
     pendingBySeat: { You: "protect nil" },
     playedExplanations: {
-      KH: "KH is good. You take the trick away from North and protect the nil.",
-      "4H": "4H avoids a possible bag, but North would win a trick and miss nil.",
+      KH: "KH wins an extra book and adds a bag, but North's nil stays intact.",
+      "4H": "4H leaves North winning, failing nil. That trick also adds a bag, not a book toward your bid.",
       "7S": "7S is illegal while you still have hearts."
     },
     cardOutcomes: {
@@ -343,4 +344,5 @@ const spadesBagsProtectNilDrillStep: DrillStep = {
 };
 export const spadesFollowSuitDrillPool = [spadesFollowSuitDrillStep, spadesFollowSuitDuckDrillStep, spadesFollowSuitCoverDrillStep];
 export const spadesTrumpOrDiscardDrillPool = [spadesTrumpCutDrillStep, spadesTrumpPreserveDrillStep, spadesTrumpOvertrumpDrillStep];
-export const spadesAvoidBagsDrillPool = [spadesBagsDuckDrillStep, spadesBagsDiscardDrillStep, spadesBagsProtectNilDrillStep];
+export const spadesAvoidBagsDrillPool = [spadesBagsDuckDrillStep, spadesBagsDiscardDrillStep, spadesBagsProtectNilDrillStep]
+  .map((step, index) => withSpadesBagSummary(step, spadesBagPracticePositions[index]));

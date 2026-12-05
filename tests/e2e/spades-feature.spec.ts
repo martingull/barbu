@@ -41,11 +41,12 @@ test("Spades bidding survives other games and every guided lesson", async ({ pag
       completed++;
     }
     await page.locator(`[data-skill="${course.pathStepId}"] .lesson-topic`).click();
-    await page.getByRole("button", { name: "See example", exact: true }).click();
-    await page.getByRole("button", { name: "Try cards", exact: true }).click();
+    const interactive = course.example.interactiveSteps ?? [];
+    await page.getByRole("button", { name: interactive.length ? "Play example" : "See example", exact: true }).click();
+    if (!interactive.length) await page.getByRole("button", { name: "Try cards", exact: true }).click();
     const action = (course.practiceTarget as { action: string }).action;
     const choiceSteps = isSpadesChoiceTopic(action) ? spadesChoiceSteps(action) : null;
-    const steps = choiceSteps ? null : spadesLearningSteps(action as SpadesLearningTopic);
+    const steps = choiceSteps ? null : [...interactive, ...spadesLearningSteps(action as SpadesLearningTopic)];
     const count = choiceSteps?.length ?? steps!.length;
     for (let i = 0; i < count; i++) {
       if (choiceSteps) {

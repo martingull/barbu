@@ -1,6 +1,7 @@
 import type { CourseContent } from "../courseTypes";
 import { spadesDef } from "../../games/spades";
 import { spadesStrategyCourses } from "./strategyCourses";
+import { spadesBagExamples } from "./interactiveExamples";
 
 const foundationalCourses: CourseContent[] = [
   {
@@ -255,29 +256,30 @@ const foundationalCourses: CourseContent[] = [
     concept: {
       heading: "Making the bid is good; taking too many extras creates bag pressure.",
       body:
-        "Extra books still add small points, but they also become bags. When a side reaches ten bags, the score takes a penalty, so good Spades play knows when to stop winning.",
+        "Each extra book adds one point and becomes a bag. Ten accumulated bags cost 100 points, so good Spades play knows when to stop winning.",
       points: [
         { marker: "1", text: "Track how many books your side already has." },
         { marker: "2", text: "After making the bid, avoid unnecessary winners." },
-        { marker: "3", text: "Use safe discards when partner or opponents can take the trick." }
+        { marker: "3", text: "Protect a partner's intact nil even when you must accept a bag. A failed nil trick is a bag, not a book toward the bid." }
       ]
     },
     example: {
-      heading: "Your side bid five and already has five books.",
+      heading: "The same cards, a different target.",
       body:
-        "Another trick is not free. It may be right to duck a winner now, especially if your side is carrying bags from earlier hands.",
+        "Compare needing your fifth book with already having five. A winning card may help you make the bid or add an unnecessary bag.",
       sequence: [
-        { label: "Target", text: "Bid five, won five." },
-        { label: "Risk", text: "The next extra book becomes a bag." },
-        { label: "Plan", text: "Let safe tricks go when the contract is already made." }
+        { label: "Target", text: "Bid five, won four. You need another book." },
+        { label: "Choice", text: "East is winning with KD. Can you win the needed book?" },
+        { label: "Contrast", text: "If you already had five books, an extra one would become a bag." }
       ],
       ariaLabel: "Spades bags example table",
+      interactiveSteps: spadesBagExamples(),
       tableCards: [
         { seat: "Left", card: { id: "8D", rank: "8", suit: "D", label: "8D" } },
-        { seat: "Tutor", card: { id: "QD", rank: "Q", suit: "D", label: "QD" } },
-        { seat: "Right", card: { id: "AD", rank: "A", suit: "D", label: "AD" } }
+        { seat: "Tutor", card: { id: "4D", rank: "4", suit: "D", label: "4D" } },
+        { seat: "Right", card: { id: "KD", rank: "K", suit: "D", label: "KD" } }
       ],
-      pendingBySeat: { You: "duck if safe" }
+      pendingBySeat: { You: "Your turn" }
     },
     review: {
       heading: "Bags turn extra tricks into a long-term scoring problem.",
