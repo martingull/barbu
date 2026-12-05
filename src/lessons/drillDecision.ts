@@ -8,6 +8,7 @@ export type DrillStep = { scenarioId?: string; contract: string; title: string; 
   showTable?: boolean;
   contextSummary?: { label: string; value: string }[];
   contextSummaryAfterByCard?: Record<string, { label: string; value: string }[]>;
+  winningCardByChoice?: Partial<Record<string, string>>;
   acceptedCardIds?: string[];
   playingSeat?: Seat; handLabel?: string; referenceHand?: { label: string; cards: Card[] };
   tableAfterByCard?: Partial<Record<string, TableCard[]>> };

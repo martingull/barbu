@@ -1,5 +1,6 @@
 import type { CourseContent } from "../courseTypes";
 import { heartsStrategyCourses } from "./strategyCourses";
+import { heartsQueenExamples } from "./interactiveExamples";
 
 export const heartsCourses: CourseContent[] = [
   {
@@ -65,19 +66,20 @@ export const heartsCourses: CourseContent[] = [
       ]
     },
     example: {
-      heading: "Spades are led and the queen can move.",
+      heading: "Find a safe escape for the queen.",
       body:
-        "If you win this trick, you may collect the queen of spades. The safe card is often the one that follows suit without becoming the winner.",
+        "You hold the queen and play last. Compare a trick where a higher spade is winning with one where the queen would win.",
       sequence: [
-        { label: "Lead", text: "West plays JS, so spades are led." },
-        { label: "Danger", text: "East can still place QS if void or forced." },
-        { label: "Your turn", text: "Stay below the current winner when you can." }
+        { label: "Lead", text: "West leads AS, so spades are led." },
+        { label: "Table", text: "North plays 8S and East plays JS." },
+        { label: "Your turn", text: "Choose whether to play QS or keep it." }
       ],
       ariaLabel: "Queen of Spades example table",
+      interactiveSteps: heartsQueenExamples(),
       tableCards: [
-        { seat: "Left", card: { id: "JS", rank: "J", suit: "S", label: "JS" } },
-        { seat: "Tutor", card: { id: "AS", rank: "A", suit: "S", label: "AS" } },
-        { seat: "Right", card: { id: "5S", rank: "5", suit: "S", label: "5S" } }
+        { seat: "Left", card: { id: "AS", rank: "A", suit: "S", label: "AS" } },
+        { seat: "Tutor", card: { id: "8S", rank: "8", suit: "S", label: "8S" } },
+        { seat: "Right", card: { id: "JS", rank: "J", suit: "S", label: "JS" } }
       ],
       pendingBySeat: { You: "avoid queen" }
     },

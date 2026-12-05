@@ -88,7 +88,7 @@ test("leaving the course after one decision does not complete the topic", async 
   expect(await progress(page)).toEqual({ "hearts-object": true });
   await page.getByRole("button", { name: "Next lesson", exact: true }).click();
   await expect(page.getByLabel("Drill decision")).toBeVisible();
-  await expect(page.getByText("Decision 1 of 3", { exact: true })).toBeVisible();
+  await expect(page.getByText("Decision 1 of 5", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   await expect(page.getByLabel("Hearts course progress")).toContainText(`1 / ${heartsDef.learnSteps.length} complete`);
 });

@@ -54,7 +54,7 @@
     <div class="action-row">
       <button class="secondary-action" onclick={onBack} type="button">Table</button>
       <button class="primary-action" onclick={onContinue} type="button">
-        {stage === "concept" ? "See example" : "Try cards"}
+        {stage === "concept" ? course.example.interactiveSteps?.length ? "Play example" : "See example" : "Try cards"}
       </button>
     </div>
   {/snippet}

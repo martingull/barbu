@@ -966,6 +966,7 @@ skipping straight to the exercise.
 | --- | --- | --- |
 | **Read lesson** | Read the explanation and see a worked example before trying the cards. | Shortcut on a `decisionFirst` topic, whose main row starts with a decision. |
 | **Try cards** | Go straight to the focused exercise. | Shortcut on an explanation-first topic; it skips the concept and example. |
+| **Play example** | Make a choice and see its actual consequence. | Optional `course.example.interactiveSteps` replaces the static example with authored `DrillStep` positions at the start of the normal course attempt. |
 | **Mini-hand** | Play a short stretch of one deal. Your choices change what follows. | Non-interactive marker on a numbered `kind: "mini-hand"` step; the row opens the exercise directly, so it has no shortcut. |
 | **Start guided hand** | Play a full deal with coaching through its normal stages. | Only in Guided. Learn contains the course and review, while Play starts or resumes independent matches. |
 
@@ -983,6 +984,13 @@ tricks** applies following suit and avoiding the queen across three tricks;
 **Build a run over two turns** uses the same marker and result flow with two
 draw/discard turns instead of tricks. Reuse each game's normal table where it
 already supports the required choices.
+
+Hearts' Queen of Spades course pilots interactive worked examples: the same
+hand in two contrasting last-seat tricks, with winner and penalty calculated
+by Hearts' existing learning rules. The course attempt includes both examples
+and the existing three practice positions; the Try cards shortcut and review
+pool retain the original practice set. Examples use the shared drill feedback,
+progress and result flow, not a separate mode or a saved match.
 
 Hearts, Spades and Whist share `TrickMiniHand` for selecting cards and revealing
 the winner on review, and `createTrickMiniHandFlow` for stopping after a fixed

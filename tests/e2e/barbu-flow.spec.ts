@@ -1753,9 +1753,8 @@ test("Hearts learn start advances through learning stages instead of play loop",
 
   await page.locator('[data-skill="hearts-queen"] .lesson-topic').click();
   await expect(page.getByRole("heading", { name: "Queen of Spades" })).toBeVisible();
-  await page.getByRole("button", { name: "See example" }).click();
-  await expect(page.getByLabel("Queen of Spades example table")).toBeVisible();
-  await page.getByRole("button", { name: "Try cards" }).click();
+  await page.getByRole("button", { name: "Play example" }).click();
+  await expect(page.getByLabel("Drill card table")).toBeVisible();
   await expect(page.getByLabel("Drill decision")).toBeVisible();
   await expect(page.getByLabel("Drill decision")).toContainText("Queen of Spades");
   await expect(page.getByLabel("Drill decision")).not.toContainText("No Queens");

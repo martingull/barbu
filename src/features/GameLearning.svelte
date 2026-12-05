@@ -135,8 +135,8 @@
   }
   function continueCourse() {
     if (!course) return;
-    if (stage === "concept") stage = "example";
-    else if (stage === "example") startExercise(course.practiceTarget.kind === "practice"
+    if (stage === "concept" && !course.example.interactiveSteps?.length) stage = "example";
+    else startExercise(course.practiceTarget.kind === "practice"
       ? course.practiceTarget.action : course.practiceTarget.lessonId, true);
   }
   function startExercise(nextAction: string, fromCourse = false, introductionTitle = "") {
@@ -155,7 +155,8 @@
       introduction = introductionTitle;
       action = nextAction;
       seed = Array.isArray(exercise) ? 0 : exercise.seed;
-      drillSession = nextSteps ? createLearningSession(nextSteps) : null;
+      const examples = fromCourse ? course?.example.interactiveSteps ?? [] : [];
+      drillSession = nextSteps ? createLearningSession([...examples, ...nextSteps]) : null;
       selected = "";
       customResults = [];
       customReviews = [];

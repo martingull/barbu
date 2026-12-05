@@ -1,4 +1,5 @@
 import type { Seat, TableCard } from "../domain/types";
+import type { DrillStep } from "./drillDecision";
 
 export type CourseStage = "concept" | "example";
 
@@ -43,6 +44,7 @@ export type CourseContent = {
     ariaLabel: string;
     tableCards: TableCard[];
     pendingBySeat: Partial<Record<Seat, string>>;
+    interactiveSteps?: DrillStep[];
   };
   review: CoursePanel & { points: CoursePoint[] };
 };
