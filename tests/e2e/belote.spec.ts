@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { beloteDef, beloteTopics } from "../../src/games/belote";
-import { beloteLearningSteps, beloteAnswerChoices } from "../../src/lessons/belote/exercises";
+import { beloteLearningSteps, beloteCourseLearningSteps, beloteAnswerChoices } from "../../src/lessons/belote/exercises";
 import { beloteRecommendedAnswer } from "../../src/domain/beloteLearning";
 import { createBeloteSession } from "../../src/domain/beloteSession";
 import { advanceBeloteOpponents } from "../../src/domain/belotePolicy";
@@ -56,7 +56,8 @@ test("free Belote completes all common Learn topics and records decision review"
       await page.getByRole("button", { name: "See example", exact: true }).click();
       await page.getByRole("button", { name: "Try cards", exact: true }).click();
     }
-    for (const [i, step] of beloteLearningSteps(topic.action).entries()) {
+    const steps = beloteCourseLearningSteps(topic.action);
+    for (const [i, step] of steps.entries()) {
       await expect(page.getByLabel("Belote exercise", { exact: true })).toBeVisible();
       await fits(page);
       if (topic.action === "first-trick" && i === 0) await page.screenshot({ path: info.outputPath("belote-first-trick-320.png") });
@@ -65,7 +66,7 @@ test("free Belote completes all common Learn topics and records decision review"
       await expect(page.locator(".coach-feedback")).toContainText("Good");
       await fits(page);
       if (board) expect((await page.locator(".play-board-region").boundingBox())!.height).toBeCloseTo(board.height, 0);
-      await page.getByRole("button", { name: i === 2 ? "Finish topic" : "Next decision", exact: true }).click();
+      await page.getByRole("button", { name: i === steps.length - 1 ? "Finish topic" : "Next decision", exact: true }).click();
     }
     expect(await page.evaluate(id => JSON.parse(localStorage.getItem("barbu.courseProgress.v1") ?? "{}")[id], topic.id)).toBe(true);
     await page.getByText("Review decisions", { exact: true }).click();

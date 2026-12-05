@@ -1,5 +1,6 @@
-import { beloteCardPoints, beloteDeck, beloteSuits, scoreBeloteHand } from "../../domain/beloteRules";
-import { beloteSeatNames, compareBeloteCards } from "../../presentation/beloteDisplay";
+import { beloteCardPoints, beloteDeck, beloteSuits, beloteSide, beloteTrickWinner, legalBeloteCards, scoreBeloteHand } from "../../domain/beloteRules";
+import { trickTakingSeats } from "../../domain/trickTakingScore";
+import { beloteSeatNames, beloteSuitNames, compareBeloteCards } from "../../presentation/beloteDisplay";
 import { beloteRecommendedAnswer, type BeloteQuestion } from "../../domain/beloteLearning";
 import { beloteTopics } from "../../games/belote";
 import { formatCardLabel, suitSymbol } from "../../presentation/cardDisplay";
@@ -115,6 +116,54 @@ export function beloteLearningSteps(action: string): BeloteStep[] {
     return { title: topic.title, question, teaching: { stage: teachingStages[index], guidance: index === 0 ? beloteExplanation(question) : index === 1 ? topic.summary : undefined },
       followUp: { title: topic.title, question: other, teaching: { stage: "reinforcement", guidance: beloteExplanation(other) } } };
   });
+}
+export const beloteHasInteractiveExample = (action: string) => action === "trumping";
+
+export function beloteCourseLearningSteps(action: string): BeloteStep[] {
+  const practice = beloteLearningSteps(action);
+  if (!beloteHasInteractiveExample(action)) return practice;
+  const title = practice[0].title;
+  const examples: BeloteStep[] = [
+    { title, question: play("8H JH 10C", "KD 7D 9H", [1, 0, 3]),
+      teaching: { stage: "worked", guidance: "West is winning with 9♥. You have no diamonds, so you must trump higher if possible. Play J♥." } },
+    { title, question: play("8H JH 10C", "KD 9H 7D", [1, 0, 3]),
+      teaching: { stage: "supported", guidance: "The same cards are on the table, but North now holds 9♥. Your partner is winning. Try feeding 10♣ instead of spending your jack." } }
+  ];
+  return [...examples, ...practice];
+}
+
+export function beloteTrumpingPosition(q: Extract<BeloteQuestion, { kind: "play" }>, selected?: string) {
+  const legal = legalBeloteCards(q.hand, q.trick, q.trump, 2);
+  const attempted = q.hand.find(card => card.id === selected);
+  const played = legal.find(card => card.id === selected);
+  const trick = played ? [...q.trick, { seat: 2 as const, card: played }] : q.trick;
+  const winner = beloteTrickWinner(trick, q.trump);
+  const complete = trick.length === 4;
+  const points = complete ? trick.reduce((sum, play) => sum + beloteCardPoints(play.card, q.trump), 0) : undefined;
+  const winnerName = winner === undefined ? "—" : beloteSeatNames[winner];
+  const led = q.trick[0]?.card.suit;
+  const previousWinner = beloteTrickWinner(q.trick, q.trump);
+  const reason = led && previousWinner !== undefined && !q.hand.some(card => card.suit === led)
+    ? beloteSide(previousWinner) === beloteSide(2)
+      ? `${beloteSeatNames[previousWinner]} was winning. With no ${beloteSuitNames[led].toLowerCase()} to follow, you may discard instead of trumping.`
+      : `${beloteSeatNames[previousWinner]} was winning. With no ${beloteSuitNames[led].toLowerCase()} to follow, trump if you can. You must beat an existing trump if possible; otherwise undertrump.`
+    : beloteExplanation(q);
+  const explanation = attempted ? !played
+    ? `${formatCardLabel(attempted)} is not legal here. Play ${legal.map(formatCardLabel).join(" or ")}. ${reason}`
+    : `${formatCardLabel(played)} is legal. ${complete ? `${winnerName} wins ${points} card points.` : `${winnerName} is ahead; the trick is still in progress.`} ${reason}`
+    : undefined;
+  return {
+    tableCards: trick.map(play => ({ seat: trickTakingSeats[play.seat], card: play.card })),
+    winningCardId: complete ? trick.find(play => play.seat === winner)?.card.id : undefined,
+    playedCardId: played?.id,
+    summary: [
+      { label: "Trump", value: suitSymbol(q.trump) },
+      { label: "Led", value: q.trick.length ? suitSymbol(q.trick[0].card.suit) : "—" },
+      { label: "Winning", value: winnerName },
+      { label: "Points won", value: points === undefined ? "—" : String(points) }
+    ],
+    explanation
+  };
 }
 export function beloteAnswerChoices(q: BeloteQuestion) {
   if (q.kind === "trick") return q.goal === "winner" ? ([0, 3, 2, 1] as const).map(seat => ({ id: String(seat), label: beloteSeatNames[seat] }))

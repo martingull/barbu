@@ -1,5 +1,5 @@
 import { beloteTopics } from "../../games/belote";
-import { beloteCards } from "./exercises";
+import { beloteCards, beloteHasInteractiveExample } from "./exercises";
 import type { CourseContent } from "../courseTypes";
 
 const content = {
@@ -41,6 +41,7 @@ export const beloteCourses: CourseContent[] = beloteTopics.map(topic => {
     practiceTarget: { kind: "practice", game: "belote", action: topic.action },
     concept: { heading: copy.heading, body: copy.body, points },
     example: { heading: topic.title, body: copy.example, sequence: [{ label: "Notice", text: topic.summary }], ariaLabel: "Belote example",
+      customInteractive: beloteHasInteractiveExample(topic.action),
       tableCards: beloteCards(copy.cards).map(card => ({ seat: "You", card })), pendingBySeat: {} },
     review: { heading: "Bring it to the table", body: copy.review, points } };
 });

@@ -966,7 +966,7 @@ skipping straight to the exercise.
 | --- | --- | --- |
 | **Read lesson** | Read the explanation and see a worked example before trying the cards. | Shortcut on a `decisionFirst` topic, whose main row starts with a decision. |
 | **Try cards** | Go straight to the focused exercise. | Shortcut on an explanation-first topic; it skips the concept and example. |
-| **Play example** | Make a choice and see its actual consequence. | Optional `course.example.interactiveSteps` replaces the static example with authored `DrillStep` positions at the start of the normal course attempt. |
+| **Play example** | Make a choice and see its actual consequence. | Optional `course.example.interactiveSteps` replaces the static example with authored `DrillStep` positions at the start of the normal course attempt. Custom exercise adapters can declare `customInteractive` and prepend their own typed positions when `fromCourse` is true. |
 | **Mini-hand** | Play a short stretch of one deal. Your choices change what follows. | Non-interactive marker on a numbered `kind: "mini-hand"` step; the row opens the exercise directly, so it has no shortcut. |
 | **Start guided hand** | Play a full deal with coaching through its normal stages. | Only in Guided. Learn contains the course and review, while Play starts or resumes independent matches. |
 
@@ -1010,6 +1010,17 @@ same king to take a later trick in 3NT. The example and practice screens
 keep dummy in a reserved reference-hand row, with the active South hand
 separate. A highlighted trick winner describes the displayed line, not the
 quality of the declarer's plan.
+Gin Rummy's competing-melds course uses its existing custom exercise adapter.
+The two opening positions differ by one card, changing the best discard.
+The shared meld solver determines the remaining combinations and deadwood;
+the discarded card is faded in place and the breakdown occupies a reserved
+board region. The three practice positions and review pool remain unchanged.
+Belote's Trump and overtrump course compares the same last-seat hand and
+three table cards, moving the winning trump between West and North. The
+custom adapter uses the existing legal-card and trick-winner rules to display
+the player's legal choice, actual winner and captured card points. A partial
+trick shows only the current leader; an illegal card stays in the hand.
+The ordinary practice and review positions are unchanged.
 
 Hearts, Spades and Whist share `TrickMiniHand` for selecting cards and revealing
 the winner on review, and `createTrickMiniHandFlow` for stopping after a fixed
