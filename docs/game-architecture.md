@@ -1033,6 +1033,13 @@ scoring a pair. The custom adapter uses the normal pegging calculation to
 append only a legal selected card, update the running count and show the
 points actually earned. Earlier count-versus-score exercises and the existing
 practice and review positions remain unchanged.
+Canasta's Take the pile course compares the same natural pair and
+150-point staged opening at the 125- and 155-point thresholds. Its custom
+adapter uses the normal pickup transition to reveal the resulting melds and
+remaining hand only after a successful pickup. A rejected pickup leaves the
+position unchanged; choosing stock does not reveal a hidden draw. The
+existing linked opening mini-hand remains the place to assemble groups
+using the normal meld editor.
 
 Hearts, Spades and Whist share `TrickMiniHand` for selecting cards and revealing
 the winner on review, and `createTrickMiniHandFlow` for stopping after a fixed

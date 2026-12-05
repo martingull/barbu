@@ -66,6 +66,22 @@ async function next(page: Page, last: boolean) {
   await button.click();
 }
 
+test("Canasta pile review shows the resulting hand without changing saved play", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const evidence = { "canasta-pile": weak };
+  await seed(page, evidence);
+  const before = await stored(page), plan = planFor(evidence);
+  await page.getByRole("button", { name: "Practise what you missed", exact: true }).click();
+  for (const [index, decision] of plan.entries()) {
+    const step = canastaReviewStep(decision.action, decision.position);
+    const take = answerCanastaExercise("pile", step, "yes").good;
+    await answer(page, decision);
+    await expect(page.getByLabel("Pickup outcome")).toContainText(take ? "Pile0" : "Pile2");
+    await next(page, index === plan.length - 1);
+  }
+  expect((await stored(page)).saves).toEqual(before.saves);
+});
+
 for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 820, height: 1180 }]) {
   test(`Canasta mixed review fits ${size.width}px, preserves play and retains rank-first recaps`, async ({ page }, info) => {
     await page.setViewportSize(size);

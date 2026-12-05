@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { createCanastaSession, transitionCanastaSession, type CanastaSession } from "../../src/domain/canastaSession";
 import { advanceCanastaOpponents, canastaObservation, chooseCanastaAction, suggestedCanastaMelds } from "../../src/domain/canastaPolicy";
 import { canastaSaveKey, restoreCanastaSession, saveCanastaSession } from "../../src/persistence/canastaSave";
-import { canastaLearningSteps, canastaExerciseChoices, answerCanastaExercise, isCanastaDiscardTopic } from "../../src/lessons/canasta/exercises";
+import { canastaCourseLearningSteps, canastaExerciseChoices, answerCanastaExercise, isCanastaDiscardTopic } from "../../src/lessons/canasta/exercises";
 import { canastaDef, canastaTopics } from "../../src/games/canasta";
 import { formatCardLabel } from "../../src/presentation/cardDisplay";
 import { compareCanastaCardsForDisplay, sortCardsForDisplay } from "../../src/presentation/cardOrdering";
@@ -189,13 +189,13 @@ test("Canasta crowded hands scroll without shifting the board or controls", asyn
   }
 });
 
-test("Canasta teaches thirty decisions without changing a saved match", async ({ page }, info) => {
+test("Canasta teaches all course decisions without changing a saved match", async ({ page }, info) => {
   await page.setViewportSize({ width: 360, height: 740 }); await seed(page);
   const before = await saved(page);
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   await page.getByRole("tab", { name: "Learn", exact: true }).click();
   for (const { action: topic } of canastaTopics) {
-    const steps = canastaLearningSteps(topic);
+    const steps = canastaCourseLearningSteps(topic);
     await page.locator(`[data-skill="canasta-${topic}"] .lesson-topic`).click();
     if (topic === "values") {
       await expect(page.getByRole("heading", { name: "Each card has a point value.", exact: true })).toBeVisible();
@@ -219,7 +219,7 @@ test("Canasta teaches thirty decisions without changing a saved match", async ({
       await page.getByRole("button", { name: "Check answer", exact: true }).click();
       await expect(page.locator(".outcome")).toHaveText("Good");
       if (!index) await page.screenshot({ path: info.outputPath(`canasta-${topic}.png`), fullPage: true });
-      await page.getByRole("button", { name: index === 2 ? "Finish topic" : "Next decision", exact: true }).click();
+      await page.getByRole("button", { name: index === steps.length - 1 ? "Finish topic" : "Next decision", exact: true }).click();
     }
     if (topic === "values") {
       await page.getByText("Review decisions", { exact: true }).click();

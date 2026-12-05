@@ -1,5 +1,5 @@
 import { canastaDeck, canastaValue, initialCanastaMinimum, scoreCanastaSide, completedCanastas, canastaSpecial } from "../../domain/canastaRules";
-import { createCanastaSession, transitionCanastaSession, type CanastaAction, type CanastaSession } from "../../domain/canastaSession";
+import { canastaPickupBlockReason, createCanastaSession, transitionCanastaSession, type CanastaAction, type CanastaSession } from "../../domain/canastaSession";
 import { teachingStages, type Teaching, type FeedbackBreakdown } from "../learningPresentation";
 import { canastaMeldDecision, type CanastaMeldGoal } from "../../domain/canastaMeldPreview";
 import { canastaObservation } from "../../domain/canastaPolicy";
@@ -242,6 +242,73 @@ export function canastaLearningSteps(topic: string): CanastaExercise[] {
   }));
 }
 
+export const canastaHasInteractiveExample = (topic: string) => topic === "pile";
+
+export function canastaCourseLearningSteps(topic: string): CanastaExercise[] {
+  const practice = canastaLearningSteps(topic);
+  if (!canastaHasInteractiveExample(topic)) return practice;
+  return [0, 3200].map((score, index): CanastaExercise => {
+    const example = pile("Take the pile", "0-QC 0-QD 0-QH 0-KC 0-KD 0-JR 0-JB 0-4C", "0-QC 0-QD", false,
+      "The two staged groups total 150 points from your hand. The top queen cannot count toward your opening.");
+    example.session.scores[0] = score;
+    example.action = { type: "pickup", pair: ["0-QC", "0-QD"], groups: [
+      { rank: "Q", cardIds: ["0-QC", "0-QD", "0-QH"] },
+      { rank: "K", cardIds: ["0-KC", "0-KD", "0-JR", "0-JB"] }
+    ] };
+    return { ...example, prompt: "Can this 150-point opening take the pile?",
+      teaching: { stage: index === 0 ? "worked" : "supported", guidance: index === 0
+        ? "Queens: 30. Kings and jokers: 120. Together, 150 reaches the 125 minimum. Take the pile."
+        : "Same hand and top discard, but your team has 3200 points. Check the new opening minimum without counting the top queen." } };
+  }).concat(practice);
+}
+
+export function canastaPilePosition(step: CanastaExercise, selected?: string) {
+  const action = step.action;
+  if (action?.type !== "pickup") throw Error("Expected a Canasta pickup exercise.");
+  const before = step.session.hand, side = before.sides[0], top = before.discards.at(-1)!;
+  const minimum = initialCanastaMinimum(step.session.scores[0]);
+  const staged = action.groups.flatMap(group => group.cardIds);
+  const points = before.hands[0].filter(card => staged.includes(card.id)).reduce((sum, card) => sum + canastaValue(card), 0);
+  let next: CanastaSession | undefined, blocked = "";
+  if (selected) {
+    try { next = transitionCanastaSession(step.session, action); }
+    catch (cause) { blocked = !side.opened && !action.groups.length && !canastaPickupBlockReason(before)
+      ? `Your team must open from hand with at least ${minimum} points before taking the pile.`
+      : (cause as Error).message; }
+  }
+  const taken = selected === "yes" && next ? next.hand : undefined;
+  const hand = taken ?? before;
+  const matching = action.groups.find(group => group.rank === top.rank);
+  const other = action.groups.filter(group => group.rank !== top.rank);
+  const matchingCards = taken ? taken.sides[0].melds.find(meld => meld.rank === top.rank)?.cards ?? []
+    : before.hands[0].filter(card => (matching?.cardIds ?? action.pair).includes(card.id));
+  const otherCards = taken ? taken.sides[0].melds.filter(meld => meld.rank !== top.rank).flatMap(meld => meld.cards)
+    : before.hands[0].filter(card => other.some(group => group.cardIds.includes(card.id)));
+  const opening = side.opened ? "" : `${points} points from hand meets the ${minimum} minimum. `;
+  const buried = before.discards.length - 1;
+  const explanation = !selected ? "" : taken
+    ? `${opening}The top queen joined your meld. ${buried} buried card${buried === 1 ? "" : "s"} joined your hand.`
+    : selected === "yes"
+      ? `${blocked} The pile stays in place. Draw stock instead.`
+      : next ? `${opening}Drawing stock is legal, but you can take the pile. The stock card is unknown.`
+        : `${blocked} Draw stock instead; the stock card is unknown.`;
+  return {
+    hand: hand.hands[0],
+    groups: [
+      { label: "Top discard", cards: hand.discards.slice(-1), empty: "Taken" },
+      { label: taken ? "Queen meld" : matching ? "Staged queens" : "Proposed pair", cards: matchingCards, empty: "None" },
+      { label: taken ? "Other melds" : "Other opening", cards: otherCards, empty: "None" }
+    ],
+    summary: [
+      { label: "Score", value: String(step.session.scores[0]) },
+      { label: "Team", value: hand.sides[0].opened ? "Open" : "Not open" },
+      { label: "Opening", value: side.opened ? "—" : `${points}/${minimum}` },
+      { label: "Pile", value: String(hand.discards.length) }
+    ],
+    answer: { good: selected === (next ? "yes" : "no"), illegal: selected === "yes" && !next, text: explanation }
+  };
+}
+
 export function canastaFeedbackBreakdown(topic: string, step: CanastaExercise): FeedbackBreakdown {
   const { hand, scores } = step.session;
   if (step.strategy) return { label: "Visible meld consequences", rows: step.strategy.choices.map(choice => {
@@ -282,6 +349,7 @@ export function canastaFeedbackBreakdown(topic: string, step: CanastaExercise): 
 
 export function answerCanastaExercise(topic: string, step: CanastaExercise, answer: string) {
   if (!canastaExerciseChoices(topic, step).some(choice => choice.id === answer)) return { good: false, illegal: true, text: "Choose one of the available answers." };
+  if (topic === "pile") return canastaPilePosition(step, answer).answer;
   if (step.strategy) {
     const choice = step.strategy.choices.find(choice => choice.id === answer)!;
     const result = canastaMeldDecision(canastaObservation(step.session), choice.action, step.strategy.goal);

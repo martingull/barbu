@@ -1,6 +1,6 @@
 import type { CourseContent } from "../courseTypes";
 import { canastaTopics } from "../../games/canasta";
-import { canastaCards } from "./exercises";
+import { canastaCards, canastaHasInteractiveExample } from "./exercises";
 const content = [
   { heading: "Each card has a point value.", body: "You and North share a score against East and West. Everyone starts with 13 cards. Draw one card or take the discard pile if allowed, put down matching cards if you can, then discard one card to end your turn.",
     points: ["4, 5, 6 and 7: 5 points each. 8, 9, 10, J, Q and K: 10 points each.", "Aces and twos: 20 points each. Jokers: 50 points each, even when used as another rank.", "Threes are special: expose and replace them, rather than counting them in an opening. A three left in hand costs 5 points; exposed threes score separately."],
@@ -52,6 +52,7 @@ export const canastaCourses: CourseContent[] = canastaTopics.map((topic, index) 
   return { id: topic.id, game: "canasta", pathStepId: topic.id, practiceTarget: { kind: "practice", game: "canasta", action: topic.action },
     contract: "Canasta", title: topic.title, concept: { heading: copy.heading, body: copy.body, points },
     example: { heading: topic.title, body: copy.example, sequence: [{ label: "Notice", text: topic.summary }], ariaLabel: "Canasta example",
+      customInteractive: canastaHasInteractiveExample(topic.action),
       tableCards: canastaCards(copy.cards).map(card => ({ seat: "You", card })), pendingBySeat: {} },
     review: { heading: "Bring it to the table", body: copy.review, points } };
 });
