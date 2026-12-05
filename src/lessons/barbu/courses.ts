@@ -1,4 +1,5 @@
 import type { CourseContent } from "../courseTypes";
+import { barbuTrumpExamples } from "./learning";
 
 export const barbuCourses: CourseContent[] = [
   {
@@ -236,27 +237,29 @@ export const barbuCourses: CourseContent[] = [
       points: [
         { marker: "1", text: "Check whether you can follow the led suit." },
         { marker: "2", text: "If you are void, a heart can cut the trick." },
-        { marker: "3", text: "This is a winning contract: taking tricks is good." }
+        { marker: "3", text: "Every trick earns its winner 5 points. If a trump is already winning, you need a higher trump to beat it." }
       ]
     },
     example: {
-      heading: "North leads clubs. You have no clubs, but you have hearts.",
+      heading: "West leads clubs. You have no clubs, but you have hearts.",
+      interactiveSteps: barbuTrumpExamples(),
       body:
-        "You have no clubs, so you may play any card. A heart is trump and takes the lead over the clubs. West could still play a higher heart.",
+        "You play last and have no clubs, so you may play any card. Even a small heart beats the ace of clubs.",
       sequence: [
-        { label: "Lead", text: "North plays 9C, so clubs are the led suit." },
-        { label: "Then", text: "East follows with AC and is winning for now." },
-        { label: "Your turn", text: "You are void in clubs, so 5H can trump." }
+        { label: "Lead", text: "West plays 5C, so clubs are the led suit." },
+        { label: "Then", text: "North plays AC and East follows with 9C." },
+        { label: "Your turn", text: "You have no clubs, so 3H can trump and win." }
       ],
       ariaLabel: "Hearts Trumps example table",
       tableCards: [
-        { seat: "Tutor", card: { id: "9C", rank: "9", suit: "C", label: "9C" } },
-        { seat: "Right", card: { id: "AC", rank: "A", suit: "C", label: "AC" } }
+        { seat: "Left", card: { id: "5C", rank: "5", suit: "C", label: "5C" } },
+        { seat: "Tutor", card: { id: "AC", rank: "A", suit: "C", label: "AC" } },
+        { seat: "Right", card: { id: "9C", rank: "9", suit: "C", label: "9C" } }
       ],
-      pendingBySeat: { You: "trump", Left: "plays after you" }
+      pendingBySeat: { You: "trump" }
     },
     review: {
-      heading: "Hearts Trumps flips the usual Barbu habit.",
+      heading: "Win tricks with hearts as trump.",
       body:
         "You practiced using a heart to take control when you are void. The important rule is that trumping is powerful only after follow-suit has been checked.",
       points: [

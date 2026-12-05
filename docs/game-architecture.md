@@ -1041,6 +1041,12 @@ position unchanged; choosing stock does not reveal a hidden draw. The
 existing linked opening mini-hand remains the place to assemble groups
 using the normal meld editor.
 
+Barbu's Use trumps course stays within Hearts Trumps throughout. Its two
+opening examples teach winning a club trick with a small trump, then needing
+a higher trump when North has already trumped. The shared trick outcome
+helper reveals the winner and reward after a legal choice. The existing
+three practice decisions, companions and review pool remain intact.
+
 Hearts, Spades and Whist share `TrickMiniHand` for selecting cards and revealing
 the winner on review, and `createTrickMiniHandFlow` for stopping after a fixed
 number of reviewed tricks. Each game supplies its normal session transitions

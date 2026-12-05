@@ -3366,12 +3366,13 @@ test("Hearts Trumps course has concept example play and review", async ({ page }
 
   await expect(page.getByRole("heading", { name: "Use trumps" })).toBeVisible();
   await expect(page.getByText("hearts can beat the led suit")).toBeVisible();
-  await page.getByRole("button", { name: "See example" }).click();
-
-  await expect(page.getByRole("heading", { name: /North leads clubs/ })).toBeVisible();
-  await expect(page.getByLabel("Hearts Trumps trick sequence")).toContainText("5♥ can trump");
-  await expect(page.getByLabel("Hearts Trumps example table")).toBeVisible();
-  await page.getByRole("button", { name: "Try cards" }).click();
+  await page.getByRole("button", { name: "Play example" }).click();
+  for (const choice of ["3 H", "A H"]) {
+    await page.getByRole("button", { name: choice, exact: true }).click();
+    await page.getByRole("button", { name: "Check answer" }).click();
+    await expect(page.getByLabel("Decision context")).toContainText("WinnerSouth");
+    await page.getByRole("button", { name: "Next decision" }).click();
+  }
 
   await page.getByRole("button", { name: "5 H" }).click();
   await page.getByRole("button", { name: "Check answer" }).click();
@@ -3379,7 +3380,7 @@ test("Hearts Trumps course has concept example play and review", async ({ page }
 
   await expect(page.getByRole("status")).toHaveText("Topic complete.");
   await page.getByText("Review decisions", { exact: true }).click();
-  await expect(page.getByText("Hearts Trumps flips the usual Barbu habit")).toBeVisible();
+  await expect(page.getByText("Win tricks with hearts as trump.")).toBeVisible();
   await page.getByRole("button", { name: "Back to Learn" }).click();
 
   await expect(page.getByRole("heading", { name: "Barbu's table" })).toBeVisible();

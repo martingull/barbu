@@ -95,7 +95,7 @@
     ]}
     loadExercise={(action, _seed, fromCourse) => action === barbuExitMiniHand.action ? { seed: 0 } : loader.load(action, fromCourse)}
     onGuidedPlay={() => { learningFixed = false; route = "guided-setup"; }}
-    exerciseTitle={barbuExerciseTitle} drillTitle={step => step.contract}
+    exerciseTitle={barbuExerciseTitle} drillTitle={step => step.statusLabel ? step.title : step.contract}
     drillTopic={exerciseContract} drillTableFor={step => step.contract === "Domino" ? dominoTable : undefined}
     courseExampleFor={course => course.contract === "Domino" ? dominoExample : undefined}
     resultMessage={(clean, action) => action === barbuExitMiniHand.action ? barbuMiniTakeaway : clean

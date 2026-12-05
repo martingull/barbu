@@ -5,6 +5,8 @@ import { isLegalDominoPlacement } from "../../domain/dominoRules";
 import type { GuidedTrick, TableCard } from "../../domain/types";
 import type { DrillStep } from "../drillDecision";
 import { teachingStages } from "../learningPresentation";
+import { withTrickOutcomeSummary } from "../trickOutcomeSummary";
+import { formatSignedScore, scoreSeatLabel } from "../../presentation/scorePresentation";
 import { lessonCards, barbuGuidedResult } from "./guidedFeedback";
 import { barbuStrategyTopics, type BarbuStrategyAction } from "../../games/barbu";
 import type { BarbuTrickContract } from "../../domain/barbuRules";
@@ -84,12 +86,39 @@ function stepFor(contract: string, trick: GuidedTrick): DrillStep {
     }])) };
 }
 
+function withBarbuTrumpSummary(step: DrillStep): DrillStep {
+  return withTrickOutcomeSummary({ ...step, title: "Use trumps", statusLabel: "Barbu" }, outcome => [
+    { label: "Trump", value: "Hearts" },
+    { label: "Winner", value: outcome ? scoreSeatLabel(outcome.winner.seat) : "?" },
+    { label: "Winner pts", value: outcome ? formatSignedScore(barbuTrickPoints("Hearts Trumps", outcome.cards, step.trick.trickNumber ?? 1)) : "?" }
+  ], "H");
+}
+
+export function barbuTrumpExamples(): DrillStep[] {
+  const position = { hand: ["3H", "AH", "2D"], number: 11 };
+  const trump = companionTrick("Hearts Trumps", { ...position, table: ["5C", "AC", "9C"], good: ["3H", "AH"], tip: "Win with 3♥ and keep A♥." });
+  const overtrump = companionTrick("Hearts Trumps", { ...position, table: ["5C", "7H", "9C"], good: ["AH"], tip: "Use A♥ to beat the 7♥." });
+  return [
+    withBarbuTrumpSummary({ ...stepFor("Hearts Trumps", { ...trump, title: "Win with a small trump",
+      beforeResult: "Clubs were led. You have no clubs. Win with your smallest trump.", emptyExplanation: "Any heart beats the clubs here.",
+      cardReasons: { "3H": "won_clean_trick", AH: "won_clean_trick", "2D": "void_discard" },
+      playedExplanations: { "3H": "3♥ trumps A♣ and saves your ace.", AH: "3♥ would win just as well and save your ace.",
+        "2D": "A heart would have trumped the clubs." } }), teaching: { stage: "worked", guidance: "Play 3♥ to keep A♥ for later." } }),
+    withBarbuTrumpSummary({ ...stepFor("Hearts Trumps", { ...overtrump, title: "Beat a trump already played",
+      beforeResult: "North has played 7♥. Which card can win now?", emptyExplanation: "A higher trump beats a lower trump.",
+      cardReasons: { AH: "won_clean_trick", "3H": "void_discard", "2D": "void_discard" },
+      playedExplanations: { AH: "A♥ beats 7♥. Now you need the higher trump.", "3H": "3♥ is trump but cannot beat 7♥.",
+        "2D": "A diamond cannot beat North's trump." } }), teaching: { stage: "supported" } })
+  ];
+}
+
 export function barbuLearningSteps(lessonId: string): DrillStep[] {
   const lesson = guidedLessons.find(lesson => lesson.id === lessonId);
   if (!lesson) throw Error("Unknown Barbu lesson.");
-  return lesson.tricks.map((trick, index) => ({ ...stepFor(lesson.contract, trick),
+  const prepare = (step: DrillStep) => lesson.contract === "Hearts Trumps" ? withBarbuTrumpSummary(step) : step;
+  return lesson.tricks.map((trick, index) => ({ ...prepare(stepFor(lesson.contract, trick)),
     teaching: { stage: teachingStages[index] },
-    followUp: { ...stepFor(lesson.contract, companionTrick(lesson.contract, companions[lesson.contract][index])),
+    followUp: { ...prepare(stepFor(lesson.contract, companionTrick(lesson.contract, companions[lesson.contract][index]))),
       teaching: { stage: "reinforcement" } }
   }));
 }

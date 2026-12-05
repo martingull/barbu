@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { guidedLessons } from "../../src/lessons/catalog";
 import { barbuDef } from "../../src/games/barbu";
 import { barbuStrategySteps, isBarbuStrategyAction } from "../../src/lessons/barbu/learning";
+import { barbuCourses } from "../../src/lessons/barbu/courses";
 
 test("Barbu review survives learning hands and other games without sharing their state", async ({ page }, info) => {
   const errors: string[] = [];
@@ -75,19 +76,20 @@ test("Barbu courses retain progress through reference navigation and compact-scr
       await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
       continue;
     }
+    const interactive = barbuCourses.find(course => course.pathStepId === step.id)?.example.interactiveSteps ?? [];
     if (!isBarbuStrategyAction(step.action)) {
-      await page.getByRole("button", { name: "See example", exact: true }).click();
+      await page.getByRole("button", { name: interactive.length ? "Play example" : "See example", exact: true }).click();
     if (index === 6) {
       await page.screenshot({ path: info.outputPath("barbu-domino-example.png"), fullPage: true });
       const panel = await page.locator(".table-play-panel").boundingBox();
       const laneBottom = await page.locator(".domino-layout > div").evaluateAll(lanes => Math.max(...lanes.map(lane => lane.getBoundingClientRect().bottom)));
       expect(laneBottom + 4).toBeLessThanOrEqual(panel!.y);
     }
-      await page.getByRole("button", { name: "Try cards", exact: true }).click();
+      if (!interactive.length) await page.getByRole("button", { name: "Try cards", exact: true }).click();
     }
-    const tricks = isBarbuStrategyAction(step.action) ? barbuStrategySteps(step.action).map(step => step.trick) : guidedLessons.find(lesson => lesson.id === step.lessonId)!.tricks;
+    const tricks = isBarbuStrategyAction(step.action) ? barbuStrategySteps(step.action).map(step => step.trick) : [...interactive.map(step => step.trick), ...guidedLessons.find(lesson => lesson.id === step.lessonId)!.tricks];
     for (const [decision, trick] of tricks.entries()) {
-      await expect(page.locator(".contract-status")).toContainText(`${decision + 1} of 3`);
+      await expect(page.locator(".contract-status")).toContainText(`${decision + 1} of ${tricks.length}`);
       await expect(page.locator(".full-hand-card.selected")).toHaveCount(0);
       const card = trick.hand.find(card => trick.cardOutcomes[card.id] === "good") ?? trick.hand.find(card => trick.legalCardIds.includes(card.id))!;
       await page.getByLabel("Your drill hand", { exact: true }).getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();
@@ -99,7 +101,7 @@ test("Barbu courses retain progress through reference navigation and compact-scr
       await next.click();
     }
     await expect(page.getByRole("status")).toHaveText(index === barbuDef.learnSteps.length - 1 ? "Barbu learning path complete." : "Topic complete.");
-    await expect(page.getByLabel("Learning summary")).toContainText("of 3 decisions matched the lesson's goal");
+    await expect(page.getByLabel("Learning summary")).toContainText(`of ${tricks.length} decisions matched the lesson's goal`);
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
     await expect(page.getByLabel("Barbu course progress")).toContainText(`${index + 1} / ${barbuDef.learnSteps.length} complete`);
   }

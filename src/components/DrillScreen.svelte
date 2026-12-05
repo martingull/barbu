@@ -26,7 +26,7 @@
 
 <TablePlaySurface mode="play" flowLayout stableFeedback={!!coach} showTable={step.showTable ?? true} ariaLabel={title} {title} {eyebrow}
   surfaceClassName={customTable ? "learning-play-surface domino-play-surface" : step.showTable === false ? "learning-play-surface learning-copy-surface" : "learning-play-surface"}
-  statusLabel={step.contract} statusValue={`Decision ${checked ? results.length : results.length + 1} of ${total}`}
+  statusLabel={step.statusLabel ?? step.contract} statusValue={`Decision ${checked ? results.length : results.length + 1} of ${total}`}
   tableAriaLabel="Drill card table" pendingBySeat={trick.pendingBySeat} {seatLabels}
   winningCardId={checked ? step.winningCardByChoice?.[checked.id] : undefined}
   useCustomTable={!!customTable} tableCards={customTable ? [] : tableCards} panelAriaLabel="Drill decision" {onBack}>

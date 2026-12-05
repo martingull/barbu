@@ -5,7 +5,7 @@ import type { Teaching, FeedbackBreakdown } from "./learningPresentation";
 export type DrillStep = { scenarioId?: string; contract: string; title: string; trick: GuidedTrick;
   teaching?: Teaching; breakdownByCard?: Record<string, FeedbackBreakdown>;
   choiceMode?: "identify" | "select"; followUp?: DrillStep;
-  showTable?: boolean;
+  showTable?: boolean; statusLabel?: string;
   contextSummary?: { label: string; value: string }[];
   contextSummaryAfterByCard?: Record<string, { label: string; value: string }[]>;
   winningCardByChoice?: Partial<Record<string, string>>;

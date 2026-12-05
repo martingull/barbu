@@ -3,6 +3,8 @@ import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { guidedLessons } from "../../src/lessons/catalog";
 import { barbuDef } from "../../src/games/barbu";
 import { barbuLearningSteps } from "../../src/lessons/barbu/learning";
+import { barbuCourses } from "../../src/lessons/barbu/courses";
+import { teachingLabels } from "../../src/lessons/learningPresentation";
 import type { DrillStep } from "../../src/lessons/drillDecision";
 import { formatCardText } from "../../src/presentation/cardDisplay";
 
@@ -13,8 +15,9 @@ async function learn(page: Page) {
 }
 async function startLesson(page: Page, index: number) {
   await page.locator(`[data-skill="${barbuDef.learnSteps[index].id}"] .lesson-topic`).click();
-  await page.getByRole("button", { name: "See example", exact: true }).click();
-  await page.getByRole("button", { name: "Try cards", exact: true }).click();
+  const interactive = barbuCourses.find(course => course.pathStepId === barbuDef.learnSteps[index].id)?.example.interactiveSteps;
+  await page.getByRole("button", { name: interactive?.length ? "Play example" : "See example", exact: true }).click();
+  if (!interactive?.length) await page.getByRole("button", { name: "Try cards", exact: true }).click();
 }
 async function answer(page: Page, step: DrillStep) {
   const card = step.trick.hand.find(card => step.trick.cardOutcomes[card.id] === "good")
@@ -30,22 +33,24 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 
     await learn(page);
     for (const [topic, lesson] of guidedLessons.entries()) {
       await startLesson(page, topic);
-      for (const [index, step] of barbuLearningSteps(lesson.id).entries()) {
-        await expect(page.locator(".contract-status")).toContainText(`${index + 1} of 3`);
-        await expect(page.getByLabel("Drill decision")).toContainText(["Worked example", "With guidance", "Your turn"][index]);
+      const steps = [...(barbuCourses.find(course => course.pathStepId === barbuDef.learnSteps[topic].id)?.example.interactiveSteps ?? []), ...barbuLearningSteps(lesson.id)];
+      for (const [index, step] of steps.entries()) {
+        const last = index === steps.length - 1;
+        await expect(page.locator(".contract-status")).toContainText(`${index + 1} of ${steps.length}`);
+        await expect(page.getByLabel("Drill decision")).toContainText(teachingLabels[step.teaching!.stage]);
         const board = (await page.locator(".play-board-region").boundingBox())!;
         await answer(page, step);
         await expect(page.getByLabel("Decision explained", { exact: true })).toBeVisible();
         const after = (await page.locator(".play-board-region").boundingBox())!;
         expect(Math.abs(after.height - board.height)).toBeLessThanOrEqual(1);
-        const next = page.getByRole("button", { name: index === 2 ? "Finish topic" : "Next decision", exact: true });
+        const next = page.getByRole("button", { name: last ? "Finish topic" : "Next decision", exact: true });
         await expect(next).toBeInViewport({ ratio: 1 });
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await expect.poll(() => page.locator("img.card-face").evaluateAll(images => images.every(image => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
-        if (index === 2) await page.screenshot({ path: info.outputPath(`${lesson.id}-feedback.png`) });
+        if (last) await page.screenshot({ path: info.outputPath(`${lesson.id}-feedback.png`) });
         await next.click();
       }
-      await expect(page.getByLabel("Learning summary")).toContainText("3 of 3 decisions matched the lesson's goal");
+      await expect(page.getByLabel("Learning summary")).toContainText(`${steps.length} of ${steps.length} decisions matched the lesson's goal`);
       await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(0);
       await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
       await expect(page.getByLabel("Barbu course progress")).toContainText(`${topic + 1} / ${barbuDef.learnSteps.length} complete`);
@@ -56,10 +61,14 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 
 test("Barbu locks mistakes, adds one companion and retains both decisions in review", async ({ page }) => {
   await learn(page);
   await startLesson(page, 5);
+  for (const step of barbuCourses.find(course => course.id === "hearts-trumps")!.example.interactiveSteps!) {
+    await answer(page, step);
+    await page.getByRole("button", { name: "Next decision", exact: true }).click();
+  }
   const steps = barbuLearningSteps("barbu-hearts-trumps");
   await page.getByLabel("Your drill hand").getByRole("button", { name: "2 D", exact: true }).click();
   await page.getByRole("button", { name: "Check answer", exact: true }).click();
-  await expect(page.getByLabel("Decision explained")).toContainText("5 reward points for Right");
+  await expect(page.getByLabel("Decision explained")).toContainText("5 reward points for East");
   await page.getByLabel("Your drill hand").getByRole("button", { name: "7 H", exact: true }).click();
   await expect(page.locator(".drill-hand .played")).toHaveAttribute("aria-label", "2 D");
   await page.getByRole("button", { name: "Try another example", exact: true }).click();
@@ -68,13 +77,13 @@ test("Barbu locks mistakes, adds one companion and retains both decisions in rev
     await answer(page, step);
     await page.getByRole("button", { name: index === 2 ? "Finish topic" : "Next decision", exact: true }).click();
   }
-  await expect(page.getByLabel("Learning summary")).toContainText("3 of 4 decisions");
+  await expect(page.getByLabel("Learning summary")).toContainText("5 of 6 decisions");
   await page.getByText("Review decisions", { exact: true }).click();
-  await expect(page.locator(".decision-review")).toHaveCount(4);
+  await expect(page.locator(".decision-review")).toHaveCount(6);
   await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   await expect(page.getByRole("button", { name: "Practise what you missed", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Practise what you missed", exact: true }).click();
-  await expect(page.getByLabel("Drill progress")).toContainText("0 / 3");
+  await expect(page.getByLabel("Decision context")).toContainText("Winner?");
   await expect(page.getByText("Worked example", { exact: true })).toHaveCount(0);
 });
 
