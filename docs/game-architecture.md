@@ -1021,6 +1021,12 @@ custom adapter uses the existing legal-card and trick-winner rules to display
 the player's legal choice, actual winner and captured card points. A partial
 trick shows only the current leader; an illegal card stays in the hand.
 The ordinary practice and review positions are unchanged.
+Euchre's Follow the real suit course contrasts two last-seat tricks with
+hearts trump and the same five-card hand. The diamond jack must follow a
+heart lead but cannot follow a diamond lead when the player holds a real
+diamond. The summary shows the left bower's effective suit and only reveals
+the completed winner after legal play; the ordinary partial-trick practice
+positions never invent other players' cards.
 
 Hearts, Spades and Whist share `TrickMiniHand` for selecting cards and revealing
 the winner on review, and `createTrickMiniHandFlow` for stopping after a fixed

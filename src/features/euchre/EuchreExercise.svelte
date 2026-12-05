@@ -9,7 +9,7 @@
   import { trickTakingSeats } from "../../domain/trickTakingScore";
   import { evaluateEuchreAnswer } from "../../domain/euchreLearning";
   import { createLearningSession, checkLearningAnswer, advanceLearningSession } from "../../domain/learningSession";
-  import { euchreLearningSteps, euchreExerciseChoices, euchreExercisePrompt, euchreExerciseFeedback,
+  import { euchreLearningSteps, euchreCourseLearningSteps, euchreFollowPosition, euchreExerciseChoices, euchreExercisePrompt, euchreExerciseFeedback,
     euchreExerciseReviewGroups, euchreExerciseBreakdown, continueEuchreLinkedSteps, type EuchreExerciseStep } from "../../lessons/euchre/exercises";
   import { euchreReviewStep } from "../../lessons/euchre/review";
   import type { CustomExerciseContext } from "../featureServices";
@@ -19,23 +19,26 @@
   let { context }: { context: CustomExerciseContext } = $props();
   let selected = $state("");
   let session = $state(untrack(() => createLearningSession<EuchreExerciseStep, DrillResult, DecisionReview>(context.review
-    ? [euchreReviewStep(context.action, context.review.position)] : euchreLearningSteps(context.action))));
+    ? [euchreReviewStep(context.action, context.review.position)] : (context.fromCourse ? euchreCourseLearningSteps : euchreLearningSteps)(context.action))));
   let step = $derived(session.steps[session.index]);
   let checked = $derived(session.phase !== "answer");
   let selectsCard = $derived(["bower", "follow", "discard", "partner", "win-enough"].includes(step.kind));
   let answer = $derived(checked ? evaluateEuchreAnswer(step, selected) : null);
+  let following = $derived(context.action === "follow" ? euchreFollowPosition(step, checked ? selected : undefined) : null);
   let playedCard = $derived(checked && step.linked?.stage === "play" && answer && !answer.illegal
     ? step.hand.find(card => card.id === selected) : undefined);
-  let tableCards = $derived([...(step.trick ?? []).map(play => ({ seat: trickTakingSeats[play.seat], card: play.card })),
+  let tableCards = $derived(following?.tableCards ?? [...(step.trick ?? []).map(play => ({ seat: trickTakingSeats[play.seat], card: play.card })),
     ...(playedCard ? [{ seat: "You" as const, card: playedCard }] : [])]);
   function check() {
     if (!selected || checked) return;
     const result = evaluateEuchreAnswer(step, selected);
     const label = euchreExerciseChoices(step).find(choice => choice.id === selected)?.label;
     if (!label) return;
+    const outcome = context.action === "follow" ? euchreFollowPosition(step, selected) : undefined;
     const checkedSession = checkLearningAnswer(session, { contract: "Euchre", cardLabel: label, outcome: result.good ? "good" : result.illegal ? "illegal" : "risky",
       clean: result.good, reason: result.reason }, { title: step.title, prompt: euchreExercisePrompt(step),
-      explanation: euchreExerciseFeedback(step, selected), context: step.teaching?.guidance, breakdown: euchreExerciseBreakdown(step),
+      explanation: outcome?.explanation ?? euchreExerciseFeedback(step, selected), context: step.teaching?.guidance,
+      breakdown: outcome ? { label: "Trick position", rows: outcome.summary } : euchreExerciseBreakdown(step),
       selectedCardIds: selectsCard ? [selected] : [], groups: euchreExerciseReviewGroups(step) });
     session = { ...checkedSession, steps: continueEuchreLinkedSteps(checkedSession.steps, checkedSession.index, selected) };
   }
@@ -48,24 +51,32 @@
 </script>
 
 <TablePlaySurface flowLayout stableFeedback showTable={Boolean(step.trick?.length)} surfaceClassName="learning-play-surface euchre-exercise"
-  title={step.title} ariaLabel="Euchre exercise" statusLabel="Decision" statusValue={`${(context.review?.index ?? session.index) + 1} of ${context.review?.total ?? session.steps.length}`}
-  onBack={context.onBack} tableAriaLabel="Euchre exercise table" {tableCards} seatLabels={compassSeatLabels} panelAriaLabel="Euchre exercise choices">
+  title={following ? "Follow the real suit" : step.title} ariaLabel="Euchre exercise" statusLabel="Decision" statusValue={`${(context.review?.index ?? session.index) + 1} of ${context.review?.total ?? session.steps.length}`}
+  onBack={context.onBack} tableAriaLabel="Euchre exercise table" {tableCards} winningCardId={following?.winningCardId} seatLabels={compassSeatLabels} panelAriaLabel="Euchre exercise choices">
   {#snippet summary()}
+    {#if following}
+      <div class="full-hand-summary grouped-play-summary" aria-label="Effective suit position">
+        <div class="full-hand-summary-row current-hand" style:grid-template-columns="1fr 1fr 1.4fr 1fr">
+          {#each following.summary as item}<div><span>{item.label}</span><strong>{item.value}</strong></div>{/each}
+        </div>
+      </div>
+    {:else}
     <div class="position-facts" aria-label="Euchre exercise position">
       {#if step.upcard}<div class="upcard"><span>{step.round === 2 ? "Turned down" : "Upcard"}</span><div class="upcard-face"><CardFace card={step.upcard} /></div></div>{/if}
       <dl>{#each euchreExerciseBreakdown(step).rows as row}<div><dt>{row.label}</dt><dd>{row.value}</dd></div>{/each}</dl>
     </div>
+    {/if}
   {/snippet}
   {#snippet panel()}
     <ExerciseFeedback coach={context.coach} reserveSpace eyebrow={context.review ? "Practise what you missed" : "Euchre"} title={step.title}
       result={checked ? "" : euchreExercisePrompt(step)} teaching={!checked ? step.teaching : undefined}
-      explanation={checked ? euchreExerciseFeedback(step, selected) : ""}
+      explanation={checked ? following?.explanation ?? euchreExerciseFeedback(step, selected) : ""}
       outcome={answer ? answer.good ? "Good" : answer.illegal ? "Illegal" : "Risky" : ""} warning={Boolean(answer && !answer.good)} />
     {#if step.hand.length}
       <CardChoiceHand cards={step.hand} readonly={!selectsCard} ariaLabel="Your Euchre exercise hand" className="hand full-hand-cards"
         cardClassName="card hand-card full-hand-card" compareCards={compareEuchreCards(step.trump)}
-        onSelect={card => { if (!checked && selectsCard) selected = card.id; }} isPressed={card => selected === card.id}
-        getCardClasses={card => ({ legal: true, selected: selected === card.id })} />
+        onSelect={card => { if (!checked && selectsCard) selected = card.id; }} isPressed={card => selected === card.id && card.id !== following?.playedCardId}
+        getCardClasses={card => ({ legal: true, selected: selected === card.id && card.id !== following?.playedCardId, played: card.id === following?.playedCardId })} />
     {/if}
     {#if !selectsCard}
       <div class="choices" aria-label="Euchre answer choices">

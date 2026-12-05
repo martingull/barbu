@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { startGuidedHand } from "../fixtures/startGuidedHand";
 import { euchreDef, euchreTopics } from "../../src/games/euchre";
-import { euchreLearningSteps, euchreExerciseChoices, continueEuchreLinkedSteps } from "../../src/lessons/euchre/exercises";
+import { euchreLearningSteps, euchreCourseLearningSteps, euchreExerciseChoices, continueEuchreLinkedSteps } from "../../src/lessons/euchre/exercises";
 import { euchreRecommendedChoice } from "../../src/domain/euchreLearning";
 import { euchreSaveKey, restoreEuchreSession } from "../../src/persistence/euchreSave";
 import { euchreComplete, euchrePosition } from "../../src/domain/euchreSession";
@@ -42,7 +42,7 @@ test("Euchre completes all topics, records review and hands off to Play", async 
       await page.getByRole("button", { name: "See example", exact: true }).click();
       await page.getByRole("button", { name: "Try cards", exact: true }).click();
     }
-    let steps = euchreLearningSteps(topic.action);
+    let steps = euchreCourseLearningSteps(topic.action);
     for (let index = 0; index < steps.length; index++) {
       const step = steps[index];
       await expect(page.getByLabel("Euchre exercise", { exact: true })).toBeVisible();
@@ -53,7 +53,7 @@ test("Euchre completes all topics, records review and hands off to Play", async 
       await expect(page.locator(".coach-feedback")).toContainText("Good");
       if (board) expect(Math.abs((await page.locator(".play-board-region").boundingBox())!.height - board.height)).toBeLessThanOrEqual(1);
       await expectFits(page);
-      await page.getByRole("button", { name: index === 2 ? "Finish topic" : "Next decision", exact: true }).click();
+      await page.getByRole("button", { name: index === steps.length - 1 ? "Finish topic" : "Next decision", exact: true }).click();
     }
     const progress = await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.courseProgress.v1") ?? "{}"));
     expect(progress[topic.id]).toBe(true);

@@ -1,5 +1,5 @@
 import { euchreTopics } from "../../games/euchre";
-import { euchreCards } from "./exercises";
+import { euchreCards, euchreHasInteractiveExample } from "./exercises";
 import type { CourseContent } from "../courseTypes";
 
 const content = {
@@ -43,6 +43,7 @@ export const euchreCourses: CourseContent[] = euchreTopics.map(topic => {
     practiceTarget: { kind: "practice", game: "euchre", action: topic.action },
     concept: { heading: copy.heading, body: copy.body, points },
     example: { heading: topic.title, body: copy.example, sequence: [{ label: "Notice", text: topic.summary }], ariaLabel: "Euchre example",
+      customInteractive: euchreHasInteractiveExample(topic.action),
       tableCards: euchreCards(copy.cards).map(card => ({ seat: "You", card })), pendingBySeat: {} },
     review: { heading: "Bring it to the table", body: copy.review, points } };
 });

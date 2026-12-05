@@ -1,4 +1,5 @@
-import { euchreDeck, euchreEffectiveSuit, euchreTrickWinner, legalEuchreCards, scoreEuchreHand } from "../../domain/euchreRules";
+import { euchreDeck, euchreEffectiveSuit, euchreTrickWinner, isLeftBower, legalEuchreCards, scoreEuchreHand } from "../../domain/euchreRules";
+import { trickTakingSeats } from "../../domain/trickTakingScore";
 import { evaluateEuchreAnswer, euchreQuestionPosition, euchreRecommendedChoice, type EuchreQuestion } from "../../domain/euchreLearning";
 import { euchreCallChoices } from "../../domain/euchrePolicy";
 import { createEuchreTurnLesson, discardEuchreTurnLesson } from "../../domain/euchreTurnLesson";
@@ -241,6 +242,50 @@ export function euchreLearningSteps(action: string): EuchreExerciseStep[] {
     guidance: index === 0 ? `Choose ${euchreExerciseChoices(question).find(choice => choice.id === euchreRecommendedChoice(question))!.label}. ${euchreExerciseFeedback(question, euchreRecommendedChoice(question))}`
       : index === 1 ? supportedGuidance[question.kind] : undefined },
     followUp: { ...followUps[action][index], teaching: { stage: "reinforcement" } } }));
+}
+
+export const euchreHasInteractiveExample = (action: string) => action === "follow";
+
+export function euchreCourseLearningSteps(action: string): EuchreExerciseStep[] {
+  const practice = euchreLearningSteps(action);
+  if (!euchreHasInteractiveExample(action)) return practice;
+  const hand = "JD 10D AC KS 9S";
+  return [
+    { ...step("follow-example-hearts", "Follow the real suit", "follow", "H", hand, { trick: trick("9H QH AH") }),
+      teaching: { stage: "worked", guidance: "Hearts are trump. Your J♦ is the left bower, so it counts as a heart. Play it to follow the heart lead." } },
+    { ...step("follow-example-diamonds", "Follow the real suit", "follow", "H", hand, { trick: trick("9D QD AD") }),
+      teaching: { stage: "supported", guidance: "Same hand, same trump, but diamonds are led. J♦ still counts as a heart. Which card actually follows diamonds?" } },
+    ...practice
+  ];
+}
+
+export function euchreFollowPosition(question: EuchreQuestion, selected?: string) {
+  const before = question.trick ?? [];
+  const led = before[0] && euchreEffectiveSuit(before[0].card, question.trump);
+  const leftBower = euchreDeck().find(card => isLeftBower(card, question.trump))!;
+  const legal = legalEuchreCards(question.hand, before, question.trump);
+  const attempted = question.hand.find(card => card.id === selected);
+  const played = legal.find(card => card.id === selected);
+  const cards = played ? [...before, { seat: 2 as const, card: played }] : before;
+  const winner = cards.length === 4 ? euchreTrickWinner(cards, question.trump) : undefined;
+  const effective = attempted && euchreEffectiveSuit(attempted, question.trump);
+  const bowerRule = `${formatCardLabel(leftBower)} counts as ${euchreSuitNames[question.trump].toLowerCase()}, not ${euchreSuitNames[leftBower.suit].toLowerCase()}.`;
+  const explanation = attempted ? !played
+    ? `${formatCardLabel(attempted)} counts as ${euchreSuitNames[effective!].toLowerCase()} and cannot follow here. ${bowerRule} Legal choices: ${legal.map(formatCardLabel).join(", ")}.`
+    : `${formatCardLabel(played)} is legal. ${bowerRule} ${winner === undefined ? "The trick is still in progress." : `${euchreSeatNames[winner]} wins and leads next.`}`
+    : undefined;
+  return {
+    tableCards: cards.map(play => ({ seat: trickTakingSeats[play.seat], card: play.card })),
+    playedCardId: played?.id,
+    winningCardId: winner === undefined ? undefined : cards.find(play => play.seat === winner)?.card.id,
+    summary: [
+      { label: "Trump", value: suitSymbol(question.trump) },
+      { label: "Led", value: led ? suitSymbol(led) : "—" },
+      { label: "Left bower", value: `${formatCardLabel(leftBower)} → ${suitSymbol(question.trump)}` },
+      { label: "Winner", value: winner === undefined ? "—" : euchreSeatNames[winner] }
+    ],
+    explanation
+  };
 }
 export const euchreExerciseGroups = (question: EuchreQuestion): DecisionReview["groups"] => [
   ...(question.upcard ? [{ label: question.round === 2 ? "Turned-down upcard" : "Upcard", cards: [question.upcard] }] : []),
