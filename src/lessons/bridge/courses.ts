@@ -1,4 +1,5 @@
 import type { CourseContent } from "../courseTypes";
+import { bridgeDeclarerExamples } from "./interactiveExamples";
 import { bridgeDef, bridgeDefinitionFor, bridgeBiddingSkillId } from "../../games/bridge";
 import { bridgeBiddingSystems, defaultBridgeSystem, type BridgeBiddingSystemId } from "../../domain/bridgeSystems";
 import { acolPrinciples } from "./acol";
@@ -196,17 +197,19 @@ const courses: CourseContent[] = [
       ]
     },
     example: {
-      heading: "Lead toward your ace and queen.",
-      body: "North dummy leads a small club. East follows low. South can try the queen, hoping East holds the king, while keeping the ace for later.",
-      ariaLabel: "Bridge declarer example", pendingBySeat: { You: "South Declarer", Left: "West Defender" },
+      heading: "Keep a route to dummy's winners.",
+      body: "Compare two late positions in 3NT. In one, South must unblock a high card; in the other, South must preserve it to win a later trick.",
+      ariaLabel: "Bridge declarer example", pendingBySeat: { You: "South Declarer" },
+      interactiveSteps: bridgeDeclarerExamples(),
       tableCards: [
-        { seat: "Tutor", card: { id: "3C", rank: "3", suit: "C", label: "3C" } },
-        { seat: "Right", card: { id: "5C", rank: "5", suit: "C", label: "5C" } }
+        { seat: "Left", card: { id: "5S", rank: "5", suit: "S", label: "5S" } },
+        { seat: "Tutor", card: { id: "AS", rank: "A", suit: "S", label: "AS" } },
+        { seat: "Right", card: { id: "3S", rank: "3", suit: "S", label: "3S" } }
       ],
       sequence: [
-        { label: "Lead", text: "North leads toward South's ace-queen holding." },
-        { label: "Try", text: "Play the queen after East follows low." },
-        { label: "Risk", text: "West can win if West holds the king. A finesse is not guaranteed." }
+        { label: "Target", text: "You need all three remaining tricks." },
+        { label: "Access", text: "North's ace is winning. Decide which spade South should play." },
+        { label: "Contrast", text: "If Q♠ is still out, you may need to keep the king in South." }
       ]
     },
     review: {

@@ -78,8 +78,8 @@
 </TablePlaySurface>
 
 <style>
-  .reference-hand { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #f7faf3; font-size: 0.75rem; }
-  .reference-hand :global(.hand) { display: flex; gap: 4px; margin: 0; }
+  .reference-hand { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 176px); align-items: center; gap: 8px; min-height: 48px; color: #f7faf3; font-size: 0.75rem; }
+  .reference-hand :global(.hand) { display: flex; justify-content: flex-start; gap: 4px; margin: 0; }
   .reference-hand :global(.card) { width: 32px; height: 46px; padding: 0; }
   .active-hand-label { margin: 0; font-size: 0.8rem; font-weight: 700; }
 </style>

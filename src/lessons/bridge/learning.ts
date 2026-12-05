@@ -16,6 +16,7 @@ import { drillTableCards, type DrillStep } from "../drillDecision";
 import { teachingStages, type Teaching } from "../learningPresentation";
 import { bridgeContractSteps, bridgeBiddingPracticeSteps, bridgeDummyDrillPool, bridgeDeclarerDrillPool, bridgeDefenseDrillPool } from "./exercises";
 import { bridgeRolePrinciple, bridgeRoleSteps, bridgeWinnerPrinciple, bridgeWinnerSteps } from "./playFoundations";
+import { withTrickOutcomeSummary } from "../trickOutcomeSummary";
 
 const pools = { dummy: bridgeDummyDrillPool, declarer: bridgeDeclarerDrillPool, defense: bridgeDefenseDrillPool };
 type CardTopic = keyof typeof pools;
@@ -115,11 +116,12 @@ function present(step: DrillStep): DrillStep {
 }
 export function bridgeLearningSteps(topic: BridgeCardTopic): DrillStep[] {
   if (topic === "suit-declarer" || topic === "suit-defense") return bridgeSuitPlaySteps(topic);
+  const prepare = (step: DrillStep) => topic === "declarer" ? withTrickOutcomeSummary(present(step)) : present(step);
   return pools[topic].map((step, index) => {
     const answer = step.trick.hand.find(card => step.trick.cardOutcomes?.[card.id] === "good")!;
-    return { ...present(step), trick: { ...step.trick, emptyExplanation: index === 2 ? "Choose your card, then check the result." : step.trick.emptyExplanation },
+    return { ...prepare(step), trick: { ...step.trick, emptyExplanation: index === 2 ? "Choose your card, then check the result." : step.trick.emptyExplanation },
       teaching: { stage: teachingStages[index], guidance: index === 0 ? `Try ${formatCardLabel(answer)}. ${principles[topic]}` : index === 1 ? principles[topic] : undefined },
-      followUp: present(companion(companions[topic][index], topic, index)) };
+      followUp: prepare(companion(companions[topic][index], topic, index)) };
   });
 }
 

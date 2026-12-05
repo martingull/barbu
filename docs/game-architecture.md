@@ -1005,6 +1005,11 @@ and after the side makes its bid. Its stable summary shows side bid, positive
 books, bags in this hand and North's nil status, calculated by `spadesBooksForSide`.
 The examples and existing three practice positions use the same summary;
 failed nil tricks add bags without credit toward the positive bid.
+Bridge's Declarer play course compares unblocking a king with saving that
+same king to take a later trick in 3NT. The example and practice screens
+keep dummy in a reserved reference-hand row, with the active South hand
+separate. A highlighted trick winner describes the displayed line, not the
+quality of the declarer's plan.
 
 Hearts, Spades and Whist share `TrickMiniHand` for selecting cards and revealing
 the winner on review, and `createTrickMiniHandFlow` for stopping after a fixed

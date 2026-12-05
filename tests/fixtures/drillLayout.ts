@@ -8,8 +8,8 @@ export function measureDrillLayout(page: Page) {
     };
     const region = (selector: string) => bounds(surface.querySelector(selector)!);
     return { header: bounds(document.querySelector(".table-play-topbar")!),
-      summary: region(".full-hand-summary"),
-      cells: Array.from(surface.querySelectorAll(".full-hand-summary-row > div"), bounds),
+      summary: region(".full-hand-summary, .reference-hand"),
+      cells: Array.from(surface.querySelectorAll(".full-hand-summary-row > div, .reference-hand .hand"), bounds),
       table: region(".card-table"), feedback: region(".coach-feedback"),
       hand: region(".drill-hand"), actions: region(".action-row") };
   });
