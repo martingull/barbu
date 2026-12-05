@@ -27,13 +27,14 @@ across language and mobile-shell changes. Read `docs/game-architecture.md` befor
 adding a game or migrating another one; document deliberate rules variants and
 remaining simplifications instead of claiming universal club rules or parity.
 
-The app should teach games as structured knowledge and guided play, not as static rule pages. Use a hybrid learning model inspired by strong mobile chess tutors: short explanations, immediate card decisions, feedback tied to the decision, generated drills, and visible progression through mastery levels. Favor a progression like:
-
-1. Concepts
-2. Examples
-3. Guided tricks or hands
-4. Practice
-5. Review
+Read [the product methodology](docs/product-methodology.md) before designing
+learning or engagement features. It is the shared standard for curriculum,
+guided transfer, independent play, and evidence-based product evaluation.
+Teach through short concepts, interactive worked examples, supported and
+independent decisions, mini-hands, guided deals, independent play and review.
+The open path recommends the order; completion and result stars are not proof
+of mastery. Use the methodology's Definition of Done with the architectural
+new-game checklist rather than inventing a unique learning model for each game.
 
 Use Parlett's organization as the source structure for the reference layer, but write original explanations and app copy. A game reference should be structured around object, players, cards, deal, play, scoring, variants, and tactical ideas. The guided learning layer should translate that reference material into interactive decisions.
 

@@ -2,7 +2,9 @@
 
 Current navigation and layout contract, updated December 5, 2026. See
 [FEATURES.md](FEATURES.md) for product scope and
-[game architecture](docs/game-architecture.md) for component ownership.
+[game architecture](docs/game-architecture.md) for component ownership. Follow
+the [product methodology](docs/product-methodology.md) when designing the
+learning journey or independent-play experience.
 
 ## Catalog
 

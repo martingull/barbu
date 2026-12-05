@@ -24,6 +24,10 @@ first win cheaply, then beat a higher trump. Do not mix avoidance contracts
 into that exercise. Its three original practice decisions and review companions
 remain separate from the two opening examples.
 
+Follow the [product methodology](../docs/product-methodology.md#lesson-design-rules)
+when selecting objectives, authoring contrasts and grading alternatives. Use
+its acceptance checklist before treating a new curriculum as complete.
+
 Player-facing references are assembled in
 [referenceCatalog.ts](../src/games/referenceCatalog.ts), with separate Gin Rummy
 and Canasta reference modules. Catalog collections and Learn/Guided/Play metadata belong

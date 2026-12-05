@@ -7,6 +7,11 @@ independently implemented screens. Templates, factories, shared presentation,
 and consistent domain boundaries must make each additional game easier to add
 and maintain. This commitment survives a change of language or mobile shell.
 
+Follow the [product methodology](product-methodology.md) for the teaching
+sequence, engagement principles, and player-facing acceptance criteria. This
+architecture document defines how those principles map to shared code and game
+adapters.
+
 David Parlett's *The Penguin Book of Card Games* is the starting reference for
 rules, terminology, and game families. For each game, record the chosen variant,
 source details available to us, intentional departures, and simplifications in

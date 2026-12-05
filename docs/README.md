@@ -6,6 +6,8 @@ release evidence have different roles; an old audit is not a current release gat
 
 ## Development
 
+- [Product methodology](product-methodology.md): shared teaching and engagement
+  principles, practical design rules, evidence and acceptance criteria.
 - [Shared game architecture](game-architecture.md): source ownership, factories,
   learning contracts and the new-game checklist.
 - [Shared learning formats](game-architecture.md#shared-learning-formats):

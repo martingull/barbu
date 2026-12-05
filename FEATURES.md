@@ -4,6 +4,8 @@ Current source product scope, updated December 5, 2026.
 This is a working product document, not store copy or proof of release approval.
 See [SCREEN_PLAN.md](SCREEN_PLAN.md) for navigation and
 [game architecture](docs/game-architecture.md) for implementation boundaries.
+The [product methodology](docs/product-methodology.md) defines how we teach,
+make Play enjoyable and evaluate the effectiveness of these features.
 Earlier incremental feature lists remain in Git history.
 
 ## Product North Star

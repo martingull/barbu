@@ -6,6 +6,11 @@ to give players reasons to return after learning a game. Keep Learn, Guided and
 Play separate; progression must not change official rules, lesson credit or the
 availability of free games.
 
+The [product methodology](product-methodology.md#3-engagement-and-replayability)
+explains why these features exist: player competence, choice and a reason to
+return to play. This roadmap records their shared implementation and technical
+acceptance, not proof that they improve retention.
+
 ## Features Introduced in Hearts
 
 | Feature | Shared foundation | Game-specific work |

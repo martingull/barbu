@@ -124,6 +124,7 @@ The [Taskfile](Taskfile.yml) is the canonical command surface. Browser tests sta
 ## Documentation
 
 - **[FEATURES.md](./FEATURES.md)**: Product control document (roadmap, current features, non-goals).
+- **[Product methodology](docs/product-methodology.md)**: Learning design, engagement, evidence and acceptance criteria for every game.
 - **[SCREEN_PLAN.md](./SCREEN_PLAN.md)**: UI boundaries, catalog structure, and navigation architecture.
 - **[AGENTS.md](./AGENTS.md)**: Technical guidelines for AI agents working in this repository.
 - **[Game architecture](docs/game-architecture.md)**: Source ownership, shared factories and the new-game checklist.
