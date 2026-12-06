@@ -186,12 +186,17 @@ test("Bridge guided topics use the common lesson loop and preserve progress on r
     const course = bridgeCourses.find(course => course.pathStepId === step.id)!;
     await expect(page.getByRole("heading", { name: course.title, exact: true })).toBeVisible();
     await expectLearningLayout(page);
-    await page.getByRole("button", { name: "See example", exact: true }).click();
-    await expect(page.getByLabel(course.example.tableCards.length ? course.example.ariaLabel : "Bridge trick sequence")).toBeVisible();
-    await expectLearningLayout(page);
-    await page.screenshot({ path: info.outputPath(`${course.id}-example.png`), fullPage: true });
-    await page.getByRole("button", { name: "Try cards", exact: true }).click();
-    for (let decision = 0; decision < 3; decision++) {
+    const examples = course.example.interactiveSteps ?? [];
+    if (examples.length) {
+      await page.getByRole("button", { name: "Play example", exact: true }).click();
+    } else {
+      await page.getByRole("button", { name: "See example", exact: true }).click();
+      await expect(page.getByLabel(course.example.tableCards.length ? course.example.ariaLabel : "Bridge trick sequence")).toBeVisible();
+      await expectLearningLayout(page);
+      await page.screenshot({ path: info.outputPath(`${course.id}-example.png`), fullPage: true });
+      await page.getByRole("button", { name: "Try cards", exact: true }).click();
+    }
+    for (let decision = 0; decision < 3 + examples.length; decision++) {
       if (step.action === "roles" || step.action === "winners") {
         const choice = bridgeChoiceSteps(step.action)[decision];
         await page.getByRole("button", { name: choice.options.find(option => option.id === choice.correct)!.label, exact: true }).click();
@@ -205,7 +210,7 @@ test("Bridge guided topics use the common lesson loop and preserve progress on r
         await page.getByRole("button", { name: "Check answer", exact: true }).click();
       } else {
         const topic = course.id === "bridge-dummy" ? "dummy" : course.id === "bridge-defense" ? "defense" : "declarer";
-        const step = bridgeLearningSteps(topic)[decision];
+        const step = [...examples, ...bridgeLearningSteps(topic)][decision];
         const card = step.trick.hand.find(card => step.trick.cardOutcomes?.[card.id] === "good")!;
         await page.locator(".drill-hand").getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();
         await page.getByRole("button", { name: "Check answer", exact: true }).click();
