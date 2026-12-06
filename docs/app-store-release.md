@@ -12,6 +12,40 @@ testing. A future universal/tablet release needs its own layout and windowing
 audit rather than stretching the phone table. Run `task mobile:check`, then
 verify the built application's Info.plist and physical rotation before release.
 
+## December 6 1.0.14 Candidate
+
+Locally archived and exported **1.0.14 (17)** as a normal App Store-eligible
+IPA from clean source `1d491a3`, with purchases disabled and the seven free
+games plus Card Counting. Canasta, Euchre, Cribbage and French Tarot remain
+hidden. No upload, App Review submission or public availability change has
+been made. Confirm build 17 remains unused before uploading.
+
+- Archive: `release/app-store/Barbu-v1.0.14-build17.xcarchive`.
+- IPA: `release/app-store/production-v1.0.14-build17/Barbu.ipa`.
+- Verification: `release/app-store/production-v1.0.14-build17/verification.json`.
+- IPA SHA-256: `9007077d9d6ed2f5b2055848e498ffbb4755f4f4ed3000a3a3c13eb02ef25d7f`.
+- Source fingerprint: `4aa994829337eb3187ed697f0be1766f5f0762813d010fc3ca9424f95e508431`.
+
+Xcode export succeeded. Verified the distribution signature and provisioning,
+normal (not internal-only) export, application ID, version/build, iPhone-only
+portrait targeting, iOS 15 minimum, privacy manifest and dependency notices,
+and all 169 frontend assets against the production build. The packaged iPhone
+WebKit suite passed 109 of 111 checks initially; the stale Bridge choice-lesson
+test was updated and passed on rerun, and the Canasta-only test is not applicable
+to the public iPhone catalog (both development phone checks passed). All six
+public catalog/intro viewport checks across the packaged iPhone and Android
+tests passed. The complete 664-domain suite and native/configuration checks
+passed; see [Android verification](google-play-release.md#prepared-1014-candidate-december-6).
+Physical device and fresh native simulator acceptance remain outstanding.
+
+New-release copy, including the proposed **Learn Card Games by Barbu** name,
+is in the [Apple listing draft](store-assets/apple-listing-next.md). Do not
+rename the installed app or create a new app record. Upload the eligible IPA
+to TestFlight after confirming the unused build number, verify the upgrade
+retains local saves, test the new Card Counting and interactive lessons and
+the common share link, then prepare the 1.0.14 App Store version with updated
+metadata. The free price and regional availability limits remain unchanged.
+
 ## December 4 App Store Candidate
 
 Uploaded **1.0.13 (16)** at 16:05 Europe/Oslo as a normal App Store-eligible

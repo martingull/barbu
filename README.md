@@ -82,9 +82,10 @@ Last recorded release evidence (December 6, 2026):
   1.0.13 in Norway, the UK, US and Algeria; France and the Netherlands still
   returned no listing. This is the free catalog, with purchases disabled and Premium
   games hidden. See the [App Store runbook](docs/app-store-release.md#december-5-distribution).
-- **Source:** `1.0.13` includes subsequent interactive examples and learning
-  refinements that are not in the recorded signed packages. A new build and
-  device verification are needed before shipping them.
+- **Next release:** `1.0.14` includes subsequent interactive examples, expanded
+  Card Counting and shared download links. Local signed Android code `1000018`
+  and iPhone build `17` are verified candidates, not uploaded releases. Device
+  acceptance and store submission remain outstanding.
 
 Check live store status before advertising availability. See the [store listing
 records](docs/marketing/store-discovery.md) and [store assets](docs/store-assets/google-play/README.md)

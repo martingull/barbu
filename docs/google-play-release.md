@@ -2,6 +2,54 @@
 
 ## Current Status
 
+### Prepared 1.0.14 Candidate (December 6)
+
+Locally built, signed and verified **1.0.14 / 1000018** from clean source
+`1d491a3`, with the existing billing-enabled Android configuration. The
+December 6 read-only Play inspection found highest visible code `1000017`
+and 1.0.13 still in closed-testing review; a subsequent lifecycle read hit
+Google's listing quota. Recheck production and Alpha in Console before
+uploading. No review was cancelled and 1.0.14 has not been uploaded.
+
+- Release name: **1.0.14 - Learn through interactive examples**.
+- Bundle: `release/google-play/barbu-google-play-v1.0.14-code1000018.aab`.
+- English and French notes: `release/google-play/release-notes-v1.0.14-code1000018.txt`
+  and `release/google-play/release-notes-v1.0.14-code1000018-fr-FR.txt`.
+- Verification: `release/google-play/verification-v1.0.14-code1000018.json`.
+- Symbols: `release/google-play/native-debug-symbols-v1.0.14-code1000018.zip`.
+- Mapping: `release/google-play/mapping-v1.0.14-code1000018.txt`.
+- SHA-256: `a929e4d6f17a8a31acb47d65c0065c97e9b9e15c27b76b8354a61fc8d59821cb`.
+
+The source adds interactive opening examples across ten games, the six Card
+Counting techniques and improved memory-hand feedback, stable lesson layouts
+and a common Android/iPhone download page for Share Barbu. Access, billing,
+game saves and the installed name remain unchanged. French Tarot is still hidden.
+
+Verification: 664 domain, five mobile configuration, 17 release-tool and 51
+outreach tests passed, as did Tauri compilation and the production frontend
+build. The development learning/browser sweep passed 162 of 170 checks; six
+catalog assertions were run against an all-games preview server, and two
+Bridge course tests used the old static-example flow. The Bridge tests passed
+after updating that flow. All 92 packaged Galaxy S9 Chromium checks passed,
+including the public catalog, player journey, memory activities, saved games,
+review and simulated Premium states. Both preview Canasta first-lesson checks
+passed. Production package validation confirms the previous upload certificate,
+four matching symbol sets, R8 mapping, 16 KB alignment and embedded billing
+configuration. See the separate [Apple candidate](app-store-release.md#december-6-1014-candidate).
+
+Before promotion, confirm the unused code and review state, upload to Alpha,
+test the Play-installed upgrade on the Samsung without uninstalling, verify
+saved progress, learning, sharing, Premium checkout/restore and the pre-launch
+report. Actual payment and 16 KB runtime behavior are not proved by local tests.
+
+Suggested English notes:
+
+> Explore interactive examples that show how a different card or decision changes the outcome across ten card games. Card Counting I now teaches six memory techniques before longer practice hands, with clearer feedback and decision review. More stable lesson layouts keep cards and controls in place. Share Barbu through one download page for Android and iPhone.
+
+Suggested French notes:
+
+> Découvrez des exemples interactifs pour comprendre comment un choix change le résultat dans dix jeux de cartes. Card Counting I propose six techniques de mémorisation avant les exercices sur une donne, avec des explications et un bilan des décisions. Les leçons conservent une disposition plus stable. Partagez Barbu grâce à une page de téléchargement pour Android et iPhone. Le contenu du jeu reste en anglais.
+
 **December 3 Play status:** the Publisher API confirms production is still
 `1.0.11 / 1000015` **PUBLISHED**, with `1.0.12 / 1000016` **IN_REVIEW** on Alpha.
 The highest visible code was `1000016` at preparation. Martin chose to preserve

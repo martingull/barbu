@@ -4,6 +4,8 @@ import { createBridgeSession, transitionBridgeSession } from "../../src/domain/b
 import { bridgeAuctionStatus, bridgeFinalizeContract } from "../../src/domain/bridgeAuction";
 import { saveBridgeSession, bridgeSaveKey } from "../../src/persistence/bridgeSave";
 import { bridgeChoiceSteps, bridgeLearningSteps } from "../../src/lessons/bridge/learning";
+import { bridgeDeclarerExamples } from "../../src/lessons/bridge/interactiveExamples";
+import { bridgeDef } from "../../src/games/bridge";
 import { legacyBridgePreference } from "../fixtures/legacyBridgePreference";
 import { formatCardText } from "../../src/presentation/cardDisplay";
 
@@ -170,17 +172,24 @@ test("Bridge choice lessons record follow-ups, lock answers and complete all sev
   }
   for (const topic of ["dummy", "declarer", "defense"] as const) {
     await page.locator(`[data-skill="bridge-${topic}"] .lesson-topic`).click();
-    await page.getByRole("button", { name: "See example", exact: true }).click();
-    await page.getByRole("button", { name: "Try cards", exact: true }).click();
-    for (const [index, step] of bridgeLearningSteps(topic).entries()) {
+    const examples = topic === "declarer" ? bridgeDeclarerExamples() : [];
+    if (examples.length) {
+      await page.getByRole("button", { name: "Play example", exact: true }).click();
+    } else {
+      await page.getByRole("button", { name: "See example", exact: true }).click();
+      await page.getByRole("button", { name: "Try cards", exact: true }).click();
+    }
+    const steps = [...examples, ...bridgeLearningSteps(topic)];
+    for (const [index, step] of steps.entries()) {
       const card = step.trick.hand.find(card => step.trick.cardOutcomes?.[card.id] === "good")!;
       await page.getByLabel(step.handLabel ?? "Your drill hand", { exact: true }).getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true }).click();
       await page.getByRole("button", { name: "Check answer", exact: true }).click();
-      await expect(page.getByLabel("Bridge decision breakdown")).toBeAttached();
-      await page.getByRole("button", { name: index === 2 ? "Finish topic" : "Next decision", exact: true }).click();
+      if (index < examples.length) await expect(page.getByLabel("Winning card", { exact: true })).toBeVisible();
+      else await expect(page.getByLabel("Bridge decision breakdown")).toBeAttached();
+      await page.getByRole("button", { name: index === steps.length - 1 ? "Finish topic" : "Next decision", exact: true }).click();
     }
     await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Back to Learn", exact: true }).click();
   }
-  await expect(page.getByLabel("Bridge course progress")).toContainText("7 / 11 complete");
+  await expect(page.getByLabel("Bridge course progress")).toContainText(`7 / ${bridgeDef.learnSteps.length} complete`);
 });

@@ -40,10 +40,13 @@ Learn here. Play together.
 
 ## Next Release Notes Candidate
 
-Use only once the selected build includes these changes: Card Counting I now
-teaches six memory techniques through short exercises before longer practice
-hands. The revised memory checks show completed tricks before questions and
-explain answers using the cards you saw. Review your decisions after a hand.
+Use with the verified local 1.0.14 (17) candidate after TestFlight acceptance:
+
+Explore interactive examples that show how choosing a different card changes
+the outcome. Card Counting I now teaches six memory techniques through short
+exercises before longer practice hands, with clearer feedback and decision
+review. More stable lesson layouts keep cards and controls in place. Share
+Barbu through one download page for Android and iPhone.
 
 The next-release changes are not part of the already submitted 1.0.13 (16)
 binary. Keep Premium games and French Tarot out of this iPhone description
