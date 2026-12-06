@@ -37,6 +37,7 @@ release evidence have different roles; an old audit is not a current release gat
 - [Euchre](euchre.md): implemented North American profile, shared learning journey and engine boundaries.
 - [Belote](belote.md): classic partnership profile, learning and settlement.
 - [Spades](spades.md): partnership bidding, nil, bags and documented rules profile.
+- [Card Counting I](card-counting.md): memory techniques, observation, and full-hand practice.
 - [French Tarot](french-tarot.md): four-player Learn and Play preview, 78-card deck,
   scoring, saved matches and remaining release work.
 

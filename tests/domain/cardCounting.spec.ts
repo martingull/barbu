@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { startMemoryHand, transitionMemoryHand, memoryHandQuestion, memoryHandDefinitions,
+import { startMemoryHand, transitionMemoryHand, memoryHandQuestion, memoryCheckpointQuestion, memoryHandDefinitions,
   startCountRound, transitionCountRound } from "../../src/domain/cardCountingSession";
 import { buildTrumpCountRound, buildTrumpMemoryQuestion, buildCourtMemoryQuestion, buildDangerMemoryQuestion,
   buildWhistMemoryQuestion, memoryAnswerCorrect, type MemoryExercise } from "../../src/domain/cardCountingQuestions";
 import { typescriptHandEngine } from "../../src/domain/handEngine";
-import { memoryReviewCards } from "../../src/features/card-counting/countingPresentation";
+import { memoryEvidence, memoryCheckReview } from "../../src/features/card-counting/countingPresentation";
 import type { TableCard } from "../../src/domain/types";
 import { standardDeck } from "../../src/domain/deck";
 
@@ -79,6 +79,7 @@ test("actual Whist memory checkpoints award credit to every demonstrated void wi
     let session = startMemoryHand("whist-memory", seed);
     for (let trick = 0; trick < 11; trick++) {
       session = transitionMemoryHand(session, { type: "play-card", cardId: session.fullHand.legalCardIds[0] });
+      if (memoryCheckpointQuestion(session)) session = transitionMemoryHand(session, { type: "next" });
       const question = memoryHandQuestion(session);
       if (question) {
         if (question.kind === "void_spotter" && question.answers.length > 1) {
@@ -114,6 +115,16 @@ for (const exercise of Object.keys(memoryHandDefinitions) as MemoryExercise[]) {
         expect(session).toEqual(previous);
         session = next;
         expect(session.fullHand).toEqual(expected);
+        const checkpoint = memoryCheckpointQuestion(session);
+        expect(memoryHandQuestion(session)).toBeNull();
+        if (checkpoint) {
+          expect(transitionMemoryHand(session, { type: "answer", answer: checkpoint.answer })).toBe(session);
+          expect(session.fullHand.completedTricks.at(-1)!.cards).toHaveLength(4);
+          const hidden = transitionMemoryHand(session, { type: "next" });
+          expect(hidden.fullHand).toEqual(session.fullHand);
+          expect(hidden.memoryHidden).toBe(true);
+          session = hidden;
+        }
         const question = memoryHandQuestion(session);
         if (question) {
           checkpoints.push(trick);
@@ -131,7 +142,13 @@ for (const exercise of Object.keys(memoryHandDefinitions) as MemoryExercise[]) {
       expect(session.fullHand.status).toBe("complete");
       expect(session.attempts).toBe(3);
       expect(session.clean).toBe(3);
-      expect(memoryReviewCards(session)).toHaveLength(exercise === "danger-count" ? 4 : exercise === "high-card-memory" ? 12 : 13);
+      expect(session.reviews).toHaveLength(3);
+      for (const [index, check] of session.reviews.entries()) {
+        expect(check.tricks).toHaveLength(memoryHandDefinitions[exercise].checkpoints[index]);
+        expect(memoryCheckReview(exercise, check).result.clean).toBe(true);
+        const evidence = memoryEvidence(exercise, check.question, check.tricks);
+        expect(evidence.cards.every(card => check.tricks.flat().some(play => play.card.id === card.id))).toBe(true);
+      }
       expect(transitionMemoryHand(session, { type: "next" })).toBe(session);
       expect(transitionMemoryHand(session, { type: "replay" })).toEqual(initial);
     }
@@ -165,6 +182,7 @@ test("warm-up reveals thirteen groups, hides them at three checkpoints and reset
       }
     }
     expect(session).toMatchObject({ stage: "complete", attempts: 3, clean: 3 });
+    expect(session.reviews.map(review => review.tricks.length)).toEqual([4, 4, 5]);
     expect(transitionCountRound(session, { type: "replay" })).toEqual(initial);
   }
 });

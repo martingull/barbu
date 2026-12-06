@@ -1,4 +1,6 @@
 import type { Card, Seat, Suit, TableCard } from "./types";
+import { standardDeck } from "./deck";
+import { cardRank } from "./trickTakingRules";
 export type MemoryExercise = "heart-memory" | "high-card-memory" | "danger-count" | "whist-memory";
 export type CountingExercise = MemoryExercise | "trump-count";
 export type MemoryAnswer = number | boolean | Seat;
@@ -7,13 +9,24 @@ export type CardMemoryQuestion =
   | { kind: "specific"; prompt: string; answer: boolean; targetCard: Card };
 export type WhistMemoryQuestion =
   | { kind: "trump_count"; prompt: string; answer: number; options: number[]; trumpSuit: Suit }
-  | { kind: "trump_specific" | "boss_card"; prompt: string; answer: boolean; targetCard: Card }
+  | { kind: "trump_specific"; prompt: string; answer: boolean; targetCard: Card }
+  | { kind: "boss_card"; prompt: string; answer: boolean; targetCard: Card; highestCard: Card }
   | { kind: "void_spotter"; prompt: string; answer: Seat; answers: Seat[]; targetSuit: Suit };
 export type MemoryQuestion = CardMemoryQuestion | WhistMemoryQuestion;
 export type CountMemoryQuestion = CardMemoryQuestion & { startTrick: number; endTrick: number };
 export type TrumpCountRound = { trumpSuit: Suit; tricks: TableCard[][]; questions: CountMemoryQuestion[] };
 export function memoryAnswerCorrect(question: MemoryQuestion, answer: MemoryAnswer | null): boolean {
   return question.kind === "void_spotter" ? question.answers.some(seat => seat === answer) : answer === question.answer;
+}
+
+export function unplayedSuitCards(tricks: readonly TableCard[][], suit: Suit, ownCards: readonly Card[] = []) {
+  const known = new Set([...tricks.flatMap(trick => trick.map(play => play.card.id)), ...ownCards.map(card => card.id)]);
+  return standardDeck().filter(card => card.suit === suit && !known.has(card.id)).sort((a, b) => cardRank(a) - cardRank(b));
+}
+
+export function demonstratedVoids(tricks: readonly TableCard[][]) {
+  return tricks.flatMap(trick => trick.length ? trick.filter(play => play.card.suit !== trick[0].card.suit)
+    .map(play => ({ seat: play.seat, suit: trick[0].card.suit })) : []);
 }
 const countingTrickSeats: Seat[] = ["Tutor", "Right", "You", "Left"];
 const countingRanks = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
@@ -62,7 +75,7 @@ export function buildTrumpCountRound(seed: number): TrumpCountRound {
 
       return {
         kind: "specific",
-        prompt: `The cards from tricks ${startTrick + 1}-${endTrick + 1} are hidden. Did this heart appear in that segment?`,
+        prompt: `Groups ${startTrick + 1}-${endTrick + 1} are hidden. Did this heart appear in that segment?`,
         answer: segmentCards.some(card => card.id === targetCard.id),
         targetCard,
         startTrick,
@@ -74,7 +87,7 @@ export function buildTrumpCountRound(seed: number): TrumpCountRound {
 
     return {
       kind: "count",
-      prompt: `The cards from tricks ${startTrick + 1}-${endTrick + 1} are hidden. How many hearts appeared in that segment?`,
+      prompt: `Groups ${startTrick + 1}-${endTrick + 1} are hidden. How many hearts appeared in that segment?`,
       answer,
       options: countOptions(answer, seed + questionIndex, 13),
       startTrick,
@@ -90,22 +103,13 @@ export function buildWhistMemoryQuestion(tricks: TableCard[][], trumpSuit: Suit,
   const seenCards = tricks.flatMap((trick) => trick.map((play) => play.card));
   const trumpSeen = seenCards.filter((card) => card.suit === trumpSuit).length;
 
-  // Detect voids
-  const voids: { seat: Seat; suit: Suit }[] = [];
-  tricks.forEach((trick) => {
-    const leadSuit = trick[0].card.suit;
-    trick.forEach((play) => {
-      if (play.card.suit !== leadSuit) {
-        voids.push({ seat: play.seat, suit: leadSuit });
-      }
-    });
-  });
+  const voids = demonstratedVoids(tricks);
 
   const voidSpotterValid = voids.filter(v => v.seat !== "You").length > 0;
   const lastTrick = tricks.at(-1);
   const ledSuit = lastTrick ? lastTrick[0].card.suit : null;
   const allSuitCards = ledSuit ? countingRanks.map(rank => ({ id: `${rank}${ledSuit}`, rank, suit: ledSuit, label: `${rank}${ledSuit}` })) : [];
-  const unplayed = allSuitCards.filter(card => !seenCards.some(seen => seen.id === card.id));
+  const unplayed = ledSuit ? unplayedSuitCards(tricks, ledSuit) : [];
   const bossCardValid = ledSuit !== null && ledSuit !== trumpSuit && unplayed.length > 0;
 
   const availableKinds = ["trump_count", "trump_specific"];
@@ -134,7 +138,8 @@ export function buildWhistMemoryQuestion(tricks: TableCard[][], trumpSuit: Suit,
       kind: "boss_card",
       prompt: `Is this the highest ${suitNames[boss.suit].toLowerCase()} card that has not been played yet?`,
       answer: targetCard.id === boss.id,
-      targetCard
+      targetCard,
+      highestCard: boss
     };
   } else if (kind === "trump_count") {
     return {

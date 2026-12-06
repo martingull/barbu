@@ -14,6 +14,7 @@ test("Counting has one learning screen with each activity once and no artificial
   await expect(page.getByRole("tab")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Learn", exact: true })).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Memory skills", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Learn techniques", exact: true }).getByRole("button")).toHaveCount(6);
   await expect(page.getByRole("region", { name: "Warm up", exact: true }).getByRole("button")).toHaveCount(1);
   await expect(page.getByRole("region", { name: "Practise in a hand", exact: true }).getByRole("button")).toHaveCount(4);
   for (const name of ["Count trumps", "Heart memory hand", "Three amigos memory", "Danger cards", "Whist memory hand"]) {
@@ -22,7 +23,7 @@ test("Counting has one learning screen with each activity once and no artificial
   await expect(page.getByRole("button", { name: /Start lesson|Continue lesson|Go to Play|Reset lessons/ })).toHaveCount(0);
   await expect(page.getByRole("progressbar")).toHaveCount(0);
   const activityRows = page.locator(".activity-topic");
-  await expect(activityRows).toHaveCount(5);
+  await expect(activityRows).toHaveCount(11);
   for (const row of await activityRows.all()) {
     const layout = await row.evaluate(button => {
       const symbol = button.querySelector(".activity-symbol")!.getBoundingClientRect();
@@ -85,6 +86,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 640 }
           await page.getByRole("button", { name: "Play card", exact: true }).click();
           if (trick < 2) await page.getByRole("button", { name: "Next trick", exact: true }).click();
         }
+        await expect(page.getByLabel("Whist hand table").locator(".table-card")).toHaveCount(4);
+        await page.getByRole("button", { name: "Answer memory", exact: true }).click();
         await expect(page.getByLabel("Memory question")).toBeVisible();
         await expect(page.locator(".play-board-region, .memory-review")).toHaveCount(0);
         await expect(page.getByRole("button", { name: "Check memory", exact: true })).toBeDisabled();
@@ -110,8 +113,8 @@ test("Warm-up replay resets answers and counts without changing the deal", async
   const first = await page.getByLabel("Trump trick reveal").getByRole("img").evaluateAll(cards => cards.map(card => card.getAttribute("aria-label")));
   expect(first).toHaveLength(4);
   for (let segment = 0; segment < 3; segment++) {
-    while (await page.getByRole("button", { name: "Next trick", exact: true }).count()) {
-      await page.getByRole("button", { name: "Next trick", exact: true }).click();
+    while (await page.getByRole("button", { name: "Next group", exact: true }).count()) {
+      await page.getByRole("button", { name: "Next group", exact: true }).click();
     }
     await page.getByRole("button", { name: "Answer memory", exact: true }).click();
     await expect(page.locator(".play-board-region, .memory-review")).toHaveCount(0);
@@ -121,6 +124,9 @@ test("Warm-up replay resets answers and counts without changing the deal", async
     await page.getByRole("button", { name: segment === 2 ? "Review round" : "Continue", exact: true }).click();
   }
   await expect(page.getByLabel("Count trumps intermission")).toBeVisible();
+  await page.getByText("Review decisions", { exact: true }).click();
+  await expect(page.locator(".decision-review")).toHaveCount(3);
+  await page.getByText("Review decisions", { exact: true }).click();
   await expect(page.locator(".counting-surface .table-play-panel")).toHaveCSS("border-top-width", "0px");
   await expect(page.locator(".counting-surface .action-row")).toHaveCSS("border-top-width", "0px");
   await page.screenshot({ path: info.outputPath("warm-up-result.png"), fullPage: true });

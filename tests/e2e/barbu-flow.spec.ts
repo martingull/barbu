@@ -2238,9 +2238,9 @@ test("Card Counting I starts card-counting minigames", async ({ page }, testInfo
   await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Count trumps" }).click();
 
   await expect(page.getByRole("heading", { name: "Count trumps" })).toBeVisible();
-  await expect(page.getByLabel("Count trumps trainer")).toContainText("Hearts are trumps");
+  await expect(page.getByLabel("Count trumps trainer")).toContainText("Track hearts");
   await expect(page.getByLabel("Trump trick reveal")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Next trick" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next group" })).toBeVisible();
 
   const answerTrumpCountCheckpoint = async (isFinal: boolean, seenTrumpsInSegment: number) => {
     await expect(page.getByLabel("Trump memory prompt")).toContainText("Cards hidden");
@@ -2266,10 +2266,10 @@ test("Card Counting I starts card-counting minigames", async ({ page }, testInfo
   let countCheckpointIndex = 0;
   let seenTrumpsInSegment = 0;
   for (let trick = 1; trick <= 13; trick += 1) {
-    await expect(page.getByLabel("Count trumps trainer")).toContainText(`Trick ${trick} of 13`);
+    await expect(page.getByLabel("Count trumps trainer")).toContainText(`Group ${trick} / 13`);
     seenTrumpsInSegment += await page.getByLabel("Trump trick reveal").locator(".table-card.heart").count();
     const isCheckpoint = countCheckpoints[countCheckpointIndex] === trick;
-    await page.getByRole("button", { name: isCheckpoint ? "Answer memory" : "Next trick" }).click();
+    await page.getByRole("button", { name: isCheckpoint ? "Answer memory" : "Next group" }).click();
 
     if (isCheckpoint) {
       const isFinalCheckpoint = countCheckpointIndex === countCheckpoints.length - 1;
@@ -2305,6 +2305,7 @@ test("Card Counting I starts card-counting minigames", async ({ page }, testInfo
   await page.screenshot({ path: testInfo.outputPath("perfect-count-trumps-realistic-play.png"), fullPage: true });
 
   const answerRealisticTrumpCheck = async () => {
+    await page.getByRole("button", { name: "Answer memory", exact: true }).click();
     await expect(page.getByLabel("Hearts hand decision")).toContainText(/How many hearts|Did this heart/);
     const realisticCountAnswers = page.getByLabel("Heart count answer options").getByRole("button");
     if ((await realisticCountAnswers.count()) > 0) {
@@ -2373,6 +2374,7 @@ test("Card Counting I starts card-counting minigames", async ({ page }, testInfo
     }
   }
 
+  await page.getByRole("button", { name: "Answer memory", exact: true }).click();
   await expect(page.getByLabel("Whist hand decision")).toContainText(/How many high cards|Did this high card/);
   const highCardCountAnswers = page.getByLabel("High card count answers").getByRole("button");
   if ((await highCardCountAnswers.count()) > 0) {
@@ -2400,7 +2402,7 @@ test("Card Counting I starts card-counting minigames", async ({ page }, testInfo
   await expect(page.getByRole("heading", { name: "Danger cards" })).toBeVisible();
   await expect(page.getByLabel("No Queens full hand")).toBeVisible();
   await expect(page.getByLabel("No Queens hand table")).toBeVisible();
-  await expect(page.getByLabel("No Queens hand score")).toContainText("Your penalty");
+  await expect(page.getByLabel("No Queens hand score")).toContainText("Queens");
   await expect(page.getByLabel("No Queens hand decision")).toContainText(/Lead|Follow|void|Choose/);
   await expectNoPageScroll(page);
   await expectGameplayActionRowPinned(page);
@@ -2416,6 +2418,7 @@ test("Card Counting I starts card-counting minigames", async ({ page }, testInfo
     }
   }
 
+  await page.getByRole("button", { name: "Answer memory", exact: true }).click();
   await expect(page.getByLabel("No Queens hand decision")).toContainText(/How many queens|Has this queen/);
   const dangerCountAnswers = page.getByLabel("Danger card count answers").getByRole("button");
   if ((await dangerCountAnswers.count()) > 0) {
@@ -2439,6 +2442,7 @@ test("Card Counting I starts card-counting minigames", async ({ page }, testInfo
     const isCheckpoint = [7, 11].includes(trick);
 
     if (isCheckpoint) {
+      await page.getByRole("button", { name: "Answer memory", exact: true }).click();
       const checkpointDangerAnswers = page.getByLabel("Danger card count answers").getByRole("button");
       if ((await checkpointDangerAnswers.count()) > 0) {
         await checkpointDangerAnswers.first().click();
@@ -2520,6 +2524,7 @@ test("Whist memory hand separates trick review from memory questions", async ({ 
     await page.getByRole("button", { name: "Play card" }).click();
   }
 
+  await page.getByRole("button", { name: "Answer memory", exact: true }).click();
   await expect(page.getByLabel("Whist hand decision")).toContainText(/How many|Did this|Is this|Choose a player whose off-suit/);
   const answerGroups = [
     page.getByLabel("Whist count answer options").getByRole("button"),
@@ -2553,13 +2558,14 @@ test("Whist memory card review stays inside the fixed phone screen", async ({ pa
       continue;
     }
 
+    await page.getByRole("button", { name: "Answer memory", exact: true }).click();
     await expect(page.getByLabel("Whist hand decision")).toContainText(/How many|Did this|Is this|Choose a player whose off-suit/);
     const whistCardAnswers = page.getByLabel("Whist card answer options").getByRole("button");
 
     if ((await whistCardAnswers.count()) > 0) {
       await page.getByLabel("Whist card answer options").getByRole("button", { name: "No" }).click();
       await page.getByRole("button", { name: "Check memory" }).click();
-      await expect(page.getByLabel("Whist hand decision")).toContainText(/Correct|was played|was not played|boss card/);
+      await expect(page.getByLabel("Whist hand decision")).toContainText(/Correct|was played|was not played|highest unplayed/);
       const reviewedCards = page.locator(".table-play-panel .trump-review-cards .card-face");
       const reviewedCardCount = await reviewedCards.count();
 
@@ -2606,7 +2612,8 @@ test("Whist memory finish screen keeps the next hand action reachable", async ({
     await page.locator(".full-hand-cards .full-hand-card.legal").first().click();
     await page.getByRole("button", { name: "Play card" }).click();
 
-    if ((await page.getByRole("button", { name: "Check memory" }).count()) > 0) {
+    if ((await page.getByRole("button", { name: "Answer memory", exact: true }).count()) > 0) {
+      await page.getByRole("button", { name: "Answer memory", exact: true }).click();
       const countAnswers = page.getByLabel("Whist count answer options").getByRole("button");
       const cardAnswers = page.getByLabel("Whist card answer options").getByRole("button");
       const voidAnswers = page.getByLabel("Void spotter options").getByRole("button");

@@ -69,7 +69,7 @@ test("games share Learn, Guided and Play while skill activities use Learn withou
     }
     await expect(page.getByRole("button", { name: /Quick drill/ })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Guided lessons", exact: true })).toHaveCount(0);
-    const expectedSkills = game === "Card Counting I" ? 5 : game === "Bridge" ? bridgeDefinitionFor(newBridgeSystem).learnSteps.length
+    const expectedSkills = game === "Card Counting I" ? registry.get("card-counting")!.practiceGroups.flatMap(group => group.entries ?? []).length : game === "Bridge" ? bridgeDefinitionFor(newBridgeSystem).learnSteps.length
       : registry.get(game.toLowerCase().replaceAll(" ", "-"))!.learnSteps.length + (game === "Hearts" ? 1 : 0);
     await expect(page.locator(".learn-skill")).toHaveCount(expectedSkills);
     const skillIds = await page.locator(".learn-skill").evaluateAll(rows => rows.map(row => row.getAttribute("data-skill")));

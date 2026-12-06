@@ -842,8 +842,10 @@ artwork; native code remains outside the presentation layer.
 This is an incremental frontend refactor, not another engine migration.
 Game features and Card Counting are isolated; the shell launches them
 and provides catalog-wide services. `features/card-counting/CardCountingGame`
-uses `GameLearning`, `LearnPanel` and the shared flow-layout table. Its five
-exercises share a memory-question view and unboxed results. Pure question
+uses `GameLearning`, `LearnPanel` and the shared flow-layout table. Its six
+short techniques and five practice activities share a memory-question view
+and decision reviews. The short techniques fade assistance using `learningSession`.
+Pure question
 generation and exercise transitions live in `domain/cardCountingQuestions` and
 `domain/cardCountingSession`; the unused legacy practice engines were removed.
 Card Counting reuses unsaved Hearts, Whist and No Queens hands and their
@@ -851,13 +853,16 @@ presentation helpers, never writing a saved match. It has no authored course
 completion keys. Its metadata declares `availableTabs: ["learn"]`; games without
 that option retain Learn/Guided/Play. The shared shell omits a one-tab rail, and Learn
 renders grouped activities rather than inventing a lesson path or duplicating a
-Start lesson entry. Warm up contains Count trumps; Practise in a hand contains the
-four full-hand memory activities. No exercise, save, seed or completion behavior
-changes with this navigation. The observation warm-up uses groups of four cards, not a legal
+Start lesson entry. Learn the techniques contains six short exercises; Warm up
+contains Count trumps; Practise in a hand contains the four full-hand memory
+activities. The observation warm-up uses groups of four cards, not a legal
 Whist deal. Recognition and boss-card questions include positive and negative
 answers derived from played history. Exhausted suits do not produce boss-card
 questions. Void spotting accepts every opponent shown void in the selected suit;
 the domain grader and shared memory view use the same accepted-answer predicate.
+Memory checkpoints show the completed trick before hiding its cards, and the
+answer evidence reflects the actual question. Avoidance totals are hidden until
+settlement to avoid leaking counts. See [Card Counting](card-counting.md).
 Add the next game using the same boundaries. Reuse the common Learn flow and generalize
 controller behavior only where it removes real complexity. Do not add a
 universal controller or replace the existing metadata/engine factories.
