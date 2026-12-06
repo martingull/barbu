@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const storeUrl = "https://play.google.com/store/apps/details?id=com.martin.barbu";
+const websiteUrl = "https://siliciumveritas.com/";
 const mapsUrl = "https://www.google.com/maps/search/?api=1&query=card+clubs+near+me";
 
 test("club search opens Google Maps separately without changing local progress", async ({ page, context }) => {
@@ -42,7 +42,7 @@ test("native club search uses the external opener and allows retry after failure
   expect(context.pages()).toHaveLength(1);
 });
 
-test("sharing sends only the public Google Play link to the share sheet", async ({ page }) => {
+test("sharing sends a platform-independent public download link to the share sheet", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "share", { configurable: true, value: async (data: ShareData) => {
       Object.assign(window, { sharedData: data });
@@ -51,7 +51,7 @@ test("sharing sends only the public Google Play link to the share sheet", async 
   await page.goto("/");
   await page.getByRole("button", { name: /Share Barbu/ }).click();
   expect(await page.evaluate(() => (window as unknown as { sharedData: ShareData }).sharedData)).toEqual({
-    title: "Barbu - The king of cards", text: "Learn and play classic card games with Barbu.", url: storeUrl
+    title: "Barbu", text: "Learn and play classic card games with Barbu.", url: websiteUrl
   });
   await expect(page.getByRole("status")).toHaveCount(0);
 });
@@ -64,7 +64,7 @@ test("cancelling the share sheet does not report an error or copy anything", asy
   await page.getByRole("button", { name: /Share Barbu/ }).click();
   await expect(page.getByRole("button", { name: /Share Barbu/ })).toBeEnabled();
   await expect(page.getByRole("status")).toHaveCount(0);
-  await expect(page.getByLabel("Google Play link")).toHaveCount(0);
+  await expect(page.getByLabel("Barbu download link")).toHaveCount(0);
 });
 
 test("unavailable share sheet offers an explicit copy fallback", async ({ page }) => {
@@ -77,11 +77,11 @@ test("unavailable share sheet offers an explicit copy fallback", async ({ page }
   await expect(page.getByRole("status")).toContainText("Sharing is unavailable");
   await page.getByRole("button", { name: "Copy link", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("Link copied.");
-  expect(await page.evaluate(() => (window as unknown as { copiedLink: string }).copiedLink)).toBe(storeUrl);
+  expect(await page.evaluate(() => (window as unknown as { copiedLink: string }).copiedLink)).toBe(websiteUrl);
 });
 
 for (const denied of [false, true]) {
-  test(`without Web Share, clipboard ${denied ? "denial offers a selectable link" : "copies the listing"}`, async ({ page }, info) => {
+  test(`without Web Share, clipboard ${denied ? "denial offers a selectable link" : "copies the download page"}`, async ({ page }, info) => {
     await page.addInitScript(({ denied }) => {
       Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text: string) => {
@@ -92,13 +92,13 @@ for (const denied of [false, true]) {
     await page.goto("/");
     await page.getByRole("button", { name: /Share Barbu/ }).click();
     await expect(page.getByRole("status")).toContainText(denied ? "Copy is unavailable" : "Link copied.");
-    const link = page.getByLabel("Google Play link");
-    await expect(link).toHaveValue(storeUrl);
+    const link = page.getByLabel("Barbu download link");
+    await expect(link).toHaveValue(websiteUrl);
     if (denied) {
       await link.focus();
-      expect(await link.evaluate((input: HTMLInputElement) => input.selectionEnd! - input.selectionStart!)).toBe(storeUrl.length);
+      expect(await link.evaluate((input: HTMLInputElement) => input.selectionEnd! - input.selectionStart!)).toBe(websiteUrl.length);
     } else {
-      expect(await page.evaluate(() => (window as unknown as { copiedLink: string }).copiedLink)).toBe(storeUrl);
+      expect(await page.evaluate(() => (window as unknown as { copiedLink: string }).copiedLink)).toBe(websiteUrl);
     }
     for (const width of [320, 360, 820]) {
       await page.setViewportSize({ width, height: 740 });

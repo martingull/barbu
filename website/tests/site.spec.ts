@@ -8,7 +8,9 @@ test('page fits, local assets load, and navigation and FAQ work', async ({ page,
   });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Barbu');
+  await expect(page).toHaveTitle(/^Learn Card Games by Barbu \|/);
   await expect(page.getByRole('link', { name: 'Get Barbu on Google Play' })).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=com.martin.barbu');
+  await expect(page.getByRole('link', { name: 'Get Barbu on the App Store' })).toHaveAttribute('href', 'https://apps.apple.com/app/id6814799214');
   // macOS WebKit uses Option-Tab to include links in keyboard navigation.
   await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
@@ -94,7 +96,22 @@ test('Gin guide is linked, readable and explains the real lesson hand', async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.screenshot({ path: info.outputPath('gin-rummy-guide.png'), fullPage: true });
   await expect(page.getByRole('link', { name: 'Get Barbu on Google Play' })).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=com.martin.barbu');
+  await expect(page.getByRole('link', { name: 'Get Barbu on the App Store' })).toHaveAttribute('href', 'https://apps.apple.com/app/id6814799214');
   expect(errors).toEqual([]);
+});
+
+test('both download choices work without device detection or JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    for (const path of ['/', '/gin-rummy.html']) {
+      await page.goto(new URL(path, baseURL!).href);
+      await expect(page.getByRole('link', { name: 'Get Barbu on Google Play' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Get Barbu on the App Store' })).toBeVisible();
+    }
+  } finally {
+    await context.close();
+  }
 });
 
 test('search metadata and sitemap identify distinct crawlable pages', async ({ page, request }) => {

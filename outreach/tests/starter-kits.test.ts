@@ -7,7 +7,7 @@ const raw = JSON.parse(readFileSync(new URL('../../docs/marketing/starter-kits.j
 const config = starterKitsSchema.parse(raw);
 const assets = { logo: 'data:image/png;base64,logo', qr: 'data:image/png;base64,qr', css: '', cards: Object.fromEntries(config.sheets.flatMap(sheet => sheet.groups.flatMap(group => group.cards.map(card => [card.artwork, 'data:image/png;base64,card'])))) };
 
-test('starter sheets use the approved Play link and unique safe filenames', () => {
+test('starter sheets use the approved download-page link and unique safe filenames', () => {
   assert.equal(config.sheets.length, 2);
   assert.throws(() => starterKitsSchema.parse({ ...raw, downloadUrl: 'https://example.com' }));
   assert.throws(() => starterKitsSchema.parse({ ...raw, sheets: [raw.sheets[0], raw.sheets[0]] }));
@@ -20,7 +20,7 @@ test('each starter sheet shares the same surfaces, keeps games separate and esca
     for (const section of ['worked-example', 'download', 'practice', 'organiser']) assert(html.includes(`class="${section}"`));
     assert(html.includes(config.downloadUrl));
     assert(html.includes('No Barbu account or subscription needed.'));
-    assert(html.includes('ANDROID PHONES'));
+    assert(html.includes('ANDROID &amp; IPHONE'));
     assert(!html.includes('undefined'));
     assert(!html.includes('<script'));
     for (const other of config.sheets.filter(other => other.id !== sheet.id)) assert(!html.includes(other.headline));

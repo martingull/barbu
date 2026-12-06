@@ -8,7 +8,7 @@ test('organisers can discover the kits from the home page and Gin guide', async 
   await page.getByRole('link', { name: 'Get a free club starter kit', exact: true }).click();
   await expect(page).toHaveURL(/\/club-starter-kits.html$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Club starter kits');
-  await expect(page.locator('.kit-availability')).toContainText('English-language lessons for Android phones');
+  await expect(page.locator('.kit-availability')).toContainText('English-language lessons for Android and iPhone');
   await page.goto('/gin-rummy.html');
   await page.getByRole('link', { name: 'Print the Gin Rummy starter sheet', exact: true }).click();
   await expect(page).toHaveURL(/\/club-starter-kits.html#gin-rummy$/);
@@ -42,9 +42,14 @@ test('kit previews, paths and four PDF downloads match the checked sheets', asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect(externalRequests).toEqual([]);
   expect(errors).toEqual([]);
-  await expect(page.getByRole('link', { name: 'Get Barbu on Google Play', exact: true })).toHaveAttribute('href', config.downloadUrl);
+  const download = page.getByRole('link', { name: 'Choose where to download Barbu' });
+  await expect(download).toHaveAttribute('href', './#download');
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({ path: info.outputPath('club-starter-kits.png'), fullPage: true });
+  await download.click();
+  await expect(page).toHaveURL(/\/#download$/);
+  await expect(page.getByRole('link', { name: 'Get Barbu on Google Play' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Get Barbu on the App Store' })).toBeVisible();
 });
 
 test('starter kit downloads need no scripts, login or sign-up form', async ({ browser, baseURL }) => {

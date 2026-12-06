@@ -49,10 +49,11 @@ test("Hearts introduction leads through a full hand and a saved second hand", as
     }
   }
   await expect(page.locator(".contract-status")).toContainText("Hand scored");
-  await expect(page.locator(".table-play-panel h2")).toHaveText(/Hand 1 complete|shot the moon/);
+  await expect(page.getByRole("heading", { name: /Hand 1 complete|shot the moon/ })).toBeVisible();
   await expect(page.getByLabel("Hearts result summary")).not.toContainText(/finished|won Hearts/);
-  await page.locator(".app-shell").evaluate(element => { element.scrollTop = element.scrollHeight; });
-  await expect(page.getByLabel("This hand breakdown")).toBeInViewport({ ratio: 1 });
+  const breakdown = page.getByLabel("This hand breakdown");
+  await breakdown.scrollIntoViewIfNeeded();
+  await expect(breakdown).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: info.outputPath("hearts-hand-result.png") });
   await page.getByRole("button", { name: "Next hand", exact: true }).click();
   await expect(page.locator(".contract-status")).toContainText("Pass right");

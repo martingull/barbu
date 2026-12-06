@@ -116,7 +116,7 @@ Revoke Google access and remove local tokens when retiring the connection.
 Prepare a JSON array in a **private file outside Git**. Each item has these keys:
 `organisation`, `recipient`, `source` (the verified HTTPS source), `subject`,
 and `body` (the full original message). No sender, CC, BCC or attachments can be
-specified in imported contacts. Include the direct Play Store link and a clear
+specified in imported contacts. Include the approved Barbu download page (`https://siliciumveritas.com/`) or direct Play Store link and a clear
 opt-out instruction. Plain-text Unicode mail is encoded as UTF-8 MIME.
 
 ```sh

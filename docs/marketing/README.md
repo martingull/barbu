@@ -23,12 +23,21 @@ For Play search visibility, see the [discovery baseline and listing experiment](
 It records the public search checks, unpublished copy proposal and Console
 metrics still needed; it does not publish changes or interrupt a release review.
 
+For the next store update, use **Learn Card Games by Barbu** as the common
+English title while retaining Barbu as the brand and installed name. The
+[Apple listing draft](../store-assets/apple-listing-next.md) and
+[Google Play text draft](../store-assets/google-play/listing-premium-en-GB.draft.json)
+are prepared locally, not published. Keep the existing YouTube artwork and
+tagline; store metadata changes do not require re-rendering older videos.
+The new Card Counting exercises belong in next-release promotion only after
+the updated build is publicly downloadable.
+
 ## Club Starter Sheets
 
 Draft one-page Whist and Gin Rummy sheets give an organiser a small pilot to
-assess before recommending Barbu: one worked card example, a Google Play QR
+assess before recommending Barbu: one worked card example, a download-page QR
 code, exact lesson names, a short guided-hand task and optional aggregate feedback.
-They explicitly describe Android/English availability and local-rule limitations.
+They disclose English lessons, regional store availability and local-rule limitations.
 They do not collect learner names or imply organiser endorsement.
 
 ```sh
@@ -68,6 +77,12 @@ viewport/browser profiles, including script-free downloads. The sheets remain
 labelled drafts for organiser review; publication is not an accepted club pilot.
 The deployment backup and receipt are in ignored
 `release/website/20261127T143729Z/`.
+
+December 6 update: the homepage, guide and starter sheets now use the common
+download destination with both store choices. All four PDFs were checked for
+valid QR codes, single-page layout and byte-for-byte agreement with the public
+downloads. All 75 website tests passed. The backup and receipt are in
+`release/website/20261206T152813Z/`. No video or outreach campaign was changed.
 
 ## Google Play Store Trailer
 

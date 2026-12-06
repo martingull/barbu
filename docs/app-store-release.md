@@ -12,6 +12,132 @@ testing. A future universal/tablet release needs its own layout and windowing
 audit rather than stretching the phone table. Run `task mobile:check`, then
 verify the built application's Info.plist and physical rotation before release.
 
+## December 4 App Store Candidate
+
+Uploaded **1.0.13 (16)** at 16:05 Europe/Oslo as a normal App Store-eligible
+build for TestFlight testing. The Account Holder approved launching the free
+catalog first. Xcode reported "Upload succeeded" and the upload began processing.
+This is not an internal-only archive, unlike build 15. Subsequent direct
+App Store Connect inspection confirmed that 1.0.4 (5) was approved, is Ready for
+Distribution, and has been removed from sale. The prior Guideline 4.2 rejection
+applied to 1.0.3 (4), not the approved replacement. The public Norwegian store
+lookup returned no listing. Martin created a new 1.0.13 version draft; build 16
+is attached. On December 4 shortly after 17:06 Europe/Oslo, App Store Connect
+confirmed 1.0.13 (16) was submitted for App Review and is Waiting for Review
+(one item submitted). The existing version remains off sale; no Android change
+or prior-review cancellation was made.
+
+Built from `932ae4a`, with seven playable free games (Hearts, Whist, Spades,
+Bridge, Gin Rummy, Belote and Barbu) and Card Counting. Includes the latest
+learning curriculum, guided and independent play, difficulty profiles, stars,
+challenges, records, shared settings and Bridge declarer/dummy control.
+Canasta, Euchre, Cribbage and French Tarot are hidden; purchases are disabled.
+
+- Archive: `release/app-store/Barbu-v1.0.13-build16.xcarchive`
+- IPA, verification and upload log: `release/app-store/production-v1.0.13-build16/`
+- IPA SHA-256: `3381f69c0a51f7e2729454d3d572e90fa1fd0e6d89e3c5338296a9b9a20d1f66`
+- Source fingerprint: `e54f0633c825f669ae8df25a4a3a0a4c06c8f9b4138bc4eadce2be15b2238fa7`
+
+The same source passed 647 domain and five mobile configuration checks earlier
+today. The actual production web bundle passed 66 applicable iPhone WebKit
+checks, including the introduction, resume, catalog isolation, Bridge learning
+and full-hand play, settings, and narrow/tablet-sized layouts. Two stale test
+assertions (Barbu curriculum count and Hearts result layout) were corrected and
+passed on rerun. A Canasta-only test was not applicable to the public build.
+Verified the distribution signature, provisioning, iPhone-only portrait
+targeting, iOS 15 minimum, privacy manifest, dependency notices, disabled
+billing, normal export setting and all 169 frontend assets. Apple repeated
+the non-blocking April 2027 iOS 27 SDK/Xcode 27 warning.
+
+Martin confirmed installation of build 16 through TestFlight and reported it
+works on iOS 26.6.2 after the requested device smoke test. A native simulator
+build with all 169 frontend assets matching the distribution archive passed
+three iPhone 13 Pro Max journeys (introduction, Bridge navigation, Gin Rummy)
+and an additional Bridge auction/play test; the iPad Air 11-inch (M4) passed the
+three expanded compatibility-mode journeys. Both simulators used iOS 26.5.
+Physical-device evidence is not inferred from the simulator. Native screenshots:
+`release/app-store/store-images-v1.0.13-build16/` (seven 1284 x 2778 PNGs).
+Simulator evidence: `release/app-store/native-capture16/`.
+
+Saved the updated description, keywords, promotional text, What's New and
+[review notes](app-review-response.md#december-4-candidate-1013-16) in the version
+draft, and added the subtitle. Both support/privacy URLs returned HTTPS 200;
+App Privacy displays Data Not Collected. The age-rating questionnaire's new
+Shared Location and Dating questions were answered No, retaining the calculated
+4+ rating and not designating the app as made for kids. Mac and Vision Pro
+compatibility distribution were opted out; public availability remains unset.
+Both mainland-China-specific declarations subsequently displayed Active. The
+Account Holder completed the DSA trader submission, and the Business page
+showed In Review. Seven updated large-display screenshots were confirmed in
+Media Manager before the 1.0.13 draft passed Apple's Add for Review validation
+and was submitted. The Free Apps Agreement is Active; Paid Apps Agreement
+remains unnecessary for this free release. Confirm the trader review and
+eligible launch territories, then restore public availability after 1.0.13 is
+approved. Never select internal-only build 15 for review.
+
+### December 5 Distribution
+
+App Store Connect confirmed **1.0.13 (16) Ready for Distribution** on December 5.
+The approved version was still removed from sale. With the Account Holder's
+explicit choice, availability was restored at approximately 13:12 Europe/Oslo
+for 174 current territories, excluding mainland China and leaving automatic
+future-territory expansion disabled. The price remains free; Mac and Vision Pro
+distribution remain disabled. No new binary submission or Android change was
+made.
+
+Apple's territory table immediately showed 147 Processing to Available, 27
+Trader Status Not Provided (EU member states), and mainland China Not Available.
+App-level compliance identifies the developer as a trader, but the submitted
+DSA verification must clear before the EU storefronts can become available.
+The initial public lookup returned no listing in Norway, the UK, US, Algeria,
+France or the Netherlands. On December 6 Apple's public lookup returned
+one result for app ID `6814799214`, named **Barbu - The king of cards**,
+version **1.0.13**, in Norway, the UK, US and Algeria. France and the
+Netherlands returned zero results. Public availability is confirmed for
+those four sampled stores only; the EU verification status was not rechecked.
+The [next English listing draft](store-assets/apple-listing-next.md) proposes
+the name **Learn Card Games by Barbu** to align with Google Play. It has not
+been submitted; use the next normal App Store release and retain the app record.
+
+### Post-launch cross-platform links
+
+After the public Apple lookup confirms 1.0.13, update the common download
+destination to `https://siliciumveritas.com/` so a referral works regardless of
+whether the sender or recipient uses Android or iPhone. Update the Share Barbu
+action and fallback copy/link in `src/features/catalog/CommunityActions.svelte`
+and the share interaction tests. The website must provide both Google Play and
+Apple App Store links (`https://apps.apple.com/app/id6814799214`), rather than
+redirecting all visitors based on their device. Align the home, Gin Rummy and
+club starter-kit pages, metadata, README, and future outreach/QR destinations.
+Explain that the free catalog is on both platforms while Premium checkout is
+Android-only, and do not claim iPhone availability in unapproved territories.
+Verify the links on real storefronts before deploying with `task website:deploy`;
+the share-action change will be included in the next native release. Keep the
+existing public links until propagation is confirmed.
+
+Local preparation on December 5: the shared download page is implemented in
+Share Barbu, both store buttons and regional-availability copy are staged on
+the product website and Gin Rummy guide, the club starter kits use the same QR
+destination, and the outreach validator accepts the approved download page
+without changing opt-out, approval, or duplicate-contact controls. The build,
+14 focused iPhone XR/Galaxy S9 interaction tests, 75 website tests, 51 outreach
+tests and four printable PDF/QR checks passed. The 320px and desktop homepages
+were visually inspected. Website changes are local only; there has been no
+deployment, new native upload, outreach send, or YouTube profile edit. The
+latest public lookup still returned zero results in all six sampled countries.
+
+December 6: the subsequent public lookup confirmed availability in four of
+the six sampled markets as recorded above. Published the two-store website
+and regenerated club starter kits at 16:28 Europe/Oslo. CloudFront invalidation
+completed, and the homepage, Gin Rummy guide, starter-kit page, stylesheet and
+four PDFs were fetched over HTTPS and matched the local bytes. The homepage
+contains both stable store links. Backup and receipt: ignored directory
+`release/website/20261206T152813Z/`. All 75 local website tests and four PDF/QR
+checks passed. Regional availability caveats remain necessary on the shared
+download page and in outreach. The updated Share Barbu action and new Card
+Counting curriculum are not present in the published iPhone binary. No new
+native upload, app listing edit or outreach send was made.
+
 ## Internal Game Preview
 
 Canasta, Euchre and Cribbage can be tested without an Apple subscription in a separate internal-only
@@ -56,6 +182,34 @@ progress and matches use the existing save keys; a later public build preserves
 Canasta saves but hides them until access is available.
 
 [Apple's internal testing restrictions](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers).
+
+### December 4 Bridge Follow-up
+
+Uploaded **1.0.13 (15)** at 15:52 Europe/Oslo for internal-only TestFlight
+testing. The Account Holder confirmed build 14 was the latest. Xcode reported
+"Upload succeeded" and Apple began processing the build. Encryption compliance,
+internal testing availability and physical acceptance remain pending. No App
+Review submission or Android release was made.
+
+Built from commit `932ae4a`, including the compass-seat terminology and Belote
+table changes, Bridge declarer/dummy control for either North or South,
+declarer-role and sure-winner teaching, and the three-trick Play both hands
+lesson. Retains the independent-play progression features from build 14.
+Canasta, Euchre and Cribbage are unlocked for internal testing only, purchases
+are disabled, and French Tarot remains hidden.
+
+- Archive: `release/app-store/Barbu-canasta-preview-v1.0.13-build15.xcarchive`
+- IPA, verification and upload log: `release/app-store/canasta-preview-v1.0.13-build15/`
+- Tester checklist: `release/app-store/what-to-test-v1.0.13-build15.txt`
+- IPA SHA-256: `bd6f5c99f9eb4dacb1723eec604dafdfe5729cb8fbd1052d4bb6ceef05c580a5`
+- Source fingerprint: `e54f0633c825f669ae8df25a4a3a0a4c06c8f9b4138bc4eadce2be15b2238fa7`
+
+Passed 647 domain tests, five mobile configuration checks, 89 packaged preview
+checks (16 skipped by the preview test suite), and two packaged public-access
+checks. Verified the distribution signature, provisioning, iPhone-only portrait
+targeting, iOS 15 minimum, privacy manifest, dependency notices and all 169
+bundled frontend assets. Apple repeated the non-blocking April 2027 iOS 27
+SDK/Xcode 27 requirement warning. Physical testing remains pending.
 
 ### December 4 Candidate
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { invoke, isTauri } from "@tauri-apps/api/core";
 
-  const storeUrl = "https://play.google.com/store/apps/details?id=com.martin.barbu";
+  const websiteUrl = "https://siliciumveritas.com/";
   const mapsUrl = "https://www.google.com/maps/search/?api=1&query=card+clubs+near+me";
   let sharing = $state(false);
   let openingMaps = $state(false);
@@ -11,7 +11,7 @@
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(storeUrl);
+      await navigator.clipboard.writeText(websiteUrl);
       shareStatus = "Link copied.";
     } catch {
       shareStatus = "Copy is unavailable. You can select the link below.";
@@ -25,7 +25,7 @@
     shareStatus = "";
     try {
       if (typeof navigator.share === "function") {
-        await navigator.share({ title: "Barbu - The king of cards", text: "Learn and play classic card games with Barbu.", url: storeUrl });
+        await navigator.share({ title: "Barbu", text: "Learn and play classic card games with Barbu.", url: websiteUrl });
       } else {
         await copyLink();
       }
@@ -59,7 +59,7 @@
   <h2 id="community-title">Play with others</h2>
   <div class="actions">
     <button type="button" onclick={shareBarbu} disabled={sharing} aria-busy={sharing}>
-      <strong>Share Barbu</strong><span>Google Play</span>
+      <strong>Share Barbu</strong><span>Download page</span>
     </button>
     <a href={mapsUrl} target="_blank" rel="noopener noreferrer" onclick={findClubs} aria-busy={openingMaps}>
       <strong>Get out and play</strong><span>Find card clubs on Google Maps</span>
@@ -68,8 +68,8 @@
   {#if shareStatus}<p role="status">{shareStatus}</p>{/if}
   {#if showLink}
     <div class="share-link">
-      <label for="barbu-share-link">Google Play link</label>
-      <input id="barbu-share-link" type="text" readonly value={storeUrl} onfocus={event => event.currentTarget.select()} />
+      <label for="barbu-share-link">Barbu download link</label>
+      <input id="barbu-share-link" type="text" readonly value={websiteUrl} onfocus={event => event.currentTarget.select()} />
       <button type="button" onclick={copyLink}>Copy link</button>
     </div>
   {/if}

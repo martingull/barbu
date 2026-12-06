@@ -56,9 +56,22 @@ export function historicalAttemptsToday(values: string[][], day: string): number
   return values.slice(1).filter(row => row[3]?.slice(0, 10) === day).length;
 }
 
+function hasDownloadLink(body: string): boolean {
+  for (const link of body.match(/https:\/\/[^\s<>"']+/g) ?? []) {
+    try {
+      const url = new URL(link.replace(/[.,;:!?)]+$/, ''));
+      if (url.href === 'https://siliciumveritas.com/') return true;
+      if (url.origin === 'https://play.google.com' && !url.username && !url.password
+          && url.pathname === '/store/apps/details' && url.searchParams.getAll('id').length === 1
+          && url.searchParams.get('id') === 'com.martin.barbu') return true;
+    } catch { /* Ignore malformed links. */ }
+  }
+  return false;
+}
+
 export function assertEligible(contact: Contact): void {
   if (contact.eligibility !== 'reviewed' || contact.status !== 'draft') throw Error(`Contact ${contact.id} is not eligible for a new message`);
-  if (!contact.body.includes('https://play.google.com/store/apps/details?id=com.martin.barbu')) throw Error('Message must include the direct Google Play link');
+  if (!hasDownloadLink(contact.body)) throw Error('Message must include the approved Barbu download page or Google Play link');
   if (!/won.t follow up|opt out|stop contacting|do not contact|let me know and I will not contact you again|gi beskjed, s\u00e5 kontakter jeg dere ikke igjen/i.test(contact.body)) throw Error('Message must include an opt-out instruction');
 }
 

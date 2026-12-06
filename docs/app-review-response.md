@@ -1,5 +1,99 @@
 # App Review Response
 
+## December 4 Candidate: 1.0.13 (16)
+
+Retained review text for the December 4 App Store submission. Do not select the internal-only
+build 15. App Store Connect now confirms that 1.0.4 (5) was approved and is Ready
+for Distribution, but has been removed from sale. The new 1.0.13 version draft
+uses build 16 and is Waiting for Review as of December 4, 2026. Martin installed that exact build through TestFlight and reported
+that it works on iOS 26.6.2. Do not reuse recordings of older builds as evidence
+of the current candidate.
+
+### Suggested Listing
+
+Keep the existing registered name unless Martin approves a change. Suggested
+subtitle: `Learn and play card games`.
+
+Description:
+
+Learn here. Play together. Barbu helps beginners and card-club players learn
+traditional card games and practise before sitting down at a real table.
+
+Explore Hearts, Whist, Spades, Bridge, Gin Rummy, Belote and Barbu, with Card
+Counting exercises to develop your memory. Make card and bidding decisions,
+receive immediate feedback, and build confidence through structured lessons.
+
+Move from Learn into Guided hands, where the coach explains choices as you play,
+then play independent games against three difficulty levels of computer
+opponents. Explore Bridge bidding agreements, practise controlling declarer and
+dummy, and revisit missed learning decisions. Challenges, achievements and
+personal records give you goals beyond a single hand.
+
+Play offline, save games locally, and continue when you have time. No account,
+subscription or advertisements are required. Barbu is a solo practice companion;
+playing with other people happens at your club or around a real card table.
+
+Keywords: `hearts,whist,spades,bridge,gin rummy,belote,lessons,bidding,tricks,practice,offline`
+
+What's New:
+
+Discover Belote and expanded learning paths across the catalog. Learn through
+interactive lessons and short hands, practise with guided coaching, and revisit
+missed decisions. Independent play now offers three opponent levels, challenges,
+stars, personal records and shared play settings. Bridge includes clearer
+bidding agreements and practice playing declarer and dummy. Improved layouts
+and saved-game continuation make it easier to return to the table.
+
+### Draft Review Notes
+
+Hello App Review team,
+
+Thank you for reviewing and approving the earlier version 1.0.4. This is a
+substantial update to Barbu's interactive card-game learning and practice
+collection. The new candidate is version 1.0.13, build 16.
+
+Seven playable games (Hearts, Whist, Spades, Bridge, Gin Rummy, Belote and Barbu)
+and a Card Counting learning activity are included. Lesson paths teach concepts
+through card decisions, immediate feedback, short hands and review of missed
+skills. Guided hands explain choices in context; independent play includes
+computer opponents at three difficulty levels, achievements, challenges and
+personal records. Saved games and learning progress are retained locally.
+
+Suggested reviewer journey:
+
+1. Launch Barbu and select Try Hearts. Complete the interactive introduction,
+   then continue into independent play.
+2. Open Bridge, choose Learn, and try Play both hands to experience declarer and
+   dummy control. The Guided tab offers a complete coached board. Play offers
+   independent auctions and hands against computer opponents.
+3. Open Gin Rummy or Belote and explore their separate learning paths and full
+   gameplay. The Play tabs show difficulty choices, challenges and records.
+4. Return to the catalog and resume a saved game. Settings contains shared
+   play preferences. Get out and play opens an external Google Maps search for
+   nearby card clubs.
+
+No login, membership, sample files or payment is needed. The entire visible
+catalog is available without charge in this iOS version. There is no advertising,
+online multiplayer, user-generated content or real-money gambling. Gameplay
+runs locally using TypeScript and Svelte in the Tauri native shell and Apple's
+system web view. No remote game server or runtime AI service is required.
+External links need internet access. There are no region-specific gameplay
+differences. Artwork generated with ChatGPT during development is bundled;
+third-party dependency notices are included. No card-club or federation
+endorsement is claimed.
+
+The developer installed build 16 through TestFlight on a physical iPhone
+running iOS 26.6.2 and confirmed it works. Native simulator QA and automated
+browser/domain checks supplement the physical-device check. The screenshots
+are from a native simulator running the same production frontend. Prior
+recordings supplied during App Review show the earlier version, not build 16.
+
+Support: https://martingull.github.io/barbu/support.html
+
+Privacy: https://martingull.github.io/barbu/privacy-policy.html
+
+Contact: martin@insilicoveritas.org
+
 ## October 1 Resubmission: Guideline 4.2
 
 Candidate: `1.0.4 (5)`. Uploaded and processed October 1. Martin confirmed that

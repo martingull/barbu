@@ -299,6 +299,7 @@ retains its newsletter drafting tools but no longer owns this domain.
 
 The page explains learning and computer-opponent practice, with an organiser
 contact route for clubs, teachers and community hosts. Do not imply online
-multiplayer, club-management software, public iPhone availability or measured
-customer results. Explee campaign sending/settings are managed separately;
+multiplayer, club-management software, universal iPhone availability or measured
+customer results. Check the regional availability evidence in the release
+runbooks before promoting downloads. Explee campaign sending/settings are managed separately;
 editing this site does not authorize outreach or spending.

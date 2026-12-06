@@ -24,7 +24,7 @@ const qr = await QRCode.toDataURL(config.downloadUrl, {
 async function checkQr(bytes) {
   const { data, info } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const decoded = jsQR(new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength), info.width, info.height);
-  assert.equal(decoded?.data, config.downloadUrl, 'QR must decode to the public Play listing');
+  assert.equal(decoded?.data, config.downloadUrl, 'QR must decode to the public Barbu download page');
 }
 await checkQr(Buffer.from(qr.split(',')[1], 'base64'));
 await mkdir(output, { recursive: true });

@@ -16,10 +16,35 @@ Use **Learn Card Games by Barbu**, as requested by Martin. This 25-character
 English listing title leads with the learning offer while keeping Barbu as the
 brand. Keep the in-game name, package identifier and existing video branding
 unchanged. Lead with Gin Rummy, Hearts and Whist in the description, while
-retaining the wider catalog and the optional Canasta subscription distinction.
+retaining the wider catalog and the optional Premium subscription distinction.
 Those games are concrete search entry points into the club-learning offer,
 not the entire audience or permanent catalog boundary. This positioning update
 does not itself publish or rewrite the saved listing fields below.
+
+### Cross-platform naming proposal (December 6, 2026)
+
+Use the same English store title on Apple at the next normal version submission,
+subject to availability and Apple's review. The proposed subtitle is
+**Lessons, guided hands & play**. Keep the installed Barbu name and icon, the
+existing bundle/package identifiers and ID-based store links. Google Play's
+title is separate listing metadata; Apple permits name/subtitle changes when
+the app version is editable. Neither a change to website copy nor a native
+display-name change automatically updates store metadata. The French and
+Gin Rummy custom listings remain separate. The title is a discovery hypothesis,
+not a guarantee of search placement.
+
+Public verification on December 6: the UK Google Play page's document title
+and Open Graph title both display **Learn Card Games by Barbu**. On Apple's
+public lookup, Norway, UK, US and Algeria return **Barbu - The king of cards**
+version 1.0.13; France and the Netherlands returned no result. The Apple
+rename remains proposed. This confirms the English Google Play title only,
+not the current full description, release rollout or search placement.
+
+Official guidance: [Apple app information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-compliance-information),
+[Google Play listing details](https://support.google.com/googleplay/android-developer/answer/9859152).
+See the [Apple marketing draft](../store-assets/apple-listing-next.md).
+Do not interrupt an active review or publish new materials that advertise
+features not yet available in the downloadable version.
 
 The [single text-only draft](../store-assets/google-play/listing-premium-en-GB.draft.json)
 now proposes:

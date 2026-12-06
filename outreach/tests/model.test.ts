@@ -33,6 +33,10 @@ test('eligibility accepts the explicit no-contact-again opt-out but still requir
     source: 'https://example.org/contact', eligibility: 'reviewed', status: 'draft', subject: 'A free Whist lesson',
     body: `${base}\nIf this is not relevant, let me know and I will not contact you again.` });
   assert.doesNotThrow(() => assertEligible(contact));
+  const shared = contact.body.replace('https://play.google.com/store/apps/details?id=com.martin.barbu', 'https://siliciumveritas.com/');
+  assert.doesNotThrow(() => assertEligible({ ...contact, body: shared }));
+  for (const wrong of ['https://siliciumveritas.com/unsubscribe', 'https://siliciumveritas.com.evil.example/', 'https://play.google.com/store/apps/details?id=another.app'])
+    assert.throws(() => assertEligible({ ...contact, body: shared.replace('https://siliciumveritas.com/', wrong) }), /approved Barbu download page/);
   assert.throws(() => assertEligible({ ...contact, body: base }), /opt-out/);
   assert.throws(() => assertEligible({ ...contact, body: `${base}\nThere is no automatic follow-up.` }), /opt-out/);
   assert.throws(() => assertEligible({ ...contact, eligibility: 'needs-review' }), /not eligible/);

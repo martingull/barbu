@@ -9,8 +9,9 @@ production review. See the [discovery baseline and rollout plan](../../marketing
 The [Premium launch plan](../../premium-launch.md#listing-and-screenshots)
 defines the new screenshot sequence and required native-release provenance.
 The existing screenshots and `manifest.json` below remain unchanged. The English
-full-description draft predates the 1.0.11 catalog and needs its own catalog
-refresh before publication; this French edit does not update or upload it.
+full-description draft was refreshed December 6 for the 1.0.11 catalog, including
+free Belote and optional Premium Euchre and Cribbage. Check the downloadable
+build before publication. The French listing is unchanged.
 
 ### French Listing
 

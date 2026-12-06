@@ -26,6 +26,23 @@ required, and the same learning can help people play with friends and family.
 The King of Cards is the teacher and brand identity, not a separate influencer
 project.
 
+### Brand and Store Names
+
+Use **Learn Card Games by Barbu** as the proposed common English store title
+(25 characters). Keep **Barbu** as the brand, installed name, logo and coach;
+**Learn here. Play together.** remains the tagline. This makes the learning
+offer clear without losing the existing identity. Use the same title in website
+metadata and download-facing materials; natural prose can simply say Barbu.
+Retain the localized French listing and game-specific discovery experiments.
+
+The public UK Google Play listing confirms the English rename on December 6.
+Prepare the matching Apple name
+for the next normal App Store version, subject to name availability and review.
+Changing Tauri's product name or the installed label does not update either
+store's listing. Keep the existing app records, identifiers, links, purchases
+and saved-game keys. No new store app or package is needed for this rename.
+See [store discovery](store-discovery.md) for the rollout and draft.
+
 Decisions agreed with Martin:
 
 - Keep existing free games free. Some additions, such as Belote, are free;
@@ -131,11 +148,12 @@ Being free is an acquisition aid, not a durable differentiator by itself.
 
 ## Distribution and Launch Gates
 
-Google Play is the initial public acquisition destination:
-[Barbu listing](https://play.google.com/store/apps/details?id=com.martin.barbu).
-Include this direct link in download invitations, organiser outreach and video
-descriptions where links are supported. Do not rely on people finding Barbu by
-searching the Play directory. The website already links directly to this listing.
+Use the [shared download page](https://siliciumveritas.com/) in invitations and
+video descriptions where links are supported. Its two-store version was
+published and verified on December 6. It links to [Google Play](https://play.google.com/store/apps/details?id=com.martin.barbu)
+and the [App Store](https://apps.apple.com/app/id6814799214). Do not rely on
+people finding Barbu by searching a store directory. Check region-specific
+availability before recommending a platform to a club.
 Google Play publication is recorded in the [release runbook](../google-play-release.md).
 Check the current release evidence and actual store availability before a new
 campaign; this strategy is not a live status feed. A tester's successful install
@@ -172,9 +190,12 @@ Suggested message, to customise rather than mass-send:
 > conventions should we explain more clearly? There is no obligation to
 > recommend it.
 >
-> Try Barbu on Android: https://play.google.com/store/apps/details?id=com.martin.barbu
+> Find Barbu and choose your phone's download store: https://siliciumveritas.com/
 
 Keep personal contact details and interview notes out of this public repository.
+Use the shared download page for new invitations. The iPhone listing has
+been confirmed in Norway, the UK, US and Algeria;
+check other markets individually and do not imply universal iPhone availability.
 State whether the specific game is free or requires Premium; do not claim the
 whole catalog has no charges. Add the required disclosure, opt-out/unsubscribe
 and applicable postal footer before sending. Respect a refusal; do not automate
