@@ -1,5 +1,47 @@
 # App Review Response
 
+## December 6 Candidate: 1.0.14 (17)
+
+### Draft Review Notes
+
+Hello App Review team,
+
+This update to Barbu, version 1.0.14, build 17, expands the interactive learning
+experience. Learners can compare alternative card decisions and their outcomes
+in the opening examples. Card Counting I introduces six memory techniques
+through interactive exercises, followed by longer practice hands and feedback.
+Lesson layouts are more stable, and sharing now opens a common download page
+for iPhone and Android.
+
+Suggested reviewer journey:
+
+1. Launch Barbu, open Hearts, and select Learn. Try an interactive example and
+   continue through the card decisions and feedback.
+2. Open Card Counting I. Try a memory technique, observe the cards, answer
+   the question and advance to another decision.
+3. Open Bridge or Gin Rummy. Try Guided for coached play, or Play for a full
+   game against computer opponents. Return to the catalog and resume a saved
+   game.
+
+The seven playable games (Hearts, Whist, Spades, Bridge, Gin Rummy, Belote and
+Barbu) and Card Counting remain free on iPhone. No account, payment, sample
+files or special setup is required. There are no advertisements, online
+multiplayer, user-generated content or real-money gambling. Gameplay and
+learning progress are local; internet access is needed for external links.
+There are no regional gameplay differences. The bundled card artwork was
+generated with ChatGPT during development; dependency notices are included.
+
+The developer tested build 17 on a physical iPhone and reported that it runs
+fine. Automated domain and browser checks and a native simulator smoke test
+supplemented this device test. Earlier review recordings demonstrate older
+versions, not this build.
+
+Support: https://martingull.github.io/barbu/support.html
+
+Privacy: https://martingull.github.io/barbu/privacy-policy.html
+
+Contact: martin@insilicoveritas.org
+
 ## December 4 Candidate: 1.0.13 (16)
 
 Retained review text for the December 4 App Store submission. Do not select the internal-only

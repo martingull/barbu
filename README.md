@@ -15,7 +15,7 @@ availability. See the [marketing strategy](docs/marketing/strategy.md).
 Barbu is designed for phones, with Android and iPhone builds and a browser
 development runtime.
 
-Barbu is available on [Google Play](https://play.google.com/store/apps/details?id=com.martin.barbu) as **Learn Card Games by Barbu**, and on the [App Store](https://apps.apple.com/app/id6814799214) as **Barbu - The king of cards** in supported territories. Visit the [product website](https://siliciumveritas.com/) to choose your download store and explore the games; its source lives in [`website/`](website/).
+**Learn Card Games by Barbu** is available on [Google Play](https://play.google.com/store/apps/details?id=com.martin.barbu) and the [App Store](https://apps.apple.com/app/id6814799214) in supported territories. Visit the [product website](https://siliciumveritas.com/) to choose your download store and explore the games; its source lives in [`website/`](website/).
 
 ## Games and Learning
 
@@ -69,7 +69,7 @@ and [iPhone release scope](docs/app-store-release.md).
 
 ## Release Status
 
-Last recorded release evidence (December 6, 2026):
+Last recorded release evidence (December 7, 2026):
 
 - **Android:** the December 3 Publisher API audit confirmed production
   `1.0.11 / 1000015` and Alpha `1.0.12 / 1000016` in review. The developer later
@@ -78,14 +78,15 @@ Last recorded release evidence (December 6, 2026):
 - **iPhone:** Apple approved `1.0.13 (16)` and availability was restored on
   December 5 for 174 territories, excluding mainland China. The initial
   availability check showed 147 territories processing and 27 EU territories
-  awaiting trader verification. Public lookup on December 6 confirmed version
-  1.0.13 in Norway, the UK, US and Algeria; France and the Netherlands still
-  returned no listing. This is the free catalog, with purchases disabled and Premium
-  games hidden. See the [App Store runbook](docs/app-store-release.md#december-5-distribution).
-- **Next release:** `1.0.14` includes subsequent interactive examples, expanded
-  Card Counting and shared download links. Local signed Android code `1000018`
-  and iPhone build `17` are verified candidates, not uploaded releases. Device
-  acceptance and store submission remain outstanding.
+  awaiting trader verification. On December 7, App Store Connect confirmed
+  `1.0.14 (17)` Ready for Distribution. Public lookup confirmed **Learn Card
+  Games by Barbu**, version 1.0.14, free in Norway, the UK, US and Algeria;
+  France and the Netherlands still returned no listing. The iPhone catalog
+  has purchases disabled and Premium games hidden. See the
+  [App Store runbook](docs/app-store-release.md#december-7-distribution).
+- **1.0.14 update:** includes interactive examples, expanded Card Counting
+  and shared download links. Signed Android code `1000018` is prepared; its
+  latest Play submission state is not independently confirmed.
 
 Check live store status before advertising availability. See the [store listing
 records](docs/marketing/store-discovery.md) and [store assets](docs/store-assets/google-play/README.md)

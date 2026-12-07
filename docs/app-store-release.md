@@ -17,8 +17,12 @@ verify the built application's Info.plist and physical rotation before release.
 Locally archived and exported **1.0.14 (17)** as a normal App Store-eligible
 IPA from clean source `1d491a3`, with purchases disabled and the seven free
 games plus Card Counting. Canasta, Euchre, Cribbage and French Tarot remain
-hidden. No upload, App Review submission or public availability change has
-been made. Confirm build 17 remains unused before uploading.
+hidden. After Martin confirmed build 16 was the newest upload, Xcode uploaded
+1.0.14 (17) on December 6 at 16:53 Europe/Oslo and reported success; Apple began
+processing. Martin subsequently confirmed he tested build 17 on his iPhone
+and reported that it runs fine. App Store Connect accepted build 17 for review
+on December 6; see the submission record below. No public availability change
+was made for this version.
 
 - Archive: `release/app-store/Barbu-v1.0.14-build17.xcarchive`.
 - IPA: `release/app-store/production-v1.0.14-build17/Barbu.ipa`.
@@ -36,15 +40,61 @@ to the public iPhone catalog (both development phone checks passed). All six
 public catalog/intro viewport checks across the packaged iPhone and Android
 tests passed. The complete 664-domain suite and native/configuration checks
 passed; see [Android verification](google-play-release.md#prepared-1014-candidate-december-6).
-Physical device and fresh native simulator acceptance remain outstanding.
+A fresh native iPhone 13 Pro Max simulator build (iOS 26.5) matched all 169
+assets in the signed distribution archive. The native Card Counting technique
+smoke test passed: open the skill, observe known and played cards, hide the
+observations, choose the correct answer, and advance to the next decision.
+The simulator result and screenshot are under ignored
+`release/app-store/native-capture17/`. Martin reported successful physical-device
+testing on December 6; individual test results were not supplied.
 
-New-release copy, including the proposed **Learn Card Games by Barbu** name,
-is in the [Apple listing draft](store-assets/apple-listing-next.md). Do not
-rename the installed app or create a new app record. Upload the eligible IPA
-to TestFlight after confirming the unused build number, verify the upgrade
-retains local saves, test the new Card Counting and interactive lessons and
-the common share link, then prepare the 1.0.14 App Store version with updated
-metadata. The free price and regional availability limits remain unchanged.
+Xcode upload receipt: `release/app-store/production-v1.0.14-build17/upload.log`.
+The upload used normal App Store Connect export options, not an internal-only
+build. Apple repeated the non-blocking April 2027 iOS 27 SDK/Xcode 27 warning.
+
+### SDK upgrade before April 2027
+
+Apple's ITMS-90725 warning concerns the SDK used to compile the binary, not
+its minimum supported iOS version. The December 6 toolchain check found Xcode
+26.5 and the iOS 26.5 SDK. Install a stable Xcode 27 or later from Apple, select
+that installation, and verify `xcodebuild -version` and
+`xcrun --sdk iphoneos --show-sdk-version` before the next distribution archive.
+Keep the iOS 15 deployment target while supported by the new toolchain.
+The Mac's Apple silicon processor and macOS 26.6.2 meet Xcode 27's requirements;
+check available disk space before installation (29 GiB available at inspection).
+Rebuild with a new build number, verify the archive's `DTSDKName` and
+`MinimumOSVersion`, and repeat the native layout and TestFlight smoke tests.
+The already uploaded build 17 remains valid for the current review window;
+no replacement upload has been made solely for this warning.
+
+References: [Apple's SDK deadline](https://developer.apple.com/news?id=k1mtkt1k)
+and [Xcode system requirements](https://developer.apple.com/xcode/system-requirements/).
+
+### December 6 App Review submission
+
+App Store Connect directly confirmed **1.0.14 (17) Waiting for Review** after
+one item was submitted shortly after 17:56 Europe/Oslo. Apple accepted and
+saved the new store title **Learn Card Games by Barbu** and subtitle
+`Lessons, guided hands & play`, the [listing copy](store-assets/apple-listing-next.md),
+marketing URL, release notes and [review notes](app-review-response.md#december-6-candidate-1014-17).
+Media Manager retained seven existing large-display iPhone screenshots.
+Manual release after approval is selected; existing ratings are retained.
+The free price, regional availability and device distribution settings were
+not changed. The preceding 1.0.13 remains Ready for Distribution. No public
+release of 1.0.14 has been requested.
+
+### December 7 Distribution
+
+Martin reported clearing the update for distribution. App Store Connect
+directly confirmed **1.0.14 (17) Ready for Distribution** on December 7.
+Apple's public lookup returned **Learn Card Games by Barbu**, version 1.0.14,
+at price zero in Norway, the UK, US and Algeria. France and the Netherlands
+returned no matching public listing. These are sampled storefronts, not a
+verification of every enabled territory. EU trader verification has not yet
+been independently rechecked; do not interpret the missing results as proof
+of a particular compliance status. The existing app ID and public download
+link remain unchanged. No additional release, pricing or availability change
+was made by this check.
 
 ## December 4 App Store Candidate
 

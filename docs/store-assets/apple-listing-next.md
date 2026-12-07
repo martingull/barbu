@@ -1,6 +1,8 @@
 # Proposed English App Store Listing
 
-Draft for the next normal iPhone release, prepared December 6, 2026. Preserve
+Prepared December 6, 2026 and submitted for App Review with 1.0.14 (17)
+later that day. Apple approved the update, and the new name was verified on
+four public storefronts on December 7. Preserve
 the existing App Store record (6814799214), bundle identifier and free price.
 Confirm the title is available in App Store Connect and verify the selected
 build before submitting. Do not replace a current approved version or interrupt

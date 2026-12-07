@@ -21,10 +21,10 @@ Those games are concrete search entry points into the club-learning offer,
 not the entire audience or permanent catalog boundary. This positioning update
 does not itself publish or rewrite the saved listing fields below.
 
-### Cross-platform naming proposal (December 6, 2026)
+### Cross-platform naming (December 6-7, 2026)
 
-Use the same English store title on Apple at the next normal version submission,
-subject to availability and Apple's review. The proposed subtitle is
+The same English store title was submitted and approved on Apple with 1.0.14.
+The subtitle is
 **Lessons, guided hands & play**. Keep the installed Barbu name and icon, the
 existing bundle/package identifiers and ID-based store links. Google Play's
 title is separate listing metadata; Apple permits name/subtitle changes when
@@ -37,8 +37,12 @@ Public verification on December 6: the UK Google Play page's document title
 and Open Graph title both display **Learn Card Games by Barbu**. On Apple's
 public lookup, Norway, UK, US and Algeria return **Barbu - The king of cards**
 version 1.0.13; France and the Netherlands returned no result. The Apple
-rename remains proposed. This confirms the English Google Play title only,
-not the current full description, release rollout or search placement.
+rename was submitted later that day. On December 7, App Store Connect confirmed
+1.0.14 Ready for Distribution; Apple's public lookup returned **Learn Card Games
+by Barbu** version 1.0.14, free in Norway, the UK, US and Algeria. France and the
+Netherlands still returned no listing. The English titles now match in these
+sampled stores; this does not establish Google Play's current release rollout,
+the availability of every territory or search placement.
 
 Official guidance: [Apple app information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-compliance-information),
 [Google Play listing details](https://support.google.com/googleplay/android-developer/answer/9859152).
