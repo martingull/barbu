@@ -30,6 +30,7 @@
 /release/app-store/
 /release/marketing/
 /website/public/assets/starter-kits/
+/website/public/learn/
 
 .idea/
 .DS_Store

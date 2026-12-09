@@ -47,7 +47,15 @@ All 35 website browser checks passed across five viewport/browser projects;
 phone and desktop screenshots were inspected. The public homepage, guide,
 script, stylesheet, sitemap and poster returned HTTP 200 and matched the tested
 local bytes. The ignored receipt is under `release/website/20261120T142200Z/`.
-Search Console ownership, sitemap submission and search results remain unverified.
+Search Console ownership and sitemap submission were unverified at that release.
+
+On December 9, 2026, the domain property `sc-domain:siliciumveritas.com` was
+verified in Google Search Console under the owner's work account. One apex
+Google verification TXT record was created in the existing authoritative
+Route 53 zone; no existing DNS records were replaced. Retain that record.
+The updated sitemap was submitted and Google reported successful processing
+with nine discovered pages. Discovery is not confirmation that every page
+is indexed or ranking.
 
 References: [Google's SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)
 and [requesting a recrawl](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl).

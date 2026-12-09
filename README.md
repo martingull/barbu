@@ -15,7 +15,7 @@ availability. See the [marketing strategy](docs/marketing/strategy.md).
 Barbu is designed for phones, with Android and iPhone builds and a browser
 development runtime.
 
-**Learn Card Games by Barbu** is available on [Google Play](https://play.google.com/store/apps/details?id=com.martin.barbu) and the [App Store](https://apps.apple.com/app/id6814799214) in supported territories. Visit the [product website](https://siliciumveritas.com/) to choose your download store and explore the games; its source lives in [`website/`](website/).
+**Learn Card Games by Barbu** is available on [Google Play](https://play.google.com/store/apps/details?id=com.martin.barbu) and the [App Store](https://apps.apple.com/app/id6814799214) in supported territories. Visit the [product website](https://siliciumveritas.com/) to choose your download store, or start with the free [online learning library](https://siliciumveritas.com/learn/index.html) before installing Barbu.
 
 ## Games and Learning
 
@@ -50,7 +50,7 @@ Norway, the UK and the US; the Netherlands remains disabled. See the
 [premium setup and release gates](docs/premium.md) and
 [production preparation checklist](docs/premium-launch.md).
 
-Play is against computer opponents, not online multiplayer. The next release's **Share Barbu** action shares the product website, where visitors choose their phone's download store. **Get out and play** opens an external Google Maps search for card clubs. Barbu does not operate a verified club directory, membership service or tournament booking system. Local tables may use different rules and conventions.
+Play is against computer opponents, not online multiplayer. The 1.0.14 **Share Barbu** action shares the product website, where visitors choose their phone's download store. **Get out and play** opens an external Google Maps search for card clubs. Barbu does not operate a verified club directory, membership service or tournament booking system. Local tables may use different rules and conventions.
 
 ## Device Support
 
@@ -69,20 +69,21 @@ and [iPhone release scope](docs/app-store-release.md).
 
 ## Release Status
 
-Last recorded release evidence (December 7, 2026):
+Last recorded release evidence (December 9, 2026):
 
 - **Android:** the December 3 Publisher API audit confirmed production
   `1.0.11 / 1000015` and Alpha `1.0.12 / 1000016` in review. The developer later
   reported submitting `1.0.13 / 1000017`; its latest rollout is not independently
   confirmed. See the [Google Play runbook](docs/google-play-release.md#current-status).
 - **iPhone:** Apple approved `1.0.13 (16)` and availability was restored on
-  December 5 for 174 territories, excluding mainland China. The initial
+  December 5 for 174 selected territories, excluding mainland China. The initial
   availability check showed 147 territories processing and 27 EU territories
   awaiting trader verification. On December 7, App Store Connect confirmed
   `1.0.14 (17)` Ready for Distribution. Public lookup confirmed **Learn Card
   Games by Barbu**, version 1.0.14, free in Norway, the UK, US and Algeria;
   France and the Netherlands still returned no listing. The iPhone catalog
-  has purchases disabled and Premium games hidden. See the
+  has purchases disabled and Premium games hidden. The December 9 US public
+  lookup still returned 1.0.14 under the new name. See the
   [App Store runbook](docs/app-store-release.md#december-7-distribution).
 - **1.0.14 update:** includes interactive examples, expanded Card Counting
   and shared download links. Signed Android code `1000018` is prepared; its
@@ -145,23 +146,35 @@ This repository is proprietary and all rights are reserved. See [LICENSE](./LICE
 
 ## Silicium Veritas product website
 
-`https://siliciumveritas.com/` now introduces Barbu. Source is in `website/public`,
-with existing hosting ownership recorded in `website/ownership.json` and Pulumi
-source in `website/infra`. Use `task website:serve` for local preview at
-`http://localhost:4178`, `task website:test` for the phone/desktop browser checks,
-and `task website:deploy` for a backed-up content release. Retain existing AWS/Pulumi
-resource identities; the old isv-mainpage deployment is retired. The ISV repo
-retains its newsletter drafting tools but no longer owns this domain.
+[siliciumveritas.com](https://siliciumveritas.com/) is both the shared download
+page and an educational resource for new card-club players. Its free
+[learning library](https://siliciumveritas.com/learn/index.html) includes Hearts,
+Whist, Spades, Bridge and Gin Rummy guides, worked card decisions, a
+[card-game glossary](https://siliciumveritas.com/learn/glossary.html) and
+[printable club starter kits](https://siliciumveritas.com/club-starter-kits.html).
+The website complements the mobile learning experience; full games and saved
+progress remain in Barbu.
 
-The page explains learning and computer-opponent practice, with an organiser
-contact route for clubs, teachers and community hosts. Do not imply online
-multiplayer, club-management software, public iPhone availability or measured
-customer results. Explee campaign sending/settings are managed separately;
-editing this site does not authorize outreach or spending.
+The expanded library was published on December 9, 2026. All 100 website browser
+checks passed. Google Search Console verified the domain and successfully
+processed the [nine-page sitemap](https://siliciumveritas.com/sitemap.xml).
+Website discovery can be measured through Search Console and existing CloudFront
+aggregate reports; email-to-install attribution and individual visitor tracking
+are not implemented.
 
-The site is buildless HTML/CSS with a small click-to-play video enhancement.
-YouTube is loaded only after pressing Play; a direct video link remains available
-without JavaScript. Website tests cover Chromium and WebKit, including narrow
-screens, navigation, FAQ controls and the embed handoff (not external playback).
-The logo and King of Hearts in `website/public/assets` are copies of the existing
-app artwork, kept here so the website deploys independently of the game bundle.
+Source lives in `website/public`; guide content is in
+[`website/guide-content.mjs`](website/guide-content.mjs) and shared static page
+generation in `website/generate-guides.mjs`. Generated guide pages and starter
+kit assets are staged by `task website:prepare`. The site works without
+JavaScript; YouTube playback is loaded only on request.
+
+```sh
+task website:serve   # Local preview on http://localhost:4178
+task website:test    # Chromium and WebKit, phone through desktop
+task website:deploy  # Back up and publish to existing AWS hosting
+```
+
+Hosting ownership is recorded in `website/ownership.json`; retain the existing
+AWS/Pulumi resource identities under [website/infra](website/infra/README.md).
+The old isv-mainpage deployment is retired. Website releases are separate from
+mobile releases and do not authorise outreach sending or spending.

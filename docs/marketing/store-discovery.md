@@ -264,6 +264,49 @@ Use Gin Rummy decision videos and relevant game-specific website pages as
 separate discovery channels. Keep direct Play links in outreach and supported
 video descriptions. Do not buy reviews or promise clubs use rules we do not teach.
 
+## Educational Website
+
+The December 9 competitor review found [Learn to Play Cards](https://learntoplaycardsapp.com/)
+offering searchable rules, game-selection pages and a glossary alongside its
+iPhone app. Apple's public US search API returned it first for "learn card
+games"; Barbu was absent from that response. Its Education category, metadata
+and website suggest experiments, not a verified cause of ranking or proof of
+commercial success.
+
+Prioritise publishing useful learning material over broadening the game catalog.
+The first library pass adds beginner guides for Hearts, Whist, Spades and Bridge,
+extends the existing Gin Rummy page and introduces shared card terminology.
+Readers can make small card decisions and see original explanations without
+downloading Barbu or enabling JavaScript. Use the released game references
+and documented variants to review each guide. Keep full gameplay, guided hands
+and progression in the mobile product; do not create a second rules engine.
+
+Author guide data in `website/guide-content.mjs`; the shared
+`website/generate-guides.mjs` template produces static pages and stages existing
+card art under the ignored `website/public/learn/` directory. Run
+`task website:prepare` before previews, tests or deployments. Update the public
+sitemap and navigation when adding a guide. Existing Gin and starter-kit URLs
+remain stable. Measure discovery separately from store conversions and club
+outreach. Do not claim a change in rankings until measured after publication.
+
+Card memory remains a separate product-quality task: validate whether the
+short challenges teach recall that transfers to actual play before expanding
+or promoting Card Counting as a standalone product.
+
+Published December 9, 2026, through the existing AWS website deployment.
+All 100 website browser tests passed before release. After CloudFront cache
+invalidation completed, 32 public files (including every guide, the sitemap,
+card images and existing unsubscribe assets) matched the local release by
+SHA-256. The [learning library](https://siliciumveritas.com/learn/index.html)
+is live. This is a publication baseline, not evidence of search indexing or
+traffic growth. Check discovery after 7, 14 and 28 days.
+
+Later on December 9, Google Search Console verified the domain property and
+successfully processed the published sitemap, discovering all nine URLs.
+The initial "Couldn't fetch" status cleared on processing. Monitor the
+Page Indexing and Performance reports as data becomes available; do not
+equate discovered URLs with indexed pages or search impressions.
+
 ## Review The Result
 
 After publication, repeat the same web checks at 7, 14 and 28 days. Compare

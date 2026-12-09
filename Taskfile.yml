@@ -39,10 +39,11 @@ tasks:
       - python3 -m http.server 4178 --bind 127.0.0.1 --directory website/public
 
   website:prepare:
-    desc: Generate and verify the printable club kits, then stage their public downloads
+    desc: Generate the educational pages and stage the printable club kits
     cmds:
       - task: outreach:starter-kits
       - node outreach/scripts/stage-starter-kits.mjs
+      - node website/generate-guides.mjs
 
   website:test:
     desc: Check the product website layout, navigation and video on phone and desktop

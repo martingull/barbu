@@ -89,9 +89,11 @@ test('Gin guide is linked, readable and explains the real lesson hand', async ({
   await page.locator('#video').scrollIntoViewIfNeeded();
   await expect.poll(() => page.locator('img').evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0))).toBe(true);
   for (const selector of ['.guide-heading', '.card-values', '.example-hand', '.worked-answer', '.video-frame', '#practise']) {
-    const box = (await page.locator(selector).boundingBox())!;
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+    for (const element of await page.locator(selector).all()) {
+      const box = (await element.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+    }
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.screenshot({ path: info.outputPath('gin-rummy-guide.png'), fullPage: true });
@@ -115,9 +117,11 @@ test('both download choices work without device detection or JavaScript', async 
 });
 
 test('search metadata and sitemap identify distinct crawlable pages', async ({ page, request }) => {
+  const paths = ['/', '/gin-rummy.html', '/club-starter-kits.html', '/learn/index.html',
+    '/learn/hearts.html', '/learn/whist.html', '/learn/spades.html', '/learn/bridge.html', '/learn/glossary.html'];
   const canonicals = new Set<string>();
   const titles = new Set<string>();
-  for (const path of ['/', '/gin-rummy.html', '/club-starter-kits.html']) {
+  for (const path of paths) {
     const response = await page.goto(path);
     expect(response!.status()).toBe(200);
     const canonical = await page.locator('link[rel=canonical]').getAttribute('href');
@@ -129,8 +133,8 @@ test('search metadata and sitemap identify distinct crawlable pages', async ({ p
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     expect(await page.locator('meta[name=robots]').count()).toBe(0);
   }
-  expect(canonicals.size).toBe(3);
-  expect(titles.size).toBe(3);
+  expect(canonicals.size).toBe(paths.length);
+  expect(titles.size).toBe(paths.length);
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.ok()).toBe(true);
   const locations = await page.evaluate(xml => Array.from(new DOMParser().parseFromString(xml, 'application/xml').getElementsByTagName('loc'), loc => loc.textContent), await sitemap.text());
