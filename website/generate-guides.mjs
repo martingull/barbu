@@ -74,18 +74,19 @@ const catalog = [
 ];
 const list = entries => `<ul class="learning-list">${entries.map(g => `<li><p class="small">${escape(g.family)}</p><h2>${link(guideHref(g.id), g.name)}</h2><p>${escape(g.description)}</p></li>`).join('')}</ul>`;
 const download = '<div class="actions"><a class="button" href="https://play.google.com/store/apps/details?id=com.martin.barbu">Google Play</a><a class="button" href="https://apps.apple.com/app/id6814799214">App Store</a></div><p class="small">These games are free and ad-free in Barbu on iPhone and Android. Lessons are in English. Store availability varies.</p>';
+const defaultRankOrder = 'Within each suit, ace is highest, followed by king, queen, jack, ten and down to two.';
 
 await mkdir(join(output, 'cards'), { recursive: true });
 const cardNames = new Set(guides.flatMap(g => [...g.decision.table, ...g.decision.choices.map(([name]) => name)]));
 for (const name of cardNames) await copyFile(join(cards, `${name}.png`), join(output, 'cards', `${name}.png`));
 for (const guide of guides) {
   const body = `<article class="guide section wrap">
-    <section><h2>At a glance</h2><dl class="card-values">${guide.facts.map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl><p>The four suits are clubs (♣), diamonds (♦), hearts (♥) and spades (♠). Within each suit, ace is highest, followed by king, queen, jack, ten and down to two.</p><p>${link('#decision', 'Try a card decision')} or ${link('glossary.html', 'look up card terms')} as you learn.</p></section>
+    <section><h2>At a glance</h2><dl class="card-values">${guide.facts.map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl><p>The four suits are clubs (♣), diamonds (♦), hearts (♥) and spades (♠). ${escape(guide.rankOrder ?? defaultRankOrder)}</p><p>${link('#decision', 'Try a card decision')} or ${link('glossary.html', 'look up card terms')} as you learn.</p></section>
     ${guide.sections.map(([heading, text]) => `<section><h2>${escape(heading)}</h2><p>${escape(text)}</p></section>`).join('')}
     ${exercise(guide.decision)}
     <section><h2>Before joining a club table</h2><p>${escape(guide.variant)}</p></section>
     <section><h2>Practise a full hand</h2><p>${escape(guide.practice)} Then play against computer opponents in Barbu.</p>${download}</section>
-    <section><h2>Rules and further reading</h2><p>Written for Barbu by Martin Gullaksen, drawing on David Parlett's <cite>The Penguin Book of Card Games</cite> and ${link(guide.source[1], guide.source[0])}. See ${link('index.html', 'all learning guides')}.</p></section>
+    <section><h2>Rules and further reading</h2><p>Written for Barbu by Martin Gullaksen. For more on the rules, see ${link(guide.source[1], guide.source[0])} and David Parlett's <cite>The Penguin Book of Card Games</cite>. See ${link('index.html', 'all learning guides')}.</p></section>
   </article>`;
   await writeFile(join(output, `${guide.id}.html`), page({ id: guide.id, title: `How to play ${guide.name}: rules for beginners`, heading: `Learn ${guide.name}`, eyebrow: guide.family, description: guide.intro, body, article: true }));
 }

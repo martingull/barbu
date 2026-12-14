@@ -72,6 +72,27 @@ export const guides = [
     variant: 'Ask your club which bidding system and scoring format it uses. Barbu teaches foundations and local duplicate contract scores, not ranked duplicate competition.',
     practice: 'Choose Standard American or Acol, then work through opening bids, dummy play and defense.',
     source: ['Pagat: Contract Bridge', 'https://www.pagat.com/auctionwhist/bridge.html']
+  },
+  {
+    id: 'belote', name: 'Belote', family: 'Partnership trick-taking',
+    intro: 'Learn classic four-player Belote: choose trump, follow suit and count card points. Then try an overtrumping decision.',
+    facts: [['Players', '4, two partnerships'], ['Deck', '32 cards, seven through ace'], ['Hand', '8 cards after trump is chosen'], ['Objective', 'Win valuable cards with your partner']],
+    rankOrder: 'In Belote, the two highest cards of the trump suit are the jack and nine. In other suits, the ace is highest.',
+    sections: [
+      ['Deal and choose trump', 'Partners sit opposite each other. Deal and play anticlockwise, starting to the dealer’s right. Deal five cards to each player, then turn the next card face up. In the first round, take that card’s suit as trump or pass. If everyone passes, a second round lets you take any other suit as trump. If everyone passes again, no points are scored and the deal moves on. The player who takes gets the face-up card and two more cards; everyone else gets three more.'],
+      ['Trump cards: order and points', 'From strongest to weakest: jack (20), nine (14), ace (11), ten (10), king (4), queen (3), eight (0), seven (0).'],
+      ['Other suits: order and points', 'From strongest to weakest: ace (11), ten (10), king (4), queen (3), jack (2), nine (0), eight (0), seven (0). Count points from the cards your team captures, not just the number of tricks.'],
+      ['Follow suit and overtrump', 'A trick is one card from each player. Play the suit led if you can. If trump was led, beat the highest trump already played if you can, even if your partner is winning. If a different suit was led and you have none, you may discard when your partner is winning. When an opponent is winning, you must play trump if you have it, beating any trump already played if you can. If you cannot beat it, you still have to play a lower trump. The highest trump wins; if no trump was played, the highest card of the led suit wins. The winner leads next.'],
+      ['Count the score', 'The cards are worth 152 points in total. Add 10 for the last trick, or replace that 10 with 100 for winning all eight tricks (capot). If you hold both the king and queen of trump, playing them earns your team a protected 20 points (belote and rebelote). The taking team needs more points than the defenders to make the contract. If they fall short, the defenders get the deal’s card and last-trick points, and each team keeps its own belote bonus. Equal totals are a separate case (litige): the takers’ points carry forward. Barbu plays to 1,000.']
+    ],
+    decision: { prompt: 'Hearts are trump. East led A♣, your partner North played 8♣, and West trumped with A♥. You play last and have no clubs. Which card must you play?', table: ['ace_of_clubs', '8_of_clubs', 'ace_of_hearts'], choices: [
+      ['jack_of_hearts', 'Good choice. The jack is the highest trump. You must beat West’s ace of hearts when you can.'],
+      ['8_of_hearts', 'Illegal here. A lower trump is only allowed when you cannot beat West’s trump. You hold the jack, which can beat it.'],
+      ['ace_of_diamonds', 'Illegal here. You have no clubs, an opponent is winning, and you hold trumps. You must trump instead of discarding.']
+    ]},
+    variant: 'This guide follows Barbu’s classic suit-trump rules, without sequence or four-of-a-kind announcements. Ask your club about announcements, scoring and the match target. Coinche has a different bidding system and is not covered here.',
+    practice: 'Try choosing trump in both rounds, then practise when to trump, overtrump or let your partner win.',
+    source: ['Pagat: Belote', 'https://www.pagat.com/jass/belote.html']
   }
 ];
 

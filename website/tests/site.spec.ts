@@ -118,7 +118,7 @@ test('both download choices work without device detection or JavaScript', async 
 
 test('search metadata and sitemap identify distinct crawlable pages', async ({ page, request }) => {
   const paths = ['/', '/gin-rummy.html', '/club-starter-kits.html', '/learn/index.html',
-    '/learn/hearts.html', '/learn/whist.html', '/learn/spades.html', '/learn/bridge.html', '/learn/glossary.html'];
+    '/learn/hearts.html', '/learn/whist.html', '/learn/spades.html', '/learn/bridge.html', '/learn/belote.html', '/learn/glossary.html'];
   const canonicals = new Set<string>();
   const titles = new Set<string>();
   for (const path of paths) {

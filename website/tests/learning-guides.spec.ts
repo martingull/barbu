@@ -4,7 +4,8 @@ const decisions = [
   ['Hearts', 'hearts', '3 of clubs', 'Good choice', '5 of hearts', 'Illegal'],
   ['Whist', 'whist', '2 of hearts', 'Good choice', 'ace of spades', 'Legal'],
   ['Spades', 'spades', '3 of spades', 'Good choice', 'ace of hearts', 'Legal'],
-  ['Bridge', 'bridge', 'ace of clubs', 'Good choice', 'ace of hearts', 'Illegal']
+  ['Bridge', 'bridge', 'ace of clubs', 'Good choice', 'ace of hearts', 'Illegal'],
+  ['Belote', 'belote', 'jack of hearts', 'You must beat West’s ace of hearts', '8 of hearts', 'Illegal here']
 ] as const;
 
 test('free guides and card terms are reachable without JavaScript', async ({ browser, baseURL }) => {
@@ -12,9 +13,10 @@ test('free guides and card terms are reachable without JavaScript', async ({ bro
   try {
     const page = await context.newPage();
     await page.goto(new URL('/', baseURL!).href);
+    await expect(page.getByRole('link', { name: 'Belote', exact: true })).toHaveAttribute('href', 'learn/belote.html');
     await page.getByRole('link', { name: 'Learn online' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Learn card games');
-    for (const name of ['Hearts', 'Whist', 'Spades', 'Bridge', 'Gin Rummy']) {
+    for (const name of ['Hearts', 'Whist', 'Spades', 'Bridge', 'Belote', 'Gin Rummy']) {
       await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
     }
     await page.getByRole('link', { name: 'Card terms', exact: true }).click();
