@@ -61,7 +61,10 @@ Count trumps uses the same five rounds, stars and difficulty progression. Count
 the designated suit across one, two or three groups of four cards. Jack always
 uses hearts; Black Lady and Barbu can change suits between rounds. Each group
 replaces the previous one, and the cards are hidden before the answer is chosen.
-Feedback shows the total and the contribution of each group, including zero.
+Feedback lets the player replay each group on the same table with its trumps
+highlighted and a running total, including groups that add zero. A missed
+answer that matches an earlier subtotal is identified without guessing why
+the player missed it. The next round remains available throughout the replay.
 The groups are not legal tricks or a full deal. This replaces the old warm-up.
 
 Play a full hand names each exercise by the game and what the player tracks.

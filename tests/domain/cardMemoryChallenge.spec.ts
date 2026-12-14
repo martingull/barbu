@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { advanceMemoryChallenge, chooseMemoryAnswer, countMemoryEvidence, memoryChallengeLength, memoryChallengeScore, memoryChallengeStars,
+import { advanceMemoryChallenge, chooseMemoryAnswer, countMemoryEvidence, countMemoryReplay, memoryChallengeLength, memoryChallengeScore, memoryChallengeStars,
   memoryChallengeTricks, outstandingHigherCards, playedHigherCards, recordMemoryChallenge, startCountChallenge, startMemoryChallenge, startVoidChallenge,
   voidChoiceSeats, voidMemoryEvidence } from "../../src/domain/cardMemoryChallenge";
 import { demonstratedVoids } from "../../src/domain/cardCountingQuestions";
 import { opponentProfiles } from "../../src/domain/opponentProfiles";
 import { cardRank, legalCards, trickWinner } from "../../src/domain/trickTakingRules";
 import { normalizeMemoryChallengeRecords } from "../../src/persistence/cardMemoryChallengeSave";
+import { standardDeck } from "../../src/domain/deck";
 
 test("Count trumps generates five fresh counting positions with bounded totals and difficulty", () => {
   for (const profile of opponentProfiles) {
@@ -34,6 +35,16 @@ test("Count trumps generates five fresh counting positions with bounded totals a
     expect(totals.has(0)).toBe(true);
     expect(totals.size).toBeGreaterThanOrEqual(4);
   }
+});
+
+test("Count trumps replays zero-count groups and identifies a matching earlier subtotal", () => {
+  const deck = standardDeck();
+  const position = { kind: "count" as const, suit: "H" as const, options: [2, 3, 4, 5], groups: [
+    ["2H", "3H", "2S", "2C"], ["4S", "5S", "6S", "7S"], ["4H", "5H", "6H", "8S"]
+  ].map(group => group.map(id => deck.find(card => card.id === id)!)) };
+  expect(countMemoryReplay(position, "2")).toEqual({ steps: [{ added: 2, total: 2 }, { added: 0, total: 2 }, { added: 3, total: 5 }],
+    total: 5, matchedGroup: 2 });
+  for (const choice of ["3", "5", undefined]) expect(countMemoryReplay(position, choice).matchedGroup).toBe(0);
 });
 
 test("Count trumps credits one valid total per round after all groups have been hidden", () => {

@@ -136,6 +136,16 @@ export function countMemoryEvidence(position: MemoryCountPosition) {
   return position.groups.map(group => group.filter(card => card.suit === position.suit).length);
 }
 
+export function countMemoryReplay(position: MemoryCountPosition, choice?: string) {
+  let total = 0;
+  const steps = countMemoryEvidence(position).map(added => {
+    total += added;
+    return { added, total };
+  });
+  const matchedGroup = choice === String(total) ? 0 : steps.map(step => String(step.total)).lastIndexOf(choice ?? "") + 1;
+  return { steps, total, matchedGroup };
+}
+
 export function voidMemoryEvidence(position: MemoryVoidPosition) {
   const trick = position.tricks.find(trick => trick[0].card.suit === position.suit);
   const clue = trick && demonstratedVoids([trick])[0];

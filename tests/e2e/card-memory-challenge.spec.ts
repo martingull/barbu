@@ -19,6 +19,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 
     await page.getByRole("button", { name: "Start challenge" }).click();
     const observation = page.getByLabel("Memory observation", { exact: true });
     const choices = page.getByRole("group", { name: "Possible counts" });
+    const replay = page.getByRole("group", { name: "Replay count by group" });
     const challenge = startCountChallenge(37, "barbu");
     for (const [index, position] of challenge.positions.entries()) {
       const suit = suitNames[position.suit];
@@ -33,24 +34,33 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 
       await expect(observation.getByRole("img")).toHaveCount(0);
       await expect(observation.locator(".card-back")).toHaveCount(4);
       await expect(page.getByText(`How many ${suit} did you see?`, { exact: true })).toBeVisible();
+      await expect(replay).toHaveCount(0);
       const counts = position.groups.map(group => group.filter(card => card.suit === position.suit).length);
       const total = counts.reduce((sum, count) => sum + count, 0);
-      const choice = index === 0 ? position.options.find(value => value !== total)! : total;
+      const subtotals = counts.map((_, i) => counts.slice(0, i + 1).reduce((sum, count) => sum + count, 0));
+      const earlierMatch = subtotals.slice(0, -1).reverse().find(value => value !== total && position.options.includes(value));
+      const choice = index === 0 ? earlierMatch ?? position.options.find(value => value !== total)! : total;
       const before = (await choices.boundingBox())!;
       await choices.getByRole("button", { name: String(choice), exact: true }).click();
       await expect(choices.locator(".correct-choice")).toHaveText(String(total));
-      await expect(page.getByText(counts.join(" + ") + ` = ${total}.`, { exact: false })).toBeVisible();
+      await expect(page.getByText(`Running total: ${subtotals[0]}`, { exact: true })).toBeVisible();
       expect(Math.abs((await choices.boundingBox())!.y - before.y)).toBeLessThanOrEqual(2);
+      await expect(observation.getByRole("heading", { name: "Replay: Group 1 of 3", exact: true })).toBeVisible();
       if (index === 0) {
         await page.screenshot({ path: info.outputPath("count-trumps-feedback.png"), scale: "css" });
-        await page.getByText("Review revealed cards", { exact: true }).click();
-        await expect(page.locator(".count-evidence")).toHaveCount(total);
         for (const [index, count] of counts.entries()) {
-          const group = page.getByRole("group", { name: `Group ${index + 1}`, exact: true });
-          await expect(group.getByRole("img")).toHaveCount(4);
-          await expect(group.locator(".count-evidence")).toHaveCount(count);
+          const group = replay.getByRole("button", { name: `Review group ${index + 1}: ${subtotals[index]} total`, exact: true });
+          await group.click();
+          await expect(group).toHaveAttribute("aria-pressed", "true");
+          await expect(observation.getByRole("heading", { name: `Replay: Group ${index + 1} of 3`, exact: true })).toBeVisible();
+          await expect(observation.locator(".played-evidence")).toHaveCount(count);
+          for (const card of position.groups[index]) await expect(observation.getByRole("img", { name: formatCardLabel(card), exact: true })).toBeVisible();
+          await expect(page.getByText(`Running total: ${subtotals[index]}`, { exact: true })).toBeVisible();
         }
-        await page.getByText("Review revealed cards", { exact: true }).click();
+        if (earlierMatch !== undefined) {
+          const group = subtotals.lastIndexOf(earlierMatch) + 1;
+          await expect(page.getByText(`${earlierMatch} was the total ${group === 2 ? "before the last group" : `after group ${group}`}.`, { exact: true })).toBeVisible();
+        }
         expect(await page.evaluate(key => localStorage.getItem(key), countMemoryChallengeKey)).toBeNull();
       }
       await expect(page.getByRole("button", { name: index === 4 ? "Results" : "Next round", exact: true })).toBeInViewport();
