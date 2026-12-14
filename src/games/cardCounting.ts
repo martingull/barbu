@@ -3,6 +3,7 @@ import type { GameDefinition } from "./gameRegistry";
 import type { MemoryExercise } from "../domain/cardCountingQuestions";
 import { memorySkills, type MemorySkillAction } from "../lessons/card-counting/skills";
 import { countChallengeAction, memoryChallengeAction, memoryChallengeActions, voidChallengeAction, type MemoryChallengeAction } from "../domain/cardMemoryChallenge";
+import { cashWinnerAction } from "../domain/cashWinner";
 
 export const cardCountingTable = createGameTableDefinition({
   id: "card-counting", title: "Card Counting I", family: "Card skills", referenceId: "",
@@ -51,18 +52,19 @@ export const cardCountingExercises: { eyebrow: string; title: string; summary: s
 export const memoryChallenges = {
   [memoryChallengeAction]: { title: "Read the Table", summary: "Find the lead that can't be beaten." },
   [voidChallengeAction]: { title: "Who's Out?", summary: "Spot who has run out of a suit." },
-  [countChallengeAction]: { title: "Count trumps", summary: "Keep a running tally of one suit." }
+  [countChallengeAction]: { title: "Count trumps", summary: "Keep a running tally of one suit." },
+  [cashWinnerAction]: { title: "Cash your winner", summary: "Find the right order to win both tricks." }
 };
 const memoryChallengeGroup = "memory-challenge";
 
-export const cardCountingDef: GameDefinition<MemoryExercise | MemorySkillAction | MemoryChallengeAction> = {
+export const cardCountingDef: GameDefinition<MemoryExercise | MemorySkillAction | MemoryChallengeAction | typeof cashWinnerAction> = {
   catalog: { homeTab: "Card Counting", title: "Card Counting I", card: { rank: "J", suit: "C" },
     summary: "Remember trumps, high cards and danger cards." },
   table: cardCountingTable,
   learnSteps: [],
   practiceGroups: [
     { id: memoryChallengeGroup, ariaLabel: "Memory challenges", eyebrow: "Challenge", title: "Memory challenges", layout: "action-list",
-      entries: memoryChallengeActions.map(action => ({
+      entries: ([...memoryChallengeActions, cashWinnerAction] as const).map(action => ({
         id: action, label: "Challenge", ...memoryChallenges[action], action, group: memoryChallengeGroup })) },
     { id: "memory-hands", ariaLabel: "Play a full hand", eyebrow: "Memory", title: "Play a full hand", detail: "13 tricks each", layout: "action-list",
       entries: cardCountingExercises.map(exercise => ({

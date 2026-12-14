@@ -9,8 +9,9 @@ and the [shared architecture](game-architecture.md#shared-learning-formats).
 ## Learning Journey
 
 Open Card Counting from the home tabs. The shared activity menu leads with
-the Read the Table, Who's Out?, and Count trumps challenges. Each shows its personal best and the
-difficulty it was set on, or the number of rounds for a new player. Next are four
+the Read the Table, Who's Out?, Count trumps and Cash your winner challenges.
+Each shows its personal best (and the difficulty where applicable), or the
+number of rounds for a new player. Next are four
 13-trick practice hands, followed by six techniques at the bottom. The full hands use the deck art
 to identify what the player will track. Each short
 technique contains a worked, supported and
@@ -67,6 +68,16 @@ answer that matches an earlier subtotal is identified without guessing why
 the player missed it. The next round remains available throughout the replay.
 The groups are not legal tricks or a full deal. This replaces the old warm-up.
 
+Cash your winner presents three short Whist endings with visible facts. In the
+promotion round, lead the higher card to force out the blocker and establish the
+lower one. In the ruff round, win the led trick with a low trump, then use the
+ace to draw West's last outside trump before cashing the side winner. Both rounds
+play out with standard follow-suit and trump rules and award one point for taking
+every trick as South. The sweep judgment asks whether the known cards force the
+two outside trumps to be split; review shows a legal two-trick line or a
+counterexample. New runs vary suits, ranks and sweep clues. Only the local best
+is saved. No timer, difficulty levels or saved hands.
+
 Play a full hand names each exercise by the game and what the player tracks.
 The two Whist exercises sit together: Track a winner follows one suit from
 the opening hand, while Trumps and voids uses several kinds of table evidence.
@@ -104,7 +115,7 @@ recaps the application and links to Spot a void when the recall was missed.
 
 ## Implementation and Acceptance
 
-- `games/cardCounting.ts` registers thirteen unique activities in the shared
+- `games/cardCounting.ts` registers fourteen unique activities in the shared
   Learn-only menu. There is no synthetic Play tab or compulsory progress path.
 - `domain/cardCountingQuestions.ts` derives counts, highest ranks and void
   evidence from played cards and known own cards, never opponent hands.
@@ -120,7 +131,7 @@ recaps the application and links to Spot a void when the recall was missed.
   the normal card table and feedback regions. No gameplay logic goes in Svelte.
 - `tests/domain/cardCounting*.spec.ts` verifies grading, evidence, checkpoint
   gating, bounded reinforcement, replay and settlement. Browser tests check
-  the thirteen activities, narrow and wide layouts, hidden cards and recap.
+  the fourteen activities, narrow and wide layouts, hidden cards and recap.
 
 These checks establish functional quality, not long-term memory improvement.
 The short technique positions are authored; the full-hand and challenge exercises

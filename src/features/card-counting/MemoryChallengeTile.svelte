@@ -2,28 +2,31 @@
   import CardFace from "../../components/CardFace.svelte";
   import CountingMenuRow from "./CountingMenuRow.svelte";
   import { countChallengeAction, memoryChallengeAction, memoryChallengeLength, voidChallengeAction, type MemoryChallengeAction, type MemoryChallengeRecords } from "../../domain/cardMemoryChallenge";
+  import { cashWinnerAction, cashWinnerLength } from "../../domain/cashWinner";
   import { opponentProfiles, type OpponentProfile } from "../../domain/opponentProfiles";
   import type { Card } from "../../domain/types";
   import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
 
-  let { action, title, summary, records, onOpen }: {
-    action: MemoryChallengeAction; title: string; summary: string; records: MemoryChallengeRecords; onOpen: () => void;
+  let { action, title, summary, records, best, onOpen }: {
+    action: MemoryChallengeAction | typeof cashWinnerAction; title: string; summary: string;
+    records?: MemoryChallengeRecords; best?: number; onOpen: () => void;
   } = $props();
 
-  const coverCards: Record<MemoryChallengeAction, Card[]> = {
+  const coverCards: Record<typeof action, Card[]> = {
     [memoryChallengeAction]: [{ id: "KS", rank: "K", suit: "S" }, { id: "AS", rank: "A", suit: "S" }],
     [voidChallengeAction]: [{ id: "7H", rank: "7", suit: "H" }, { id: "9C", rank: "9", suit: "C" }],
-    [countChallengeAction]: [{ id: "9H", rank: "9", suit: "H" }, { id: "KH", rank: "K", suit: "H" }]
+    [countChallengeAction]: [{ id: "9H", rank: "9", suit: "H" }, { id: "KH", rank: "K", suit: "H" }],
+    [cashWinnerAction]: [{ id: "AS", rank: "A", suit: "S" }, { id: "QH", rank: "Q", suit: "H" }]
   };
-  const rounds = Array.from({ length: memoryChallengeLength }, (_, index) => index);
+  let length = $derived(action === cashWinnerAction ? cashWinnerLength : memoryChallengeLength);
+  let rounds = $derived(Array.from({ length }, (_, index) => index));
   let bestLevel = $derived(opponentProfiles.reduce<OpponentProfile | undefined>((best, level) => {
-    const result = records[level];
-    return result && (!best || result.best >= (records[best]?.best ?? 0)) ? level : best;
+    const result = records?.[level];
+    return result && (!best || result.best >= (records?.[best]?.best ?? 0)) ? level : best;
   }, undefined));
-  let bestScore = $derived(bestLevel ? records[bestLevel]?.best : undefined);
-  let detail = $derived(bestLevel && bestScore !== undefined
-    ? `Best ${bestScore}/${memoryChallengeLength} \u00b7 ${opponentProfilePresentation(bestLevel).difficulty}`
-    : `${memoryChallengeLength} rounds`);
+  let bestScore = $derived(bestLevel ? records?.[bestLevel]?.best : best);
+  let detail = $derived(bestScore !== undefined ? `Best ${bestScore}/${length}${bestLevel ? ` \u00b7 ${opponentProfilePresentation(bestLevel).difficulty}` : ""}`
+    : `${length} rounds`);
 </script>
 
 <CountingMenuRow {title} {summary} {detail} {onOpen} featured>

@@ -23,8 +23,9 @@ test("Card Counting has one home tab with each activity once and no artificial l
   await expect(page.getByRole("progressbar")).toHaveCount(0);
   const activityRows = page.locator(".counting-menu-row");
   const challenges = page.getByRole("region", { name: "Memory challenges", exact: true });
-  await expect(challenges.getByRole("button")).toHaveCount(3);
-  await expect(activityRows).toHaveCount(13);
+  await expect(challenges.getByRole("button")).toHaveCount(4);
+  await expect(challenges.getByRole("button", { name: /^Cash your winner/ })).toContainText("3 rounds");
+  await expect(activityRows).toHaveCount(14);
   await expect(challenges.getByRole("button", { name: /^Count trumps/ })).toContainText("5 rounds");
   const practiceHands = page.getByRole("region", { name: "Play a full hand", exact: true });
   await expect(practiceHands.getByText("13 tricks each", { exact: true })).toHaveCount(1);
@@ -33,7 +34,7 @@ test("Card Counting has one home tab with each activity once and no artificial l
   ]);
   await expect(practiceHands.getByRole("button").filter({ hasText: "13 tricks" })).toHaveCount(0);
   await expect.poll(() => activityRows.locator("img").evaluateAll(images =>
-    images.filter(image => image instanceof HTMLImageElement && image.naturalWidth > 0).length)).toBe(10);
+    images.filter(image => image instanceof HTMLImageElement && image.naturalWidth > 0).length)).toBe(12);
   const firstColumn = await activityRows.first().locator(".counting-menu-copy").boundingBox();
   for (const row of await activityRows.all()) {
     const layout = await row.evaluate(button => {
