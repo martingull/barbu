@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { startMemoryHand, transitionMemoryHand, memoryHandQuestion, memoryCheckpointQuestion, memoryHandDefinitions } from "../../src/domain/cardCountingSession";
 import { buildTrumpMemoryQuestion, buildCourtMemoryQuestion, buildDangerMemoryQuestion,
-  buildWhistMemoryQuestion, memoryAnswerCorrect, type MemoryExercise } from "../../src/domain/cardCountingQuestions";
+  buildWhistMemoryQuestion, buildWhistVoidApplication, memoryAnswerCorrect, type MemoryExercise } from "../../src/domain/cardCountingQuestions";
 import { typescriptHandEngine } from "../../src/domain/handEngine";
 import { memoryEvidence, memoryCheckReview } from "../../src/features/card-counting/countingPresentation";
 import type { TableCard } from "../../src/domain/types";
@@ -46,6 +46,26 @@ test("memory questions accept every demonstrated void and reject unsupported sea
   expect(memoryAnswerCorrect(question, null)).toBe(false);
 });
 
+test("applying a void distinguishes an unknown trump from public proof of safety", () => {
+  const card = (id: string) => standardDeck().find(candidate => candidate.id === id)!;
+  const hearts: TableCard[] = [
+    { seat: "Tutor", card: card("2H") }, { seat: "Right", card: card("2C") },
+    { seat: "You", card: card("4H") }, { seat: "Left", card: card("3H") }
+  ];
+  expect(buildWhistVoidApplication([], "C", [])).toBeNull();
+  expect(buildWhistVoidApplication([hearts], "H", [])).toBeNull();
+  const risky = buildWhistVoidApplication([hearts], "C", [card("KH")]);
+  expect(risky?.recall.answers).toEqual(["Right"]);
+  expect(risky?.question).toMatchObject({ opponent: "Right", targetSuit: "H", answer: false, clue: "unaccounted" });
+  const clubs: TableCard[] = [
+    { seat: "You", card: card("AC") }, { seat: "Left", card: card("3C") },
+    { seat: "Tutor", card: card("4C") }, { seat: "Right", card: card("2D") }
+  ];
+  expect(buildWhistVoidApplication([hearts, clubs], "C", [])?.question).toMatchObject({ answer: true, clue: "void-in-trump" });
+  const knownTrumps = standardDeck().filter(candidate => candidate.suit === "C" && candidate.id !== "2C");
+  expect(buildWhistVoidApplication([hearts], "C", knownTrumps)?.question).toMatchObject({ answer: true, clue: "all-trumps-known" });
+});
+
 test("boss-card questions include both answers derived from visible history", () => {
   const bossAnswers = new Set<boolean>();
   const deck = standardDeck();
@@ -72,8 +92,7 @@ test("actual Whist memory checkpoints award credit to every demonstrated void wi
     for (let trick = 0; trick < 11; trick++) {
       session = transitionMemoryHand(session, { type: "play-card", cardId: session.fullHand.legalCardIds[0] });
       if (memoryCheckpointQuestion(session)) session = transitionMemoryHand(session, { type: "next" });
-      const question = memoryHandQuestion(session);
-      if (question) {
+      for (let question = memoryHandQuestion(session); question && !checkedMultiple; question = memoryHandQuestion(session)) {
         if (question.kind === "void_spotter" && question.answers.length > 1) {
           for (const answer of question.answers) {
             const checked = transitionMemoryHand(transitionMemoryHand(session, { type: "answer", answer }), { type: "check" });
@@ -83,7 +102,7 @@ test("actual Whist memory checkpoints award credit to every demonstrated void wi
           }
           checkedMultiple = true;
         }
-        session = transitionMemoryHand(transitionMemoryHand(session, { type: "answer", answer: question.answer }), { type: "check" });
+        session = transitionMemoryHand(transitionMemoryHand(transitionMemoryHand(session, { type: "answer", answer: question.answer }), { type: "check" }), { type: "next" });
       }
       session = transitionMemoryHand(session, { type: "next" });
     }
@@ -117,16 +136,23 @@ for (const exercise of Object.keys(memoryHandDefinitions) as MemoryExercise[]) {
           expect(hidden.memoryHidden).toBe(true);
           session = hidden;
         }
-        const question = memoryHandQuestion(session);
-        if (question) {
-          checkpoints.push(trick);
+        for (let question = memoryHandQuestion(session); question; question = memoryHandQuestion(session)) {
+          if (question.kind !== "void_application") checkpoints.push(trick);
           expect(transitionMemoryHand(session, { type: "next" })).toBe(session);
           expect(transitionMemoryHand(session, { type: "answer", answer: "You" })).toBe(session);
           expect(transitionMemoryHand(session, { type: "play-card", cardId: session.fullHand.legalCardIds[0] })).toBe(session);
+          const before = session;
           session = transitionMemoryHand(session, { type: "answer", answer: question.answer });
           session = transitionMemoryHand(session, { type: "check" });
           expect(transitionMemoryHand(session, { type: "check" })).toBe(session);
           expect(transitionMemoryHand(session, { type: "answer", answer: false })).toBe(session);
+          if (question.kind === "void_application") {
+            expect(session.attempts).toBe(before.attempts);
+            expect(session.clean).toBe(before.clean);
+            expect(session.fullHand).toBe(before.fullHand);
+            expect(session.reviews.at(-2)?.question.kind).toBe("void_spotter");
+          }
+          session = transitionMemoryHand(session, { type: "next" });
         }
         session = transitionMemoryHand(session, { type: "next" });
       }
@@ -134,9 +160,10 @@ for (const exercise of Object.keys(memoryHandDefinitions) as MemoryExercise[]) {
       expect(session.fullHand.status).toBe("complete");
       expect(session.attempts).toBe(3);
       expect(session.clean).toBe(3);
-      expect(session.reviews).toHaveLength(3);
-      for (const [index, check] of session.reviews.entries()) {
-        expect(check.tricks).toHaveLength(memoryHandDefinitions[exercise].checkpoints[index]);
+      const recall = session.reviews.filter(check => check.question.kind !== "void_application");
+      expect(recall.map(check => check.tricks.length)).toEqual(memoryHandDefinitions[exercise].checkpoints);
+      expect(session.reviews.length - recall.length).toBeLessThanOrEqual(exercise === "whist-memory" ? 1 : 0);
+      for (const check of session.reviews) {
         expect(memoryCheckReview(exercise, check).result.clean).toBe(true);
         const evidence = memoryEvidence(exercise, check.question, check.tricks);
         expect(evidence.cards.every(card => check.tricks.flat().some(play => play.card.id === card.id))).toBe(true);

@@ -16,8 +16,7 @@ test("Card Counting has one home tab with each activity once and no artificial l
   await expect(page.getByRole("region", { name: "Learn", exact: true })).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Memory challenges", exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Learn techniques", exact: true }).getByRole("button")).toHaveCount(6);
-  await expect(page.getByRole("region", { name: "Practise in a hand", exact: true }).getByRole("button")).toHaveCount(4);
-  for (const name of ["Count trumps", "Heart memory hand", "Three amigos memory", "Danger cards", "Whist memory hand"]) {
+  for (const name of ["Count trumps", "Hearts: Avoid penalties", "Whist: Face cards", "Barbu: Avoid queens", "Whist: Trumps and voids"]) {
     await expect(page.getByRole("button", { name: new RegExp(`^${name}\\b`) })).toHaveCount(1);
   }
   await expect(page.getByRole("button", { name: /Start lesson|Continue lesson|Go to Play|Reset lessons/ })).toHaveCount(0);
@@ -27,8 +26,12 @@ test("Card Counting has one home tab with each activity once and no artificial l
   await expect(challenges.getByRole("button")).toHaveCount(3);
   await expect(activityRows).toHaveCount(13);
   await expect(challenges.getByRole("button", { name: /^Count trumps/ })).toContainText("5 rounds");
-  const practiceHands = page.getByRole("region", { name: "Practise in a hand", exact: true }).getByRole("button");
-  await expect(practiceHands.filter({ hasText: "13 tricks" })).toHaveCount(4);
+  const practiceHands = page.getByRole("region", { name: "Play a full hand", exact: true });
+  await expect(practiceHands.getByText("13 tricks each", { exact: true })).toHaveCount(1);
+  await expect(practiceHands.getByRole("button").locator("strong")).toHaveText([
+    "Hearts: Avoid penalties", "Whist: Face cards", "Whist: Trumps and voids", "Barbu: Avoid queens"
+  ]);
+  await expect(practiceHands.getByRole("button").filter({ hasText: "13 tricks" })).toHaveCount(0);
   await expect.poll(() => activityRows.locator("img").evaluateAll(images =>
     images.filter(image => image instanceof HTMLImageElement && image.naturalWidth > 0).length)).toBe(10);
   const firstColumn = await activityRows.first().locator(".counting-menu-copy").boundingBox();
@@ -134,11 +137,12 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 640 }
     expect(Math.abs(panel.width - learn.width)).toBeLessThanOrEqual(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     await page.screenshot({ path: info.outputPath("counting-menu.png"), fullPage: true, scale: "css" });
-    for (const name of ["Heart memory hand", "Three amigos memory", "Danger cards", "Whist memory hand"]) {
+    for (const name of ["Hearts: Avoid penalties", "Whist: Face cards", "Whist: Trumps and voids", "Barbu: Avoid queens"]) {
       await page.getByRole("button", { name: new RegExp(name) }).click();
+      await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
       await checkLayout(page);
       await expect(page.getByRole("tablist", { name: "Home sections" })).toHaveCount(0);
-      if (name === "Whist memory hand") {
+      if (name === "Whist: Trumps and voids") {
         for (let trick = 0; trick < 3; trick++) {
           await page.locator(".full-hand-card.legal").first().click();
           await page.getByRole("button", { name: "Play card", exact: true }).click();
@@ -155,7 +159,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 640 }
         await expect(page.locator(".memory-review")).toBeAttached();
         await checkLayout(page);
       }
-      await page.screenshot({ path: info.outputPath(`${name.replaceAll(" ", "-")}.png`), fullPage: true });
+      await page.screenshot({ path: info.outputPath(`${name.replace(/[^a-z0-9]+/gi, "-")}.png`), fullPage: true });
       await page.getByRole("button", { name: "Table", exact: true }).first().click();
       await expect(page.getByRole("region", { name: "Learn", exact: true })).toBeVisible();
       await expect(page.getByRole("tab", { name: "Card Counting", exact: true })).toHaveAttribute("aria-selected", "true");
@@ -170,7 +174,7 @@ test("Memory hands work with storage disabled", async ({ page }) => {
     Object.defineProperty(window, "localStorage", { get() { throw new Error("Storage unavailable"); } });
   });
   await openCounting(page);
-  await page.getByRole("button", { name: /Heart memory hand/ }).click();
+  await page.getByRole("button", { name: /Hearts: Avoid penalties/ }).click();
   await page.locator(".full-hand-card.legal").first().click();
   await page.getByRole("button", { name: "Play card", exact: true }).click();
   await expect(page.getByRole("button", { name: "Next trick", exact: true })).toBeEnabled();

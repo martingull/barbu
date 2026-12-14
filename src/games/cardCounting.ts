@@ -24,27 +24,27 @@ export const cardCountingTable = createGameTableDefinition({
 export const cardCountingExercises: { eyebrow: string; title: string; summary: string; action: MemoryExercise }[] = [
   {
     eyebrow: "Black Lady",
-    title: "Heart memory hand",
+    title: "Hearts: Avoid penalties",
     summary: "Track played hearts while avoiding penalty cards.",
     action: "heart-memory"
   },
   {
-    eyebrow: "Three amigos",
-    title: "Three amigos memory",
-    summary: "Win tricks with North and remember which kings, queens and jacks are gone.",
+    eyebrow: "Face cards",
+    title: "Whist: Face cards",
+    summary: "Remember which kings, queens and jacks are gone.",
     action: "high-card-memory"
   },
   {
-    eyebrow: "No Queens memory",
-    title: "Danger cards",
-    summary: "Keep track of the queens so you can avoid taking them.",
-    action: "danger-count"
+    eyebrow: "Whist mechanics",
+    title: "Whist: Trumps and voids",
+    summary: "Track trumps, high cards and who's out of a suit.",
+    action: "whist-memory"
   },
   {
-    eyebrow: "Whist mechanics",
-    title: "Whist memory hand",
-    summary: "Win tricks with North while tracking trumps, high cards and voids.",
-    action: "whist-memory"
+    eyebrow: "No Queens memory",
+    title: "Barbu: Avoid queens",
+    summary: "Remember which queens are gone and avoid taking the rest.",
+    action: "danger-count"
   }
 ];
 
@@ -64,13 +64,13 @@ export const cardCountingDef: GameDefinition<MemoryExercise | MemorySkillAction 
     { id: memoryChallengeGroup, ariaLabel: "Memory challenges", eyebrow: "Challenge", title: "Memory challenges", layout: "action-list",
       entries: memoryChallengeActions.map(action => ({
         id: action, label: "Challenge", ...memoryChallenges[action], action, group: memoryChallengeGroup })) },
-    { id: "memory-techniques", ariaLabel: "Learn techniques", eyebrow: "Memory", title: "Learn the techniques", layout: "action-list",
-      entries: memorySkills.map(skill => ({ ...skill, id: skill.action, label: skill.title, group: "memory-techniques" })) },
-    { id: "memory-hands", ariaLabel: "Practise in a hand", eyebrow: "Memory", title: "Practise in a hand", layout: "action-list",
+    { id: "memory-hands", ariaLabel: "Play a full hand", eyebrow: "Memory", title: "Play a full hand", detail: "13 tricks each", layout: "action-list",
       entries: cardCountingExercises.map(exercise => ({
-        id: exercise.action, label: exercise.eyebrow, title: exercise.title, summary: exercise.summary, action: exercise.action, group: "memory-hands" })) }
+        id: exercise.action, label: exercise.eyebrow, title: exercise.title, summary: exercise.summary, action: exercise.action, group: "memory-hands" })) },
+    { id: "memory-techniques", ariaLabel: "Learn techniques", eyebrow: "Memory", title: "Learn the techniques", layout: "action-list",
+      entries: memorySkills.map(skill => ({ ...skill, id: skill.action, label: skill.title, group: "memory-techniques" })) }
   ],
   playTabConfig: { actionAriaLabel: "Card Counting I practice", groupAriaLabel: "Card Counting I exercises",
-    groupEyebrow: "Memory hands", primaryLabel: "Heart memory hand" },
+    groupEyebrow: "Memory hands", primaryLabel: cardCountingExercises[0].title },
   proTabConfig: { featuresAriaLabel: "Card Counting pro features", headingTitle: "", headingSummary: "" }
 };

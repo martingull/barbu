@@ -18,7 +18,7 @@ test("Hearts match survives Card Counting, a lesson and a reload", async ({ page
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   await page.getByRole("button", { name: "Games", exact: true }).click();
   await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
-  await page.getByRole("button", { name: /Heart memory hand/ }).click();
+  await page.getByRole("button", { name: /Hearts: Avoid penalties/ }).click();
   await expect(page.getByLabel("Your Hearts hand")).toBeVisible();
   await page.getByRole("button", { name: "Table", exact: true }).first().click();
   await page.getByRole("tab", { name: "Learn a game", exact: true }).click();

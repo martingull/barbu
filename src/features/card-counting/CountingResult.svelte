@@ -3,9 +3,10 @@
   import DecisionReview from "../../components/DecisionReview.svelte";
   import type { DrillResult } from "../../lessons/drillDecision";
   import type { DecisionReview as Review } from "../../lessons/decisionReview";
-  let { label, title, summary, clean, attempts, scoreLabel, score, reviews = [] }: {
+  let { label, title, summary, clean, attempts, scoreLabel, score, reviews = [], coaching, onSpotVoid }: {
     label: string; title: string; summary: string; clean: number; attempts: number; scoreLabel: string; score: string;
     reviews?: { result: DrillResult; review: Review }[];
+    coaching?: { message: string; revisit: boolean }; onSpotVoid?: () => void;
   } = $props();
 </script>
 
@@ -15,6 +16,12 @@
     <div><dt>Card counting</dt><dd>{clean} of {attempts}</dd></div>
     <div><dt>{scoreLabel}</dt><dd>{score}</dd></div>
   </dl>
+  {#if coaching}
+    <div class="application-summary" aria-label="Using a void">
+      <p>{coaching.message}</p>
+      {#if coaching.revisit && onSpotVoid}<button class="secondary-action" type="button" onclick={onSpotVoid}>Revisit Spot a void</button>{/if}
+    </div>
+  {/if}
   {#if reviews.length}
     <details><summary>Review decisions</summary>
       {#each reviews as item, index}<DecisionReview review={item.review} result={item.result} {index} />{/each}
@@ -29,5 +36,8 @@
   dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 12px 0; border-block: 1px solid #ffffff26; }
   dt { color: #c1d1bf; font-size: 0.8rem; }
   dd { margin: 4px 0 0; color: #f7faf3; font-size: 1.1rem; overflow-wrap: anywhere; }
+  .application-summary { display: grid; gap: 6px; }
+  .application-summary p { margin: 0; color: #dce9dc; font-size: .85rem; }
+  .application-summary button { justify-self: start; min-height: 44px; }
   summary { min-height: 44px; cursor: pointer; align-content: center; }
 </style>

@@ -11,12 +11,12 @@
   import { whistTrickFeedback } from "../whist/whistPresentation";
   import { heartsTrickFeedback } from "../hearts/heartsPresentation";
   import { fullHandTrickFeedback } from "../barbu/barbuPresentation";
-  import { memoryPresentation, memoryQuestionHeading, memoryAnswerText, memoryEvidence, memoryCheckReview, memoryResult } from "./countingPresentation";
+  import { memoryPresentation, memoryQuestionHeading, memoryAnswerText, memoryEvidence, memoryCheckReview, memoryApplicationResult, memoryResult } from "./countingPresentation";
   import MemoryPrompt from "./MemoryPrompt.svelte";
   import CountingResult from "./CountingResult.svelte";
 
-  let { exercise, initialSeed, nextSeed, onBack }: {
-    exercise: MemoryExercise; initialSeed: number; nextSeed: () => number; onBack: () => void;
+  let { exercise, title, initialSeed, nextSeed, onBack, onSpotVoid }: {
+    exercise: MemoryExercise; title: string; initialSeed: number; nextSeed: () => number; onBack: () => void; onSpotVoid?: () => void;
   } = $props();
   let session = $state(untrack(() => startMemoryHand(exercise, initialSeed)));
   let selected = $state("");
@@ -34,6 +34,7 @@
   let partnership = $derived(hand.contract === "Whist");
   let tricks = $derived(partnershipTrickCounts(hand.completedTricks));
   let result = $derived(memoryResult(session));
+  let applicationResult = $derived(complete ? memoryApplicationResult(session.reviews) : undefined);
   let feedback = $derived(review ? partnership ? whistTrickFeedback(review)
     : hand.contract === "Hearts" ? heartsTrickFeedback(review, hand) : fullHandTrickFeedback(review, hand) : "");
   let danger = $derived(session.exercise === "danger-count");
@@ -55,7 +56,7 @@
 </script>
 
 <TablePlaySurface flowLayout stableFeedback={!question} surfaceClassName="counting-surface compact-feedback" mode={complete ? "result" : "play"}
-  ariaLabel={`${hand.contract} full hand`} title={presentation.title} eyebrow="Card Counting I"
+  ariaLabel={`${hand.contract} full hand`} {title} eyebrow="Card Counting I"
   statusLabel={presentation.game} statusValue={`${hand.completedTricks.length} / 13 tricks`}
   tableAriaLabel={`${hand.contract} hand table`} tableCards={review?.cards ?? hand.currentTrick}
   showTable={!complete && !question} pendingBySeat={!review && hand.currentPlayer === "You" ? { You: "You" } : {}}
@@ -75,19 +76,19 @@
   {/snippet}
   {#snippet panel()}
     {#if complete}
-      <CountingResult label={`${presentation.title} intermission`} title={result.title} summary={result.summary}
+      <CountingResult label={`${title} intermission`} title={result.title} summary={result.summary}
         clean={session.clean} attempts={session.attempts} scoreLabel={result.scoreLabel} score={result.score}
-        reviews={session.reviews.map(check => memoryCheckReview(exercise, check))} />
+        reviews={session.reviews.map(check => memoryCheckReview(exercise, check))} coaching={applicationResult} {onSpotVoid} />
     {:else if question}
       <MemoryPrompt {question} answer={session.answer} checked={session.checked} labels={{ ...presentation, seen: evidence!.label }}
         heading={memoryQuestionHeading(question, danger, highCard)}
-        caption={`Memory check ${Math.min(session.attempts + Number(!session.checked), definition.checkpoints.length)} of ${definition.checkpoints.length}`}
+        caption={session.applying ? "Apply the clue" : `Memory check ${Math.min(session.attempts + Number(!session.checked), definition.checkpoints.length)} of ${definition.checkpoints.length}`}
         feedback={`${memoryAnswerCorrect(question, session.answer) ? "Correct. " : ""}${memoryAnswerText(question, danger, highCard)}`}
         cards={evidence!.cards} captions={evidence!.captions} onAnswer={answer => change({ type: "answer", answer })} />
     {:else if review}
       <ExerciseFeedback reserveSpace eyebrow="Trick complete" title="Read the table" outcome={feedback}
         warning={meta.kind === "avoidance" && review.outcome === "captured_penalty"}
-        explanation={checkpoint ? "Remember these cards before the memory check." : ""} />
+        explanation={checkpoint?.kind === "void_spotter" ? "Think back to who played off suit." : checkpoint ? "Remember these cards before the memory check." : ""} />
       <CardChoiceHand cards={hand.playerHand} ariaLabel={`Your remaining ${hand.contract} hand`} className="hand full-hand-cards"
         cardClassName="card hand-card full-hand-card" readonly onSelect={() => {}} />
     {:else}
@@ -103,9 +104,10 @@
         <button class="secondary-action" onclick={() => change({ type: "replay" })} type="button">Replay</button>
         <button class="primary-action" onclick={() => { session = startMemoryHand(exercise, nextSeed()); clear(); }} type="button">Next hand</button>
       {:else if question && !session.checked}
-        <button class="primary-action" disabled={session.answer === null} onclick={() => change({ type: "check" })} type="button">Check memory</button>
+        <button class="primary-action" disabled={session.answer === null} onclick={() => change({ type: "check" })} type="button">{session.applying ? "Check decision" : "Check memory"}</button>
       {:else if review}
-        <button class="primary-action" onclick={() => change({ type: "next" })} type="button">{checkpoint && !question ? "Answer memory" : "Next trick"}</button>
+        <button class="primary-action" onclick={() => change({ type: "next" })} type="button">{checkpoint && !question ? "Answer memory"
+          : session.application && !session.applying && session.checked ? "Use the clue" : "Next trick"}</button>
       {:else}
         <button class="primary-action" disabled={!hand.legalCardIds.includes(selected)} onclick={() => change({ type: "play-card", cardId: selected })} type="button">Play card</button>
       {/if}

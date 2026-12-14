@@ -10,8 +10,8 @@ and the [shared architecture](game-architecture.md#shared-learning-formats).
 
 Open Card Counting from the home tabs. The shared activity menu leads with
 the Read the Table, Who's Out?, and Count trumps challenges. Each shows its personal best and the
-difficulty it was set on, or the number of rounds for a new player. Below are six
-techniques and four 13-trick practice hands. The full hands use the deck art
+difficulty it was set on, or the number of rounds for a new player. Next are four
+13-trick practice hands, followed by six techniques at the bottom. The full hands use the deck art
 to identify what the player will track. Each short
 technique contains a worked, supported and
 independent observation/recall position; a missed independent decision offers
@@ -21,11 +21,11 @@ the next group or question. Known cards in the player's hand remain visible.
 | Technique | Objective |
 | --- | --- |
 | Count one suit | Keep a running tally across groups, rather than remembering every card. |
-| Count cards outside your hand | Subtract played cards and known own cards from thirteen in a standard deck. |
-| Remember a danger card | Establish whether the queen of spades has already appeared. |
-| Find the highest remaining card | Eliminate played high ranks to identify the highest unplayed card. |
-| Identify voids | Infer a player has no cards left in the led suit when they legally play another suit. |
-| Use your memory | Decide whether a lead is guaranteed to win a trick in a no-trump position. |
+| Count what's left | Subtract played cards and known own cards from thirteen in a standard deck. |
+| Track a danger card | Establish whether the queen of spades has already appeared. |
+| Highest card left | Eliminate played high ranks to identify the highest unplayed card. |
+| Spot a void | Infer a player has no cards left in the led suit when they legally play another suit. |
+| Find a safe lead | Decide whether a lead is guaranteed to win a trick in a no-trump position. |
 
 The observation groups in the short techniques and Count trumps are not a simulated
 deal; only a position explicitly showing an off-suit clue represents a legal
@@ -64,7 +64,10 @@ replaces the previous one, and the cards are hidden before the answer is chosen.
 Feedback shows the total and the contribution of each group, including zero.
 The groups are not legal tricks or a full deal. This replaces the old warm-up.
 
-The full memory hands use the existing
+Play a full hand names each exercise by the game and what the player tracks.
+The two Whist exercises sit together: Face cards teaches recall of kings,
+queens and jacks, while Trumps and voids uses several kinds of table evidence.
+These hands use the existing
 TypeScript Hearts, Whist and No Queens engines. They are unsaved single deals,
 not matches: Hearts starts with an already prepared hand, without passing;
 Whist uses the normal turned trump and North partnership; No Queens uses the
@@ -80,6 +83,13 @@ the observed tricks that prove the accepted seats were unable to follow.
 Every demonstrated correct seat is accepted. Results retain three checked
 answers and their visible evidence in memory so Review decisions is useful.
 Replay resets the checks on the original deal; Next hand starts a new seed.
+
+In Whist: Trumps and voids, the first checkpoint with an eligible opponent void
+in a non-trump suit pairs recall with a lead decision. The player first identifies
+who showed out, then uses the known void and trump evidence to decide whether
+that opponent could trump a high lead. It is a hypothetical lead, so it does not
+change the deal. Only the recall counts toward the three memory checks. The result
+recaps the application and links to Spot a void when the recall was missed.
 
 ## Implementation and Acceptance
 

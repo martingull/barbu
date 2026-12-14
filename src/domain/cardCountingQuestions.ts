@@ -11,7 +11,9 @@ export type WhistMemoryQuestion =
   | { kind: "trump_specific"; prompt: string; answer: boolean; targetCard: Card }
   | { kind: "boss_card"; prompt: string; answer: boolean; targetCard: Card; highestCard: Card }
   | { kind: "void_spotter"; prompt: string; answer: Seat; answers: Seat[]; targetSuit: Suit };
-export type MemoryQuestion = CardMemoryQuestion | WhistMemoryQuestion;
+export type VoidApplicationQuestion = { kind: "void_application"; prompt: string; answer: boolean;
+  opponent: "Left" | "Right"; targetSuit: Suit; trumpSuit: Suit; clue: "unaccounted" | "all-trumps-known" | "void-in-trump" };
+export type MemoryQuestion = CardMemoryQuestion | WhistMemoryQuestion | VoidApplicationQuestion;
 export function memoryAnswerCorrect(question: MemoryQuestion, answer: MemoryAnswer | null): boolean {
   return question.kind === "void_spotter" ? question.answers.some(seat => seat === answer) : answer === question.answer;
 }
@@ -38,6 +40,27 @@ const dangerCardMemoryConfig = {
   isTrackedCard: (card: Card) => card.rank === "Q"
 };
 
+type VoidQuestion = Extract<WhistMemoryQuestion, { kind: "void_spotter" }>;
+
+function whistVoidQuestion(voids: ReturnType<typeof demonstratedVoids>, target: { seat: Seat; suit: Suit }): VoidQuestion {
+  const answers = [...new Set(voids.filter(clue => clue.seat !== "You" && clue.suit === target.suit).map(clue => clue.seat))];
+  return { kind: "void_spotter", prompt: `Choose a player whose off-suit play showed they are out of ${suitNames[target.suit]}.`,
+    answer: target.seat, answers, targetSuit: target.suit };
+}
+
+export function buildWhistVoidApplication(tricks: TableCard[][], trumpSuit: Suit, ownCards: readonly Card[]) {
+  const voids = demonstratedVoids(tricks);
+  const target = voids.slice().reverse().find(clue => clue.suit !== trumpSuit && (clue.seat === "Left" || clue.seat === "Right")
+    && unplayedSuitCards(tricks, clue.suit).length > 0);
+  if (!target || (target.seat !== "Left" && target.seat !== "Right")) return null;
+
+  const clue = voids.some(item => item.seat === target.seat && item.suit === trumpSuit) ? "void-in-trump"
+    : unplayedSuitCards(tricks, trumpSuit, ownCards).length === 0 ? "all-trumps-known" : "unaccounted";
+  const question: VoidApplicationQuestion = { kind: "void_application", prompt: "Can you rule out this opponent trumping the lead?",
+    opponent: target.seat, trumpSuit, targetSuit: target.suit, clue, answer: clue !== "unaccounted" };
+  return { recall: whistVoidQuestion(voids, target), question };
+}
+
 export function buildWhistMemoryQuestion(tricks: TableCard[][], trumpSuit: Suit, seed: number): WhistMemoryQuestion {
   const seenCards = tricks.flatMap((trick) => trick.map((play) => play.card));
   const trumpSeen = seenCards.filter((card) => card.suit === trumpSuit).length;
@@ -59,14 +82,7 @@ export function buildWhistMemoryQuestion(tricks: TableCard[][], trumpSuit: Suit,
 
   if (kind === "void_spotter") {
     const targetVoid = voids.filter(v => v.seat !== "You")[seed % voids.filter(v => v.seat !== "You").length];
-    const answers = [...new Set(voids.filter(v => v.seat !== "You" && v.suit === targetVoid.suit).map(v => v.seat))];
-    return {
-      kind: "void_spotter",
-      prompt: `Choose a player whose off-suit play showed they are out of ${suitNames[targetVoid.suit]}.`,
-      answer: targetVoid.seat,
-      answers,
-      targetSuit: targetVoid.suit
-    };
+    return whistVoidQuestion(voids, targetVoid);
   } else if (kind === "boss_card") {
     const boss = unplayed.at(-1)!;
     const positive = Math.floor(seed / availableKinds.length) % 2 === 0;

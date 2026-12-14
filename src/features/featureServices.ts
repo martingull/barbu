@@ -26,6 +26,7 @@ export type CustomExerciseContext = {
   fromCourse: boolean;
   review?: { position: number; index: number; total: number };
   onBack: () => void;
+  onOpenExercise?: (action: string) => void;
   onComplete: (results?: DrillResult[], reviews?: DecisionReview[]) => void;
 };
 

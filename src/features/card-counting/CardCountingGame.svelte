@@ -1,7 +1,6 @@
 <script lang="ts">
   import GameLearning from "../GameLearning.svelte";
   import { cardCountingDef, cardCountingExercises, memoryChallenges } from "../../games/cardCounting";
-  import type { MemoryExercise } from "../../domain/cardCountingQuestions";
   import type { FeatureServices } from "../featureServices";
   import type { PracticeEntry, TableMode } from "../../games/tableFactory";
   import MemoryHand from "./MemoryHand.svelte";
@@ -57,7 +56,9 @@
       {:else if memorySkills.some(skill => skill.action === context.action)}
         <MemorySkill action={context.action as MemorySkillAction} onBack={context.onBack} onComplete={context.onComplete} />
       {:else}
-        <MemoryHand exercise={context.action as MemoryExercise} initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack} />
+        {@const hand = cardCountingExercises.find(entry => entry.action === context.action)}
+        {#if hand}<MemoryHand exercise={hand.action} title={hand.title} initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack}
+          onSpotVoid={context.onOpenExercise ? () => context.onOpenExercise?.("find-voids") : undefined} />{/if}
       {/if}
     {/key}
   {/snippet}

@@ -53,7 +53,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }
 
 test("danger memory reveals the checkpoint before asking without exposing aggregate penalties", async ({ page }) => {
   await openCounting(page);
-  await page.getByRole("button", { name: /^Danger cards/ }).click();
+  await page.getByRole("button", { name: /^Barbu: Avoid queens/ }).click();
   for (let trick = 1; trick <= 13; trick++) {
     await page.locator(".full-hand-card.legal").first().click();
     await page.getByRole("button", { name: "Play card", exact: true }).click();
@@ -68,7 +68,7 @@ test("danger memory reveals the checkpoint before asking without exposing aggreg
     }
     if (trick < 13) await page.getByRole("button", { name: "Next trick", exact: true }).click();
   }
-  await expect(page.getByLabel("Danger cards intermission")).toContainText("Queen penalty");
+  await expect(page.getByLabel("Barbu: Avoid queens intermission")).toContainText("Queen penalty");
   await page.getByText("Review decisions", { exact: true }).click();
   await expect(page.locator(".decision-review")).toHaveCount(3);
 });

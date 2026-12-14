@@ -2,27 +2,28 @@ import { expect, test } from "@playwright/test";
 import { startMemoryHand, transitionMemoryHand, memoryHandQuestion, memoryCheckpointQuestion } from "../../src/domain/cardCountingSession";
 import { scoreSeatLabel } from "../../src/presentation/scorePresentation";
 
-function multipleVoidSeed() {
-  for (let seed = 0; seed < 64; seed++) {
+function voidCheckpointSeed(wantsPair: boolean) {
+  for (let seed = 1; seed < 64; seed++) {
     let state = startMemoryHand("whist-memory", seed);
     for (let trick = 0; trick < 11; trick++) {
       state = transitionMemoryHand(state, { type: "play-card", cardId: state.fullHand.legalCardIds[0] });
       if (memoryCheckpointQuestion(state)) state = transitionMemoryHand(state, { type: "next" });
-      const question = memoryHandQuestion(state);
-      if (question?.kind === "void_spotter" && question.answers.length > 1) return seed;
-      if (question) state = transitionMemoryHand(transitionMemoryHand(state, { type: "answer", answer: question.answer }), { type: "check" });
+      for (let question = memoryHandQuestion(state); question; question = memoryHandQuestion(state)) {
+        if (question.kind === "void_spotter" && (wantsPair ? state.application && question.answers.length < 3 : question.answers.length > 1)) return seed;
+        state = transitionMemoryHand(transitionMemoryHand(transitionMemoryHand(state, { type: "answer", answer: question.answer }), { type: "check" }), { type: "next" });
+      }
       state = transitionMemoryHand(state, { type: "next" });
     }
   }
-  throw Error("Expected a real multi-seat void checkpoint.");
+  throw Error("Expected a real void checkpoint with the requested choices.");
 }
 
 test("Whist memory accepts a different correct void seat and highlights all valid answers", async ({ page }, info) => {
-  const seed = multipleVoidSeed();
+  const seed = voidCheckpointSeed(false);
   await page.addInitScript(seed => localStorage.setItem("barbu.practiceSeed.v1", String(seed)), seed);
   await page.goto("/");
   await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
-  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: /^Whist memory hand/ }).click();
+  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: /^Whist: Trumps and voids/ }).click();
   let state = startMemoryHand("whist-memory", seed);
   for (let trick = 0; trick < 11; trick++) {
     const id = state.fullHand.legalCardIds[0];
@@ -35,13 +36,12 @@ test("Whist memory accepts a different correct void seat and highlights all vali
       await page.getByRole("button", { name: "Answer memory", exact: true }).click();
       state = transitionMemoryHand(state, { type: "next" });
     }
-    const question = memoryHandQuestion(state);
-    if (question) {
+    for (let question = memoryHandQuestion(state); question; question = memoryHandQuestion(state)) {
       const alternative = question.kind === "void_spotter" ? question.answers.find(answer => answer !== question.answer) : undefined;
       const answer = alternative ?? question.answer;
       const label = typeof answer === "boolean" ? answer ? "Yes" : "No" : typeof answer === "number" ? String(answer) : scoreSeatLabel(answer);
       await page.getByRole("button", { name: label, exact: true }).click();
-      await page.getByRole("button", { name: "Check memory", exact: true }).click();
+      await page.getByRole("button", { name: question.kind === "void_application" ? "Check decision" : "Check memory", exact: true }).click();
       state = transitionMemoryHand(transitionMemoryHand(state, { type: "answer", answer }), { type: "check" });
       await expect(page.locator(".memory-prompt .outcome")).toContainText("Correct.");
       if (alternative && question.kind === "void_spotter") {
@@ -52,9 +52,67 @@ test("Whist memory accepts a different correct void seat and highlights all vali
         await page.screenshot({ path: info.outputPath("all-valid-void-answers.png"), scale: "css" });
         return;
       }
+      if (!state.application || state.applying) break;
+      await page.getByRole("button", { name: "Use the clue", exact: true }).click();
+      state = transitionMemoryHand(state, { type: "next" });
     }
     await page.getByRole("button", { name: "Next trick", exact: true }).click();
     state = transitionMemoryHand(state, { type: "next" });
   }
   throw Error("The multi-seat checkpoint was not reached.");
 });
+
+for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) {
+  test(`Whist applies a void clue and offers the matching technique at ${viewport.width}px`, async ({ page }, info) => {
+    const seed = voidCheckpointSeed(true);
+    await page.setViewportSize(viewport);
+    await page.addInitScript(seed => localStorage.setItem("barbu.practiceSeed.v1", String(seed)), seed);
+    await page.goto("/");
+    await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
+    await page.getByRole("button", { name: /^Whist: Trumps and voids/ }).click();
+    let state = startMemoryHand("whist-memory", seed);
+    let applied = false;
+    for (let trick = 0; trick < 13; trick++) {
+      const id = state.fullHand.legalCardIds[0];
+      await page.getByLabel("Your Whist hand", { exact: true }).getByRole("button", { name: `${id.slice(0, -1)} ${id.at(-1)}`, exact: true }).click();
+      await page.getByRole("button", { name: "Play card", exact: true }).click();
+      state = transitionMemoryHand(state, { type: "play-card", cardId: id });
+      if (memoryCheckpointQuestion(state)) {
+        await page.getByRole("button", { name: "Answer memory", exact: true }).click();
+        state = transitionMemoryHand(state, { type: "next" });
+      }
+      for (let question = memoryHandQuestion(state); question; question = memoryHandQuestion(state)) {
+        const use = question.kind === "void_application";
+        const answer = question.kind === "void_spotter" && state.application
+          ? (["Left", "Right", "Tutor"] as const).find(seat => !question.answers.includes(seat)) ?? question.answer : question.answer;
+        const label = typeof answer === "boolean" ? answer ? "Yes" : "No" : typeof answer === "number" ? String(answer) : scoreSeatLabel(answer);
+        if (use) {
+          expect(applied).toBe(false);
+          await expect(page.getByRole("heading", { name: "Is the lead safe from a trump?" })).toBeVisible();
+          await expect(page.getByLabel("Memory question")).toContainText(scoreSeatLabel(question.opponent));
+          await expect(page.getByLabel("Whist hand table")).toHaveCount(0);
+          applied = true;
+        }
+        await page.getByLabel("Memory question").getByRole("button", { name: label, exact: true }).click();
+        await page.getByRole("button", { name: use ? "Check decision" : "Check memory", exact: true }).click();
+        state = transitionMemoryHand(transitionMemoryHand(state, { type: "answer", answer }), { type: "check" });
+        if (use) {
+          await expect(page.locator(".memory-prompt .outcome")).toContainText("Correct.");
+          await expect(page.getByLabel("The off-suit clue")).toContainText("off suit");
+          await expect(page.getByLabel("The off-suit clue")).toContainText("led");
+          await expect(page.getByRole("button", { name: "Next trick", exact: true })).toBeInViewport();
+          await page.screenshot({ path: info.outputPath("whist-use-the-clue.png"), scale: "css" });
+        }
+        if (!state.application || state.applying) break;
+        await page.getByRole("button", { name: "Use the clue", exact: true }).click();
+        state = transitionMemoryHand(state, { type: "next" });
+      }
+      if (trick < 12) await page.getByRole("button", { name: "Next trick", exact: true }).click();
+      state = transitionMemoryHand(state, { type: "next" });
+    }
+    expect(applied).toBe(true);
+    await expect(page.getByLabel("Whist: Trumps and voids intermission")).toContainText("2 of 3");
+    await page.getByRole("button", { name: "Revisit Spot a void", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Find voids", exact: true })).toBeVisible();
+  });
+}

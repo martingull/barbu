@@ -1,4 +1,4 @@
-import type { MemoryQuestion, MemoryExercise, MemoryAnswer } from "../../domain/cardCountingQuestions";
+import type { MemoryQuestion, MemoryExercise, MemoryAnswer, VoidApplicationQuestion } from "../../domain/cardCountingQuestions";
 import type { MemoryCheck, MemoryHandSession } from "../../domain/cardCountingSession";
 import { isCourtCard, memoryAnswerCorrect } from "../../domain/cardCountingQuestions";
 import type { Card, TableCard } from "../../domain/types";
@@ -11,11 +11,11 @@ import { formatCardLabel } from "../../presentation/cardDisplay";
 import { scoreSeatLabel, formatPointCount } from "../../presentation/scorePresentation";
 export const suitNames = { C: "clubs", D: "diamonds", H: "hearts", S: "spades" };
 export const memoryPresentation = {
-  "heart-memory": { title: "Heart memory hand", game: "Black Lady", target: "Target heart card", count: "Heart count answer options", specific: "Heart card answer options", seen: "Hearts seen so far" },
-  "high-card-memory": { title: "Three amigos memory", game: "Whist", target: "Target high card", count: "High card count answers", specific: "High card answer options", seen: "High cards seen so far" },
-  "danger-count": { title: "Danger cards", game: "No Queens", target: "Target queen", count: "Danger card count answers", specific: "Danger card specific answers", seen: "Queens seen so far" },
-  "whist-memory": { title: "Whist memory hand", game: "Whist", target: "Target whist card", count: "Whist count answer options", specific: "Whist card answer options", seen: "Trumps seen so far" }
-} satisfies Record<MemoryExercise, { title: string; game: string; target: string; count: string; specific: string; seen: string }>;
+  "heart-memory": { game: "Black Lady", target: "Target heart card", count: "Heart count answer options", specific: "Heart card answer options", seen: "Hearts seen so far" },
+  "high-card-memory": { game: "Whist", target: "Target high card", count: "High card count answers", specific: "High card answer options", seen: "High cards seen so far" },
+  "danger-count": { game: "No Queens", target: "Target queen", count: "Danger card count answers", specific: "Danger card specific answers", seen: "Queens seen so far" },
+  "whist-memory": { game: "Whist", target: "Target whist card", count: "Whist count answer options", specific: "Whist card answer options", seen: "Trumps seen so far" }
+} satisfies Record<MemoryExercise, { game: string; target: string; count: string; specific: string; seen: string }>;
 
 export function memoryQuestionHeading(
   question: MemoryQuestion,
@@ -34,6 +34,7 @@ export function memoryQuestionHeading(
   if (question.kind === "void_spotter") {
     return "Who is void?";
   }
+  if (question.kind === "void_application") return "Is the lead safe from a trump?";
   if (question.kind === "boss_card") {
     return "Find the highest unplayed card";
   }
@@ -74,6 +75,12 @@ export function memoryAnswerText(
     const names = question.answers.map(scoreSeatLabel).join(" and ");
     return `${names} ${question.answers.length === 1 ? "is" : "are"} void in ${suitNames[question.targetSuit]}. Any of these players is a correct answer.`;
   }
+  if (question.kind === "void_application") {
+    const name = scoreSeatLabel(question.opponent);
+    if (question.clue === "void-in-trump") return `Yes. ${name} has no trumps, so they cannot trump your lead.`;
+    if (question.clue === "all-trumps-known") return "Yes. Every trump has been played or is in your hand.";
+    return `No. ${name} can trump if they still hold a ${suitNames[question.trumpSuit].slice(0, -1)}. A void doesn't tell you which other cards they hold.`;
+  }
   if (question.kind === "boss_card") {
     return question.answer
       ? `Yes. ${formatCardLabel(question.targetCard)} is the highest unplayed card in that suit.`
@@ -83,6 +90,15 @@ export function memoryAnswerText(
   return question.answer
     ? `Yes. ${formatCardLabel(question.targetCard)} was played.`
     : `No. ${formatCardLabel(question.targetCard)} was not played.`;
+}
+
+export function voidApplicationPrompt(question: VoidApplicationQuestion) {
+  const name = scoreSeatLabel(question.opponent);
+  const suit = suitNames[question.targetSuit];
+  const trump = suitNames[question.trumpSuit];
+  const clue = question.clue === "void-in-trump" ? `${name} is out of ${trump}, too.`
+    : question.clue === "all-trumps-known" ? "Every trump has been played or is in your hand." : `Some trumps (${trump}) are still unaccounted for.`;
+  return `${name} is out of ${suit}. ${clue} If the highest remaining ${suit.slice(0, -1)} is led, can you rule out ${name} trumping it?`;
 }
 
 
@@ -105,6 +121,17 @@ export function memoryEvidence(exercise: MemoryExercise, question: MemoryQuestio
     return { label: `Evidence of voids in ${suitNames[question.targetSuit]}`, cards: examples.map(play => play.card),
       captions: Object.fromEntries(examples.map(play => [play.card.id, `${scoreSeatLabel(play.seat)}${play.card.suit !== question.targetSuit ? " · off suit" : ""}`])), preserveOrder: true };
   }
+  if (question.kind === "void_application") {
+    const suits = question.clue === "void-in-trump" ? [question.targetSuit, question.trumpSuit] : [question.targetSuit];
+    const proof = suits.flatMap(suit => {
+      const trick = tricks.find(candidate => candidate[0]?.card.suit === suit
+        && candidate.some(play => play.seat === question.opponent && play.card.suit !== suit));
+      return (trick ?? []).map((play, index) => ({ card: play.card,
+        caption: `${scoreSeatLabel(play.seat)}${index === 0 ? " · led" : play.seat === question.opponent ? " · off suit" : ""}` }));
+    });
+    return { label: "The off-suit clue", cards: proof.map(play => play.card),
+      captions: Object.fromEntries(proof.map(play => [play.card.id, play.caption])), preserveOrder: true };
+  }
   if (question.kind === "boss_card") return { label: `Played ${suitNames[question.targetCard.suit]}`, cards: cards.filter(card => card.suit === question.targetCard.suit) };
   const tracked = exercise === "high-card-memory" ? cards.filter(isCourtCard) : exercise === "danger-count" ? cards.filter(card => card.rank === "Q")
     : cards.filter(card => card.suit === (question.kind === "trump_count" ? question.trumpSuit : question.kind === "trump_specific" ? question.targetCard.suit : "H"));
@@ -121,8 +148,21 @@ export function memoryCheckReview(exercise: MemoryExercise, check: MemoryCheck):
   const danger = exercise === "danger-count", high = exercise === "high-card-memory";
   const explanation = memoryAnswerText(question, danger, high);
   return { result: { contract: "Card Counting", cardLabel: memoryAnswerLabel(answer), outcome: clean ? "good" : "risky", clean, reason: "rules_check" },
-    review: { title: memoryQuestionHeading(question, danger, high), prompt: question.prompt, explanation,
+    review: { title: memoryQuestionHeading(question, danger, high), prompt: question.kind === "void_application" ? voidApplicationPrompt(question) : question.prompt, explanation,
       groups: [...("targetCard" in question ? [{ label: "Question card", cards: [question.targetCard] }] : []), memoryEvidence(exercise, question, tricks)] } };
+}
+
+export function memoryApplicationResult(reviews: readonly MemoryCheck[]) {
+  const index = reviews.findIndex(check => check.question.kind === "void_application");
+  if (index < 1) return undefined;
+  const recall = reviews[index - 1], application = reviews[index];
+  if (!memoryAnswerCorrect(recall.question, recall.answer)) {
+    return { message: "Revisit how an off-suit play shows a player is out of the led suit.", revisit: true };
+  }
+  if (!memoryAnswerCorrect(application.question, application.answer)) {
+    return { message: "You spotted the void. Before calling a lead safe, check whether that opponent could still have a trump.", revisit: false };
+  }
+  return { message: "You spotted the void and used it to judge whether the lead was safe from a trump.", revisit: false };
 }
 
 export function memoryResult(session: MemoryHandSession) {
@@ -133,12 +173,12 @@ export function memoryResult(session: MemoryHandSession) {
   const score = partnership ? partnershipTrickCounts(session.fullHand.completedTricks).playerSide
     : danger ? penalties.You : heartsScoredSeatPenalties(penalties).You;
   const titles = {
-    "heart-memory": sharp ? "Sharp heart memory" : "Heart memory hand complete",
-    "high-card-memory": sharp ? "High cards remembered" : "High card hand complete",
-    "danger-count": sharp ? "Clean queen memory" : "Danger cards hand complete",
-    "whist-memory": sharp ? "Sharp Whist memory" : "Whist memory hand complete"
+    "heart-memory": "Sharp heart memory",
+    "high-card-memory": "High cards remembered",
+    "danger-count": "Clean queen memory",
+    "whist-memory": "Sharp Whist memory"
   };
-  return { title: titles[session.exercise],
+  return { title: sharp ? titles[session.exercise] : "Hand complete",
     summary: sharp ? "You finished the hand and answered every memory check correctly."
       : "Hand complete. Review the cards you missed, then try another hand.",
     scoreLabel: partnership ? "Your side" : danger ? "Queen penalty" : "Hearts score",

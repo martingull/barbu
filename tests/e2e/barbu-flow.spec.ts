@@ -12,6 +12,7 @@ import { whistLearningSteps } from "../../src/lessons/whist/learning";
 import { spadesChoiceSteps } from "../../src/lessons/spades/choices";
 import { spadesDef } from "../../src/games/spades";
 import { legacyBridgePreference } from "../fixtures/legacyBridgePreference";
+import { answerOptionalVoidApplication } from "../fixtures/whistMemory";
 
 async function finishGuidedLesson(page: Page) {
   while (await page.getByRole("button", { name: /^(Next decision|Try another example)$/ }).isVisible()) {
@@ -737,11 +738,11 @@ test("catalog opens Barbu's table", async ({ page }, testInfo) => {
   await expect(page.getByRole("tablist", { name: "Home sections" })).toBeVisible();
   await expect(page.getByRole("tab")).toHaveCount(2);
   await expect(page.getByLabel("Card Counting I exercises")).toContainText("Count trumps");
-  await expect(page.getByLabel("Card Counting I exercises")).toContainText("Heart memory hand");
-  await expect(page.getByLabel("Card Counting I exercises")).toContainText("Three amigos memory");
-  await expect(page.getByLabel("Card Counting I exercises")).toContainText("Danger cards");
+  await expect(page.getByLabel("Card Counting I exercises")).toContainText("Hearts: Avoid penalties");
+  await expect(page.getByLabel("Card Counting I exercises")).toContainText("Whist: Face cards");
+  await expect(page.getByLabel("Card Counting I exercises")).toContainText("Barbu: Avoid queens");
   await expect(page.getByRole("region", { name: "Memory challenges", exact: true })).toContainText("Count trumps");
-  await expect(page.getByRole("region", { name: "Practise in a hand", exact: true }).getByRole("button")).toHaveCount(4);
+  await expect(page.getByRole("region", { name: "Play a full hand", exact: true }).getByRole("button")).toHaveCount(4);
   await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Count trumps" }).click();
   await expect(page.getByRole("heading", { name: "Count trumps" })).toBeVisible();
   await page.getByLabel("Count trumps challenge", { exact: true }).getByRole("button", { name: "Table" }).first().click();
@@ -2235,9 +2236,9 @@ test("Hearts next hand carries score and starts with passing again", async ({ pa
 test("Card Counting I starts full memory hands", async ({ page }, testInfo) => {
   await page.goto("/");
   await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
-  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Heart memory hand" }).click();
+  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Hearts: Avoid penalties" }).click();
   await expect(page.getByLabel("Hearts hand table")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Heart memory hand" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hearts: Avoid penalties" })).toBeVisible();
   await expect(page.getByLabel("Hearts hand decision")).toContainText(/Lead|Follow|void|Choose/);
   await expectNoPageScroll(page);
   await expectGameplayActionRowPinned(page);
@@ -2284,18 +2285,18 @@ test("Card Counting I starts full memory hands", async ({ page }, testInfo) => {
   if ((await page.getByRole("button", { name: "Finish hand" }).count()) > 0) {
     await page.getByRole("button", { name: "Finish hand" }).click();
   }
-  await expect(page.getByLabel("Heart memory hand intermission")).toContainText(/Heart memory hand complete|Sharp heart memory/);
-  await expect(page.getByLabel("Heart memory hand intermission")).toContainText("Hearts score");
-  await expect(page.getByLabel("Heart memory hand intermission")).toContainText(/\d+ points|1 point/);
+  await expect(page.getByLabel("Hearts: Avoid penalties intermission")).toContainText(/Hand complete|Sharp heart memory/);
+  await expect(page.getByLabel("Hearts: Avoid penalties intermission")).toContainText("Hearts score");
+  await expect(page.getByLabel("Hearts: Avoid penalties intermission")).toContainText(/\d+ points|1 point/);
   await expect(page.getByRole("button", { name: "Replay" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Next hand" })).toBeVisible();
   await expectNoPageScroll(page);
   await expectResultActionsReachable(page);
 
   await page.getByLabel("Hearts full hand").getByRole("button", { name: "Table" }).click();
-  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Three amigos memory" }).click();
+  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Whist: Face cards" }).click();
 
-  await expect(page.getByRole("heading", { name: "Three amigos memory" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Whist: Face cards" })).toBeVisible();
   await expect(page.getByLabel("Whist full hand")).toBeVisible();
   await expect(page.getByLabel("Whist hand table")).toBeVisible();
   await expect(page.getByLabel("Whist hand score")).toContainText("Your side");
@@ -2338,9 +2339,9 @@ test("Card Counting I starts full memory hands", async ({ page }, testInfo) => {
   await page.screenshot({ path: testInfo.outputPath("perfect-high-card-memory.png"), fullPage: true });
 
   await page.getByLabel("Whist full hand").getByRole("button", { name: "Table" }).click();
-  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Danger cards" }).click();
+  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Barbu: Avoid queens" }).click();
 
-  await expect(page.getByRole("heading", { name: "Danger cards" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Barbu: Avoid queens" })).toBeVisible();
   await expect(page.getByLabel("No Queens full hand")).toBeVisible();
   await expect(page.getByLabel("No Queens hand table")).toBeVisible();
   await expect(page.getByLabel("No Queens hand score")).toContainText("Queens");
@@ -2398,7 +2399,7 @@ test("Card Counting I starts full memory hands", async ({ page }, testInfo) => {
     }
   }
 
-  await expect(page.getByLabel("Danger cards intermission")).toContainText(/Clean queen memory|Danger cards hand complete/);
+  await expect(page.getByLabel("Barbu: Avoid queens intermission")).toContainText(/Clean queen memory|Hand complete/);
   await expect(page.getByRole("button", { name: "Replay" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Next hand" })).toBeVisible();
   await expectNoPageScroll(page);
@@ -2408,7 +2409,7 @@ test("Card Counting I starts full memory hands", async ({ page }, testInfo) => {
   await expect(page.getByRole("tabpanel", { name: "Card Counting", exact: true })).toBeVisible();
 });
 
-test("Heart memory hand starts from Card Counting I as a realistic table game", async ({ page }) => {
+test("Hearts: Avoid penalties starts from Card Counting I as a realistic table game", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => {
     localStorage.setItem("barbu.practiceSeed.v1", "1");
@@ -2416,9 +2417,9 @@ test("Heart memory hand starts from Card Counting I as a realistic table game", 
   await page.reload();
 
   await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
-  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Heart memory hand" }).click();
+  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Hearts: Avoid penalties" }).click();
 
-  await expect(page.getByRole("heading", { name: "Heart memory hand" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hearts: Avoid penalties" })).toBeVisible();
   await expect(page.getByLabel("Hearts hand table")).toBeVisible();
   await expect(page.getByLabel("Hearts hand decision")).toContainText(/Lead|Follow|void|Choose/);
   await expectNoPageScroll(page);
@@ -2434,7 +2435,7 @@ test("Heart memory hand starts from Card Counting I as a realistic table game", 
   await expectGameplayActionRowPinned(page);
 });
 
-test("Whist memory hand separates trick review from memory questions", async ({ page }, testInfo) => {
+test("Whist: Trumps and voids separates trick review from memory questions", async ({ page }, testInfo) => {
   await page.goto("/");
   await page.evaluate(() => {
     localStorage.setItem("barbu.practiceSeed.v1", "3");
@@ -2442,9 +2443,9 @@ test("Whist memory hand separates trick review from memory questions", async ({ 
   await page.reload();
 
   await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
-  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Whist memory hand" }).click();
+  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Whist: Trumps and voids" }).click();
 
-  await expect(page.getByRole("heading", { name: "Whist memory hand" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Whist: Trumps and voids" })).toBeVisible();
   await expect(page.getByLabel("Whist full hand")).toContainText("Trump");
   await expect(page.getByLabel("Whist hand decision")).toContainText(/Lead|Follow|void|Choose/);
   await expectNoPageScroll(page);
@@ -2486,7 +2487,7 @@ test("Whist memory card review stays inside the fixed phone screen", async ({ pa
   await gotoWithPracticeSeed(page, 1);
 
   await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
-  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Whist memory hand" }).click();
+  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Whist: Trumps and voids" }).click();
 
   let foundCardQuestion = false;
 
@@ -2537,6 +2538,7 @@ test("Whist memory card review stays inside the fixed phone screen", async ({ pa
     }
 
     await page.getByRole("button", { name: "Check memory" }).click();
+    await answerOptionalVoidApplication(page);
     await page.getByRole("button", { name: "Next trick", exact: true }).click();
   }
 
@@ -2547,7 +2549,7 @@ test("Whist memory finish screen keeps the next hand action reachable", async ({
   await gotoWithPracticeSeed(page, 1);
 
   await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
-  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Whist memory hand" }).click();
+  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Whist: Trumps and voids" }).click();
 
   for (let trick = 1; trick <= 13; trick += 1) {
     await page.locator(".full-hand-cards .full-hand-card.legal").first().click();
@@ -2568,6 +2570,7 @@ test("Whist memory finish screen keeps the next hand action reachable", async ({
       }
 
       await page.getByRole("button", { name: "Check memory" }).click();
+      await answerOptionalVoidApplication(page);
     }
 
     if (trick < 13) {
@@ -2579,7 +2582,7 @@ test("Whist memory finish screen keeps the next hand action reachable", async ({
     await page.getByRole("button", { name: "Finish hand" }).click();
   }
 
-  await expect(page.getByLabel("Whist memory hand intermission")).toContainText(/Whist memory hand complete|Sharp Whist memory/);
+  await expect(page.getByLabel("Whist: Trumps and voids intermission")).toContainText(/Hand complete|Sharp Whist memory/);
   await expect(page.getByLabel("Whist full hand").getByRole("button", { name: "Table" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Replay" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Next hand" })).toBeVisible();

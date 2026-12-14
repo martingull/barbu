@@ -13,7 +13,7 @@ test("table metadata gives skill activities one mode without changing game navig
   const { table, practiceGroups, learnSteps } = registry.get("card-counting")!;
   expect(table.defaultTab).toBe("learn");
   expect(learnSteps).toEqual([]);
-  expect(practiceGroups.map(group => [group.title, group.entries?.length])).toEqual([["Memory challenges", 3], ["Learn the techniques", 6], ["Practise in a hand", 4]]);
+  expect(practiceGroups.map(group => [group.title, group.entries?.length])).toEqual([["Memory challenges", 3], ["Play a full hand", 4], ["Learn the techniques", 6]]);
   const actions = practiceGroups.flatMap(group => group.entries!.map(entry => entry.action));
   expect(new Set(actions).size).toBe(13);
   const config = { ...table, availableTabs: ["learn"] as const, defaultTab: "play" as const,

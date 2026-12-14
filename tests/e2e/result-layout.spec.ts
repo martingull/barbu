@@ -9,6 +9,7 @@ import { createGinSession, transitionGinSession, ginComplete, ginScoreBreakdown 
 import { chooseGinAction, ginObservation } from "../../src/domain/ginRummyPolicy";
 import { saveGinSession, ginSaveKey } from "../../src/persistence/ginRummySave";
 import type { FullHandContract } from "../../src/domain/types";
+import { answerOptionalVoidApplication } from "../fixtures/whistMemory";
 
 const zero = () => ({ playerSide: 0, opponentSide: 0 });
 function completedHand(contract: FullHandContract) {
@@ -181,7 +182,7 @@ for (const viewport of viewports) {
       test.setTimeout(60_000);
       await page.goto("/");
       await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
-      await page.getByRole("button", { name: /Whist memory hand/ }).click();
+      await page.getByRole("button", { name: /Whist: Trumps and voids/ }).click();
       for (let trick = 0; trick < 13; trick++) {
         await page.locator(".full-hand-card.legal").first().click();
         await page.getByRole("button", { name: "Play card", exact: true }).click();
@@ -190,6 +191,7 @@ for (const viewport of viewports) {
           await memory.click();
           await page.locator(".memory-options button").first().click();
           await page.getByRole("button", { name: "Check memory", exact: true }).click();
+          await answerOptionalVoidApplication(page);
         }
         if (trick < 12) await page.getByRole("button", { name: "Next trick", exact: true }).click();
       }

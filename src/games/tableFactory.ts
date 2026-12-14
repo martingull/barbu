@@ -111,6 +111,7 @@ export type PracticeGroup<Action extends string = string> = {
   ariaLabel: string;
   eyebrow: string;
   title: string;
+  detail?: string;
   layout: PracticeGroupLayout;
   entries?: PracticeEntry<Action>[];
   lessonSource?: "barbu-fixed-lessons";

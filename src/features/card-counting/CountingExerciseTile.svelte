@@ -16,19 +16,19 @@
     "count-suit": Hash, "count-remaining": Layers, "remember-danger": ShieldAlert,
     "highest-remaining": ArrowUp, "find-voids": Search, "apply-memory": Target
   };
-  const exerciseArt: Partial<Record<string, { card: Card; detail: string }>> = {
-    "heart-memory": { card: { id: "QH", rank: "Q", suit: "H" }, detail: "Hearts \u00b7 13 tricks" },
-    "high-card-memory": { card: { id: "KC", rank: "K", suit: "C" }, detail: "Whist \u00b7 13 tricks" },
-    "danger-count": { card: { id: "QS", rank: "Q", suit: "S" }, detail: "Barbu \u00b7 13 tricks" },
-    "whist-memory": { card: { id: "AC", rank: "A", suit: "C" }, detail: "Whist \u00b7 13 tricks" }
+  const exerciseArt: Partial<Record<string, Card>> = {
+    "heart-memory": { id: "QH", rank: "Q", suit: "H" },
+    "high-card-memory": { id: "KC", rank: "K", suit: "C" },
+    "danger-count": { id: "QS", rank: "Q", suit: "S" },
+    "whist-memory": { id: "AC", rank: "A", suit: "C" }
   };
   let illustration = $derived(exerciseArt[entry.action]);
   let Icon = $derived(techniqueIcons[entry.action] ?? Target);
 </script>
 
-<CountingMenuRow title={entry.title} summary={entry.summary} detail={illustration?.detail} illustrated={!!illustration} {onOpen}>
+<CountingMenuRow title={entry.title} summary={entry.summary} illustrated={!!illustration} {onOpen}>
   {#snippet art()}
-    {#if illustration}<span class="exercise-card"><CardFace card={illustration.card} decorative /></span>
+    {#if illustration}<span class="exercise-card"><CardFace card={illustration} decorative /></span>
     {:else}<span class="exercise-icon"><Icon size={18} strokeWidth={2} /></span>{/if}
   {/snippet}
 </CountingMenuRow>

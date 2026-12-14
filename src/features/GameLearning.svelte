@@ -229,7 +229,8 @@
     allowEarlyFinish={!introduction} finishLabel={introduction ? "Finish introduction" : "Finish topic"}
     onSelect={card => { if (!checked) selected = card.id; }} onCheck={check} onNext={next} onFinish={finish} />
 {:else if view === "custom" && customExercise}
-  {@render customExercise({ action, seed, coach: learningGuide(definition.table.id), fromCourse: exerciseFromCourse, onBack: table, onComplete: finishCustom })}
+  {@render customExercise({ action, seed, coach: learningGuide(definition.table.id), fromCourse: exerciseFromCourse, onBack: table,
+    onOpenExercise: nextAction => startExercise(nextAction), onComplete: finishCustom })}
 {:else if view === "result" && introduction}
   <TablePlaySurface flowLayout surfaceClassName="learning-copy-surface" showTable={false} title={introduction} ariaLabel="Introduction result"
     statusLabel="Decisions" statusValue={`${results.length} / ${steps.length}`} onBack={table}

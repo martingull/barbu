@@ -867,7 +867,7 @@ and per-level local records. Their rules
 live in `domain/cardMemoryChallenge`; they share a feature view and use
 separate keys in the shared save-store factory rather than course completion
 or match saves.
-Learn the techniques contains six short exercises; Practise in a hand contains
+Learn the techniques contains six short exercises; Play a full hand contains
 the four full-hand memory activities. Count trumps is a third five-round challenge
 that uses groups of four cards rather than legal tricks. It shares the challenge
 flow, scoring and per-level records and replaces the old warm-up. Recognition

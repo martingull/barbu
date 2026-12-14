@@ -128,7 +128,10 @@
       <div class="activity-groups" class:custom-activity-menu={activityEntry} aria-label={table.learn.pathAriaLabel}>
         {#each groups as group}
           <section class="learn-section activity-group" aria-label={group.ariaLabel}>
-            <h2>{group.title}</h2>
+            <div class="activity-heading">
+              <h2>{group.title}</h2>
+              {#if group.detail}<span>{group.detail}</span>{/if}
+            </div>
             <div class="learn-topic-list">
               {#each group.entries ?? [] as entry}
                 {@const open = () => exerciseActions[entry.action]?.()}
@@ -166,6 +169,8 @@
   .activity-menu > .learn-section { padding-top: 0; }
   .activity-groups { display: grid; gap: 20px; min-width: 0; }
   .activity-group { padding: 0; }
+  .activity-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+  .activity-heading span { color: #b9d2c4; font-size: .75rem; font-weight: 700; }
   .activity-group + .activity-group { border-top: 1px solid #ffffff26; padding-top: 16px; }
   .custom-activity-menu { gap: 14px; }
   .custom-activity-menu .activity-group { gap: 5px; }

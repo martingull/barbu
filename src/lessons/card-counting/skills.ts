@@ -9,11 +9,11 @@ import { teachingStages, type Teaching } from "../learningPresentation";
 
 export const memorySkills = [
   { action: "count-suit", title: "Count one suit", screenTitle: "Count a suit", summary: "Add to your running count each time a heart appears." },
-  { action: "count-remaining", title: "Count cards outside your hand", screenTitle: "Count remaining", summary: "Subtract played cards and your own cards from thirteen." },
-  { action: "remember-danger", title: "Remember a danger card", screenTitle: "Danger card", summary: "Track the queen of spades in Hearts." },
-  { action: "highest-remaining", title: "Find the highest remaining card", screenTitle: "Highest card", summary: "Start at the ace and work down past cards already played." },
-  { action: "find-voids", title: "Identify voids", screenTitle: "Find voids", summary: "Remember who could not follow the led suit." },
-  { action: "apply-memory", title: "Use your memory", screenTitle: "Use memory", summary: "Decide whether leading a card would guarantee a trick without trump." }
+  { action: "count-remaining", title: "Count what's left", screenTitle: "Count remaining", summary: "Subtract played cards and your own cards from thirteen." },
+  { action: "remember-danger", title: "Track a danger card", screenTitle: "Danger card", summary: "Track the queen of spades in Hearts." },
+  { action: "highest-remaining", title: "Highest card left", screenTitle: "Highest card", summary: "Work down from the ace past cards already played." },
+  { action: "find-voids", title: "Spot a void", screenTitle: "Find voids", summary: "Notice who couldn't follow suit." },
+  { action: "apply-memory", title: "Find a safe lead", screenTitle: "Use memory", summary: "Find a card that can't be beaten without trump." }
 ] as const;
 export type MemorySkillAction = typeof memorySkills[number]["action"];
 export type MemorySkillPosition = { question: MemoryQuestion; tricks: TableCard[][]; ownCards: Card[]; explanation: string; teaching: Teaching; followUp?: MemorySkillPosition };

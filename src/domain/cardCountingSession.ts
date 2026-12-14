@@ -2,8 +2,8 @@ import { typescriptHandEngine } from "./handEngine";
 import { transitionReviewedHand, type ReviewedHand } from "./reviewedHand";
 import type { TableCard } from "./types";
 import { buildTrumpMemoryQuestion, buildCourtMemoryQuestion, buildDangerMemoryQuestion,
-  buildWhistMemoryQuestion, memoryAnswerCorrect, heartMemoryCheckpoints, whistMemoryCheckpoints,
-  type MemoryAnswer, type MemoryExercise, type MemoryQuestion } from "./cardCountingQuestions";
+  buildWhistMemoryQuestion, buildWhistVoidApplication, memoryAnswerCorrect, heartMemoryCheckpoints, whistMemoryCheckpoints,
+  type MemoryAnswer, type MemoryExercise, type MemoryQuestion, type VoidApplicationQuestion } from "./cardCountingQuestions";
 
 export const memoryHandDefinitions = {
   "heart-memory": { contract: "Hearts", offset: 101, checkpoints: heartMemoryCheckpoints },
@@ -14,7 +14,7 @@ export const memoryHandDefinitions = {
 
 export type MemoryHandSession = ReviewedHand & {
   exercise: MemoryExercise; seed: number; answer: MemoryAnswer | null; checked: boolean; attempts: number; clean: number;
-  memoryHidden: boolean; reviews: MemoryCheck[];
+  memoryHidden: boolean; reviews: MemoryCheck[]; application?: VoidApplicationQuestion; applying?: boolean;
 };
 export type MemoryCheck = { question: MemoryQuestion; answer: MemoryAnswer; tricks: TableCard[][] };
 export type MemoryEvent = { type: "answer"; answer: MemoryAnswer } | { type: "check" } | { type: "next" } | { type: "replay" };
@@ -26,22 +26,31 @@ export function startMemoryHand(exercise: MemoryExercise, seed: number): MemoryH
   return { exercise, seed, fullHand, fullHandReviewTrickCount: 0, answer: null, checked: false, attempts: 0, clean: 0, memoryHidden: false, reviews: [] };
 }
 
-export function memoryCheckpointQuestion(session: MemoryHandSession): MemoryQuestion | null {
+function memoryCheckpoint(session: MemoryHandSession): { question: MemoryQuestion; application?: VoidApplicationQuestion } | null {
   const { exercise, fullHand, fullHandReviewTrickCount } = session;
   const definition = memoryHandDefinitions[exercise];
   if (fullHand.status === "complete" || !definition.checkpoints.includes(fullHandReviewTrickCount)) return null;
   const tricks = fullHand.completedTricks.map(trick => trick.cards);
   const seed = session.seed + definition.offset + tricks.length;
   switch (exercise) {
-    case "heart-memory": return buildTrumpMemoryQuestion(tricks, seed);
-    case "high-card-memory": return buildCourtMemoryQuestion(tricks, seed);
-    case "danger-count": return buildDangerMemoryQuestion(tricks, seed);
-    case "whist-memory": return buildWhistMemoryQuestion(tricks, fullHand.whistTurnedTrump!.suit, seed);
+    case "heart-memory": return { question: buildTrumpMemoryQuestion(tricks, seed) };
+    case "high-card-memory": return { question: buildCourtMemoryQuestion(tricks, seed) };
+    case "danger-count": return { question: buildDangerMemoryQuestion(tricks, seed) };
+    case "whist-memory": {
+      const trump = fullHand.whistTurnedTrump!.suit;
+      const paired = !session.reviews.some(check => check.question.kind === "void_application")
+        && buildWhistVoidApplication(tricks, trump, fullHand.playerHand);
+      return paired ? { question: paired.recall, application: paired.question } : { question: buildWhistMemoryQuestion(tricks, trump, seed) };
+    }
   }
 }
 
+export function memoryCheckpointQuestion(session: MemoryHandSession): MemoryQuestion | null {
+  return memoryCheckpoint(session)?.question ?? null;
+}
+
 export function memoryHandQuestion(session: MemoryHandSession): MemoryQuestion | null {
-  return session.memoryHidden ? memoryCheckpointQuestion(session) : null;
+  return session.memoryHidden ? session.applying ? session.application ?? null : memoryCheckpointQuestion(session) : null;
 }
 
 export function validMemoryAnswer(question: MemoryQuestion, answer: MemoryAnswer) {
@@ -54,14 +63,21 @@ export function transitionMemoryHand(session: MemoryHandSession, event: MemoryHa
   if (event.type === "replay") return startMemoryHand(session.exercise, session.seed);
   if (session.fullHand.status === "complete") return session;
   const question = memoryHandQuestion(session);
-  if (event.type === "next" && !session.memoryHidden && memoryCheckpointQuestion(session)) return { ...session, memoryHidden: true };
+  if (event.type === "next" && !session.memoryHidden) {
+    const checkpoint = memoryCheckpoint(session);
+    if (checkpoint) return { ...session, memoryHidden: true, application: checkpoint.application };
+  }
   if (event.type === "answer") return !question || session.checked || !validMemoryAnswer(question, event.answer)
     ? session : { ...session, answer: event.answer };
   if (event.type === "check") return !question || session.checked || session.answer === null ? session
-    : { ...session, checked: true, attempts: session.attempts + 1, clean: session.clean + Number(memoryAnswerCorrect(question, session.answer)),
+    : { ...session, checked: true, attempts: session.attempts + Number(question.kind !== "void_application"),
+      clean: session.clean + Number(question.kind !== "void_application" && memoryAnswerCorrect(question, session.answer)),
       reviews: [...session.reviews, { question, answer: session.answer, tricks: session.fullHand.completedTricks.map(trick => trick.cards) }] };
+  if (event.type === "next" && session.application && !session.applying && session.checked) {
+    return { ...session, applying: true, answer: null, checked: false };
+  }
   if (event.type === "next" && (!session.fullHandReviewTrickCount || (question && !session.checked))) return session;
   const engine = typescriptHandEngine(session.fullHand.contract)!;
   const next = transitionReviewedHand(session, event.type === "next" ? { type: "next-trick" } : event, engine);
-  return next === session ? session : { ...next, answer: null, checked: false, memoryHidden: false };
+  return next === session ? session : { ...next, answer: null, checked: false, memoryHidden: false, application: undefined, applying: false };
 }
