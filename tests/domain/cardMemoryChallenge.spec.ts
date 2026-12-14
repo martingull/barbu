@@ -1,11 +1,65 @@
 import { expect, test } from "@playwright/test";
-import { advanceMemoryChallenge, chooseMemoryAnswer, memoryChallengeLength, memoryChallengeScore, memoryChallengeStars,
-  memoryChallengeTricks, outstandingHigherCards, playedHigherCards, recordMemoryChallenge, startMemoryChallenge, startVoidChallenge,
+import { advanceMemoryChallenge, chooseMemoryAnswer, countMemoryEvidence, memoryChallengeLength, memoryChallengeScore, memoryChallengeStars,
+  memoryChallengeTricks, outstandingHigherCards, playedHigherCards, recordMemoryChallenge, startCountChallenge, startMemoryChallenge, startVoidChallenge,
   voidChoiceSeats, voidMemoryEvidence } from "../../src/domain/cardMemoryChallenge";
 import { demonstratedVoids } from "../../src/domain/cardCountingQuestions";
 import { opponentProfiles } from "../../src/domain/opponentProfiles";
 import { cardRank, legalCards, trickWinner } from "../../src/domain/trickTakingRules";
 import { normalizeMemoryChallengeRecords } from "../../src/persistence/cardMemoryChallengeSave";
+
+test("Count trumps generates five fresh counting positions with bounded totals and difficulty", () => {
+  for (const profile of opponentProfiles) {
+    const suits = new Set<string>(), totals = new Set<number>();
+    const length = memoryChallengeTricks[profile];
+    for (let seed = 0; seed < 32; seed++) {
+      const session = startCountChallenge(seed, profile);
+      expect(session.positions).toHaveLength(memoryChallengeLength);
+      expect(session).toEqual(startCountChallenge(seed, profile));
+      expect(session.positions).not.toEqual(startCountChallenge(seed + 1, profile).positions);
+      for (const position of session.positions) {
+        expect(position.groups).toHaveLength(length);
+        expect(position.groups.every(group => group.length === 4)).toBe(true);
+        const shown = position.groups.flat();
+        const total = shown.filter(card => card.suit === position.suit).length;
+        expect(new Set(shown.map(card => card.id)).size).toBe(length * 4);
+        expect(countMemoryEvidence(position).reduce((sum, count) => sum + count, 0)).toBe(total);
+        expect(position.options).toContain(total);
+        expect(new Set(position.options).size).toBe(4);
+        expect(position.options.every(option => Number.isInteger(option) && option >= 0 && option <= shown.length)).toBe(true);
+        suits.add(position.suit);
+        totals.add(total);
+      }
+    }
+    expect(suits).toEqual(new Set(profile === "jack" ? ["H"] : ["C", "D", "H", "S"]));
+    expect(totals.has(0)).toBe(true);
+    expect(totals.size).toBeGreaterThanOrEqual(4);
+  }
+});
+
+test("Count trumps credits one valid total per round after all groups have been hidden", () => {
+  let session = startCountChallenge(37, "barbu");
+  const original = structuredClone(session);
+  for (let index = 0; index < memoryChallengeLength; index++) {
+    const position = session.positions[index];
+    const total = position.groups.flat().filter(card => card.suit === position.suit).length;
+    for (let group = 0; group < 3; group++) {
+      expect(session).toMatchObject({ phase: "observe", observation: group });
+      expect(chooseMemoryAnswer(session, String(total))).toBe(session);
+      session = advanceMemoryChallenge(session);
+    }
+    expect(session.phase).toBe("choose");
+    expect(advanceMemoryChallenge(session)).toBe(session);
+    for (const invalid of ["", "-1", "13", `0${total}`]) expect(chooseMemoryAnswer(session, invalid)).toBe(session);
+    const choice = index === 0 ? position.options.find(value => value !== total)! : total;
+    session = chooseMemoryAnswer(session, String(choice));
+    expect(chooseMemoryAnswer(session, String(total))).toBe(session);
+    session = advanceMemoryChallenge(session);
+  }
+  expect(session.phase).toBe("complete");
+  expect(memoryChallengeScore(session)).toBe(4);
+  expect(recordMemoryChallenge({}, session)).toEqual({ barbu: { best: 4, rounds: 1, perfect: 0 } });
+  expect(startCountChallenge(37, "barbu")).toEqual(original);
+});
 
 test("generated challenges have legal, connected tricks and exactly one established lead", () => {
   for (const profile of opponentProfiles) {

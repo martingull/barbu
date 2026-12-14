@@ -137,20 +137,19 @@ for (const viewport of viewports) {
       await auditResult(page, info, ".domino-result-grid", "Next contract");
     });
 
-    test("Counting warm-up result", async ({ page }, info) => {
+    test("Count trumps challenge result", async ({ page }, info) => {
       await page.goto("/");
-      await page.getByRole("button", { name: "Open Card Counting I", exact: true }).click();
+      await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
       await page.getByRole("button", { name: /Count trumps/ }).click();
-      for (let segment = 0; segment < 3; segment++) {
-        while (await page.getByRole("button", { name: "Next trick", exact: true }).count()) {
-          await page.getByRole("button", { name: "Next trick", exact: true }).click();
-        }
-        await page.getByRole("button", { name: "Answer memory", exact: true }).click();
-        await page.locator(".memory-options button").first().click();
-        await page.getByRole("button", { name: "Check memory", exact: true }).click();
-        await page.getByRole("button", { name: segment === 2 ? "Review round" : "Continue", exact: true }).click();
+      await page.getByRole("button", { name: "Start challenge" }).click();
+      for (let round = 0; round < 5; round++) {
+        await page.getByRole("button", { name: "Choose total", exact: true }).click();
+        await page.getByRole("group", { name: "Possible counts" }).getByRole("button").first().click();
+        await page.getByRole("button", { name: round === 4 ? "Results" : "Next round", exact: true }).click();
       }
-      await auditResult(page, info, ".memory-result dl", "Next hand");
+      const replay = await page.getByRole("button", { name: "Play again", exact: true }).count() ? "Play again"
+        : (await page.getByRole("button", { name: /^Beat your/ }).textContent())!;
+      await auditResult(page, info, ".challenge-stats", replay);
     });
 
     for (const mode of ["hand", "game"] as const) test(`Gin ${mode} result`, async ({ page }, info) => {
@@ -181,12 +180,14 @@ for (const viewport of viewports) {
     test("Card Counting hand result", async ({ page }, info) => {
       test.setTimeout(60_000);
       await page.goto("/");
-      await page.getByRole("button", { name: "Open Card Counting I", exact: true }).click();
+      await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
       await page.getByRole("button", { name: /Whist memory hand/ }).click();
       for (let trick = 0; trick < 13; trick++) {
         await page.locator(".full-hand-card.legal").first().click();
         await page.getByRole("button", { name: "Play card", exact: true }).click();
-        if (await page.getByRole("button", { name: "Check memory", exact: true }).count()) {
+        const memory = page.getByRole("button", { name: "Answer memory", exact: true });
+        if (await memory.isVisible()) {
+          await memory.click();
           await page.locator(".memory-options button").first().click();
           await page.getByRole("button", { name: "Check memory", exact: true }).click();
         }

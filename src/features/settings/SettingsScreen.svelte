@@ -4,12 +4,12 @@
   import PaceToggle from "./PaceToggle.svelte";
   import type { AppSettings } from "./appSettings";
 
-  let { settings, onBack }: { settings: AppSettings; onBack: () => void } = $props();
+  let { settings, onBack, backLabel = "Games" }: { settings: AppSettings; onBack: () => void; backLabel?: string } = $props();
   const { haptics, pacePreferences } = untrack(() => settings);
 </script>
 
 <header class="settings-header">
-  <button class="back-button" onclick={onBack} type="button">Games</button>
+  <button class="back-button" onclick={onBack} type="button">{backLabel}</button>
   <h1>Settings</h1>
 </header>
 

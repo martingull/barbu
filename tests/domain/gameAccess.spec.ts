@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { freeGameIds, gameAccess, hasReleasedGameAccess, monetizationPolicy } from "../../src/games/accessPolicy";
-import { getCatalogCategories, isCatalogGameAvailable } from "../../src/games/catalog";
+import { gameCatalogTab, getCatalogCategories, getHomeTabs, isCatalogGameAvailable } from "../../src/games/catalog";
 import { createGameTableDefinition, tableTabsFor } from "../../src/games/tableFactory";
 import { registry } from "../../src/games/gameRegistry";
 import "../../src/games";
@@ -13,7 +13,7 @@ test("table metadata gives skill activities one mode without changing game navig
   const { table, practiceGroups, learnSteps } = registry.get("card-counting")!;
   expect(table.defaultTab).toBe("learn");
   expect(learnSteps).toEqual([]);
-  expect(practiceGroups.map(group => [group.title, group.entries?.length])).toEqual([["Memory challenges", 2], ["Learn the techniques", 6], ["Warm up", 1], ["Practise in a hand", 4]]);
+  expect(practiceGroups.map(group => [group.title, group.entries?.length])).toEqual([["Memory challenges", 3], ["Learn the techniques", 6], ["Practise in a hand", 4]]);
   const actions = practiceGroups.flatMap(group => group.entries!.map(entry => entry.action));
   expect(new Set(actions).size).toBe(13);
   const config = { ...table, availableTabs: ["learn"] as const, defaultTab: "play" as const,
@@ -55,8 +55,10 @@ test("premium intent does not grant access and unassigned games fail closed", ()
   expect(gameAccess("unknown")).toBe("Unassigned");
 });
 
-test("released catalog access comes from the shared policy", () => {
+test("released home access covers games and skills through the shared policy", () => {
   const entries = getCatalogCategories().flatMap(category => category.entries);
-  expect(entries).toHaveLength(8);
+  const activityTabs = getHomeTabs().filter(tab => tab.id !== gameCatalogTab.id);
+  expect(new Set([...entries, ...activityTabs].map(entry => entry.id))).toEqual(new Set(freeGameIds));
   for (const entry of entries) expect(entry.access).toBe(gameAccess(entry.id));
+  for (const tab of activityTabs) expect(gameAccess(tab.id)).toBe("Free");
 });

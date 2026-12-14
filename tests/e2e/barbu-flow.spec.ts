@@ -628,12 +628,12 @@ test("catalog opens Barbu's table", async ({ page }, testInfo) => {
   await expect(page.getByRole("heading", { name: "Partners & tricks" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Barbu", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Try Hearts", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Card Skills" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Learn a game", exact: true })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("button", { name: "Open Hearts" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Open Barbu" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Open Card Counting I" })).toContainText("Remember trumps");
+  await expect(page.getByRole("tab", { name: "Card Counting", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /planned/i })).toHaveCount(0);
-  await expect(page.locator(".catalog-game")).toHaveCount(8);
+  await expect(page.locator(".catalog-game")).toHaveCount(7);
   await expect(page.getByRole("button", { name: "Open Belote", exact: true })).toBeVisible();
   await expect(page.locator(".catalog-game:disabled")).toHaveCount(0);
   await expect(page.locator(".catalog-home")).not.toContainText(/The Bridge Path|Ready/);
@@ -732,20 +732,20 @@ test("catalog opens Barbu's table", async ({ page }, testInfo) => {
   await page.screenshot({ path: testInfo.outputPath("barbu-play.png"), fullPage: true });
 
   await page.getByRole("button", { name: "Games", exact: true }).click();
-  await page.getByRole("button", { name: "Open Card Counting I" }).click();
-  await expect(page.getByRole("heading", { name: "Card Counting I" })).toBeVisible();
-  await expect(page.getByLabel("Card Counting I", { exact: true })).toContainText("Card skills");
-  await expect(page.getByRole("tab")).toHaveCount(0);
+  await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Memory challenges", exact: true })).toBeVisible();
+  await expect(page.getByRole("tablist", { name: "Home sections" })).toBeVisible();
+  await expect(page.getByRole("tab")).toHaveCount(2);
   await expect(page.getByLabel("Card Counting I exercises")).toContainText("Count trumps");
   await expect(page.getByLabel("Card Counting I exercises")).toContainText("Heart memory hand");
   await expect(page.getByLabel("Card Counting I exercises")).toContainText("Three amigos memory");
   await expect(page.getByLabel("Card Counting I exercises")).toContainText("Danger cards");
-  await expect(page.getByRole("region", { name: "Warm up", exact: true })).toContainText("Count trumps");
+  await expect(page.getByRole("region", { name: "Memory challenges", exact: true })).toContainText("Count trumps");
   await expect(page.getByRole("region", { name: "Practise in a hand", exact: true }).getByRole("button")).toHaveCount(4);
   await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Count trumps" }).click();
   await expect(page.getByRole("heading", { name: "Count trumps" })).toBeVisible();
-  await page.getByLabel("Count trumps", { exact: true }).getByRole("button", { name: "Table" }).click();
-  await expect(page.getByRole("heading", { name: "Card Counting I" })).toBeVisible();
+  await page.getByLabel("Count trumps challenge", { exact: true }).getByRole("button", { name: "Table" }).first().click();
+  await expect(page.getByRole("tabpanel", { name: "Card Counting", exact: true })).toBeVisible();
 
   await page.screenshot({ path: testInfo.outputPath("card-counting-table.png"), fullPage: true });
 });
@@ -2232,68 +2232,9 @@ test("Hearts next hand carries score and starts with passing again", async ({ pa
   await expect(page.getByLabel("Hearts table score")).toContainText(/[1-9]\d*/);
 });
 
-test("Card Counting I starts card-counting minigames", async ({ page }, testInfo) => {
+test("Card Counting I starts full memory hands", async ({ page }, testInfo) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Open Card Counting I" }).click();
-  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Count trumps" }).click();
-
-  await expect(page.getByRole("heading", { name: "Count trumps" })).toBeVisible();
-  await expect(page.getByLabel("Count trumps trainer")).toContainText("Track hearts");
-  await expect(page.getByLabel("Trump trick reveal")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Next group" })).toBeVisible();
-
-  const answerTrumpCountCheckpoint = async (isFinal: boolean, seenTrumpsInSegment: number) => {
-    await expect(page.getByLabel("Trump memory prompt")).toContainText("Cards hidden");
-    const countAnswers = page.getByLabel("Trump count answers").getByRole("button");
-    if ((await countAnswers.count()) > 0) {
-      await page.getByLabel("Trump count answers").getByRole("button", {
-        name: String(seenTrumpsInSegment),
-        exact: true
-      }).click();
-    } else {
-      await expect(page.getByLabel(/Target trump card/)).toBeVisible();
-      await page.getByLabel("Trump specific answers").getByRole("button").first().click();
-    }
-    await expect(page.getByRole("button", { name: "Check memory" })).toBeEnabled();
-    await page.getByRole("button", { name: "Check memory" }).click();
-    await expect(page.getByLabel("Trump count review")).toContainText("hearts appeared");
-    await expect(page.getByRole("button", { name: isFinal ? "Review round" : "Continue" })).toBeVisible();
-    await expectNoPageScroll(page);
-    await expectGameplayActionRowPinned(page);
-  };
-
-  const countCheckpoints = [4, 8, 13];
-  let countCheckpointIndex = 0;
-  let seenTrumpsInSegment = 0;
-  for (let trick = 1; trick <= 13; trick += 1) {
-    await expect(page.getByLabel("Count trumps trainer")).toContainText(`Group ${trick} / 13`);
-    seenTrumpsInSegment += await page.getByLabel("Trump trick reveal").locator(".table-card.heart").count();
-    const isCheckpoint = countCheckpoints[countCheckpointIndex] === trick;
-    await page.getByRole("button", { name: isCheckpoint ? "Answer memory" : "Next group" }).click();
-
-    if (isCheckpoint) {
-      const isFinalCheckpoint = countCheckpointIndex === countCheckpoints.length - 1;
-      await answerTrumpCountCheckpoint(isFinalCheckpoint, seenTrumpsInSegment);
-      if (countCheckpointIndex === 0) {
-        await page.screenshot({ path: testInfo.outputPath("perfect-count-trumps.png"), fullPage: true });
-      }
-      countCheckpointIndex += 1;
-      seenTrumpsInSegment = 0;
-      if (!isFinalCheckpoint) {
-        await page.getByRole("button", { name: "Continue" }).click();
-      }
-    }
-  }
-
-  expect(countCheckpointIndex).toBe(3);
-  await page.getByRole("button", { name: "Review round" }).click();
-  await expect(page.getByLabel("Count trumps intermission")).toContainText(/Warm-up complete|Clean warm-up/);
-  await expect(page.getByLabel("Count trumps trainer").getByRole("button", { name: "Replay" })).toBeVisible();
-  await expect(page.getByLabel("Count trumps trainer").getByRole("button", { name: "Next hand" })).toBeVisible();
-  await expectNoPageScroll(page);
-  await expectResultActionsReachable(page);
-
-  await page.getByLabel("Count trumps", { exact: true }).getByRole("button", { name: "Table" }).click();
+  await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
   await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Heart memory hand" }).click();
   await expect(page.getByLabel("Hearts hand table")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Heart memory hand" })).toBeVisible();
@@ -2464,7 +2405,7 @@ test("Card Counting I starts card-counting minigames", async ({ page }, testInfo
   await expectResultActionsReachable(page);
 
   await page.getByLabel("No Queens full hand").getByRole("button", { name: "Table" }).click();
-  await expect(page.getByRole("heading", { name: "Card Counting I" })).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: "Card Counting", exact: true })).toBeVisible();
 });
 
 test("Heart memory hand starts from Card Counting I as a realistic table game", async ({ page }) => {
@@ -2474,7 +2415,7 @@ test("Heart memory hand starts from Card Counting I as a realistic table game", 
   });
   await page.reload();
 
-  await page.getByRole("button", { name: "Open Card Counting I" }).click();
+  await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
   await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Heart memory hand" }).click();
 
   await expect(page.getByRole("heading", { name: "Heart memory hand" })).toBeVisible();
@@ -2500,7 +2441,7 @@ test("Whist memory hand separates trick review from memory questions", async ({ 
   });
   await page.reload();
 
-  await page.getByRole("button", { name: "Open Card Counting I" }).click();
+  await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
   await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Whist memory hand" }).click();
 
   await expect(page.getByRole("heading", { name: "Whist memory hand" })).toBeVisible();
@@ -2544,7 +2485,7 @@ test("Whist memory hand separates trick review from memory questions", async ({ 
 test("Whist memory card review stays inside the fixed phone screen", async ({ page }, testInfo) => {
   await gotoWithPracticeSeed(page, 1);
 
-  await page.getByRole("button", { name: "Open Card Counting I" }).click();
+  await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
   await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Whist memory hand" }).click();
 
   let foundCardQuestion = false;
@@ -2605,7 +2546,7 @@ test("Whist memory card review stays inside the fixed phone screen", async ({ pa
 test("Whist memory finish screen keeps the next hand action reachable", async ({ page }, testInfo) => {
   await gotoWithPracticeSeed(page, 1);
 
-  await page.getByRole("button", { name: "Open Card Counting I" }).click();
+  await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
   await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Whist memory hand" }).click();
 
   for (let trick = 1; trick <= 13; trick += 1) {

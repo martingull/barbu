@@ -10,21 +10,20 @@
   import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   import { formatCardLabel, formatCardList } from "../../presentation/cardDisplay";
   import { scoreSeatLabel } from "../../presentation/scorePresentation";
-  import { advanceMemoryChallenge, chooseMemoryAnswer, memoryChallengeLength, memoryChallengeScore, memoryChallengeStars,
-    memoryChallengeTricks, outstandingHigherCards, playedHigherCards, recordMemoryChallenge, startMemoryChallenge, startVoidChallenge,
-    voidChallengeAction, voidChoiceSeats, voidMemoryEvidence, type MemoryChallenge, type MemoryChallengeAction } from "../../domain/cardMemoryChallenge";
+  import { advanceMemoryChallenge, chooseMemoryAnswer, countChallengeAction, countMemoryEvidence, memoryChallengeLength, memoryChallengeScore, memoryChallengeStars,
+    memoryChallengeTricks, memoryObservationCount, outstandingHigherCards, playedHigherCards, recordMemoryChallenge, startCountChallenge, startMemoryChallenge, startVoidChallenge,
+    voidChallengeAction, voidChoiceSeats, voidMemoryEvidence, type MemoryChallenge, type MemoryChallengeAction, type MemoryChallengeRecords } from "../../domain/cardMemoryChallenge";
   import { memoryChallenges } from "../../games/cardCounting";
-  import { createMemoryChallengeStore } from "../../persistence/cardMemoryChallengeSave";
   import { suitNames } from "./countingPresentation";
   import { untrack } from "svelte";
 
-  let { action, initialSeed, nextSeed, onBack }: {
-    action: MemoryChallengeAction; initialSeed: number; nextSeed: () => number; onBack: () => void
+  let { action, initialSeed, nextSeed, onBack, records, onRecords }: {
+    action: MemoryChallengeAction; initialSeed: number; nextSeed: () => number; onBack: () => void;
+    records: MemoryChallengeRecords; onRecords: (records: MemoryChallengeRecords) => void;
   } = $props();
-  const store = createMemoryChallengeStore(() => typeof localStorage === "undefined" ? undefined : localStorage, untrack(() => action));
   let title = $derived(memoryChallenges[action].title);
   let voidChallenge = $derived(action === voidChallengeAction);
-  let records = $state(untrack(() => store.load() ?? {}));
+  let countChallenge = $derived(action === countChallengeAction);
   let profile = $state<OpponentProfile>("jack");
   let session = $state<MemoryChallenge | null>(null);
   let seed = untrack(() => initialSeed);
@@ -35,6 +34,7 @@
   let complete = $derived(session?.phase === "complete");
   let leadPosition = $derived(position?.kind === "lead" ? position : undefined);
   let voidPosition = $derived(position?.kind === "void" ? position : undefined);
+  let countPosition = $derived(position?.kind === "count" ? position : undefined);
   let voidClue = $derived(feedback && voidPosition ? voidMemoryEvidence(voidPosition) : undefined);
   let correct = $derived.by(() => {
     const current = leadPosition;
@@ -43,9 +43,14 @@
   let risky = $derived(correct ? leadPosition?.choices.find(card => card.id !== correct?.id) : undefined);
   let evidence = $derived(leadPosition && correct ? playedHigherCards(leadPosition, correct) : []);
   let missing = $derived(leadPosition && risky ? outstandingHigherCards(leadPosition, risky) : []);
-  let observedTrick = $derived(voidClue?.trick ?? (position && session ? correct
+  let observedTrick = $derived(voidClue?.trick ?? (position && position.kind !== "count" && session ? correct
     ? position.tricks.find(trick => trick.some(play => evidence.some(card => card.id === play.card.id))) ?? position.tricks[session.observation]
     : position.tricks[session.observation] : []));
+  let observed = $derived(countPosition && session
+    ? countPosition.groups[session.observation].map(card => ({ card, seat: undefined })) : observedTrick);
+  let reviewCards = $derived(position && position.kind !== "count" ? position.tricks.flat().map(play => play.card) : []);
+  let countBreakdown = $derived(countPosition && feedback ? countMemoryEvidence(countPosition) : []);
+  let countTotal = $derived(countBreakdown.reduce((total, count) => total + count, 0));
   let answer = $derived(feedback ? session?.answers.at(-1) : undefined);
   let roundRecord = $derived(records[profile]);
   let nextLevel = $derived(complete && score === memoryChallengeLength
@@ -53,9 +58,14 @@
   let replayLabel = $derived(roundRecord && roundRecord.best < memoryChallengeLength
     ? `Beat your ${roundRecord.best}/${memoryChallengeLength}` : "Play again");
 
+  function observationLabel(level: OpponentProfile) {
+    const length = memoryChallengeTricks[level];
+    return `${length} ${countChallenge ? "group" : "trick"}${length === 1 ? "" : "s"}`;
+  }
+
   function start(level = profile) {
     profile = level;
-    session = voidChallenge ? startVoidChallenge(seed, level) : startMemoryChallenge(seed, level);
+    session = countChallenge ? startCountChallenge(seed, level) : voidChallenge ? startVoidChallenge(seed, level) : startMemoryChallenge(seed, level);
     seed = nextSeed();
     newBest = false;
   }
@@ -64,8 +74,7 @@
     const next = advanceMemoryChallenge(session);
     if (session.phase !== "complete" && next.phase === "complete") {
       newBest = memoryChallengeScore(next) > (records[profile]?.best ?? 0);
-      records = recordMemoryChallenge(records, next);
-      try { store.write(records); } catch { /* Keep the result available for this visit. */ }
+      onRecords(recordMemoryChallenge(records, next));
     }
     session = next;
   }
@@ -81,8 +90,9 @@
   {#snippet panel()}
     {#if !session}
       <section class="challenge-setup">
-        <h2>{voidChallenge ? "Spot who ran out of a suit" : "Find the winning lead"}</h2>
-        <p>{voidChallenge ? "Watch who plays a different suit from the first card. They had none of the led suit left. After the tricks are hidden, pick the player who showed they were out of the named suit."
+        <h2>{countChallenge ? "Keep a running count" : voidChallenge ? "Spot who ran out of a suit" : "Find the winning lead"}</h2>
+        <p>{countChallenge ? "Each round names a trump suit. Count cards of that suit across the groups, then give the total once the cards are hidden. Jack always uses hearts."
+          : voidChallenge ? "Watch who plays a different suit from the first card. They had none of the led suit left. After the tricks are hidden, pick the player who showed they were out of the named suit."
           : "Watch the tricks. Remember which high cards have gone, then choose the lead that cannot be beaten. There are no trumps."}</p>
         <fieldset>
           <legend>Difficulty</legend>
@@ -92,7 +102,7 @@
               <label class:chosen={profile === level}>
                 <input type="radio" name="memory-difficulty" value={level} checked={profile === level} onchange={() => { profile = level; }} />
                 <CharacterPortrait character={persona.character} size={48} />
-                <strong>{persona.title}</strong><small>{persona.difficulty} · {memoryChallengeTricks[level]} {level === "jack" ? "trick" : "tricks"}</small>
+                <strong>{persona.title}</strong><small>{persona.difficulty} · {observationLabel(level)}</small>
                 <MatchStars stars={records[level] ? memoryChallengeStars(records[level]!.best) : 0} />
                 <small>{records[level] ? `Best ${records[level]!.best}/${memoryChallengeLength}` : "Not played"}</small>
               </label>
@@ -104,7 +114,7 @@
     {:else if complete}
       <section class="challenge-result" aria-label="Memory challenge result">
         <GameResult game={title} title={score === memoryChallengeLength ? "Perfect memory" : "Challenge complete"}
-          summary={nextLevel ? `Ready to track ${memoryChallengeTricks[nextLevel]} tricks at ${opponentProfilePresentation(nextLevel).difficulty.toLowerCase()} level?`
+          summary={nextLevel ? `Ready to track ${observationLabel(nextLevel)} at ${opponentProfilePresentation(nextLevel).difficulty.toLowerCase()} level?`
             : newBest ? "New personal best!" : `Another ${memoryChallengeLength} fresh positions are ready.`} />
         <MatchStars stars={memoryChallengeStars(score)} size={32} />
         <div class="challenge-stats"><div><small>Correct</small><strong>{score} / {memoryChallengeLength}</strong></div><div><small>Personal best</small><strong>{roundRecord?.best ?? score} / {memoryChallengeLength}</strong></div><div><small>Perfect runs</small><strong>{roundRecord?.perfect ?? 0}</strong></div></div>
@@ -125,17 +135,32 @@
       </div>
       <div class="observation" aria-label="Memory observation">
         <h2>{session.phase === "observe"
-          ? `Trick ${session.observation + 1} of ${position.tricks.length}${voidPosition ? ` · ${suitNames[observedTrick[0].card.suit]} led` : ""}`
+          ? `${countPosition ? "Group" : "Trick"} ${session.observation + 1} of ${memoryObservationCount(position)}${voidPosition ? ` · ${suitNames[observedTrick[0].card.suit]} led` : ""}`
           : correct ? `What made ${formatCardLabel(correct)} safe`
-          : voidClue ? `What showed ${scoreSeatLabel(voidClue.discard.seat)} was out` : "Tricks hidden"}</h2>
+          : voidClue ? `What showed ${scoreSeatLabel(voidClue.discard.seat)} was out`
+          : countPosition ? feedback ? "Last group revealed" : "Cards hidden" : "Tricks hidden"}</h2>
         <div class="observed-row">
-          {#each observedTrick as play}
-            <figure><div class:played-evidence={voidClue?.discard.card.id === play.card.id || evidence.some(card => card.id === play.card.id)}>{#if session.phase === "choose"}<CardBack decorative />{:else}<CardFace card={play.card} />{/if}</div><figcaption>{scoreSeatLabel(play.seat)}</figcaption></figure>
+          {#each observed as play}
+            <figure><div class:played-evidence={voidClue?.discard.card.id === play.card.id || evidence.some(card => card.id === play.card.id)
+                || (feedback && countPosition?.suit === play.card.suit)}>{#if session.phase === "choose"}<CardBack decorative />{:else}<CardFace card={play.card} />{/if}</div>
+              {#if play.seat}<figcaption>{scoreSeatLabel(play.seat)}</figcaption>{/if}
+            </figure>
           {/each}
         </div>
       </div>
       <div class="challenge-copy" aria-live="polite">
-        {#if correct && risky}
+        {#if countPosition}
+          {@const suit = suitNames[countPosition.suit]}
+          {#if feedback}
+            <strong class:success={answer?.correct}>{answer?.correct ? "Good count!" : `The total was ${countTotal}`}</strong>
+            <p>{countBreakdown.length > 1 ? `${suit[0].toUpperCase()}${suit.slice(1)} by group: ${countBreakdown.join(" + ")} = ${countTotal}.`
+              : countTotal === 1 ? `One ${suit.slice(0, -1)} appeared.` : `${countTotal} ${suit} appeared.`}</p>
+          {:else if session.phase === "observe"}
+            <strong>Count the {suit}</strong><p>Only {suit} are trumps this round. Keep one total across all groups.</p>
+          {:else}
+            <strong>How many {suit} did you see?</strong><p>Choose the total across all groups.</p>
+          {/if}
+        {:else if correct && risky}
           <strong class:success={answer?.correct}>{answer?.correct ? "Good read!" : "Not guaranteed"}</strong>
           <p><b>{formatCardList(evidence)}</b> {evidence.length === 1 ? "is" : "are"} already out, so {formatCardLabel(correct)} is safe. <b>{formatCardList(missing)}</b> can still beat {formatCardLabel(risky)}.</p>
         {:else if voidClue && voidPosition}
@@ -155,7 +180,21 @@
       </div>
       <div class="challenge-evidence-slot">
         {#if feedback}
-          <details class="challenge-evidence"><summary>Review played cards</summary><div class="evidence-cards">{#each position.tricks.flat() as play}<CardFace card={play.card} />{/each}</div></details>
+          <details class="challenge-evidence">
+            <summary>{countPosition ? "Review revealed cards" : "Review played cards"}</summary>
+            {#if countPosition}
+              {#each countPosition.groups as group, index}
+                <div class="count-review-group" role="group" aria-label={`Group ${index + 1}`}>
+                  <strong>Group {index + 1}</strong>
+                  <div class="evidence-cards">
+                    {#each group as card}<span class:count-evidence={countPosition.suit === card.suit}><CardFace {card} /></span>{/each}
+                  </div>
+                </div>
+              {/each}
+            {:else}
+              <div class="evidence-cards">{#each reviewCards as card}<CardFace {card} />{/each}</div>
+            {/if}
+          </details>
         {/if}
       </div>
       {#if leadPosition}
@@ -163,6 +202,14 @@
           readonly={session.phase !== "choose"} isPressed={card => card.id === answer?.choice}
           getCardClasses={card => ({ "correct-choice": card.id === correct?.id, "missed-choice": card.id === answer?.choice && !answer.correct })}
           onSelect={card => choose(card.id)} />
+      {:else if countPosition}
+        <div class="challenge-choices seat-choices count-choices" role="group" aria-label="Possible counts">
+          {#each countPosition.options as option}
+            <button class="secondary-action" class:correct-choice={feedback && option === countTotal}
+              class:missed-choice={answer?.choice === String(option) && !answer.correct}
+              type="button" disabled={session.phase !== "choose"} onclick={() => choose(String(option))}>{option}</button>
+          {/each}
+        </div>
       {:else}
         <div class="challenge-choices seat-choices" role="group" aria-label="Possible players">
           {#each voidChoiceSeats as seat}
@@ -174,9 +221,10 @@
       {/if}
       <div class="action-row">
         <button class="secondary-action" type="button" onclick={onBack}>Table</button>
-        {#if session.phase === "observe"}<button class="primary-action" type="button" onclick={advance}>{session.observation + 1 === position.tricks.length ? voidPosition ? "Choose player" : "Choose lead" : "Next trick"}</button>
+        {#if session.phase === "observe"}<button class="primary-action" type="button" onclick={advance}>{session.observation + 1 === memoryObservationCount(position)
+          ? countPosition ? "Choose total" : voidPosition ? "Choose player" : "Choose lead" : countPosition ? "Next group" : "Next trick"}</button>
         {:else if feedback}<button class="primary-action" type="button" onclick={advance}>{session.index + 1 === memoryChallengeLength ? "Results" : "Next round"}</button>
-        {:else}<button class="primary-action" type="button" disabled>{voidPosition ? "Choose a player" : "Choose a card"}</button>{/if}
+        {:else}<button class="primary-action" type="button" disabled>{countPosition ? "Choose a number" : voidPosition ? "Choose a player" : "Choose a card"}</button>{/if}
       </div>
     {/if}
   {/snippet}
@@ -221,6 +269,7 @@
   :global(.challenge-card.missed-choice) { border-color: #f0b3a8; background: #60382f; }
   .seat-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 8px; }
   .seat-choices button { min-height: 44px; }
+  .count-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .seat-choices .correct-choice { opacity: 1; color: #18332a; border-color: #e7c766; background: #e7c766; }
   .seat-choices .missed-choice { opacity: 1; color: #f5c2b6; border-color: #f0b3a8; background: #60382f; }
   .challenge-evidence-slot { min-height: 26px; }
@@ -228,6 +277,10 @@
   .challenge-evidence summary { cursor: pointer; padding-block: 6px; }
   .evidence-cards { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 4px; padding-block: 6px; }
   .evidence-cards :global(.card-face) { aspect-ratio: 5/7; max-width: 42px; height: auto; }
+  .evidence-cards span { justify-self: start; }
+  .count-review-group { padding-top: 6px; }
+  .count-review-group .evidence-cards { grid-template-columns: repeat(4, 42px); gap: 6px; }
+  .evidence-cards .count-evidence { outline: 2px solid #e7c766; outline-offset: 1px; border-radius: 2px; }
   .challenge-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; padding-block: 8px; border-block: 1px solid #ffffff26; }
   .challenge-stats div { display: grid; gap: 5px; }
 </style>

@@ -36,54 +36,53 @@ async function expectLearningLayout(page: Page) {
   }
 }
 
-test("games share Learn, Guided and Play while skill activities use Learn without duplicate modes", async ({ page }, info) => {
+test("games share Learn, Guided and Play and Card Counting opens as a home tab", async ({ page }, info) => {
   for (const [game, exercise] of [
     ["Barbu", "No Hearts"], ["Hearts", "Pass three"], ["Whist", "Follow suit"],
-    ["Spades", "Follow suit"], ["Bridge", "Opening bids"], ["Gin Rummy", "Sets and runs"], ["Card Counting I", "Count trumps"]
+    ["Spades", "Follow suit"], ["Bridge", "Opening bids"], ["Gin Rummy", "Sets and runs"]
   ]) {
     await page.goto("/");
     await page.getByRole("button", { name: `Open ${game}`, exact: true }).click();
-    if (game === "Card Counting I") {
-      await expect(page.getByRole("tab")).toHaveCount(0);
-    } else {
-      await expect(page.getByRole("tab")).toHaveText(["Learn", "Guided", "Play"]);
-      await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    }
+    await expect(page.getByRole("tab")).toHaveText(["Learn", "Guided", "Play"]);
+    await page.getByRole("tab", { name: "Learn", exact: true }).click();
     await expect(page.getByLabel("Continue learning")).toBeVisible();
     await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(0);
-    if (game !== "Card Counting I") {
-      const resources = page.getByRole("region", { name: "Learning resources", exact: true });
-      await expect(resources).toHaveCount(1);
-      expect(await page.locator(".learn-panel > section").first().getAttribute("aria-label")).toBe("Learning resources");
-      const rules = resources.getByRole("button").first();
-      await expect(rules.locator("strong")).toHaveText("Game rules");
-      await expect(rules.locator("small")).toHaveText("Read the rules, scoring and variations.");
-      const resourcesBox = (await resources.boundingBox())!;
-      const nextBox = (await page.getByLabel("Continue learning").boundingBox())!;
-      expect(resourcesBox.y + resourcesBox.height).toBeLessThanOrEqual(nextBox.y);
-      if (game === "Hearts") await page.screenshot({ path: info.outputPath("hearts-game-rules-entry.png"), fullPage: true });
-      await rules.click();
-      await expect(page.getByRole("heading", { name: `${game} rules`, exact: true })).toBeVisible();
-      await expect(page.getByRole("region", { name: "Game rules", exact: true })).toBeVisible();
-      await page.locator(`header[aria-label="${game} rules"]`).getByRole("button", { name: "Table", exact: true }).click();
-      await page.getByRole("tab", { name: "Learn", exact: true }).click();
-    }
+    const resources = page.getByRole("region", { name: "Learning resources", exact: true });
+    await expect(resources).toHaveCount(1);
+    expect(await page.locator(".learn-panel > section").first().getAttribute("aria-label")).toBe("Learning resources");
+    const rules = resources.getByRole("button").first();
+    await expect(rules.locator("strong")).toHaveText("Game rules");
+    await expect(rules.locator("small")).toHaveText("Read the rules, scoring and variations.");
+    const resourcesBox = (await resources.boundingBox())!;
+    const nextBox = (await page.getByLabel("Continue learning").boundingBox())!;
+    expect(resourcesBox.y + resourcesBox.height).toBeLessThanOrEqual(nextBox.y);
+    if (game === "Hearts") await page.screenshot({ path: info.outputPath("hearts-game-rules-entry.png"), fullPage: true });
+    await rules.click();
+    await expect(page.getByRole("heading", { name: `${game} rules`, exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Game rules", exact: true })).toBeVisible();
+    await page.locator(`header[aria-label="${game} rules"]`).getByRole("button", { name: "Table", exact: true }).click();
+    await page.getByRole("tab", { name: "Learn", exact: true }).click();
     await expect(page.getByRole("button", { name: /Quick drill/ })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Guided lessons", exact: true })).toHaveCount(0);
-    const expectedSkills = game === "Card Counting I" ? registry.get("card-counting")!.practiceGroups.flatMap(group => group.entries ?? []).length : game === "Bridge" ? bridgeDefinitionFor(newBridgeSystem).learnSteps.length
+    const expectedSkills = game === "Bridge" ? bridgeDefinitionFor(newBridgeSystem).learnSteps.length
       : registry.get(game.toLowerCase().replaceAll(" ", "-"))!.learnSteps.length + (game === "Hearts" ? 1 : 0);
     await expect(page.locator(".learn-skill")).toHaveCount(expectedSkills);
     const skillIds = await page.locator(".learn-skill").evaluateAll(rows => rows.map(row => row.getAttribute("data-skill")));
     expect(new Set(skillIds).size).toBe(skillIds.length);
     if (game === "Bridge") expect(skillIds).toEqual(bridgeDefinitionFor(newBridgeSystem).learnSteps.map(step => step.id));
-    await page.getByRole("button", { name: game === "Card Counting I" ? new RegExp(`^${exercise}\\b`) : `Try cards: ${exercise}`, exact: game !== "Card Counting I" }).click();
+    await page.getByRole("button", { name: `Try cards: ${exercise}`, exact: true }).click();
     await expect(page.getByRole("tablist")).toHaveCount(0);
     await expectLearningLayout(page);
     await page.screenshot({ path: info.outputPath(`${game}-exercise.png`), fullPage: true });
     await page.locator("header").getByRole("button", { name: "Table", exact: true }).click();
-    if (game === "Card Counting I") await expect(page.getByRole("region", { name: "Learn", exact: true })).toBeVisible();
-    else await expect(page.getByRole("tab", { name: "Learn", exact: true })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab", { name: "Learn", exact: true })).toHaveAttribute("aria-selected", "true");
   }
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
+  await expect(page.getByRole("tablist", { name: "Home sections" })).toBeVisible();
+  await page.getByRole("button", { name: /^Count trumps/ }).click();
+  await expect(page.getByRole("tablist")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Start challenge", exact: true })).toBeVisible();
 });
 
 test("Hearts breaking lesson stays ordered, fits small screens and replays the same skill", async ({ page }, info) => {

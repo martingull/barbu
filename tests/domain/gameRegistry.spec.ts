@@ -86,6 +86,6 @@ test("registered definitions keep unique progress keys and unambiguous activity 
 
 test("every catalog game has a registered definition, including the Premium candidate", () => {
   const entries = getCatalogCategories({ premiumAvailable: true }).flatMap(category => category.entries);
-  expect(new Set(entries.map(entry => entry.id))).toEqual(new Set(registry.getAll().map(definition => definition.table.id)));
+  expect(new Set(entries.map(entry => entry.id))).toEqual(new Set(registry.getAll().filter(definition => definition.catalog.group).map(definition => definition.table.id)));
   for (const entry of entries) expect(registry.get(entry.id)?.table.id).toBe(entry.id);
 });

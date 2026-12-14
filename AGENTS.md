@@ -162,11 +162,11 @@ feature adapters. Architecture and registry tests enforce these boundaries.
 
 Practice is an activity within Learn, not a separate navigation tab. Keep the
 existing course-progress and saved-game keys stable when changing presentation.
-Card Counting declares Learn only and lists its six short techniques, warm-up
-and four memory hands once. See `docs/card-counting.md` for its observation,
-checkpoint and review rules.
-The shared shell hides the tab rail for one mode; Learn renders grouped activities
-without a synthetic lesson path, duplicate Start lesson entry, or completion score.
+The home screen separates Learn a game from Card Counting, which declares its
+own `catalog.homeTab` in the registry. Card Counting embeds the shared Learn
+activity menu without an inner tab rail, lesson path or aggregate completion
+score. Its three challenges, six techniques and four memory hands appear once.
+See `docs/card-counting.md` for its observation, checkpoint and review rules.
 Show each skill once: a guided lesson with an optional `Try cards` shortcut,
 matched by action (or lesson id for Barbu). Use `exerciseAction` only for an
 explicit mapping such as Domino. Do not add a second list of the same topics or

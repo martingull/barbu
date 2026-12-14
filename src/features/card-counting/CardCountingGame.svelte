@@ -1,20 +1,47 @@
 <script lang="ts">
   import GameLearning from "../GameLearning.svelte";
   import { cardCountingDef, cardCountingExercises, memoryChallenges } from "../../games/cardCounting";
-  import type { CountingExercise } from "../../domain/cardCountingQuestions";
+  import type { MemoryExercise } from "../../domain/cardCountingQuestions";
   import type { FeatureServices } from "../featureServices";
-  import type { TableMode } from "../../games/tableFactory";
-  import CountTrumps from "./CountTrumps.svelte";
+  import type { PracticeEntry, TableMode } from "../../games/tableFactory";
   import MemoryHand from "./MemoryHand.svelte";
   import MemorySkill from "./MemorySkill.svelte";
   import MemoryChallenge from "./MemoryChallenge.svelte";
-  import { isMemoryChallengeAction } from "../../domain/cardMemoryChallenge";
+  import MemoryChallengeTile from "./MemoryChallengeTile.svelte";
+  import CountingExerciseTile from "./CountingExerciseTile.svelte";
+  import { countChallengeAction, isMemoryChallengeAction, memoryChallengeAction, voidChallengeAction, type MemoryChallengeAction, type MemoryChallengeRecords } from "../../domain/cardMemoryChallenge";
+  import { createMemoryChallengeStore } from "../../persistence/cardMemoryChallengeSave";
   import { memorySkills, type MemorySkillAction } from "../../lessons/card-counting/skills";
   let { ...services }: FeatureServices = $props();
   let tab = $state<TableMode>("learn");
+  const storage = () => typeof localStorage === "undefined" ? undefined : localStorage;
+  const stores = {
+    [memoryChallengeAction]: createMemoryChallengeStore(storage, memoryChallengeAction),
+    [voidChallengeAction]: createMemoryChallengeStore(storage, voidChallengeAction),
+    [countChallengeAction]: createMemoryChallengeStore(storage, countChallengeAction)
+  };
+  let records = $state<Record<MemoryChallengeAction, MemoryChallengeRecords>>({
+    [memoryChallengeAction]: stores[memoryChallengeAction].load() ?? {},
+    [voidChallengeAction]: stores[voidChallengeAction].load() ?? {},
+    [countChallengeAction]: stores[countChallengeAction].load() ?? {}
+  });
+
+  function saveRecords(action: MemoryChallengeAction, next: MemoryChallengeRecords) {
+    records[action] = next;
+    try { stores[action].write(next); } catch { /* The personal best stays visible for this visit. */ }
+  }
 </script>
 
-<GameLearning {...services} definition={cardCountingDef} gameName="Card Counting" {tab} resources={[]}
+{#snippet activityEntry(entry: PracticeEntry, onOpen: () => void)}
+  {#if isMemoryChallengeAction(entry.action)}
+    <MemoryChallengeTile action={entry.action} title={entry.title} summary={entry.summary} records={records[entry.action]} {onOpen} />
+  {:else}
+    <CountingExerciseTile {entry} {onOpen} />
+  {/if}
+{/snippet}
+
+<GameLearning {...services} definition={cardCountingDef} gameName="Card Counting" {tab} resources={[]} embeddedTable
+  {activityEntry}
   onTab={next => { tab = next; }}
   loadExercise={(action, seed) => {
     if (!isMemoryChallengeAction(action) && !cardCountingExercises.some(exercise => exercise.action === action) && !memorySkills.some(skill => skill.action === action)) throw Error("Unknown memory exercise.");
@@ -24,13 +51,13 @@
   {#snippet customExercise(context)}
     {#key context.action}
       {#if isMemoryChallengeAction(context.action)}
-        <MemoryChallenge action={context.action} initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack} />
+        {@const action = context.action}
+        <MemoryChallenge {action} records={records[action]} onRecords={next => saveRecords(action, next)}
+          initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack} />
       {:else if memorySkills.some(skill => skill.action === context.action)}
         <MemorySkill action={context.action as MemorySkillAction} onBack={context.onBack} onComplete={context.onComplete} />
-      {:else if context.action === "trump-count"}
-        <CountTrumps initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack} />
       {:else}
-        <MemoryHand exercise={context.action as Exclude<CountingExercise, "trump-count">} initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack} />
+        <MemoryHand exercise={context.action as MemoryExercise} initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack} />
       {/if}
     {/key}
   {/snippet}

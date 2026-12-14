@@ -2,7 +2,7 @@
   import { untrack, type Snippet } from "svelte";
   import type { Seat, TableCard } from "../domain/types";
   import GameTableShell from "../components/GameTableShell.svelte";
-  import LearnPanel from "../components/LearnPanel.svelte";
+  import LearnPanel, { type ActivityEntry } from "../components/LearnPanel.svelte";
   import CourseLesson from "../components/CourseLesson.svelte";
   import DrillScreen from "../components/DrillScreen.svelte";
   import DrillResultScreen from "../components/DrillResultScreen.svelte";
@@ -26,7 +26,7 @@
 
   let { definition, gameName, tab, onTab, play, customExercise, loadExercise, exerciseTitle, drillTitle, drillEyebrow, seatLabels = {}, resultMessage,
     entry, onEntryConsumed, onIntroductionComplete, onGuidedPlay, guidedPractice, introductionRecommendation, resources, lessonEntries = [], courseExampleFor, drillTableFor, drillTopic, compareCards, courses = defaultCourses, settings,
-    completedSteps, learningEvidence = {}, nextSeed, onBack, onReference, onCompleteStep, onResetSteps, onExerciseComplete, onReviewComplete, onSurfaceChange, reviewAdapter }: FeatureServices & {
+    completedSteps, learningEvidence = {}, nextSeed, onBack, onReference, onCompleteStep, onResetSteps, onExerciseComplete, onReviewComplete, onSurfaceChange, reviewAdapter, embeddedTable = false, activityEntry }: FeatureServices & {
     definition: GameDefinition; gameName: string; tab: TableMode; onTab: (tab: TableMode) => void;
     play?: Snippet; customExercise?: Snippet<[CustomExerciseContext]>;
     loadExercise: (action: string, nextSeed: () => number, fromCourse: boolean) => DrillStep[] | { seed: number };
@@ -48,6 +48,8 @@
     courses?: CourseContent[];
     settings?: Snippet;
     reviewAdapter?: LearningReviewAdapter;
+    embeddedTable?: boolean;
+    activityEntry?: ActivityEntry;
   } = $props();
   let view = $state<"table" | "course" | "drill" | "custom" | "result" | "review">("table");
   let reviewPlan = $state<ReviewDecision[]>([]);
@@ -268,7 +270,7 @@
     {/snippet}
   </DrillResultScreen>
 {:else}
-  <GameTableShell table={definition.table} {activeTab} {onBack} onTabSelect={onTab}>
+  {#snippet tableContent()}
     {#if settings}{@render settings()}{/if}
     {#if activeTab === "learn"}
       <LearnPanel table={definition.table} steps={definition.learnSteps} {completedSteps} {learningEvidence} {completedCount} {nextStep} {guidedPractice}
@@ -276,13 +278,20 @@
         actions={resources ?? [{ id: "reference", title: definition.table.learn.referenceTitle, summary: definition.table.learn.referenceSummary, onClick: onReference }]}
         {lessonEntries}
         onStepSelect={step => startStep(step)} onStepRead={step => startStep(step, true)} onStepPractice={shortcutStep} onReset={() => onResetSteps(definition.learnSteps.map(step => step.id))}
-        groups={definition.practiceGroups} exerciseActions={actions} />
+        groups={definition.practiceGroups} exerciseActions={actions} {activityEntry} />
     {:else if activeTab === "guided" && onGuidedPlay}
       <PlayTabPanel table={definition.table} mode="guided" actionAriaLabel="Guided actions"
         groupAriaLabel="Guided hand" groupEyebrow="Practice hand" primaryLabel="Start guided hand" onPrimary={onGuidedPlay}
         footerNote="Your saved game stays separate." />
     {:else if play}{@render play()}{/if}
-  </GameTableShell>
+  {/snippet}
+  {#if embeddedTable}
+    {@render tableContent()}
+  {:else}
+    <GameTableShell table={definition.table} {activeTab} {onBack} onTabSelect={onTab}>
+      {@render tableContent()}
+    </GameTableShell>
+  {/if}
 {/if}
 {#if error}<p class="outcome warning" role="alert">{error}</p>{/if}
 

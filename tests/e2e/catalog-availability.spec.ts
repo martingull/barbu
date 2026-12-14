@@ -17,7 +17,8 @@ test("internal games stay hidden in public builds without deleting saved games",
     for (const [key, saved] of saves) localStorage.setItem(key, JSON.stringify(saved));
   }, saves);
   await page.goto("/");
-  await expect(page.locator(".catalog-game")).toHaveCount(8);
+  await expect(page.locator(".catalog-game")).toHaveCount(7);
+  await expect(page.getByRole("tab", { name: "Card Counting", exact: true })).toBeVisible();
   for (const game of ["Canasta", "Euchre", "Cribbage"]) {
     await expect(page.locator(".catalog-home")).not.toContainText(game);
     await expect(page.getByRole("button", { name: `Continue ${game}`, exact: true })).toHaveCount(0);
@@ -29,6 +30,6 @@ test("internal games stay hidden in public builds without deleting saved games",
 
 test("the French Tarot query cannot expose the preview in a public build", async ({ page }) => {
   await page.goto("/?preview=tarot");
-  await expect(page.locator(".catalog-game")).toHaveCount(8);
+  await expect(page.locator(".catalog-game")).toHaveCount(7);
   await expect(page.locator(".catalog-home")).not.toContainText("French Tarot");
 });

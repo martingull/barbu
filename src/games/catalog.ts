@@ -2,6 +2,15 @@ import { registry } from "./index";
 import { gameAccess, hasReleasedGameAccess } from "./accessPolicy";
 import type { CatalogEntry, CatalogCategory, CatalogAccessContext, CatalogGroup } from "./tableFactory";
 
+export type HomeTab = { id: string; label: string };
+export const gameCatalogTab = { id: "games", label: "Learn a game" } as const;
+
+export function getHomeTabs(context: CatalogAccessContext = {}): HomeTab[] {
+  return [gameCatalogTab, ...registry.getAll().flatMap(({ table, catalog }) =>
+    catalog.homeTab && isCatalogGameAvailable(table.id, context)
+      ? [{ id: table.id, label: catalog.homeTab }] : [])];
+}
+
 export function isGamePreview(id: string): boolean {
   const flags: Record<string, string | undefined> = {
     canasta: import.meta.env?.VITE_CANASTA_PREVIEW,
@@ -34,11 +43,6 @@ const groups = [
     id: "adding-games",
     title: "Combinations & counting",
     summary: "Make fifteens, pairs and runs. Every point counts."
-  },
-  {
-    id: "skill-packs",
-    title: "Card Skills",
-    summary: "Remember what has been played. Plan what comes next."
   }
 ] satisfies { id: CatalogGroup; title: string; summary: string }[];
 

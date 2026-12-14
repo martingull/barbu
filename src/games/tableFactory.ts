@@ -172,5 +172,8 @@ export type CatalogCategory = {
 
 export type CatalogAccessContext = { customer?: PremiumSnapshot | null; premiumAvailable?: boolean };
 
-export type CatalogGroup = "hearts-contracts" | "partners-tricks" | "rummy" | "adding-games" | "skill-packs";
-export type CatalogMetadata = Pick<CatalogEntry, "title" | "summary" | "card"> & { group: CatalogGroup; entryTab?: "learn" | "play" };
+export type CatalogGroup = "hearts-contracts" | "partners-tricks" | "rummy" | "adding-games";
+export type CatalogMetadata = Pick<CatalogEntry, "title" | "summary" | "card"> & (
+  { group: CatalogGroup; entryTab?: "learn" | "play"; homeTab?: never }
+  | { homeTab: string; group?: never; entryTab?: never }
+);

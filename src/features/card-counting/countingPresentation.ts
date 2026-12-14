@@ -1,4 +1,4 @@
-import type { MemoryQuestion, MemoryExercise, CountingExercise, MemoryAnswer } from "../../domain/cardCountingQuestions";
+import type { MemoryQuestion, MemoryExercise, MemoryAnswer } from "../../domain/cardCountingQuestions";
 import type { MemoryCheck, MemoryHandSession } from "../../domain/cardCountingSession";
 import { isCourtCard, memoryAnswerCorrect } from "../../domain/cardCountingQuestions";
 import type { Card, TableCard } from "../../domain/types";
@@ -97,7 +97,7 @@ function realisticTrumpQuestionAnswerText(question: Extract<MemoryQuestion, { ki
 }
 
 
-export function memoryEvidence(exercise: CountingExercise, question: MemoryQuestion, tricks: TableCard[][]): DecisionReview["groups"][number] {
+export function memoryEvidence(exercise: MemoryExercise, question: MemoryQuestion, tricks: TableCard[][]): DecisionReview["groups"][number] {
   const cards = tricks.flatMap(trick => trick.map(play => play.card));
   if (question.kind === "void_spotter") {
     const proof = tricks.filter(trick => trick[0]?.card.suit === question.targetSuit && trick.some(play => question.answers.includes(play.seat) && play.card.suit !== question.targetSuit));
@@ -108,18 +108,18 @@ export function memoryEvidence(exercise: CountingExercise, question: MemoryQuest
   if (question.kind === "boss_card") return { label: `Played ${suitNames[question.targetCard.suit]}`, cards: cards.filter(card => card.suit === question.targetCard.suit) };
   const tracked = exercise === "high-card-memory" ? cards.filter(isCourtCard) : exercise === "danger-count" ? cards.filter(card => card.rank === "Q")
     : cards.filter(card => card.suit === (question.kind === "trump_count" ? question.trumpSuit : question.kind === "trump_specific" ? question.targetCard.suit : "H"));
-  return { label: exercise === "trump-count" ? "Hearts in this segment" : memoryPresentation[exercise].seen, cards: tracked };
+  return { label: memoryPresentation[exercise].seen, cards: tracked };
 }
 
 export function memoryAnswerLabel(answer: MemoryAnswer) {
   return typeof answer === "boolean" ? answer ? "Yes" : "No" : typeof answer === "number" ? String(answer) : scoreSeatLabel(answer);
 }
 
-export function memoryCheckReview(exercise: CountingExercise, check: MemoryCheck): { result: DrillResult; review: DecisionReview } {
+export function memoryCheckReview(exercise: MemoryExercise, check: MemoryCheck): { result: DrillResult; review: DecisionReview } {
   const { question, answer, tricks } = check;
   const clean = memoryAnswerCorrect(question, answer);
   const danger = exercise === "danger-count", high = exercise === "high-card-memory";
-  const explanation = exercise === "trump-count" && question.kind === "count" ? `${question.answer} hearts appeared in this segment.` : memoryAnswerText(question, danger, high);
+  const explanation = memoryAnswerText(question, danger, high);
   return { result: { contract: "Card Counting", cardLabel: memoryAnswerLabel(answer), outcome: clean ? "good" : "risky", clean, reason: "rules_check" },
     review: { title: memoryQuestionHeading(question, danger, high), prompt: question.prompt, explanation,
       groups: [...("targetCard" in question ? [{ label: "Question card", cards: [question.targetCard] }] : []), memoryEvidence(exercise, question, tricks)] } };

@@ -1,9 +1,9 @@
 import { typescriptHandEngine } from "./handEngine";
 import { transitionReviewedHand, type ReviewedHand } from "./reviewedHand";
 import type { TableCard } from "./types";
-import { buildTrumpCountRound, buildTrumpMemoryQuestion, buildCourtMemoryQuestion, buildDangerMemoryQuestion,
+import { buildTrumpMemoryQuestion, buildCourtMemoryQuestion, buildDangerMemoryQuestion,
   buildWhistMemoryQuestion, memoryAnswerCorrect, heartMemoryCheckpoints, whistMemoryCheckpoints,
-  type MemoryAnswer, type MemoryExercise, type MemoryQuestion, type TrumpCountRound } from "./cardCountingQuestions";
+  type MemoryAnswer, type MemoryExercise, type MemoryQuestion } from "./cardCountingQuestions";
 
 export const memoryHandDefinitions = {
   "heart-memory": { contract: "Hearts", offset: 101, checkpoints: heartMemoryCheckpoints },
@@ -64,30 +64,4 @@ export function transitionMemoryHand(session: MemoryHandSession, event: MemoryHa
   const engine = typescriptHandEngine(session.fullHand.contract)!;
   const next = transitionReviewedHand(session, event.type === "next" ? { type: "next-trick" } : event, engine);
   return next === session ? session : { ...next, answer: null, checked: false, memoryHidden: false };
-}
-
-export type CountRoundSession = {
-  seed: number; round: TrumpCountRound; trick: number; question: number; stage: "reveal" | "answer" | "complete";
-  answer: MemoryAnswer | null; checked: boolean; attempts: number; clean: number; reviews: MemoryCheck[];
-};
-
-export function startCountRound(seed: number): CountRoundSession {
-  return { seed, round: buildTrumpCountRound(seed), trick: 0, question: 0, stage: "reveal", answer: null, checked: false, attempts: 0, clean: 0, reviews: [] };
-}
-
-export function transitionCountRound(session: CountRoundSession, event: MemoryEvent): CountRoundSession {
-  if (event.type === "replay") return startCountRound(session.seed);
-  if (session.stage === "complete") return session;
-  const question = session.round.questions[session.question];
-  if (event.type === "answer") return session.stage !== "answer" || session.checked || !validMemoryAnswer(question, event.answer)
-    ? session : { ...session, answer: event.answer };
-  if (event.type === "check") return session.stage !== "answer" || session.checked || session.answer === null ? session
-    : { ...session, checked: true, attempts: session.attempts + 1, clean: session.clean + Number(memoryAnswerCorrect(question, session.answer)),
-      reviews: [...session.reviews, { question, answer: session.answer, tricks: session.round.tricks.slice(question.startTrick, question.endTrick + 1) }] };
-  if (session.stage === "reveal") return session.trick === question.endTrick
-    ? { ...session, stage: "answer" } : { ...session, trick: session.trick + 1 };
-  if (!session.checked) return session;
-  if (session.question === session.round.questions.length - 1) return { ...session, stage: "complete" };
-  const index = session.question + 1;
-  return { ...session, question: index, trick: session.round.questions[index].startTrick, stage: "reveal", answer: null, checked: false };
 }

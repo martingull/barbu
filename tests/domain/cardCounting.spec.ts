@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { startMemoryHand, transitionMemoryHand, memoryHandQuestion, memoryCheckpointQuestion, memoryHandDefinitions,
-  startCountRound, transitionCountRound } from "../../src/domain/cardCountingSession";
-import { buildTrumpCountRound, buildTrumpMemoryQuestion, buildCourtMemoryQuestion, buildDangerMemoryQuestion,
+import { startMemoryHand, transitionMemoryHand, memoryHandQuestion, memoryCheckpointQuestion, memoryHandDefinitions } from "../../src/domain/cardCountingSession";
+import { buildTrumpMemoryQuestion, buildCourtMemoryQuestion, buildDangerMemoryQuestion,
   buildWhistMemoryQuestion, memoryAnswerCorrect, type MemoryExercise } from "../../src/domain/cardCountingQuestions";
 import { typescriptHandEngine } from "../../src/domain/handEngine";
 import { memoryEvidence, memoryCheckReview } from "../../src/features/card-counting/countingPresentation";
@@ -47,26 +46,19 @@ test("memory questions accept every demonstrated void and reject unsupported sea
   expect(memoryAnswerCorrect(question, null)).toBe(false);
 });
 
-test("warm-up and boss-card questions include both answers derived from visible history", () => {
-  const warmupAnswers = new Set<boolean>(), bossAnswers = new Set<boolean>();
+test("boss-card questions include both answers derived from visible history", () => {
+  const bossAnswers = new Set<boolean>();
   const deck = standardDeck();
   const tricks: TableCard[][] = [["Tutor", "Right", "You", "Left"].map((seat, i) => ({
     seat: seat as TableCard["seat"], card: deck.find(card => card.id === ["AC", "2C", "3C", "KC"][i])!
   }))];
   for (let seed = 0; seed < 100; seed++) {
-    const round = buildTrumpCountRound(seed);
-    for (const question of round.questions) if (question.kind === "specific") {
-      const seen = round.tricks.slice(question.startTrick, question.endTrick + 1).flat().map(play => play.card.id);
-      expect(question.answer).toBe(seen.includes(question.targetCard.id));
-      warmupAnswers.add(question.answer);
-    }
     const question = buildWhistMemoryQuestion(tricks, "H", seed);
     if (question.kind === "boss_card") {
       bossAnswers.add(question.answer);
       expect(question.answer).toBe(question.targetCard.id === "QC");
     }
   }
-  expect(warmupAnswers).toEqual(new Set([true, false]));
   expect(bossAnswers).toEqual(new Set([true, false]));
   const allClubs = deck.filter(card => card.suit === "C");
   const exhausted = allClubs.map(card => [{ seat: "Tutor" as const, card }]);
@@ -154,35 +146,3 @@ for (const exercise of Object.keys(memoryHandDefinitions) as MemoryExercise[]) {
     }
   });
 }
-
-test("warm-up reveals thirteen groups, hides them at three checkpoints and resets scores on replay", () => {
-  for (const seed of [1, 2, 19, 151]) {
-    let session = startCountRound(seed);
-    const initial = structuredClone(session);
-    expect(new Set(session.round.tricks.flat().map(play => play.card.id)).size).toBe(52);
-    expect(session.round).toEqual(buildTrumpCountRound(seed));
-    expect(transitionCountRound(session, { type: "check" })).toBe(session);
-    for (let trick = 0; trick < 13; trick++) {
-      expect(session.trick).toBe(trick);
-      expect(session.stage).toBe("reveal");
-      const before = structuredClone(session);
-      const next = transitionCountRound(session, { type: "next" });
-      expect(session).toEqual(before);
-      session = next;
-      if (session.stage === "answer") {
-        expect([3, 7, 12]).toContain(trick);
-        expect(transitionCountRound(session, { type: "next" })).toBe(session);
-        const question = session.round.questions[session.question];
-        const cards = session.round.tricks.slice(question.startTrick, question.endTrick + 1).flat().map(play => play.card);
-        expect(question.answer).toBe(question.kind === "count" ? cards.filter(card => card.suit === "H").length : cards.some(card => card.id === question.targetCard.id));
-        session = transitionCountRound(session, { type: "answer", answer: question.answer });
-        session = transitionCountRound(session, { type: "check" });
-        expect(transitionCountRound(session, { type: "check" })).toBe(session);
-        session = transitionCountRound(session, { type: "next" });
-      }
-    }
-    expect(session).toMatchObject({ stage: "complete", attempts: 3, clean: 3 });
-    expect(session.reviews.map(review => review.tricks.length)).toEqual([4, 4, 5]);
-    expect(transitionCountRound(session, { type: "replay" })).toEqual(initial);
-  }
-});

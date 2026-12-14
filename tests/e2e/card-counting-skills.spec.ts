@@ -4,7 +4,7 @@ import { memoryAnswerLabel } from "../../src/features/card-counting/countingPres
 
 async function openCounting(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: "Open Card Counting I", exact: true }).click();
+  await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
 }
 
 for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 820, height: 1180 }]) {

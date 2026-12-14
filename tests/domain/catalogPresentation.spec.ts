@@ -1,7 +1,7 @@
 import { savedShortcuts } from "./catalogFixture";
 import { expect, test } from "@playwright/test";
 import { continueGames } from "../../src/features/catalog/catalogPresentation";
-import { getCatalogCategories } from "../../src/games/catalog";
+import { getCatalogCategories, getHomeTabs, isCatalogGameAvailable } from "../../src/games/catalog";
 import { createHeartsSession } from "../../src/domain/heartsSession";
 import { createWhistSession } from "../../src/domain/whistSession";
 import { createSpadesSession } from "../../src/domain/spadesSession";
@@ -20,8 +20,7 @@ test("learning collections contain each ready game once without changing its fam
   expect(categories.map(category => [category.id, category.entries.map(entry => entry.id)])).toEqual([
     ["hearts-contracts", ["hearts", "barbu"]],
     ["partners-tricks", ["whist", "spades", "bridge", "belote"]],
-    ["rummy", ["gin-rummy"]],
-    ["skill-packs", ["card-counting"]]
+    ["rummy", ["gin-rummy"]]
   ]);
   const entries = categories.flatMap(category => category.entries);
   expect(new Set(entries.map(entry => entry.id)).size).toBe(entries.length);
@@ -29,6 +28,12 @@ test("learning collections contain each ready game once without changing its fam
   expect(entries.find(entry => entry.id === "bridge")?.family).toBe("Bridge");
   expect(entries.find(entry => entry.id === "spades")?.family).toBe("Whist");
   expect(categories.every(category => category.title && category.summary)).toBe(true);
+});
+
+test("Card Counting has one home tab, no game list entry, and stays available", () => {
+  expect(getHomeTabs()).toEqual([{ id: "games", label: "Learn a game" }, { id: "card-counting", label: "Card Counting" }]);
+  expect(getCatalogCategories().flatMap(category => category.entries).some(game => game.id === "card-counting")).toBe(false);
+  expect(isCatalogGameAvailable("card-counting")).toBe(true);
 });
 
 test("unavailable games do not appear in resume shortcuts or lose their saves", () => {

@@ -556,10 +556,13 @@ shared seed source, course progress and exercise history. These are catalog-wide
 services, not individual-game hand state. The controllers outlive mounted views so
 leaving the game does not discard an in-memory match when storage is unavailable.
 
-`features/catalog/GameCatalog.svelte` presents the home collection, with games
-grouped into beginner-facing learning collections, separate from Card Skills.
-Collection membership is navigation metadata, not a replacement for each game's
-family classification. Planned-only collections remain hidden. Its resume list comes from the feature controllers'
+`features/catalog/HomeNavigation.svelte` presents the shared header and home tabs.
+Learn a game opens `GameCatalog.svelte`, which groups games into beginner-facing
+collections. Card Counting is a separate tab declared by `catalog.homeTab` on its
+registered definition. A definition belongs to a collection or to a home tab, not
+both. Collection membership is navigation metadata, not a replacement for each
+game's family classification. Planned-only collections remain hidden. The game
+catalog's resume list comes from the feature controllers'
 validated saves, ordered by recency; it does not parse storage or change save
 schemas. The Hearts introduction enters the shared learning flow directly with
 three existing decisions in a fixed sequence: follow suit, avoid a heart, and
@@ -569,7 +572,9 @@ introductions lead from home to Learn instead of restarting. Leaving early does
 not mark completion, and the introduction never replaces a saved match. The final Play action resumes Hearts
 when a match exists. An optional next-game suggestion opens Barbu Learn without
 starting or replacing a match; its copy belongs to Hearts introduction metadata.
-Each definition owns its catalog title, group, summary and card. `games/catalog.ts` groups the registered definitions and applies the shared visibility policy; it does not maintain a second game list.
+Each definition owns its catalog title, placement, summary and card.
+`games/catalog.ts` derives collections and home tabs from the registered
+definitions and applies the shared visibility policy.
 
 `DrillScreen.svelte` and `DrillResultScreen.svelte` are shared across games.
 Pure decision/review and generated-scenario adapters live under `src/lessons/`.
@@ -843,7 +848,7 @@ This is an incremental frontend refactor, not another engine migration.
 Game features and Card Counting are isolated; the shell launches them
 and provides catalog-wide services. `features/card-counting/CardCountingGame`
 uses `GameLearning`, `LearnPanel` and the shared flow-layout table. Its six
-short techniques and five practice activities share a memory-question view
+short techniques and four memory hands share a memory-question view
 and decision reviews. The short techniques fade assistance using `learningSession`.
 Pure question
 generation and exercise transitions live in `domain/cardCountingQuestions` and
@@ -851,18 +856,22 @@ generation and exercise transitions live in `domain/cardCountingQuestions` and
 Card Counting reuses unsaved Hearts, Whist and No Queens hands and their
 presentation helpers, never writing a saved match. It has no authored course
 completion keys. Its metadata declares `availableTabs: ["learn"]`; games without
-that option retain Learn/Guided/Play. The shared shell omits a one-tab rail, and Learn
-renders grouped activities rather than inventing a lesson path or duplicating a
-Start lesson entry. Memory challenges offers Read the Table (established leads)
-and Who's Out? (demonstrated voids). Both use the same five-decision flow,
-generated legal no-trump observations and per-level local records. Their rules
+that option retain Learn/Guided/Play. Card Counting embeds the shared Learn
+content in its home tab without a second header or tab rail. The home tabs hide
+during an activity and return at the activity menu. Learn renders grouped activities
+without inventing a lesson path or duplicating a Start lesson entry. Memory
+challenges offers Read the Table (established leads)
+and Who's Out? (demonstrated voids) use generated legal no-trump observations.
+Count trumps uses card groups instead. All three share the same five-decision flow
+and per-level local records. Their rules
 live in `domain/cardMemoryChallenge`; they share a feature view and use
 separate keys in the shared save-store factory rather than course completion
 or match saves.
-Learn the techniques contains six short exercises; Warm up
-contains Count trumps; Practise in a hand contains the four full-hand memory
-activities. The observation warm-up uses groups of four cards, not a legal
-Whist deal. Recognition and boss-card questions include positive and negative
+Learn the techniques contains six short exercises; Practise in a hand contains
+the four full-hand memory activities. Count trumps is a third five-round challenge
+that uses groups of four cards rather than legal tricks. It shares the challenge
+flow, scoring and per-level records and replaces the old warm-up. Recognition
+and boss-card questions include positive and negative
 answers derived from played history. Exhausted suits do not produce boss-card
 questions. Void spotting accepts every opponent shown void in the selected suit;
 the domain grader and shared memory view use the same accepted-answer predicate.

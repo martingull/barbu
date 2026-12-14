@@ -25,15 +25,17 @@ product boundaries.
 
 | Access | Games |
 | --- | --- |
-| Free | Hearts, Barbu (including Domino), Whist, Spades, Bridge, Gin Rummy, [Belote](docs/belote.md), Card Counting I |
+| Free | Hearts, Barbu (including Domino), Whist, Spades, Bridge, Gin Rummy, [Belote](docs/belote.md) |
 | Premium | [Canasta](docs/canasta.md), [Euchre](docs/euchre.md), [Cribbage](docs/cribbage.md) |
 | Development preview | [French Tarot](docs/french-tarot.md) |
 
 The ten main games share **Learn | Guided | Play** navigation. Learn contains
 rules, interactive examples, short decisions, mini-hands and review. Guided
 offers full deals with automatic coaching; Play offers independent saved matches,
-three opponent difficulties, stars, personal records and challenges. Card Counting
-has Learn only. French Tarot currently has Learn and Play in its development preview.
+three opponent difficulties, stars, personal records and challenges. The home screen
+separates **Learn a game** from [**Card Counting**](docs/card-counting.md), a free
+area for memory challenges, techniques and practice hands. French Tarot currently
+has Learn and Play in its development preview.
 
 Interactive opening examples now teach a focused rule or technique in all ten
 main games. For example, Barbu's **Use trumps** compares a small winning trump

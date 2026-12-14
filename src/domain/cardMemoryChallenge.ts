@@ -1,14 +1,16 @@
 import { shuffledCards, standardDeck } from "./deck";
-import { demonstratedVoids, unplayedSuitCards } from "./cardCountingQuestions";
+import { countOptions, demonstratedVoids, unplayedSuitCards } from "./cardCountingQuestions";
 import { cardRank, trickWinner } from "./trickTakingRules";
 import type { Card, Seat, Suit, TableCard } from "./types";
 import type { OpponentProfile } from "./opponentProfiles";
 
 export const memoryChallengeAction = "read-the-table";
 export const voidChallengeAction = "whos-out";
-export type MemoryChallengeAction = typeof memoryChallengeAction | typeof voidChallengeAction;
+export const countChallengeAction = "trump-count";
+export const memoryChallengeActions = [memoryChallengeAction, voidChallengeAction, countChallengeAction] as const;
+export type MemoryChallengeAction = typeof memoryChallengeActions[number];
 export function isMemoryChallengeAction(action: string): action is MemoryChallengeAction {
-  return action === memoryChallengeAction || action === voidChallengeAction;
+  return memoryChallengeActions.some(candidate => candidate === action);
 }
 export const memoryChallengeLength = 5;
 export const memoryChallengeTricks: Record<OpponentProfile, number> = { jack: 1, dame: 2, barbu: 3 };
@@ -18,7 +20,8 @@ const suits: Suit[] = ["C", "D", "H", "S"];
 
 export type MemoryLeadPosition = { kind: "lead"; choices: Card[]; tricks: TableCard[][] };
 export type MemoryVoidPosition = { kind: "void"; suit: Suit; tricks: TableCard[][] };
-export type MemoryChallengePosition = MemoryLeadPosition | MemoryVoidPosition;
+export type MemoryCountPosition = { kind: "count"; suit: Suit; groups: Card[][]; options: number[] };
+export type MemoryChallengePosition = MemoryLeadPosition | MemoryVoidPosition | MemoryCountPosition;
 export type MemoryChallengeAnswer = { choice: string; correct: boolean };
 export type MemoryChallenge<P extends MemoryChallengePosition = MemoryChallengePosition> = {
   profile: OpponentProfile; positions: P[]; index: number; observation: number;
@@ -113,6 +116,26 @@ function buildVoidPosition(seed: number, profile: OpponentProfile): MemoryVoidPo
   return { kind: "void", suit: ledSuits[questionIndex], tricks };
 }
 
+function buildCountPosition(seed: number, profile: OpponentProfile): MemoryCountPosition {
+  const groupCount = memoryChallengeTricks[profile];
+  const suit = profile === "jack" ? "H" : shuffledCards(suits, seed ^ 0x45d9f3b)[0];
+  const deck = shuffledCards(standardDeck(), seed ^ 0x85ebca6b);
+  const cardCount = groupCount * 4;
+  // Deliberately vary density, so higher levels include sparse and crowded groups.
+  const maxTarget = Math.min(cardCount, groupCount * 2 + 2);
+  const target = (Math.imul(seed ^ 0x27d4eb2d, 0x9e3779b9) >>> 16) % (maxTarget + 1);
+  const cards = shuffledCards([
+    ...deck.filter(card => card.suit === suit).slice(0, target),
+    ...deck.filter(card => card.suit !== suit).slice(0, cardCount - target)
+  ], seed ^ 0x2c1b3c6d);
+  return { kind: "count", suit, groups: Array.from({ length: groupCount }, (_, index) => cards.slice(index * 4, index * 4 + 4)),
+    options: countOptions(target, seed, cardCount) };
+}
+
+export function countMemoryEvidence(position: MemoryCountPosition) {
+  return position.groups.map(group => group.filter(card => card.suit === position.suit).length);
+}
+
 export function voidMemoryEvidence(position: MemoryVoidPosition) {
   const trick = position.tricks.find(trick => trick[0].card.suit === position.suit);
   const clue = trick && demonstratedVoids([trick])[0];
@@ -145,8 +168,16 @@ export function startVoidChallenge(seed: number, profile: OpponentProfile) {
   return startChallenge(seed, profile, buildVoidPosition);
 }
 
+export function startCountChallenge(seed: number, profile: OpponentProfile) {
+  return startChallenge(seed, profile, buildCountPosition);
+}
+
+export function memoryObservationCount(position: MemoryChallengePosition) {
+  return position.kind === "count" ? position.groups.length : position.tricks.length;
+}
+
 export function advanceMemoryChallenge<P extends MemoryChallengePosition>(session: MemoryChallenge<P>): MemoryChallenge<P> {
-  if (session.phase === "observe") return session.observation + 1 < session.positions[session.index].tricks.length
+  if (session.phase === "observe") return session.observation + 1 < memoryObservationCount(session.positions[session.index])
     ? { ...session, observation: session.observation + 1 } : { ...session, phase: "choose" };
   if (session.phase !== "feedback") return session;
   return session.index + 1 === session.positions.length ? { ...session, phase: "complete" }
@@ -161,9 +192,12 @@ export function chooseMemoryAnswer<P extends MemoryChallengePosition>(session: M
     const card = position.choices.find(candidate => candidate.id === choice);
     if (!card) return session;
     correct = outstandingHigherCards(position, card).length === 0;
-  } else {
+  } else if (position.kind === "void") {
     if (!voidChoiceSeats.some(seat => seat === choice)) return session;
     correct = voidMemoryEvidence(position)?.discard.seat === choice;
+  } else {
+    if (!position.options.some(option => String(option) === choice)) return session;
+    correct = String(countMemoryEvidence(position).reduce((total, count) => total + count, 0)) === choice;
   }
   return { ...session, phase: "feedback", answers: [...session.answers, { choice, correct }] };
 }

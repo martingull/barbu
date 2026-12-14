@@ -2,7 +2,6 @@ import type { Card, Seat, Suit, TableCard } from "./types";
 import { standardDeck } from "./deck";
 import { cardRank } from "./trickTakingRules";
 export type MemoryExercise = "heart-memory" | "high-card-memory" | "danger-count" | "whist-memory";
-export type CountingExercise = MemoryExercise | "trump-count";
 export type MemoryAnswer = number | boolean | Seat;
 export type CardMemoryQuestion =
   | { kind: "count"; prompt: string; answer: number; options: number[] }
@@ -13,8 +12,6 @@ export type WhistMemoryQuestion =
   | { kind: "boss_card"; prompt: string; answer: boolean; targetCard: Card; highestCard: Card }
   | { kind: "void_spotter"; prompt: string; answer: Seat; answers: Seat[]; targetSuit: Suit };
 export type MemoryQuestion = CardMemoryQuestion | WhistMemoryQuestion;
-export type CountMemoryQuestion = CardMemoryQuestion & { startTrick: number; endTrick: number };
-export type TrumpCountRound = { trumpSuit: Suit; tricks: TableCard[][]; questions: CountMemoryQuestion[] };
 export function memoryAnswerCorrect(question: MemoryQuestion, answer: MemoryAnswer | null): boolean {
   return question.kind === "void_spotter" ? question.answers.some(seat => seat === answer) : answer === question.answer;
 }
@@ -28,7 +25,6 @@ export function demonstratedVoids(tricks: readonly TableCard[][]) {
   return tricks.flatMap(trick => trick.length ? trick.filter(play => play.card.suit !== trick[0].card.suit)
     .map(play => ({ seat: play.seat, suit: trick[0].card.suit })) : []);
 }
-const countingTrickSeats: Seat[] = ["Tutor", "Right", "You", "Left"];
 const countingRanks = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
 const countingSuits: Suit[] = ["C", "D", "H", "S"];
 const suitNames: Record<Suit, string> = { C: "clubs", D: "diamonds", H: "hearts", S: "spades" };
@@ -41,63 +37,6 @@ const dangerCardMemoryConfig = {
   targetCards: countingSuits.map(suit => ({ id: `Q${suit}`, rank: "Q", suit, label: `Q${suit}` })),
   isTrackedCard: (card: Card) => card.rank === "Q"
 };
-
-export function buildTrumpCountRound(seed: number): TrumpCountRound {
-  const deck = shuffleCountingDeck(seed);
-  const trickCount = 13;
-  const tricks = Array.from({ length: trickCount }, (_, trickIndex) =>
-    countingTrickSeats.map((seat, seatIndex) => ({
-      seat,
-      card: deck[trickIndex * countingTrickSeats.length + seatIndex]
-    }))
-  );
-  const trumpSuit: Suit = "H";
-  const questionRanges = [
-    [0, 3],
-    [4, 7],
-    [8, 12]
-  ] as const;
-  const trumpCards = deck.filter((card) => card.suit === trumpSuit);
-  const questions = questionRanges.map(([startTrick, endTrick], questionIndex): CountMemoryQuestion => {
-    const segmentCards = tricks
-      .slice(startTrick, endTrick + 1)
-      .flatMap((trick) => trick.map((play) => play.card));
-    const segmentTrumpCards = segmentCards.filter((card) => card.suit === trumpSuit);
-    const shouldAskSpecific = (seed + questionIndex) % 2 === 1;
-
-    if (shouldAskSpecific) {
-      const seenTargets = segmentTrumpCards;
-      const unseenTargets = trumpCards.filter((card) => !segmentCards.some((segmentCard) => segmentCard.id === card.id));
-      const preferSeen = Math.floor((seed + questionIndex) / 2) % 2 === 0;
-      const preferred = preferSeen ? seenTargets : unseenTargets;
-      const targetPool = preferred.length ? preferred : preferSeen ? unseenTargets : seenTargets;
-      const targetCard = targetPool[(seed + questionIndex * 3) % Math.max(1, targetPool.length)] ?? trumpCards[0];
-
-      return {
-        kind: "specific",
-        prompt: `Groups ${startTrick + 1}-${endTrick + 1} are hidden. Did this heart appear in that segment?`,
-        answer: segmentCards.some(card => card.id === targetCard.id),
-        targetCard,
-        startTrick,
-        endTrick
-      };
-    }
-
-    const answer = segmentTrumpCards.length;
-
-    return {
-      kind: "count",
-      prompt: `Groups ${startTrick + 1}-${endTrick + 1} are hidden. How many hearts appeared in that segment?`,
-      answer,
-      options: countOptions(answer, seed + questionIndex, 13),
-      startTrick,
-      endTrick
-    };
-  });
-
-  return { trumpSuit, tricks, questions };
-}
-
 
 export function buildWhistMemoryQuestion(tricks: TableCard[][], trumpSuit: Suit, seed: number): WhistMemoryQuestion {
   const seenCards = tricks.flatMap((trick) => trick.map((play) => play.card));
@@ -241,27 +180,6 @@ export function buildDangerMemoryQuestion(tricks: TableCard[][], seed: number): 
     answer: seenCards.some((card) => card.id === targetCard.id),
     targetCard
   };
-}
-
-
-export function shuffleCountingDeck(seed: number) {
-  const deck = countingSuits.flatMap((suit) =>
-    countingRanks.map((rank) => ({
-      id: `${rank}${suit}`,
-      rank,
-      suit,
-      label: `${rank}${suit}`
-    }))
-  );
-  let randomSeed = seed || 1;
-
-  for (let index = deck.length - 1; index > 0; index -= 1) {
-    randomSeed = (Math.imul(randomSeed, 1_664_525) + 1_013_904_223) >>> 0;
-    const swapIndex = randomSeed % (index + 1);
-    [deck[index], deck[swapIndex]] = [deck[swapIndex], deck[index]];
-  }
-
-  return deck;
 }
 
 

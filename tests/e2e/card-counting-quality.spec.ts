@@ -21,7 +21,7 @@ test("Whist memory accepts a different correct void seat and highlights all vali
   const seed = multipleVoidSeed();
   await page.addInitScript(seed => localStorage.setItem("barbu.practiceSeed.v1", String(seed)), seed);
   await page.goto("/");
-  await page.getByRole("button", { name: "Open Card Counting I", exact: true }).click();
+  await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
   await page.getByLabel("Card Counting I exercises").getByRole("button", { name: /^Whist memory hand/ }).click();
   let state = startMemoryHand("whist-memory", seed);
   for (let trick = 0; trick < 11; trick++) {

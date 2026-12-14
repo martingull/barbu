@@ -1,16 +1,19 @@
 # Card Counting I
 
-Card Counting is a free, Learn-only skill activity for traditional trick-taking
-games. It teaches remembering publicly played cards and using that information
-at a real table; it is not a separate competitive game or casino counting system.
+Card Counting has its own free home tab beside Learn a game. It teaches players
+to remember publicly played cards and use that information at a trick-taking
+table. It is not a separate competitive game or casino counting system.
 No other Barbu course is required. Follow the [product methodology](product-methodology.md)
 and the [shared architecture](game-architecture.md#shared-learning-formats).
 
 ## Learning Journey
 
-The shared activity menu starts with two repeatable challenges, Read the Table
-and Who's Out?, then offers six techniques, a longer warm-up and four practice
-hands. Each short technique contains a worked, supported and
+Open Card Counting from the home tabs. The shared activity menu leads with
+the Read the Table, Who's Out?, and Count trumps challenges. Each shows its personal best and the
+difficulty it was set on, or the number of rounds for a new player. Below are six
+techniques and four 13-trick practice hands. The full hands use the deck art
+to identify what the player will track. Each short
+technique contains a worked, supported and
 independent observation/recall position; a missed independent decision offers
 one different reinforcement position. Earlier observed groups are hidden before
 the next group or question. Known cards in the player's hand remain visible.
@@ -24,7 +27,7 @@ the next group or question. Known cards in the player's hand remain visible.
 | Identify voids | Infer a player has no cards left in the led suit when they legally play another suit. |
 | Use your memory | Decide whether a lead is guaranteed to win a trick in a no-trump position. |
 
-The observation groups in the short techniques and warm-up are not a simulated
+The observation groups in the short techniques and Count trumps are not a simulated
 deal; only a position explicitly showing an off-suit clue represents a legal
 trick. Questions use the standard 52-card deck. The no-trump example must not
 be generalized to trump contracts, where a lower card of another suit can win.
@@ -51,11 +54,17 @@ several different players unable to follow different suits. The question asks
 for the demonstrated player, not a guess about another player's unseen hand.
 Feedback brings back the relevant trick and highlights the discard. Each
 challenge keeps its own best score and perfect rounds per level on the device.
-Unfinished rounds are not saved. Neither challenge needs a subscription or an
+Unfinished runs are not saved. None of the challenges needs a subscription or an
 online ranking.
 
-Count trumps displays thirteen groups of four cards; three segment questions
-test the number and identity of hearts. The full memory hands use the existing
+Count trumps uses the same five rounds, stars and difficulty progression. Count
+the designated suit across one, two or three groups of four cards. Jack always
+uses hearts; Black Lady and Barbu can change suits between rounds. Each group
+replaces the previous one, and the cards are hidden before the answer is chosen.
+Feedback shows the total and the contribution of each group, including zero.
+The groups are not legal tricks or a full deal. This replaces the old warm-up.
+
+The full memory hands use the existing
 TypeScript Hearts, Whist and No Queens engines. They are unsaved single deals,
 not matches: Hearts starts with an already prepared hand, without passing;
 Whist uses the normal turned trump and North partnership; No Queens uses the
@@ -80,10 +89,10 @@ Replay resets the checks on the original deal; Next hand starts a new seed.
   evidence from played cards and known own cards, never opponent hands.
 - `domain/cardCountingSession.ts` gates observation, answers and review and
   keeps temporary answer snapshots. It reuses the existing hand engine.
-- `domain/cardMemoryChallenge.ts` owns the two generated positions, shared
+- `domain/cardMemoryChallenge.ts` owns all three generated position types, shared
   challenge flow and scoring. Who's Out? reuses the public void inference from
   `cardCountingQuestions.ts`. The records adapter keeps the original Read the
-  Table key and gives Who's Out? a separate key.
+  Table and Who's Out? keys and gives Count trumps a separate key.
 - `lessons/card-counting/skills.ts` provides the authored technique positions;
   `MemorySkill` reuses `learningSession`, `MemoryPrompt`, `TablePlaySurface`
   and the shared decision result/review components. Full memory hands reuse
@@ -93,7 +102,7 @@ Replay resets the checks on the original deal; Next hand starts a new seed.
   the thirteen activities, narrow and wide layouts, hidden cards and recap.
 
 These checks establish functional quality, not long-term memory improvement.
-The short technique positions are authored; the full-hand and warm-up exercises
+The short technique positions are authored; the full-hand and challenge exercises
 vary by seed. There is no persistent mastery level or spaced repetition yet;
 the challenge records measure scores within the game, not general memory ability.
 Physical-device and learner transfer evaluation remain release/future work.

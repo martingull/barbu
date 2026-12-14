@@ -5,12 +5,13 @@
   import { nativeBilling } from "./features/premium/nativeBilling";
   import { createGameRoutes } from "./features/gameRoutes";
   import { registry } from "./games";
-  import { getCatalogCategories, isCatalogGameAvailable, isGamePreview } from "./games/catalog";
+  import { gameCatalogTab, getCatalogCategories, getHomeTabs, isCatalogGameAvailable, isGamePreview } from "./games/catalog";
   import { normalizePlayBarbuHistory } from "./lessons/storedDrillHistory";
   import type { LearningEntry } from "./features/featureServices";
   import type { PlayBarbuAttempt } from "./lessons/drillReview";
   import { invoke, isTauri } from "@tauri-apps/api/core";
   import GameCatalog from "./features/catalog/GameCatalog.svelte";
+  import HomeNavigation from "./features/catalog/HomeNavigation.svelte";
   import { continueGames } from "./features/catalog/catalogPresentation";
   import { heartsIntroduction } from "./games/hearts";
   import { referenceCatalog, type GameReference } from "./games/referenceCatalog";
@@ -49,6 +50,7 @@
   });
   $: accessContext = { customer: $premium.customer, premiumAvailable: $premium.available };
   $: catalogCategories = getCatalogCategories(accessContext);
+  $: homeTabs = getHomeTabs(accessContext);
   const privacyPolicyUrl = "https://martingull.github.io/barbu/privacy-policy.html";
   let privacyPolicyError = "";
   let openingPrivacyPolicy = false;
@@ -58,6 +60,7 @@
   const maxStoredPlayBarbuAttempts = 8;
 
   let appView: AppView = "catalog";
+  let settingsReturn: "catalog" | "game" = "catalog";
   let activeReferenceId = referenceCatalog[0].id;
   let practiceSeed = loadPracticeSeed();
   let completedPathSteps = loadCourseProgress();
@@ -74,6 +77,9 @@
   let screen: ReturnType<NonNullable<typeof route>["load"]>;
   $: savedGames = continueGames($saves, accessContext);
   $: gameAccessBlocked = appView === "game" && !!route && !isCatalogGameAvailable(route.id, accessContext);
+  $: homeActivityTab = appView === "game" && !fixedSurface && !gameAccessBlocked
+    ? homeTabs.find(tab => tab.id === route?.id) : undefined;
+  $: activeHomeTab = appView === "catalog" ? gameCatalogTab : homeActivityTab;
   $: activeReference = referenceCatalog.find(reference => reference.id === activeReferenceId) ?? referenceCatalog[0];
   $: activeReferenceIsBarbu = activeReference.id === "barbu";
   $: heartsIntroductionComplete = completedPathSteps[heartsIntroduction.id] === true;
@@ -174,6 +180,17 @@
     appView = "catalog";
   }
 
+  function openHomeTab(id: string) {
+    if (id === activeHomeTab?.id) return;
+    if (id === gameCatalogTab.id) openCatalog();
+    else if (homeTabs.some(tab => tab.id === id)) openGame(id);
+  }
+
+  function openSettings() {
+    settingsReturn = homeActivityTab ? "game" : "catalog";
+    appView = "settings";
+  }
+
   function openPremium() {
     appView = "premium";
   }
@@ -248,10 +265,7 @@
 
 </script>
 
-<main class:fixed-play-screen={!gameAccessBlocked && appView === "game" && fixedSurface} class="app-shell">
-  {#if appView === "catalog"}
-    <GameCatalog categories={catalogCategories} {savedGames} introduction={heartsIntroductionComplete ? heartsIntroduction.completed : heartsIntroduction} onOpen={id => openGame(id, registry.get(id)?.catalog.entryTab)} onContinue={continueGame} onIntroduction={tryHearts} onSettings={() => { appView = "settings"; }} />
-
+{#snippet homeFooter()}
     <footer class="catalog-footer">
       {#if $premium.available}
         <button class="catalog-premium" type="button" onclick={openPremium}>{$premium.active ? "Manage Premium" : "Premium"}</button>
@@ -264,23 +278,45 @@
         </p>
       {/if}
     </footer>
+{/snippet}
+
+<main class:fixed-play-screen={!gameAccessBlocked && appView === "game" && fixedSurface} class="app-shell">
+  {#if activeHomeTab}
+    <HomeNavigation tabs={homeTabs} active={activeHomeTab.id} onSelect={openHomeTab} onSettings={openSettings} />
+    {#each homeTabs as tab (tab.id)}
+      {#if tab.id !== activeHomeTab.id}
+        <div id={`home-panel-${tab.id}`} role="tabpanel" aria-labelledby={`home-tab-${tab.id}`} hidden></div>
+      {/if}
+    {/each}
+  {/if}
+
+  {#if appView === "catalog"}
+    <div id={`home-panel-${gameCatalogTab.id}`} role="tabpanel" aria-labelledby={`home-tab-${gameCatalogTab.id}`}>
+      <GameCatalog categories={catalogCategories} {savedGames} introduction={heartsIntroductionComplete ? heartsIntroduction.completed : heartsIntroduction}
+        onOpen={id => openGame(id, registry.get(id)?.catalog.entryTab)} onContinue={continueGame} onIntroduction={tryHearts} />
+      {@render homeFooter()}
+    </div>
   {:else if appView === "settings"}
-    <SettingsScreen {settings} onBack={openCatalog} />
+    <SettingsScreen {settings} backLabel={settingsReturn === "game" ? "Back" : "Games"} onBack={() => { appView = settingsReturn; }} />
   {:else if appView === "premium" || gameAccessBlocked}
     <PremiumScreen feature={premium} onBack={openCatalog} />
   {:else if appView === "game" && route}
-    {#await screen}
-      <p role="status">Opening table...</p>
-    {:then module}
-      <svelte:component this={module.default} {...route.props} {initialEntry} onEntryConsumed={() => { initialEntry = undefined; }}
-        onExploreBarbu={() => openGame("barbu", "learn")} completedSteps={completedPathSteps} history={playBarbuHistory}
-        nextSeed={usePracticeSeed} onBack={openCatalog} onReference={openReference}
-        {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
-        onExerciseComplete={recordExercise} onSurfaceChange={(fixed: boolean) => { fixedSurface = fixed; }} />
-    {:catch}
-      <p role="alert">Could not open this table.</p>
-      <button class="secondary-action" onclick={openCatalog} type="button">Back to games</button>
-    {/await}
+    <div class:screen-content={!homeActivityTab} id={homeActivityTab && `home-panel-${homeActivityTab.id}`}
+      role={homeActivityTab ? "tabpanel" : undefined} aria-labelledby={homeActivityTab && `home-tab-${homeActivityTab.id}`}>
+      {#await screen}
+        <p role="status">Opening table...</p>
+      {:then module}
+        <svelte:component this={module.default} {...route.props} {initialEntry} onEntryConsumed={() => { initialEntry = undefined; }}
+          onExploreBarbu={() => openGame("barbu", "learn")} completedSteps={completedPathSteps} history={playBarbuHistory}
+          nextSeed={usePracticeSeed} onBack={openCatalog} onReference={openReference}
+          {learningEvidence} onCompleteStep={completeCourseStep} onResetSteps={resetCourseSteps} onReviewComplete={completeLearningReview}
+          onExerciseComplete={recordExercise} onSurfaceChange={(fixed: boolean) => { fixedSurface = fixed; }} />
+      {:catch}
+        <p role="alert">Could not open this table.</p>
+        <button class="secondary-action" onclick={openCatalog} type="button">Back to games</button>
+      {/await}
+      {#if homeActivityTab}{@render homeFooter()}{/if}
+    </div>
   {:else if appView === "reference"}
     <header class="topbar" aria-label={`${activeReference.title} rules`}>
       <button class="back-button" onclick={openActiveGameTable} type="button">Table</button>
@@ -365,3 +401,7 @@
     </section>
   {/if}
 </main>
+
+<style>
+  .screen-content { display: contents; }
+</style>

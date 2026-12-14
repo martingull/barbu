@@ -1,3 +1,10 @@
+<script module lang="ts">
+  import type { Snippet } from "svelte";
+  import type { PracticeEntry } from "../games/tableFactory";
+
+  export type ActivityEntry = Snippet<[PracticeEntry, () => void]>;
+</script>
+
 <script lang="ts">
   import { tableTabsFor, type GameTableDefinition, type LearnPathStep, type PracticeGroup } from "../games/tableFactory";
   import LearningCoach from "./LearningCoach.svelte";
@@ -24,12 +31,13 @@
     guidedPractice?: GuidedHandRecommendation;
     groups: PracticeGroup[];
     exerciseActions: Record<string, () => void>;
+    activityEntry?: ActivityEntry;
     lessonEntries?: Array<{ id: string; contract: string; title: string }>;
     review?: { count: number; titles: string[]; onStart: () => void };
   };
 
   let { table, steps, completedSteps, learningEvidence = {}, completedCount, nextStep, actions = [], onStepSelect, onStepPractice, onStepRead, onReset,
-    groups, exerciseActions, lessonEntries = [], review, guidedPractice }: Props = $props();
+    groups, exerciseActions, activityEntry, lessonEntries = [], review, guidedPractice }: Props = $props();
   let firstStep = $derived(steps.find(step => step.action !== "planned"));
   let orderedActions = $derived([...actions].sort((a, b) => Number(b.id === "reference") - Number(a.id === "reference")));
   let exercises = $derived(groups.flatMap(group => group.entries ?? []));
@@ -53,7 +61,7 @@
       {/each}
     </section>
   {/if}
-  <section class="learn-start" aria-label="Continue learning">
+  {#if steps.length || !activityEntry}<section class="learn-start" aria-label="Continue learning">
     {#if steps.length}<p class="next-topic">{finished ? "Learning path complete" : "Next lesson"}</p>{/if}
     {#if !finished}<h2>{currentStep?.title ?? table.learn.pathTitle}</h2>{/if}
     <LearningCoach character={learningGuide(table.id)} message={welcome} compact />
@@ -66,7 +74,7 @@
         {completedCount ? "Continue lesson" : "Start lesson"}
       </button>
     {/if}
-  </section>
+  </section>{/if}
 
   {#if review}
     <div class="review-entry" aria-label="Personalised review">
@@ -117,18 +125,20 @@
         {/each}
       </div>
     {:else}
-      <div class="activity-groups" aria-label={table.learn.pathAriaLabel}>
+      <div class="activity-groups" class:custom-activity-menu={activityEntry} aria-label={table.learn.pathAriaLabel}>
         {#each groups as group}
           <section class="learn-section activity-group" aria-label={group.ariaLabel}>
             <h2>{group.title}</h2>
             <div class="learn-topic-list">
               {#each group.entries ?? [] as entry}
-                <div class="learn-skill" data-skill={entry.id}>
-                  <button class="learn-topic activity-topic" onclick={() => exerciseActions[entry.action]?.()} type="button">
+                {@const open = () => exerciseActions[entry.action]?.()}
+                {#if activityEntry}{@render activityEntry(entry, open)}
+                {:else}<div class="learn-skill" data-skill={entry.id}>
+                  <button class="learn-topic activity-topic" onclick={open} type="button">
                     <span class="activity-symbol" aria-hidden="true"><ChevronRight size={18} strokeWidth={2} /></span>
                     <span><strong>{entry.title}</strong><small>{formatCardText(entry.summary)}</small></span>
                   </button>
-                </div>
+                </div>{/if}
               {/each}
             </div>
           </section>
@@ -157,6 +167,9 @@
   .activity-groups { display: grid; gap: 20px; min-width: 0; }
   .activity-group { padding: 0; }
   .activity-group + .activity-group { border-top: 1px solid #ffffff26; padding-top: 16px; }
+  .custom-activity-menu { gap: 14px; }
+  .custom-activity-menu .activity-group { gap: 5px; }
+  .custom-activity-menu .activity-group + .activity-group { padding-top: 12px; }
   .activity-group .learn-skill + .learn-skill { border-top: 1px solid #ffffff1a; }
   .activity-topic { grid-template-columns: 36px minmax(0, 1fr); align-items: center; column-gap: 12px; }
   .exercise-shortcut { justify-self: end; min-height: 44px; padding: 8px 2px; border: 0; background: transparent; color: #f5f1cf; font-size: 0.8rem; text-decoration: underline; }

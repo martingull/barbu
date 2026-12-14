@@ -1,10 +1,16 @@
-import { memoryChallengeAction, memoryChallengeLength, voidChallengeAction, type MemoryChallengeAction, type MemoryChallengeRecords } from "../domain/cardMemoryChallenge";
+import { countChallengeAction, memoryChallengeAction, memoryChallengeLength, voidChallengeAction, type MemoryChallengeAction, type MemoryChallengeRecords } from "../domain/cardMemoryChallenge";
 import { opponentProfiles } from "../domain/opponentProfiles";
 import { natural, record } from "./handSaveValidation";
 import { createSaveStore, type SaveStorage } from "./saveStore";
 
 export const cardMemoryChallengeKey = "barbu.cardMemoryChallenge.v1";
 export const voidMemoryChallengeKey = "barbu.voidMemoryChallenge.v1";
+export const countMemoryChallengeKey = "barbu.countMemoryChallenge.v1";
+const challengeKeys: Record<MemoryChallengeAction, string> = {
+  [memoryChallengeAction]: cardMemoryChallengeKey,
+  [voidChallengeAction]: voidMemoryChallengeKey,
+  [countChallengeAction]: countMemoryChallengeKey
+};
 export function normalizeMemoryChallengeRecords(value: unknown): MemoryChallengeRecords | null {
   if (!record(value)) return null;
   const result: MemoryChallengeRecords = {};
@@ -18,4 +24,4 @@ export function normalizeMemoryChallengeRecords(value: unknown): MemoryChallenge
   return result;
 }
 export const createMemoryChallengeStore = (storage: () => SaveStorage | undefined, action: MemoryChallengeAction = memoryChallengeAction) =>
-  createSaveStore(action === voidChallengeAction ? voidMemoryChallengeKey : cardMemoryChallengeKey, normalizeMemoryChallengeRecords, storage);
+  createSaveStore(challengeKeys[action], normalizeMemoryChallengeRecords, storage);

@@ -6,8 +6,7 @@ const progressKey = "barbu.courseProgress.v1";
 async function openLearn(page: Page, game = "Hearts") {
   await page.goto("/");
   await page.getByRole("button", { name: `Open ${game}`, exact: true }).click();
-  if (game === "Card Counting I") await expect(page.getByRole("region", { name: "Learn", exact: true })).toBeVisible();
-  else await page.getByRole("tab", { name: "Learn", exact: true }).click();
+  await page.getByRole("tab", { name: "Learn", exact: true }).click();
 }
 async function evidence(page: Page) {
   return page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? "null"), evidenceKey);
@@ -23,10 +22,14 @@ test("learning guides use full logo portraits with stable dimensions", async ({ 
   for (const [game, name, source] of [
     ["Barbu", "Barbu", /\/128x128@2x(?:-[\w-]+)?\.png$/],
     ["Hearts", "Queen of Spades", /\/characters\/queen-of-spades\.png$/],
-    ["Card Counting I", "Jack of Clubs", /\/characters\/jack-of-clubs\.png$/]
+    ["Card Counting", "Jack of Clubs", /\/characters\/jack-of-clubs\.png$/]
   ] as const) {
-    await openLearn(page, game);
-    const portrait = page.locator(".learn-start .character-portrait");
+    if (game === "Card Counting") {
+      await page.goto("/");
+      await page.getByRole("tab", { name: game, exact: true }).click();
+      await page.getByRole("button", { name: /^Count one suit/ }).click();
+    } else await openLearn(page, game);
+    const portrait = page.locator(game === "Card Counting" ? ".character-portrait" : ".learn-start .character-portrait");
     const img = portrait.getByRole("img", { name, exact: true });
     await expect(img).toHaveAttribute("src", source);
     await expect.poll(() => img.evaluate((image: HTMLImageElement) => image.naturalWidth > 0)).toBe(true);
@@ -121,19 +124,18 @@ test("guided play stays prominent with a saved match and a completed learning pa
 });
 
 test("games share lesson choices and offer guided hands only when supported", async ({ page }) => {
-  for (const game of ["Barbu", "Bridge", "Card Counting I"]) {
+  for (const game of ["Barbu", "Bridge"]) {
     await openLearn(page, game);
-    if (game === "Card Counting I") {
-      await expect(page.getByRole("heading", { name: "Memory skills", exact: true })).toBeVisible();
-      await expect(page.getByRole("heading", { name: "Learning path", exact: true })).toHaveCount(0);
-      await expect(page.getByRole("button", { name: "Start lesson", exact: true })).toHaveCount(0);
-    } else {
-      await expect(page.getByRole("button", { name: "Start lesson", exact: true })).toBeVisible();
-      await expect(page.getByRole("heading", { name: "Learning path", exact: true })).toBeVisible();
-    }
+    await expect(page.getByRole("button", { name: "Start lesson", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Learning path", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Start guided hand", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: new RegExp(`^(Continue|Play) ${game}$`) })).toHaveCount(0);
   }
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Memory challenges", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Learning path", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^(Start lesson|Start guided hand)$/ })).toHaveCount(0);
 });
 
 test("completed path offers personalised review and resetting lessons clears only this game's evidence", async ({ page }) => {
