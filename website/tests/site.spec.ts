@@ -36,6 +36,26 @@ test('page fits, local assets load, and navigation and FAQ work', async ({ page,
   expect(errors).toEqual([]);
 });
 
+test('hero artwork has its own space clear of copy and store buttons', async ({ page }, info) => {
+  await page.goto('/');
+  const hero = page.locator('.hero');
+  const card = hero.locator('.hero-card');
+  await expect(card).toBeVisible();
+  await expect.poll(() => card.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  const art = (await card.boundingBox())!;
+  for (const element of await hero.locator('.hero-heading, .intro, #download, .hero-note').all()) {
+    const box = (await element.boundingBox())!;
+    const gap = Math.max(art.x - (box.x + box.width), box.x - (art.x + art.width), art.y - (box.y + box.height), box.y - (art.y + art.height));
+    expect(gap, `Gap to ${await element.getAttribute('class')}`).toBeGreaterThanOrEqual(8);
+  }
+  for (const name of ['Get Barbu on Google Play', 'Get Barbu on the App Store']) {
+    const link = hero.getByRole('link', { name, exact: true });
+    await expect(link).toBeInViewport({ ratio: 1 });
+    await link.click({ trial: true });
+  }
+  await hero.screenshot({ path: info.outputPath('hero-store-buttons.png') });
+});
+
 for (const path of ['/', '/gin-rummy.html']) test(`video on ${path} waits for a play action and retains its portrait size`, async ({ page }) => {
   const requests: string[] = [];
   page.on('request', request => { if (request.url().includes('youtube')) requests.push(request.url()); });

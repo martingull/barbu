@@ -37,20 +37,27 @@ nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 
 nav a:hover, .text-link:hover { text-decoration: underline; }
 .hero { color: #fff; background: var(--green); }
 .hero-inner {
+  --hero-card-width: 250px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--hero-card-width);
+  grid-template-areas: "heading card" "intro card" "download card" "note card";
+  column-gap: 32px;
   padding-block: 44px;
-  background: url("assets/king-of-hearts.png") right 32px bottom -65px / 250px auto no-repeat;
 }
+.hero-heading { grid-area: heading; }
+.hero-card { grid-area: card; width: 100%; align-self: center; }
 .hero h1 { font: bold 76px/1.05 Georgia, serif; margin: 10px 0 16px; color: #f2db9b; }
 .hero-tagline { font-size: 38px; line-height: 1.15; font-weight: 650; }
-.hero .intro { font-size: 18px; max-width: 570px; margin-top: 22px; }
+.hero .intro { grid-area: intro; font-size: 18px; max-width: 570px; margin-top: 22px; }
 .hero .eyebrow { color: #c8dfd1; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-block: 24px 18px; max-width: 610px; }
+.hero .actions { grid-area: download; }
 .button { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: 12px 20px; border-radius: 5px; background: var(--green); color: #fff; text-align: center; text-decoration: none; font-size: 15px; font-weight: 700; }
 .button:hover { background: #285342; }
 .hero .button { background: #f2db9b; color: #112f26; }
 .hero .button:hover { background: #fff0c6; }
 .text-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; }
-.hero-note { font-size: 13px; color: #c8dfd1; }
+.hero-note { grid-area: note; font-size: 13px; color: #c8dfd1; }
 .steps, .game-families { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; margin-top: 36px; }
 .steps p, .game-families p { font-size: 16px; color: var(--muted); }
 .step-number { display: block; color: #9f3648; font-size: 15px; font-weight: 750; border-top: 2px solid #d8a7ad; padding-top: 16px; }
@@ -137,8 +144,7 @@ nav a:hover, .text-link:hover { text-decoration: underline; }
 .unsubscribe-page [role=status] { border-left: 3px solid #819c8e; padding-left: 16px; margin-bottom: 24px; }
 .unsubscribe-page details { margin-top: 24px; }
 @media (max-width: 1000px) {
-  .hero-inner { background-size: 210px auto; background-position: right bottom -45px; }
-  .hero .intro, .hero .actions { max-width: calc(100% - 240px); }
+  .hero-inner { --hero-card-width: 210px; }
   .preview-inner { gap: 40px; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); }
 }
 @media (max-width: 700px) {
@@ -154,15 +160,20 @@ nav a:hover, .text-link:hover { text-decoration: underline; }
   .web-card-choices { grid-template-columns: 1fr; gap: 8px; }
   .web-card-choice summary { grid-template-columns: 58px minmax(0, 1fr); min-height: 96px; text-align: left; justify-items: start; padding: 10px 14px; }
   .web-card-choice img { width: 58px; }
-  .hero-inner { padding-block: 28px; background-size: 106px auto; background-position: right bottom -18px; }
+  .hero-inner {
+    --hero-card-width: clamp(72px, 22vw, 106px);
+    grid-template-areas: "heading card" "intro intro" "download download" "note note";
+    column-gap: 12px;
+    padding-block: 28px;
+  }
   .hero h1 { font-size: 56px; margin-bottom: 12px; }
   .hero-tagline { font-size: 30px; }
   .hero .intro { max-width: 100%; font-size: 16px; margin-top: 16px; }
   .desktop-break { display: none; }
   .hero .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 100%; gap: 6px; margin-block: 20px 12px; }
   .hero .button { font-size: 14px; padding: 10px 12px; }
-  .hero .text-link { grid-column: 1 / -1; width: fit-content; max-width: calc(100% - 100px); font-size: 13px; }
-  .hero-note { max-width: calc(100% - 118px); font-size: 12px; }
+  .hero .text-link { grid-column: 1 / -1; width: fit-content; font-size: 13px; }
+  .hero-note { font-size: 12px; }
   .steps, .game-families { grid-template-columns: 1fr; gap: 24px; margin-top: 24px; }
   .kit-sheets { grid-template-columns: 1fr; gap: 40px; }
   .kit-sheet h2 { font-size: 26px; }
@@ -174,10 +185,9 @@ nav a:hover, .text-link:hover { text-decoration: underline; }
 }
 @media (max-width: 700px) and (max-height: 660px) {
   #how { padding-top: 20px; }
-  .hero-inner { padding-block: 14px; background-size: 88px auto; }
+  .hero-inner { --hero-card-width: clamp(72px, 22vw, 88px); padding-block: 14px; }
   .hero h1 { font-size: 44px; margin-block: 6px 10px; }
   .hero-tagline { font-size: 26px; }
   .hero .intro { font-size: 15px; margin-top: 12px; }
   .hero .actions { margin-block: 12px 6px; }
-  .hero-note { max-width: calc(100% - 100px); }
 }
