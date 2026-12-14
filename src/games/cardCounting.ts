@@ -2,7 +2,7 @@ import { createGameTableDefinition } from "./tableFactory";
 import type { GameDefinition } from "./gameRegistry";
 import type { CountingExercise } from "../domain/cardCountingQuestions";
 import { memorySkills, type MemorySkillAction } from "../lessons/card-counting/skills";
-import { memoryChallengeAction } from "../domain/cardMemoryChallenge";
+import { memoryChallengeAction, voidChallengeAction, type MemoryChallengeAction } from "../domain/cardMemoryChallenge";
 
 export const cardCountingTable = createGameTableDefinition({
   id: "card-counting", title: "Card Counting I", family: "Card skills", referenceId: "",
@@ -54,14 +54,20 @@ export const cardCountingExercises: { eyebrow: string; title: string; summary: s
   }
 ];
 
-export const cardCountingDef: GameDefinition<CountingExercise | MemorySkillAction | typeof memoryChallengeAction> = {
+export const memoryChallenges = {
+  [memoryChallengeAction]: { title: "Read the Table", summary: "Remember which high cards are gone and find the lead that cannot be beaten." },
+  [voidChallengeAction]: { title: "Who's Out?", summary: "Remember who played off suit and spot who has run out of the named suit." }
+};
+
+export const cardCountingDef: GameDefinition<CountingExercise | MemorySkillAction | MemoryChallengeAction> = {
   catalog: { group: "skill-packs", title: "Card Counting I", card: { rank: "J", suit: "C" },
     summary: "Remember trumps, high cards and danger cards." },
   table: cardCountingTable,
   learnSteps: [],
   practiceGroups: [
-    { id: "memory-challenge", ariaLabel: "Memory challenge", eyebrow: "Challenge", title: "Memory challenge", layout: "action-list",
-      entries: [{ id: memoryChallengeAction, label: "Challenge", title: "Read the Table", summary: "Five fresh positions. Remember the tricks and find the winning lead.", action: memoryChallengeAction, group: "memory-challenge" }] },
+    { id: "memory-challenge", ariaLabel: "Memory challenges", eyebrow: "Challenge", title: "Memory challenges", layout: "action-list",
+      entries: ([memoryChallengeAction, voidChallengeAction] as const).map(action => ({
+        id: action, label: "Challenge", ...memoryChallenges[action], action, group: "memory-challenge" })) },
     { id: "memory-techniques", ariaLabel: "Learn techniques", eyebrow: "Memory", title: "Learn the techniques", layout: "action-list",
       entries: memorySkills.map(skill => ({ ...skill, id: skill.action, label: skill.title, group: "memory-techniques" })) },
     { id: "warm-up", ariaLabel: "Warm up", eyebrow: "Memory", title: "Warm up", layout: "action-list",

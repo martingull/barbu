@@ -1,19 +1,27 @@
 import { shuffledCards, standardDeck } from "./deck";
-import { unplayedSuitCards } from "./cardCountingQuestions";
+import { demonstratedVoids, unplayedSuitCards } from "./cardCountingQuestions";
 import { cardRank, trickWinner } from "./trickTakingRules";
 import type { Card, Seat, Suit, TableCard } from "./types";
 import type { OpponentProfile } from "./opponentProfiles";
 
 export const memoryChallengeAction = "read-the-table";
+export const voidChallengeAction = "whos-out";
+export type MemoryChallengeAction = typeof memoryChallengeAction | typeof voidChallengeAction;
+export function isMemoryChallengeAction(action: string): action is MemoryChallengeAction {
+  return action === memoryChallengeAction || action === voidChallengeAction;
+}
 export const memoryChallengeLength = 5;
 export const memoryChallengeTricks: Record<OpponentProfile, number> = { jack: 1, dame: 2, barbu: 3 };
 const seats: Seat[] = ["Tutor", "Right", "You", "Left"];
+export const voidChoiceSeats = ["Tutor", "Right", "Left"] as const;
 const suits: Suit[] = ["C", "D", "H", "S"];
 
-export type MemoryChallengePosition = { choices: Card[]; tricks: TableCard[][] };
-export type MemoryChallengeAnswer = { cardId: string; correct: boolean };
-export type MemoryChallenge = {
-  profile: OpponentProfile; positions: MemoryChallengePosition[]; index: number; observation: number;
+export type MemoryLeadPosition = { kind: "lead"; choices: Card[]; tricks: TableCard[][] };
+export type MemoryVoidPosition = { kind: "void"; suit: Suit; tricks: TableCard[][] };
+export type MemoryChallengePosition = MemoryLeadPosition | MemoryVoidPosition;
+export type MemoryChallengeAnswer = { choice: string; correct: boolean };
+export type MemoryChallenge<P extends MemoryChallengePosition = MemoryChallengePosition> = {
+  profile: OpponentProfile; positions: P[]; index: number; observation: number;
   phase: "observe" | "choose" | "feedback" | "complete"; answers: MemoryChallengeAnswer[];
 };
 
@@ -45,14 +53,14 @@ function buildJackTrick(seed: number, deck: Card[], [target, other]: Card[]): Ta
   }));
 }
 
-function buildPosition(seed: number, profile: OpponentProfile): MemoryChallengePosition {
+function buildLeadPosition(seed: number, profile: OpponentProfile): MemoryLeadPosition {
   const [target, other, filler] = shuffledCards(suits, seed);
   const ranks = profile === "jack" ? ["K", "Q"] : profile === "dame" ? ["Q", "J", "K"] : ["10", "J", "Q"];
   const rank = shuffledCards(ranks, seed ^ 0x45d9f3b)[0];
   const deck = standardDeck();
   const choices = [target, other].map(suit => deck.find(card => card.suit === suit && card.rank === rank)!);
   const displayChoices = shuffledCards(choices, seed ^ 0x27d4eb2d);
-  if (profile === "jack") return { choices: displayChoices, tricks: [buildJackTrick(seed, deck, choices)] };
+  if (profile === "jack") return { kind: "lead", choices: displayChoices, tricks: [buildJackTrick(seed, deck, choices)] };
 
   const value = cardRank(choices[0]);
   const groups = [target, other, ...(profile === "barbu" ? [filler] : [])];
@@ -76,25 +84,68 @@ function buildPosition(seed: number, profile: OpponentProfile): MemoryChallengeP
     leader = trickWinner(trick)!.seat;
     return trick;
   });
-  return { choices: displayChoices, tricks };
+  return { kind: "lead", choices: displayChoices, tricks };
 }
 
-export function playedHigherCards(position: MemoryChallengePosition, card: Card): Card[] {
+function buildVoidPosition(seed: number, profile: OpponentProfile): MemoryVoidPosition {
+  const count = memoryChallengeTricks[profile];
+  const [discardSuit, ...ledSuits] = shuffledCards(suits, seed);
+  const voidSeats = shuffledCards(voidChoiceSeats, seed ^ 0x27d4eb2d).slice(0, count);
+  const deck = standardDeck();
+  const discardCards = shuffledCards(deck.filter(card => card.suit === discardSuit), seed ^ 0x45d9f3b);
+  let [leader] = shuffledCards(seats.filter(seat => seat !== voidSeats[0]), seed ^ 0x2c1b3c6d);
+  const tricks = ledSuits.slice(0, count).map((suit, index) => {
+    const trickSeed = seed ^ Math.imul(index + 1, 0x9e3779b9);
+    const voidSeat = voidSeats[index];
+    const cards = shuffledCards(deck.filter(card => card.suit === suit), trickSeed).slice(0, 3)
+      .sort((a, b) => cardRank(b) - cardRank(a));
+    // A trick's winner leads next, so the next void seat must not win this trick.
+    const order = playOrder(leader);
+    const following = shuffledCards(order.filter(seat => seat !== voidSeat), trickSeed ^ 0x85ebca6b);
+    const winner = following.find(seat => seat !== voidSeats[index + 1])!;
+    const followers = following.filter(seat => seat !== winner);
+    const trick = order.map(seat => ({ seat, card: seat === voidSeat ? discardCards[index]
+      : seat === winner ? cards[0] : cards[followers.indexOf(seat) + 1] }));
+    leader = winner;
+    return trick;
+  });
+  const questionIndex = (Math.imul(seed ^ 0xf16b29c3, 0x9e3779b9) >>> 16) % count;
+  return { kind: "void", suit: ledSuits[questionIndex], tricks };
+}
+
+export function voidMemoryEvidence(position: MemoryVoidPosition) {
+  const trick = position.tricks.find(trick => trick[0].card.suit === position.suit);
+  const clue = trick && demonstratedVoids([trick])[0];
+  const discard = clue && trick?.find(play => play.seat === clue.seat);
+  return trick && discard ? { trick, discard } : undefined;
+}
+
+export function playedHigherCards(position: MemoryLeadPosition, card: Card): Card[] {
   return position.tricks.flatMap(trick => trick
     .filter(play => play.card.suit === card.suit && cardRank(play.card) > cardRank(card))
     .map(play => play.card));
 }
 
-export function outstandingHigherCards(position: MemoryChallengePosition, card: Card): Card[] {
+export function outstandingHigherCards(position: MemoryLeadPosition, card: Card): Card[] {
   return unplayedSuitCards(position.tricks, card.suit, position.choices).filter(other => cardRank(other) > cardRank(card));
 }
 
-export function startMemoryChallenge(seed: number, profile: OpponentProfile): MemoryChallenge {
+function startChallenge<P extends MemoryChallengePosition>(
+  seed: number, profile: OpponentProfile, buildPosition: (seed: number, profile: OpponentProfile) => P
+): MemoryChallenge<P> {
   return { profile, positions: Array.from({ length: memoryChallengeLength }, (_, i) => buildPosition((seed + Math.imul(i + 1, 0x9e3779b9)) >>> 0, profile)),
     index: 0, observation: 0, phase: "observe", answers: [] };
 }
 
-export function advanceMemoryChallenge(session: MemoryChallenge): MemoryChallenge {
+export function startMemoryChallenge(seed: number, profile: OpponentProfile) {
+  return startChallenge(seed, profile, buildLeadPosition);
+}
+
+export function startVoidChallenge(seed: number, profile: OpponentProfile) {
+  return startChallenge(seed, profile, buildVoidPosition);
+}
+
+export function advanceMemoryChallenge<P extends MemoryChallengePosition>(session: MemoryChallenge<P>): MemoryChallenge<P> {
   if (session.phase === "observe") return session.observation + 1 < session.positions[session.index].tricks.length
     ? { ...session, observation: session.observation + 1 } : { ...session, phase: "choose" };
   if (session.phase !== "feedback") return session;
@@ -102,12 +153,19 @@ export function advanceMemoryChallenge(session: MemoryChallenge): MemoryChalleng
     : { ...session, index: session.index + 1, observation: 0, phase: "observe" };
 }
 
-export function chooseMemoryLead(session: MemoryChallenge, cardId: string): MemoryChallenge {
+export function chooseMemoryAnswer<P extends MemoryChallengePosition>(session: MemoryChallenge<P>, choice: string): MemoryChallenge<P> {
   if (session.phase !== "choose") return session;
   const position = session.positions[session.index];
-  const card = position.choices.find(candidate => candidate.id === cardId);
-  if (!card) return session;
-  return { ...session, phase: "feedback", answers: [...session.answers, { cardId, correct: outstandingHigherCards(position, card).length === 0 }] };
+  let correct: boolean;
+  if (position.kind === "lead") {
+    const card = position.choices.find(candidate => candidate.id === choice);
+    if (!card) return session;
+    correct = outstandingHigherCards(position, card).length === 0;
+  } else {
+    if (!voidChoiceSeats.some(seat => seat === choice)) return session;
+    correct = voidMemoryEvidence(position)?.discard.seat === choice;
+  }
+  return { ...session, phase: "feedback", answers: [...session.answers, { choice, correct }] };
 }
 
 export function memoryChallengeScore(session: MemoryChallenge): number { return session.answers.filter(answer => answer.correct).length; }

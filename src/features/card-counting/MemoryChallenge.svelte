@@ -10,13 +10,20 @@
   import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
   import { formatCardLabel, formatCardList } from "../../presentation/cardDisplay";
   import { scoreSeatLabel } from "../../presentation/scorePresentation";
-  import { advanceMemoryChallenge, chooseMemoryLead, memoryChallengeLength, memoryChallengeScore, memoryChallengeStars,
-    memoryChallengeTricks, outstandingHigherCards, playedHigherCards, recordMemoryChallenge, startMemoryChallenge, type MemoryChallenge } from "../../domain/cardMemoryChallenge";
+  import { advanceMemoryChallenge, chooseMemoryAnswer, memoryChallengeLength, memoryChallengeScore, memoryChallengeStars,
+    memoryChallengeTricks, outstandingHigherCards, playedHigherCards, recordMemoryChallenge, startMemoryChallenge, startVoidChallenge,
+    voidChallengeAction, voidChoiceSeats, voidMemoryEvidence, type MemoryChallenge, type MemoryChallengeAction } from "../../domain/cardMemoryChallenge";
+  import { memoryChallenges } from "../../games/cardCounting";
   import { createMemoryChallengeStore } from "../../persistence/cardMemoryChallengeSave";
+  import { suitNames } from "./countingPresentation";
   import { untrack } from "svelte";
 
-  let { initialSeed, nextSeed, onBack }: { initialSeed: number; nextSeed: () => number; onBack: () => void } = $props();
-  const store = createMemoryChallengeStore(() => typeof localStorage === "undefined" ? undefined : localStorage);
+  let { action, initialSeed, nextSeed, onBack }: {
+    action: MemoryChallengeAction; initialSeed: number; nextSeed: () => number; onBack: () => void
+  } = $props();
+  const store = createMemoryChallengeStore(() => typeof localStorage === "undefined" ? undefined : localStorage, untrack(() => action));
+  let title = $derived(memoryChallenges[action].title);
+  let voidChallenge = $derived(action === voidChallengeAction);
   let records = $state(untrack(() => store.load() ?? {}));
   let profile = $state<OpponentProfile>("jack");
   let session = $state<MemoryChallenge | null>(null);
@@ -26,17 +33,20 @@
   let position = $derived(session?.positions[session.index]);
   let feedback = $derived(session?.phase === "feedback");
   let complete = $derived(session?.phase === "complete");
+  let leadPosition = $derived(position?.kind === "lead" ? position : undefined);
+  let voidPosition = $derived(position?.kind === "void" ? position : undefined);
+  let voidClue = $derived(feedback && voidPosition ? voidMemoryEvidence(voidPosition) : undefined);
   let correct = $derived.by(() => {
-    const current = position;
+    const current = leadPosition;
     return current && feedback ? current.choices.find(card => outstandingHigherCards(current, card).length === 0) : undefined;
   });
-  let risky = $derived(correct ? position?.choices.find(card => card.id !== correct?.id) : undefined);
-  let evidence = $derived(position && correct ? playedHigherCards(position, correct) : []);
-  let missing = $derived(position && risky ? outstandingHigherCards(position, risky) : []);
-  let observedTrick = $derived(position && session ? correct
+  let risky = $derived(correct ? leadPosition?.choices.find(card => card.id !== correct?.id) : undefined);
+  let evidence = $derived(leadPosition && correct ? playedHigherCards(leadPosition, correct) : []);
+  let missing = $derived(leadPosition && risky ? outstandingHigherCards(leadPosition, risky) : []);
+  let observedTrick = $derived(voidClue?.trick ?? (position && session ? correct
     ? position.tricks.find(trick => trick.some(play => evidence.some(card => card.id === play.card.id))) ?? position.tricks[session.observation]
-    : position.tricks[session.observation] : []);
-  let chosen = $derived(session?.answers.at(-1)?.cardId);
+    : position.tricks[session.observation] : []));
+  let answer = $derived(feedback ? session?.answers.at(-1) : undefined);
   let roundRecord = $derived(records[profile]);
   let nextLevel = $derived(complete && score === memoryChallengeLength
     ? opponentProfiles[opponentProfiles.indexOf(profile) + 1] : undefined);
@@ -45,7 +55,7 @@
 
   function start(level = profile) {
     profile = level;
-    session = startMemoryChallenge(seed, level);
+    session = voidChallenge ? startVoidChallenge(seed, level) : startMemoryChallenge(seed, level);
     seed = nextSeed();
     newBest = false;
   }
@@ -59,17 +69,21 @@
     }
     session = next;
   }
+  function choose(choice: string) {
+    if (session) session = chooseMemoryAnswer(session, choice);
+  }
 </script>
 
 <TablePlaySurface flowLayout showTable={false} mode={!session || complete ? "result" : "play"}
-  surfaceClassName="counting-surface read-table" ariaLabel="Read the Table challenge" title="Read the Table"
+  surfaceClassName="counting-surface memory-challenge" ariaLabel={`${title} challenge`} {title}
   eyebrow="Card Counting I" statusLabel={session ? "Score" : "Challenge"} statusValue={session ? `${score} / ${memoryChallengeLength}` : `${memoryChallengeLength} rounds`}
   tableAriaLabel="Memory observation" tableCards={[]} panelAriaLabel="Memory challenge game" {onBack}>
   {#snippet panel()}
     {#if !session}
       <section class="challenge-setup">
-        <h2>Find the winning lead</h2>
-        <p>Watch the tricks. Remember which high cards have gone, then choose the lead that cannot be beaten. There are no trumps.</p>
+        <h2>{voidChallenge ? "Spot who ran out of a suit" : "Find the winning lead"}</h2>
+        <p>{voidChallenge ? "Watch who plays a different suit from the first card. They had none of the led suit left. After the tricks are hidden, pick the player who showed they were out of the named suit."
+          : "Watch the tricks. Remember which high cards have gone, then choose the lead that cannot be beaten. There are no trumps."}</p>
         <fieldset>
           <legend>Difficulty</legend>
           <div class="difficulty-grid">
@@ -89,7 +103,7 @@
       <div class="action-row"><button class="secondary-action" type="button" onclick={onBack}>Table</button><button class="primary-action" type="button" onclick={() => start()}>Start challenge</button></div>
     {:else if complete}
       <section class="challenge-result" aria-label="Memory challenge result">
-        <GameResult game="Read the Table" title={score === memoryChallengeLength ? "Perfect memory" : "Challenge complete"}
+        <GameResult game={title} title={score === memoryChallengeLength ? "Perfect memory" : "Challenge complete"}
           summary={nextLevel ? `Ready to track ${memoryChallengeTricks[nextLevel]} tricks at ${opponentProfilePresentation(nextLevel).difficulty.toLowerCase()} level?`
             : newBest ? "New personal best!" : `Another ${memoryChallengeLength} fresh positions are ready.`} />
         <MatchStars stars={memoryChallengeStars(score)} size={32} />
@@ -110,17 +124,29 @@
         {#each session.positions as _, i}<span class:current={i === session.index} class:good={session.answers[i]?.correct} class:missed={session.answers[i] && !session.answers[i].correct}>{i + 1}</span>{/each}
       </div>
       <div class="observation" aria-label="Memory observation">
-        <h2>{session.phase === "observe" ? `Trick ${session.observation + 1} of ${position.tricks.length}` : correct ? `What made ${formatCardLabel(correct)} safe` : "Tricks hidden"}</h2>
+        <h2>{session.phase === "observe"
+          ? `Trick ${session.observation + 1} of ${position.tricks.length}${voidPosition ? ` · ${suitNames[observedTrick[0].card.suit]} led` : ""}`
+          : correct ? `What made ${formatCardLabel(correct)} safe`
+          : voidClue ? `What showed ${scoreSeatLabel(voidClue.discard.seat)} was out` : "Tricks hidden"}</h2>
         <div class="observed-row">
           {#each observedTrick as play}
-            <figure><div class:played-evidence={evidence.some(card => card.id === play.card.id)}>{#if session.phase === "choose"}<CardBack decorative />{:else}<CardFace card={play.card} />{/if}</div><figcaption>{scoreSeatLabel(play.seat)}</figcaption></figure>
+            <figure><div class:played-evidence={voidClue?.discard.card.id === play.card.id || evidence.some(card => card.id === play.card.id)}>{#if session.phase === "choose"}<CardBack decorative />{:else}<CardFace card={play.card} />{/if}</div><figcaption>{scoreSeatLabel(play.seat)}</figcaption></figure>
           {/each}
         </div>
       </div>
       <div class="challenge-copy" aria-live="polite">
         {#if correct && risky}
-          <strong class:success={session.answers.at(-1)?.correct}>{session.answers.at(-1)?.correct ? "Good read!" : "Not guaranteed"}</strong>
+          <strong class:success={answer?.correct}>{answer?.correct ? "Good read!" : "Not guaranteed"}</strong>
           <p><b>{formatCardList(evidence)}</b> {evidence.length === 1 ? "is" : "are"} already out, so {formatCardLabel(correct)} is safe. <b>{formatCardList(missing)}</b> can still beat {formatCardLabel(risky)}.</p>
+        {:else if voidClue && voidPosition}
+          <strong class:success={answer?.correct}>{answer?.correct ? "Good read!" : `The clue was at ${scoreSeatLabel(voidClue.discard.seat)}`}</strong>
+          <p><b>{scoreSeatLabel(voidClue.discard.seat)} played {formatCardLabel(voidClue.discard.card)}</b> when {suitNames[voidPosition.suit]} were led. That proves they had none left.</p>
+        {:else if voidPosition}
+          {#if session.phase === "observe"}
+            <strong>Watch who discards</strong><p>Remember which player could not follow each suit.</p>
+          {:else}
+            <strong>Who showed they were out of {suitNames[voidPosition.suit]}?</strong><p>Choose the player who played a different suit on that lead.</p>
+          {/if}
         {:else if session.phase === "observe"}
           <strong>Watch the high cards</strong><p>Which higher cards are already out? Keep these two possible leads in mind.</p>
         {:else}
@@ -132,15 +158,25 @@
           <details class="challenge-evidence"><summary>Review played cards</summary><div class="evidence-cards">{#each position.tricks.flat() as play}<CardFace card={play.card} />{/each}</div></details>
         {/if}
       </div>
-      <CardChoiceHand cards={position.choices} ariaLabel="Possible leads" className="challenge-choices" cardClassName="challenge-card"
-        readonly={session.phase !== "choose"} isPressed={card => feedback && card.id === chosen}
-        getCardClasses={card => ({ "correct-choice": feedback && card.id === correct?.id, "missed-choice": feedback && card.id === chosen && card.id !== correct?.id })}
-        onSelect={card => { if (session) session = chooseMemoryLead(session, card.id); }} />
+      {#if leadPosition}
+        <CardChoiceHand cards={leadPosition.choices} ariaLabel="Possible leads" className="challenge-choices" cardClassName="challenge-card"
+          readonly={session.phase !== "choose"} isPressed={card => card.id === answer?.choice}
+          getCardClasses={card => ({ "correct-choice": card.id === correct?.id, "missed-choice": card.id === answer?.choice && !answer.correct })}
+          onSelect={card => choose(card.id)} />
+      {:else}
+        <div class="challenge-choices seat-choices" role="group" aria-label="Possible players">
+          {#each voidChoiceSeats as seat}
+            <button class="secondary-action" class:correct-choice={seat === voidClue?.discard.seat}
+              class:missed-choice={seat === answer?.choice && !answer.correct}
+              type="button" disabled={session.phase !== "choose"} onclick={() => choose(seat)}>{scoreSeatLabel(seat)}</button>
+          {/each}
+        </div>
+      {/if}
       <div class="action-row">
         <button class="secondary-action" type="button" onclick={onBack}>Table</button>
-        {#if session.phase === "observe"}<button class="primary-action" type="button" onclick={advance}>{session.observation + 1 === position.tricks.length ? "Choose lead" : "Next trick"}</button>
+        {#if session.phase === "observe"}<button class="primary-action" type="button" onclick={advance}>{session.observation + 1 === position.tricks.length ? voidPosition ? "Choose player" : "Choose lead" : "Next trick"}</button>
         {:else if feedback}<button class="primary-action" type="button" onclick={advance}>{session.index + 1 === memoryChallengeLength ? "Results" : "Next round"}</button>
-        {:else}<button class="primary-action" type="button" disabled>Choose a card</button>{/if}
+        {:else}<button class="primary-action" type="button" disabled>{voidPosition ? "Choose a player" : "Choose a card"}</button>{/if}
       </div>
     {/if}
   {/snippet}
@@ -177,12 +213,16 @@
   .challenge-copy strong.success { color: #e7c766; }
   .challenge-copy b { color: #f5f1cf; }
   :global(.challenge-choices) { display: flex; justify-content: center; gap: 14px; min-height: 100px; }
-  :global(.app-shell.fixed-play-screen .read-table.flow-play .challenge-choices) { margin-top: auto; }
-  :global(.app-shell.fixed-play-screen .read-table.flow-play .action-row) { margin-top: 0; }
+  :global(.app-shell.fixed-play-screen .memory-challenge.flow-play .challenge-choices) { margin-top: auto; }
+  :global(.app-shell.fixed-play-screen .memory-challenge.flow-play .action-row) { margin-top: 0; }
   :global(.challenge-card) { width: 73px; height: 103px; padding: 3px; border: 2px solid #f5f1cf80; background: transparent; border-radius: 6px; }
   :global(button.challenge-card) { border-color: #f5f1cf; cursor: pointer; }
   :global(.challenge-card.correct-choice) { border-color: #e7c766; background: #e7c766; }
   :global(.challenge-card.missed-choice) { border-color: #f0b3a8; background: #60382f; }
+  .seat-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 8px; }
+  .seat-choices button { min-height: 44px; }
+  .seat-choices .correct-choice { opacity: 1; color: #18332a; border-color: #e7c766; background: #e7c766; }
+  .seat-choices .missed-choice { opacity: 1; color: #f5c2b6; border-color: #f0b3a8; background: #60382f; }
   .challenge-evidence-slot { min-height: 26px; }
   .challenge-evidence { font-size: .8rem; }
   .challenge-evidence summary { cursor: pointer; padding-block: 6px; }

@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { advanceMemoryChallenge, chooseMemoryLead, memoryChallengeLength, memoryChallengeScore, memoryChallengeStars,
-  memoryChallengeTricks, outstandingHigherCards, playedHigherCards, recordMemoryChallenge, startMemoryChallenge } from "../../src/domain/cardMemoryChallenge";
+import { advanceMemoryChallenge, chooseMemoryAnswer, memoryChallengeLength, memoryChallengeScore, memoryChallengeStars,
+  memoryChallengeTricks, outstandingHigherCards, playedHigherCards, recordMemoryChallenge, startMemoryChallenge, startVoidChallenge,
+  voidChoiceSeats, voidMemoryEvidence } from "../../src/domain/cardMemoryChallenge";
+import { demonstratedVoids } from "../../src/domain/cardCountingQuestions";
 import { opponentProfiles } from "../../src/domain/opponentProfiles";
 import { cardRank, legalCards, trickWinner } from "../../src/domain/trickTakingRules";
 import { normalizeMemoryChallengeRecords } from "../../src/persistence/cardMemoryChallengeSave";
@@ -71,16 +73,16 @@ test("Jack cannot be solved by matching the led suit or the first discard", () =
 
 test("only committed decisions count, each session records a bounded personal best", () => {
   let session = startMemoryChallenge(27, "barbu");
-  expect(chooseMemoryLead(session, session.positions[0].choices[0].id)).toBe(session);
+  expect(chooseMemoryAnswer(session, session.positions[0].choices[0].id)).toBe(session);
   expect(recordMemoryChallenge({}, session)).toEqual({});
   for (let i = 0; i < 5; i++) {
     while (session.phase === "observe") session = advanceMemoryChallenge(session);
     const p = session.positions[i];
     expect(advanceMemoryChallenge(session)).toBe(session);
-    expect(chooseMemoryLead(session, "not-a-card")).toBe(session);
+    expect(chooseMemoryAnswer(session, "not-a-card")).toBe(session);
     const selected = p.choices.find(card => (outstandingHigherCards(p, card).length === 0) === (i !== 1))!;
-    session = chooseMemoryLead(session, selected.id);
-    expect(chooseMemoryLead(session, selected.id)).toBe(session);
+    session = chooseMemoryAnswer(session, selected.id);
+    expect(chooseMemoryAnswer(session, selected.id)).toBe(session);
     expect(session.answers).toHaveLength(i + 1);
     session = advanceMemoryChallenge(session);
   }
@@ -91,4 +93,55 @@ test("only committed decisions count, each session records a bounded personal be
   expect(records.barbu).toEqual({ best: 5, perfect: 1, rounds: 2 });
   expect(normalizeMemoryChallengeRecords(records)).toEqual(records);
   expect(normalizeMemoryChallengeRecords({ jack: { best: 7, rounds: 1, perfect: 0 } })).toEqual({});
+});
+
+test("Who's Out generates legal observations with one demonstrated answer for the named suit", () => {
+  for (const profile of opponentProfiles) {
+    const targetIndices = new Set<number>();
+    const answerSeats = new Set<string>();
+    for (let seed = 1; seed <= 40; seed++) {
+      const challenge = startVoidChallenge(seed, profile);
+      expect(challenge.positions).toHaveLength(memoryChallengeLength);
+      for (const position of challenge.positions) {
+        const played = position.tricks.flat();
+        expect(position.tricks).toHaveLength(memoryChallengeTricks[profile]);
+        expect(new Set(played.map(play => play.card.id)).size).toBe(played.length);
+        for (const [index, trick] of position.tricks.entries()) {
+          expect(trick).toHaveLength(4);
+          expect(new Set(trick.map(play => play.seat)).size).toBe(4);
+          if (index > 0) expect(trick[0].seat).toBe(trickWinner(position.tricks[index - 1])?.seat);
+          for (const { card, seat } of trick) {
+            const remaining = position.tricks.slice(index).flat().filter(play => play.seat === seat).map(play => play.card);
+            expect(legalCards(remaining, trick[0].card.suit)).toContain(card);
+          }
+        }
+        const clue = voidMemoryEvidence(position)!;
+        expect(demonstratedVoids(position.tricks).filter(v => v.suit === position.suit))
+          .toEqual([{ suit: position.suit, seat: clue.discard.seat }]);
+        expect(voidChoiceSeats).toContain(clue.discard.seat);
+        targetIndices.add(position.tricks.indexOf(clue.trick));
+        answerSeats.add(clue.discard.seat);
+      }
+      expect(startVoidChallenge(seed, profile)).toEqual(challenge);
+    }
+    expect(targetIndices.size).toBe(memoryChallengeTricks[profile]);
+    expect(answerSeats.size).toBe(voidChoiceSeats.length);
+  }
+});
+
+test("Who's Out grades one committed seat answer and reuses five-round scoring", () => {
+  let session = startVoidChallenge(37, "dame");
+  expect(chooseMemoryAnswer(session, "Tutor")).toBe(session);
+  for (const [index, position] of session.positions.entries()) {
+    while (session.phase === "observe") session = advanceMemoryChallenge(session);
+    const correct = voidMemoryEvidence(position)!.discard.seat;
+    const choice = index === 0 ? voidChoiceSeats.find(seat => seat !== correct)! : correct;
+    expect(chooseMemoryAnswer(session, "You")).toBe(session);
+    session = chooseMemoryAnswer(session, choice);
+    expect(chooseMemoryAnswer(session, correct)).toBe(session);
+    expect(session.answers[index]).toEqual({ choice, correct: index !== 0 });
+    session = advanceMemoryChallenge(session);
+  }
+  expect(session.phase).toBe("complete");
+  expect(recordMemoryChallenge({}, session)).toEqual({ dame: { best: 4, rounds: 1, perfect: 0 } });
 });

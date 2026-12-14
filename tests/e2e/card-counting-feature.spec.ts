@@ -23,8 +23,8 @@ test("Counting has one learning screen with each activity once and no artificial
   await expect(page.getByRole("button", { name: /Start lesson|Continue lesson|Go to Play|Reset lessons/ })).toHaveCount(0);
   await expect(page.getByRole("progressbar")).toHaveCount(0);
   const activityRows = page.locator(".activity-topic");
-  await expect(page.getByRole("region", { name: "Memory challenge", exact: true }).getByRole("button")).toHaveCount(1);
-  await expect(activityRows).toHaveCount(12);
+  await expect(page.getByRole("region", { name: "Memory challenges", exact: true }).getByRole("button")).toHaveCount(2);
+  await expect(activityRows).toHaveCount(13);
   for (const row of await activityRows.all()) {
     const layout = await row.evaluate(button => {
       const symbol = button.querySelector(".activity-symbol")!.getBoundingClientRect();

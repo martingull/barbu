@@ -9,7 +9,7 @@ import { heartsScoredSeatPenalties } from "../../domain/heartsSession";
 import { seatPenaltiesForTricks } from "../../domain/trickTakingScore";
 import { formatCardLabel } from "../../presentation/cardDisplay";
 import { scoreSeatLabel, formatPointCount } from "../../presentation/scorePresentation";
-const suitNames = { C: "clubs", D: "diamonds", H: "hearts", S: "spades" };
+export const suitNames = { C: "clubs", D: "diamonds", H: "hearts", S: "spades" };
 export const memoryPresentation = {
   "heart-memory": { title: "Heart memory hand", game: "Black Lady", target: "Target heart card", count: "Heart count answer options", specific: "Heart card answer options", seen: "Hearts seen so far" },
   "high-card-memory": { title: "Three amigos memory", game: "Whist", target: "Target high card", count: "High card count answers", specific: "High card answer options", seen: "High cards seen so far" },

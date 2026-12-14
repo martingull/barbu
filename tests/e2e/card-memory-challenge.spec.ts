@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { startMemoryChallenge, outstandingHigherCards, playedHigherCards } from "../../src/domain/cardMemoryChallenge";
-import { cardMemoryChallengeKey } from "../../src/persistence/cardMemoryChallengeSave";
+import { startMemoryChallenge, startVoidChallenge, outstandingHigherCards, playedHigherCards, voidChoiceSeats, voidMemoryEvidence } from "../../src/domain/cardMemoryChallenge";
+import { cardMemoryChallengeKey, voidMemoryChallengeKey } from "../../src/persistence/cardMemoryChallengeSave";
 import { formatCardLabel } from "../../src/presentation/cardDisplay";
+import { scoreSeatLabel } from "../../src/presentation/scorePresentation";
 
 for (const viewport of [{ width: 320, height: 568 }, { width: 393, height: 852 }, { width: 820, height: 1180 }]) {
   test(`Read the Table hides cards, scores choices and retains records at ${viewport.width}px`, async ({ page }, info) => {
@@ -107,3 +108,54 @@ for (const goal of ["replay", "next level"] as const) {
     await expect(page.locator(".contract-status")).toContainText("0 / 5");
   });
 }
+
+test("Who's Out hides the table, reveals the discard, and keeps separate records", async ({ page }, info) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const leadRecords = { barbu: { best: 5, rounds: 1, perfect: 1 } };
+  await page.addInitScript(({ key, value }) => {
+    if (!localStorage.getItem("barbu.practiceSeed.v1")) localStorage.setItem("barbu.practiceSeed.v1", "37");
+    localStorage.setItem(key, value);
+  }, { key: cardMemoryChallengeKey, value: JSON.stringify(leadRecords) });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open Card Counting I" }).click();
+  await page.getByRole("button", { name: /^Who's Out\?/ }).click();
+  await page.getByRole("radio", { name: /Barbu/ }).check();
+  await expect(page.getByText("Best 5/5", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Start challenge" }).click();
+
+  const observation = page.getByLabel("Memory observation", { exact: true });
+  const choices = page.getByRole("group", { name: "Possible players" });
+  const challenge = startVoidChallenge(37, "barbu");
+  for (const [i, position] of challenge.positions.entries()) {
+    const clue = voidMemoryEvidence(position)!;
+    await expect(choices.getByRole("button").first()).toBeDisabled();
+    for (const [index] of position.tricks.entries()) {
+      await expect(observation.locator(".card-face")).toHaveCount(4);
+      await page.getByRole("button", { name: index + 1 === position.tricks.length ? "Choose player" : "Next trick", exact: true }).click();
+    }
+    await expect(observation.locator(".card-face")).toHaveCount(0);
+    await expect(observation.locator(".card-back")).toHaveCount(4);
+    const before = (await choices.boundingBox())!;
+    if (i === 0) await page.screenshot({ path: info.outputPath("whos-out-choice.png"), scale: "css" });
+    const choice = i > 0 ? clue.discard.seat : voidChoiceSeats.find(seat => seat !== clue.discard.seat)!;
+    await choices.getByRole("button", { name: scoreSeatLabel(choice), exact: true }).click();
+    await expect(choices.getByRole("button", { name: scoreSeatLabel(choice), exact: true })).toBeDisabled();
+    if (i === 0) {
+      await expect(page.getByText(`The clue was at ${scoreSeatLabel(clue.discard.seat)}`, { exact: true })).toBeVisible();
+      await expect(choices.locator(".missed-choice")).toHaveText(scoreSeatLabel(choice));
+    } else await expect(page.getByText("Good read!", { exact: true })).toBeVisible();
+    await expect(observation.locator(".played-evidence").getByRole("img", { name: formatCardLabel(clue.discard.card), exact: true })).toBeVisible();
+    const after = (await choices.boundingBox())!;
+    expect(Math.abs(before.y - after.y)).toBeLessThanOrEqual(2);
+    if (i === 0) await page.screenshot({ path: info.outputPath("whos-out-feedback.png"), scale: "css" });
+    await page.getByRole("button", { name: i === 4 ? "Results" : "Next round", exact: true }).click();
+  }
+  await expect(page.getByLabel("Memory challenge result")).toContainText("4 / 5");
+  await expect(page.getByRole("button", { name: "Beat your 4/5", exact: true })).toBeVisible();
+  const records = await page.evaluate(keys => keys.map(key => JSON.parse(localStorage.getItem(key)!)), [cardMemoryChallengeKey, voidMemoryChallengeKey]);
+  expect(records).toEqual([leadRecords, { barbu: { best: 4, rounds: 1, perfect: 0 } }]);
+  await page.reload();
+  await page.getByRole("button", { name: "Open Card Counting I" }).click();
+  await page.getByRole("button", { name: /^Who's Out\?/ }).click();
+  await expect(page.getByText("Best 4/5", { exact: true })).toBeVisible();
+});
