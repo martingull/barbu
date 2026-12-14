@@ -8,7 +8,7 @@ and the [shared architecture](game-architecture.md#shared-learning-formats).
 
 ## Learning Journey
 
-The shared activity menu introduces six techniques, then a longer warm-up and
+The shared activity menu starts with a repeatable Read the Table challenge, then introduces six techniques, a longer warm-up and
 four practice hands. Each short technique contains a worked, supported and
 independent observation/recall position; a missed independent decision offers
 one different reinforcement position. Earlier observed groups are hidden before
@@ -30,6 +30,21 @@ be generalized to trump contracts, where a lower card of another suit can win.
 
 ## Applying the Skill
 
+Read the Table is a five-decision memory minigame. It shows one to three legal
+no-trump tricks from a generated position, one at a time, then hides them.
+Choose which of two possible South leads is guaranteed to win: all higher
+cards in its suit have been played. The other lead could lose to an unseen
+higher card, not necessarily to a particular opponent. There is no timer and
+no claim to simulate the rest of the hand. Feedback highlights the higher cards
+already out and names the unplayed card that can beat the other lead. Jack shows
+one trick with two suits: the safe lead can be in either the led or the discarded
+suit. Black Lady and Barbu use longer observations and a wider range of ranks.
+Each fresh session has five seeded positions. Results offer another run to beat
+the player's best, or the next difficulty after a perfect score when one is
+available. Accuracy, stars, best score and number of perfect rounds are
+stored separately by difficulty on the device; unfinished rounds are not saved.
+This is a local challenge, not an online ranking or a subscription feature.
+
 Count trumps displays thirteen groups of four cards; three segment questions
 test the number and identity of hearts. The full memory hands use the existing
 TypeScript Hearts, Whist and No Queens engines. They are unsaved single deals,
@@ -50,21 +65,24 @@ Replay resets the checks on the original deal; Next hand starts a new seed.
 
 ## Implementation and Acceptance
 
-- `games/cardCounting.ts` registers the eleven unique activities in the shared
+- `games/cardCounting.ts` registers twelve unique activities in the shared
   Learn-only menu. There is no synthetic Play tab or compulsory progress path.
 - `domain/cardCountingQuestions.ts` derives counts, highest ranks and void
   evidence from played cards and known own cards, never opponent hands.
 - `domain/cardCountingSession.ts` gates observation, answers and review and
   keeps temporary answer snapshots. It reuses the existing hand engine.
+- `domain/cardMemoryChallenge.ts` owns the short generated challenge and
+  scoring; `persistence/cardMemoryChallengeSave.ts` validates its local records.
 - `lessons/card-counting/skills.ts` provides the authored technique positions;
   `MemorySkill` reuses `learningSession`, `MemoryPrompt`, `TablePlaySurface`
   and the shared decision result/review components. Full memory hands reuse
   the normal card table and feedback regions. No gameplay logic goes in Svelte.
 - `tests/domain/cardCounting*.spec.ts` verifies grading, evidence, checkpoint
   gating, bounded reinforcement, replay and settlement. Browser tests check
-  the eleven activities, narrow and wide layouts, hidden cards and recap.
+  the twelve activities, narrow and wide layouts, hidden cards and recap.
 
 These checks establish functional quality, not long-term memory improvement.
 The short technique positions are authored; the full-hand and warm-up exercises
-vary by seed. There is no persistent mastery level or spaced repetition yet.
+vary by seed. There is no persistent mastery level or spaced repetition yet;
+the challenge records measure scores within the game, not general memory ability.
 Physical-device and learner transfer evaluation remain release/future work.

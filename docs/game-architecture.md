@@ -853,7 +853,11 @@ presentation helpers, never writing a saved match. It has no authored course
 completion keys. Its metadata declares `availableTabs: ["learn"]`; games without
 that option retain Learn/Guided/Play. The shared shell omits a one-tab rail, and Learn
 renders grouped activities rather than inventing a lesson path or duplicating a
-Start lesson entry. Learn the techniques contains six short exercises; Warm up
+Start lesson entry. The Memory challenge group opens Read the Table, a separate
+five-decision minigame with generated legal no-trump observations and per-level
+local records. Its rules live in `domain/cardMemoryChallenge`, and its records
+use the shared save-store factory rather than course completion or match saves.
+Learn the techniques contains six short exercises; Warm up
 contains Count trumps; Practise in a hand contains the four full-hand memory
 activities. The observation warm-up uses groups of four cards, not a legal
 Whist deal. Recognition and boss-card questions include positive and negative

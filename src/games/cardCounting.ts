@@ -2,6 +2,7 @@ import { createGameTableDefinition } from "./tableFactory";
 import type { GameDefinition } from "./gameRegistry";
 import type { CountingExercise } from "../domain/cardCountingQuestions";
 import { memorySkills, type MemorySkillAction } from "../lessons/card-counting/skills";
+import { memoryChallengeAction } from "../domain/cardMemoryChallenge";
 
 export const cardCountingTable = createGameTableDefinition({
   id: "card-counting", title: "Card Counting I", family: "Card skills", referenceId: "",
@@ -53,12 +54,14 @@ export const cardCountingExercises: { eyebrow: string; title: string; summary: s
   }
 ];
 
-export const cardCountingDef: GameDefinition<CountingExercise | MemorySkillAction> = {
+export const cardCountingDef: GameDefinition<CountingExercise | MemorySkillAction | typeof memoryChallengeAction> = {
   catalog: { group: "skill-packs", title: "Card Counting I", card: { rank: "J", suit: "C" },
     summary: "Remember trumps, high cards and danger cards." },
   table: cardCountingTable,
   learnSteps: [],
   practiceGroups: [
+    { id: "memory-challenge", ariaLabel: "Memory challenge", eyebrow: "Challenge", title: "Memory challenge", layout: "action-list",
+      entries: [{ id: memoryChallengeAction, label: "Challenge", title: "Read the Table", summary: "Five fresh positions. Remember the tricks and find the winning lead.", action: memoryChallengeAction, group: "memory-challenge" }] },
     { id: "memory-techniques", ariaLabel: "Learn techniques", eyebrow: "Memory", title: "Learn the techniques", layout: "action-list",
       entries: memorySkills.map(skill => ({ ...skill, id: skill.action, label: skill.title, group: "memory-techniques" })) },
     { id: "warm-up", ariaLabel: "Warm up", eyebrow: "Memory", title: "Warm up", layout: "action-list",

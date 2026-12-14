@@ -1,0 +1,94 @@
+import { expect, test } from "@playwright/test";
+import { advanceMemoryChallenge, chooseMemoryLead, memoryChallengeLength, memoryChallengeScore, memoryChallengeStars,
+  memoryChallengeTricks, outstandingHigherCards, playedHigherCards, recordMemoryChallenge, startMemoryChallenge } from "../../src/domain/cardMemoryChallenge";
+import { opponentProfiles } from "../../src/domain/opponentProfiles";
+import { cardRank, legalCards, trickWinner } from "../../src/domain/trickTakingRules";
+import { normalizeMemoryChallengeRecords } from "../../src/persistence/cardMemoryChallengeSave";
+
+test("generated challenges have legal, connected tricks and exactly one established lead", () => {
+  for (const profile of opponentProfiles) {
+    const variants = new Set<string>();
+    for (let seed = 1; seed <= 64; seed++) {
+      const challenge = startMemoryChallenge(seed, profile);
+      expect(challenge.positions).toHaveLength(memoryChallengeLength);
+      for (const p of challenge.positions) {
+        variants.add(JSON.stringify(p));
+        expect(p.tricks).toHaveLength(memoryChallengeTricks[profile]);
+        expect(p.choices).toHaveLength(2);
+        const cards = [...p.choices, ...p.tricks.flat().map(play => play.card)];
+        expect(new Set(cards.map(card => card.id)).size).toBe(cards.length);
+        for (const [i, trick] of p.tricks.entries()) {
+          expect(trick).toHaveLength(4);
+          expect(new Set(trick.map(play => play.seat)).size).toBe(4);
+          expect(new Set(trick.map(play => play.card.suit)).size).toBe(profile === "jack" ? 2 : 1);
+          if (i > 0) expect(trick[0].seat).toBe(trickWinner(p.tricks[i - 1])?.seat);
+          const south = trick.find(play => play.seat === "You")!;
+          expect(legalCards([south.card, ...p.choices], trick[0].card.suit)).toContain(south.card);
+        }
+        expect(trickWinner(p.tricks.at(-1)!)?.seat).toBe("You");
+        const candidates = p.choices.filter(card => outstandingHigherCards(p, card).length === 0);
+        expect(candidates).toHaveLength(1);
+        const [correct] = candidates;
+        const evidence = playedHigherCards(p, correct);
+        expect(evidence).toHaveLength(14 - cardRank(correct));
+        expect(p.tricks.some(trick => evidence.every(card => trick.some(play => play.card.id === card.id)))).toBe(true);
+      }
+      expect(startMemoryChallenge(seed, profile)).toEqual(challenge);
+    }
+    expect(variants.size).toBeGreaterThan(100);
+  }
+});
+
+test("Jack cannot be solved by matching the led suit or the first discard", () => {
+  let total = 0;
+  let safeSuitWasLed = 0;
+  const rankCases = new Set<string>();
+  const ledCounts = Array<number>(memoryChallengeLength).fill(0);
+  for (let seed = 1; seed <= 100; seed++) {
+    const challenge = startMemoryChallenge(seed, "jack");
+    for (const [round, position] of challenge.positions.entries()) {
+      const led = position.tricks[0][0].card.suit;
+      const safe = position.choices.find(card => outstandingHigherCards(position, card).length === 0)!;
+      if (safe.suit === led) {
+        safeSuitWasLed += 1;
+        ledCounts[round] += 1;
+      }
+      total += 1;
+      rankCases.add(`${safe.rank}:${safe.suit === led ? "led" : "discarded"}`);
+      for (const choice of position.choices) {
+        expect(position.tricks[0].filter(play => play.card.suit === choice.suit)).toHaveLength(2);
+      }
+    }
+  }
+  expect(safeSuitWasLed / total).toBeGreaterThan(0.3);
+  expect(safeSuitWasLed / total).toBeLessThan(0.7);
+  for (const count of ledCounts) {
+    expect(count).toBeGreaterThan(30);
+    expect(count).toBeLessThan(70);
+  }
+  expect(rankCases).toEqual(new Set(["K:led", "K:discarded", "Q:led", "Q:discarded"]));
+});
+
+test("only committed decisions count, each session records a bounded personal best", () => {
+  let session = startMemoryChallenge(27, "barbu");
+  expect(chooseMemoryLead(session, session.positions[0].choices[0].id)).toBe(session);
+  expect(recordMemoryChallenge({}, session)).toEqual({});
+  for (let i = 0; i < 5; i++) {
+    while (session.phase === "observe") session = advanceMemoryChallenge(session);
+    const p = session.positions[i];
+    expect(advanceMemoryChallenge(session)).toBe(session);
+    expect(chooseMemoryLead(session, "not-a-card")).toBe(session);
+    const selected = p.choices.find(card => (outstandingHigherCards(p, card).length === 0) === (i !== 1))!;
+    session = chooseMemoryLead(session, selected.id);
+    expect(chooseMemoryLead(session, selected.id)).toBe(session);
+    expect(session.answers).toHaveLength(i + 1);
+    session = advanceMemoryChallenge(session);
+  }
+  expect(session.phase).toBe("complete");
+  expect(memoryChallengeScore(session)).toBe(4);
+  expect(memoryChallengeStars(4)).toBe(2);
+  const records = recordMemoryChallenge({ barbu: { best: 5, perfect: 1, rounds: 1 } }, session);
+  expect(records.barbu).toEqual({ best: 5, perfect: 1, rounds: 2 });
+  expect(normalizeMemoryChallengeRecords(records)).toEqual(records);
+  expect(normalizeMemoryChallengeRecords({ jack: { best: 7, rounds: 1, perfect: 0 } })).toEqual({});
+});

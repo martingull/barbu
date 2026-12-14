@@ -7,6 +7,8 @@
   import CountTrumps from "./CountTrumps.svelte";
   import MemoryHand from "./MemoryHand.svelte";
   import MemorySkill from "./MemorySkill.svelte";
+  import MemoryChallenge from "./MemoryChallenge.svelte";
+  import { memoryChallengeAction } from "../../domain/cardMemoryChallenge";
   import { memorySkills, type MemorySkillAction } from "../../lessons/card-counting/skills";
   let { ...services }: FeatureServices = $props();
   let tab = $state<TableMode>("learn");
@@ -15,13 +17,15 @@
 <GameLearning {...services} definition={cardCountingDef} gameName="Card Counting" {tab} resources={[]}
   onTab={next => { tab = next; }}
   loadExercise={(action, seed) => {
-    if (!cardCountingExercises.some(exercise => exercise.action === action) && !memorySkills.some(skill => skill.action === action)) throw Error("Unknown memory exercise.");
+    if (action !== memoryChallengeAction && !cardCountingExercises.some(exercise => exercise.action === action) && !memorySkills.some(skill => skill.action === action)) throw Error("Unknown memory exercise.");
     return { seed: seed() };
-  }} exerciseTitle={action => memorySkills.find(skill => skill.action === action)?.title ?? cardCountingExercises.find(exercise => exercise.action === action)?.title ?? "Memory"}
+  }} exerciseTitle={action => action === memoryChallengeAction ? "Read the Table" : memorySkills.find(skill => skill.action === action)?.title ?? cardCountingExercises.find(exercise => exercise.action === action)?.title ?? "Memory"}
   drillTitle={() => "Memory"} resultMessage={(clean) => clean ? "Take this technique into a memory hand." : "Review the answers, then try the technique again."}>
   {#snippet customExercise(context)}
     {#key context.action}
-      {#if memorySkills.some(skill => skill.action === context.action)}
+      {#if context.action === memoryChallengeAction}
+        <MemoryChallenge initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack} />
+      {:else if memorySkills.some(skill => skill.action === context.action)}
         <MemorySkill action={context.action as MemorySkillAction} onBack={context.onBack} onComplete={context.onComplete} />
       {:else if context.action === "trump-count"}
         <CountTrumps initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack} />
