@@ -15,12 +15,15 @@ test('organisers can discover the kits from the home page and Gin guide', async 
   await expect(page.locator('#gin-rummy')).toBeInViewport();
 });
 
-test('kit previews, paths and four PDF downloads match the checked sheets', async ({ page, request }, info) => {
+test('kit previews, paths and PDF downloads match the checked sheets', async ({ page, request }, info) => {
   const errors: string[] = [];
   const externalRequests: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => { if (!request.url().startsWith('http://127.0.0.1:4178')) externalRequests.push(request.url()); });
   await page.goto('/club-starter-kits.html');
+  await page.getByRole('link', { name: 'Bridge sheet', exact: true }).click();
+  await expect(page).toHaveURL(/\/club-starter-kits.html#bridge$/);
+  await expect(page.locator('#bridge')).toBeInViewport();
   for (const sheet of config.sheets) {
     const section = page.locator(`#${sheet.id}`);
     await expect(section.getByRole('heading')).toHaveText(sheet.headline);
@@ -57,7 +60,7 @@ test('starter kit downloads need no scripts, login or sign-up form', async ({ br
   try {
     const page = await context.newPage();
     await page.goto(new URL('/club-starter-kits.html', baseURL!).href);
-    await expect(page.locator('.kit-sheet .actions a')).toHaveCount(4);
+    await expect(page.locator('.kit-sheet .actions a')).toHaveCount(config.sheets.length * 2);
     await expect(page.locator('script, form, iframe')).toHaveCount(0);
     await expect(page.locator('#try-it')).toContainText('please do not send learner names');
   } finally {

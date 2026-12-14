@@ -34,11 +34,15 @@ the updated build is publicly downloadable.
 
 ## Club Starter Sheets
 
-Draft one-page Whist and Gin Rummy sheets give an organiser a small pilot to
+Draft one-page Whist, Gin Rummy and Bridge sheets give an organiser a small pilot to
 assess before recommending Barbu: one worked card example, a download-page QR
-code, exact lesson names, a short guided-hand task and optional aggregate feedback.
+code, exact lesson names, a short practice task and optional aggregate feedback.
 They disclose English lessons, regional store availability and local-rule limitations.
 They do not collect learner names or imply organiser endorsement.
+
+Bridge starts with **The Dummy**. The sheet uses the first lesson position and
+asks the organiser to count how many learners solve the paper choice without help
+before trying the exercise in Barbu. It does not assume a particular bidding system.
 
 ```sh
 task outreach:install
@@ -60,11 +64,11 @@ under `release/marketing/`; a clone regenerates them with the command above.
 
 The public download page is `website/public/club-starter-kits.html`, linked from
 the home page's For clubs section and the Gin Rummy guide. `task website:prepare`
-regenerates the checked sheets and stages four PDFs plus lightweight previews in
+regenerates the checked sheets and stages A4 and US Letter PDFs plus lightweight previews in
 ignored `website/public/assets/starter-kits/`. The website serve/test/deploy tasks
 run this preparation; the existing AWS hosting and backed-up deployment stay in
 place. No personalised outreach data or unsubscribe tokens enter public assets.
-Share the page, or its `#whist` / `#gin-rummy` section, rather than a local file.
+Share the page, or link directly to its `#whist`, `#gin-rummy` or `#bridge` section.
 Publication is separate from outreach approval; do not send an invitation just
 because a kit is available. Existing contacts need an individually approved
 reply, not re-importing as new contacts or bypassing duplicate safeguards.
@@ -83,6 +87,12 @@ download destination with both store choices. All four PDFs were checked for
 valid QR codes, single-page layout and byte-for-byte agreement with the public
 downloads. All 75 website tests passed. The backup and receipt are in
 `release/website/20261206T152813Z/`. No video or outreach campaign was changed.
+
+December 11 update: the [Bridge starter sheet](https://siliciumveritas.com/club-starter-kits.html#bridge)
+was published alongside Whist and Gin Rummy. The live page, Bridge preview,
+and both one-page PDFs matched the checked local files over HTTPS after
+CloudFront refreshed. All 100 website tests passed before deployment. The
+backup and receipt are in `release/website/20261211T175822Z/`. No emails were sent.
 
 ## Google Play Store Trailer
 

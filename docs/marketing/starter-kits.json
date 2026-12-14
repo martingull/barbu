@@ -48,6 +48,31 @@
         "Return to the table, open Guided and choose Start guided hand. Try a few turns."
       ],
       "compatibility": "Ten-card Gin Rummy. Scoring and match formats vary; check your group's rules. This is not Hollywood bookkeeping or partnership match play."
+    },
+    {
+      "id": "bridge",
+      "game": "Bridge",
+      "headline": "Start with Bridge.",
+      "introduction": "You are South, the declarer. North is your partner (dummy). You choose North's cards when it is North's turn.",
+      "lessons": ["The Dummy"],
+      "exampleTitle": "West leads. Which card can you play next?",
+      "exampleCaption": "Answer: Play a heart from North: the ace or the two. North plays next and must follow hearts. The four of clubs is not legal, and South keeps its cards until its own turn.",
+      "groups": [
+        { "label": "West's opening lead", "tone": "neutral", "cards": [{ "id": "KH", "artwork": "king_of_hearts.png", "label": "King of hearts" }] },
+        { "label": "North (dummy)", "tone": "neutral", "cards": [
+          { "id": "AH", "artwork": "ace_of_hearts.png", "label": "Ace of hearts" },
+          { "id": "2H", "artwork": "2_of_hearts.png", "label": "Two of hearts" },
+          { "id": "4C", "artwork": "4_of_clubs.png", "label": "Four of clubs" }
+        ] },
+        { "label": "South (declarer, excerpt)", "tone": "neutral", "cards": [{ "id": "5H", "artwork": "5_of_hearts.png", "label": "Five of hearts" }] }
+      ],
+      "exampleNote": "Only the cards needed for this decision are shown.",
+      "practice": [
+        "Cover the answer above and point to a legal card. Then open The Dummy and try the worked example.",
+        "In Separate hands, North has no hearts. Can you choose a legal card without borrowing from South?"
+      ],
+      "compatibility": "This exercise is about choosing cards after the opening lead. It works with any bidding system.",
+      "completionMetric": "Solved the paper choice unaided"
     }
   ]
 }

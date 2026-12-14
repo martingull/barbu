@@ -22,7 +22,7 @@ h2 { font-size: 18px; line-height: 1.25; }
 .example-group.good h3 { color: #226e45; }
 .example-group.caution h3 { color: #a64139; }
 .example-cards { display: flex; justify-content: center; gap: 6px; }
-.example-card { width: 70px; aspect-ratio: 500 / 726; object-fit: contain; display: block; }
+.example-card { width: 70px; min-width: 0; aspect-ratio: 500 / 726; object-fit: contain; display: block; }
 .example-caption { margin-top: 11px; font-size: 14px; }
 .small { font-size: 10px; color: #52665b; }
 .example-note { margin-top: 3px; }
