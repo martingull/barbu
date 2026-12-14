@@ -58,7 +58,7 @@
       {:else}
         {@const hand = cardCountingExercises.find(entry => entry.action === context.action)}
         {#if hand}<MemoryHand exercise={hand.action} title={hand.title} initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack}
-          onSpotVoid={context.onOpenExercise ? () => context.onOpenExercise?.("find-voids") : undefined} />{/if}
+          onOpenTechnique={context.onOpenExercise} />{/if}
       {/if}
     {/key}
   {/snippet}

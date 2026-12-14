@@ -16,7 +16,7 @@ test("Card Counting has one home tab with each activity once and no artificial l
   await expect(page.getByRole("region", { name: "Learn", exact: true })).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Memory challenges", exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Learn techniques", exact: true }).getByRole("button")).toHaveCount(6);
-  for (const name of ["Count trumps", "Hearts: Avoid penalties", "Whist: Face cards", "Barbu: Avoid queens", "Whist: Trumps and voids"]) {
+  for (const name of ["Count trumps", "Hearts: Avoid penalties", "Whist: Track a winner", "Barbu: Avoid queens", "Whist: Trumps and voids"]) {
     await expect(page.getByRole("button", { name: new RegExp(`^${name}\\b`) })).toHaveCount(1);
   }
   await expect(page.getByRole("button", { name: /Start lesson|Continue lesson|Go to Play|Reset lessons/ })).toHaveCount(0);
@@ -29,7 +29,7 @@ test("Card Counting has one home tab with each activity once and no artificial l
   const practiceHands = page.getByRole("region", { name: "Play a full hand", exact: true });
   await expect(practiceHands.getByText("13 tricks each", { exact: true })).toHaveCount(1);
   await expect(practiceHands.getByRole("button").locator("strong")).toHaveText([
-    "Hearts: Avoid penalties", "Whist: Face cards", "Whist: Trumps and voids", "Barbu: Avoid queens"
+    "Hearts: Avoid penalties", "Whist: Track a winner", "Whist: Trumps and voids", "Barbu: Avoid queens"
   ]);
   await expect(practiceHands.getByRole("button").filter({ hasText: "13 tricks" })).toHaveCount(0);
   await expect.poll(() => activityRows.locator("img").evaluateAll(images =>
@@ -137,7 +137,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 640 }
     expect(Math.abs(panel.width - learn.width)).toBeLessThanOrEqual(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     await page.screenshot({ path: info.outputPath("counting-menu.png"), fullPage: true, scale: "css" });
-    for (const name of ["Hearts: Avoid penalties", "Whist: Face cards", "Whist: Trumps and voids", "Barbu: Avoid queens"]) {
+    for (const name of ["Hearts: Avoid penalties", "Whist: Track a winner", "Whist: Trumps and voids", "Barbu: Avoid queens"]) {
       await page.getByRole("button", { name: new RegExp(name) }).click();
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
       await checkLayout(page);

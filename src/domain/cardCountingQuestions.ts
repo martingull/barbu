@@ -1,5 +1,5 @@
 import type { Card, Seat, Suit, TableCard } from "./types";
-import { standardDeck } from "./deck";
+import { shuffledCards, standardDeck } from "./deck";
 import { cardRank } from "./trickTakingRules";
 export type MemoryExercise = "heart-memory" | "high-card-memory" | "danger-count" | "whist-memory";
 export type MemoryAnswer = number | boolean | Seat;
@@ -13,7 +13,11 @@ export type WhistMemoryQuestion =
   | { kind: "void_spotter"; prompt: string; answer: Seat; answers: Seat[]; targetSuit: Suit };
 export type VoidApplicationQuestion = { kind: "void_application"; prompt: string; answer: boolean;
   opponent: "Left" | "Right"; targetSuit: Suit; trumpSuit: Suit; clue: "unaccounted" | "all-trumps-known" | "void-in-trump" };
-export type MemoryQuestion = CardMemoryQuestion | WhistMemoryQuestion | VoidApplicationQuestion;
+export type WhistWinnerQuestion =
+  | { kind: "winner_notice"; prompt: string; answer: boolean; targetCard: Card }
+  | { kind: "winner_track"; prompt: string; answer: number; options: number[]; suit: Suit; highestCard?: Card; held: boolean }
+  | { kind: "winner_apply"; prompt: string; answer: boolean; targetCard: Card; higherCard?: Card; trumpRisk: boolean };
+export type MemoryQuestion = CardMemoryQuestion | WhistMemoryQuestion | VoidApplicationQuestion | WhistWinnerQuestion;
 export function memoryAnswerCorrect(question: MemoryQuestion, answer: MemoryAnswer | null): boolean {
   return question.kind === "void_spotter" ? question.answers.some(seat => seat === answer) : answer === question.answer;
 }
@@ -142,34 +146,39 @@ export function buildTrumpMemoryQuestion(tricks: TableCard[][], seed: number): C
 }
 
 
-export function buildCourtMemoryQuestion(tricks: TableCard[][], seed: number): CardMemoryQuestion {
-  const seenCards = tricks.flatMap((trick) => trick.map((play) => play.card));
-  const courtSeen = seenCards.filter((card) => isCourtCard(card)).length;
+export function whistWinnerFocus(ownCards: readonly Card[], trumpSuit: Suit): Suit {
+  const sideCards = ownCards.filter(card => card.suit !== trumpSuit);
+  const longest = (suit: Suit) => sideCards.filter(card => card.suit === suit).length;
+  return sideCards.length ? [...countingSuits].sort((a, b) => longest(b) - longest(a))[0] : trumpSuit;
+}
 
-  if (seed % 2 === 0) {
-    return {
-      kind: "count",
-      prompt: "How many high cards have been played so far?",
-      answer: courtSeen,
-      options: countOptions(courtSeen, seed, 12)
-    };
+export function buildWhistWinnerQuestion(stage: "notice" | "track" | "apply", tricks: readonly TableCard[][],
+  ownCards: readonly Card[], focus: Suit, trumpSuit: Suit, seed: number): WhistWinnerQuestion {
+  const remaining = unplayedSuitCards(tricks, focus);
+  if (stage === "notice") {
+    const highCards = standardDeck().filter(card => card.suit === focus).reverse();
+    const targetCard = highCards.find(card => !ownCards.some(held => held.id === card.id)) ?? highCards[0];
+    return { kind: "winner_notice", prompt: "Has this card been played yet?",
+      answer: !remaining.some(card => card.id === targetCard.id), targetCard };
   }
-
-  const courtCards = countingSuits.flatMap((suit) =>
-    ["J", "Q", "K"].map((rank) => ({
-      id: `${rank}${suit}`,
-      rank,
-      suit,
-      label: `${rank}${suit}`
-    }))
-  );
-  const targetCard = courtCards[(seed + courtSeen) % courtCards.length];
-
-  return {
-    kind: "specific",
-    prompt: "Has this high card been played so far?",
-    answer: seenCards.some((card) => card.id === targetCard.id),
-    targetCard
+  const highestCard = remaining.at(-1);
+  const targetCard = [...ownCards].sort((a, b) => Number(b.suit === focus) - Number(a.suit === focus)
+    || Number(a.suit === trumpSuit) - Number(b.suit === trumpSuit) || cardRank(b) - cardRank(a))[0];
+  if (stage === "apply" && targetCard) {
+    const higherCard = unplayedSuitCards(tricks, targetCard.suit, ownCards).at(-1);
+    const threat = higherCard && cardRank(higherCard) > cardRank(targetCard) ? higherCard : undefined;
+    return { kind: "winner_apply", prompt: "If you lead this card, can a higher card of the same suit beat it?",
+      targetCard, higherCard: threat, answer: Boolean(threat),
+      trumpRisk: targetCard.suit !== trumpSuit && unplayedSuitCards(tricks, trumpSuit, ownCards).length > 0 };
+  }
+  const answer = highestCard ? cardRank(highestCard) : 0;
+  const center = answer || 14;
+  const alternatives = countingRanks.map((_, i) => i + 2).filter(rank => rank !== center)
+    .sort((a, b) => Math.abs(a - center) - Math.abs(b - center)).slice(0, 4);
+  const ranks = [center, ...shuffledCards(alternatives, seed).slice(0, 2)].sort((a, b) => b - a);
+  return { kind: "winner_track", prompt: `Which is the highest ${suitNames[focus].slice(0, -1)} still unplayed, including cards in your hand?`,
+    answer, options: [...ranks, 0],
+    suit: focus, highestCard, held: Boolean(highestCard && ownCards.some(card => card.id === highestCard.id))
   };
 }
 
@@ -198,7 +207,6 @@ export function buildDangerMemoryQuestion(tricks: TableCard[][], seed: number): 
   };
 }
 
-
 export function countOptions(answer: number, seed: number, max: number) {
   const offsets = seed % 2 === 0 ? [-2, -1, 0, 1] : [-1, 0, 1, 2];
   const options = offsets.map((offset) => Math.max(0, Math.min(max, answer + offset)));
@@ -208,9 +216,4 @@ export function countOptions(answer: number, seed: number, max: number) {
   }
 
   return Array.from(new Set(options)).slice(0, 4).sort((left, right) => left - right);
-}
-
-
-export function isCourtCard(card: Card) {
-  return card.rank === "J" || card.rank === "Q" || card.rank === "K";
 }

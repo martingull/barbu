@@ -739,7 +739,7 @@ test("catalog opens Barbu's table", async ({ page }, testInfo) => {
   await expect(page.getByRole("tab")).toHaveCount(2);
   await expect(page.getByLabel("Card Counting I exercises")).toContainText("Count trumps");
   await expect(page.getByLabel("Card Counting I exercises")).toContainText("Hearts: Avoid penalties");
-  await expect(page.getByLabel("Card Counting I exercises")).toContainText("Whist: Face cards");
+  await expect(page.getByLabel("Card Counting I exercises")).toContainText("Whist: Track a winner");
   await expect(page.getByLabel("Card Counting I exercises")).toContainText("Barbu: Avoid queens");
   await expect(page.getByRole("region", { name: "Memory challenges", exact: true })).toContainText("Count trumps");
   await expect(page.getByRole("region", { name: "Play a full hand", exact: true }).getByRole("button")).toHaveCount(4);
@@ -2294,9 +2294,9 @@ test("Card Counting I starts full memory hands", async ({ page }, testInfo) => {
   await expectResultActionsReachable(page);
 
   await page.getByLabel("Hearts full hand").getByRole("button", { name: "Table" }).click();
-  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Whist: Face cards" }).click();
+  await page.getByLabel("Card Counting I exercises").getByRole("button", { name: "Whist: Track a winner" }).click();
 
-  await expect(page.getByRole("heading", { name: "Whist: Face cards" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Whist: Track a winner" })).toBeVisible();
   await expect(page.getByLabel("Whist full hand")).toBeVisible();
   await expect(page.getByLabel("Whist hand table")).toBeVisible();
   await expect(page.getByLabel("Whist hand score")).toContainText("Your side");
@@ -2317,18 +2317,13 @@ test("Card Counting I starts full memory hands", async ({ page }, testInfo) => {
   }
 
   await page.getByRole("button", { name: "Answer memory", exact: true }).click();
-  await expect(page.getByLabel("Whist hand decision")).toContainText(/How many high cards|Did this high card/);
-  const highCardCountAnswers = page.getByLabel("High card count answers").getByRole("button");
-  if ((await highCardCountAnswers.count()) > 0) {
-    await highCardCountAnswers.first().click();
-  } else {
-    await expect(page.getByLabel(/Target high card/)).toBeVisible();
-    await page.getByLabel("High card answer options").getByRole("button").first().click();
-  }
+  await expect(page.getByLabel("Whist hand decision")).toContainText("Notice a high card");
+  await expect(page.getByLabel(/^Question card/)).toBeVisible();
+  await page.getByLabel("Winner tracking options").getByRole("button").first().click();
   await expect(page.getByRole("button", { name: "Check memory" })).toBeEnabled();
   await page.getByRole("button", { name: "Check memory" }).click();
 
-  await expect(page.getByLabel("Whist hand decision")).toContainText(/high cards have been played|was played|was not played|Correct/);
+  await expect(page.getByLabel("Whist hand decision")).toContainText(/was played|was not played/);
   await expect(page.getByRole("button", { name: "Next trick", exact: true })).toBeVisible();
   await expectNoVerticalCollision(
     page,

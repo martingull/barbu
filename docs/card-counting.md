@@ -65,8 +65,8 @@ Feedback shows the total and the contribution of each group, including zero.
 The groups are not legal tricks or a full deal. This replaces the old warm-up.
 
 Play a full hand names each exercise by the game and what the player tracks.
-The two Whist exercises sit together: Face cards teaches recall of kings,
-queens and jacks, while Trumps and voids uses several kinds of table evidence.
+The two Whist exercises sit together: Track a winner follows one suit from
+the opening hand, while Trumps and voids uses several kinds of table evidence.
 These hands use the existing
 TypeScript Hearts, Whist and No Queens engines. They are unsaved single deals,
 not matches: Hearts starts with an already prepared hand, without passing;
@@ -83,6 +83,14 @@ the observed tricks that prove the accepted seats were unable to follow.
 Every demonstrated correct seat is accepted. Results retain three checked
 answers and their visible evidence in memory so Review decisions is useful.
 Replay resets the checks on the original deal; Next hand starts a new seed.
+
+Whist: Track a winner uses three checkpoints: notice whether a high card has
+been played, identify the highest card left in the focus suit (including cards
+still in South's hand), then decide whether a higher card of the same suit can
+beat a card South holds. If South is out of the focus suit, the last question
+uses another held card. Feedback shows played high cards and distinguishes a
+top card from a safe lead when trumps are still unaccounted for. Missed checks
+offer a link to Highest card left. No checkpoint alters the deal or scoring.
 
 In Whist: Trumps and voids, the first checkpoint with an eligible opponent void
 in a non-trump suit pairs recall with a lead decision. The player first identifies

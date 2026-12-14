@@ -29,9 +29,9 @@ export const cardCountingExercises: { eyebrow: string; title: string; summary: s
     action: "heart-memory"
   },
   {
-    eyebrow: "Face cards",
-    title: "Whist: Face cards",
-    summary: "Remember which kings, queens and jacks are gone.",
+    eyebrow: "High cards",
+    title: "Whist: Track a winner",
+    summary: "Track one suit and see when your card becomes its highest.",
     action: "high-card-memory"
   },
   {

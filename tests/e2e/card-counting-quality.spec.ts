@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { startMemoryHand, transitionMemoryHand, memoryHandQuestion, memoryCheckpointQuestion } from "../../src/domain/cardCountingSession";
 import { scoreSeatLabel } from "../../src/presentation/scorePresentation";
+import { memoryAnswerLabel } from "../../src/features/card-counting/countingPresentation";
 
 function voidCheckpointSeed(wantsPair: boolean) {
   for (let seed = 1; seed < 64; seed++) {
@@ -63,6 +64,47 @@ test("Whist memory accepts a different correct void seat and highlights all vali
 });
 
 for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) {
+  test(`Whist tracks a winner through three checks and links to the technique at ${viewport.width}px`, async ({ page }, info) => {
+    const seed = 3;
+    await page.setViewportSize(viewport);
+    await page.addInitScript(seed => localStorage.setItem("barbu.practiceSeed.v1", String(seed)), seed);
+    await page.goto("/");
+    await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
+    await page.getByRole("button", { name: /^Whist: Track a winner/ }).click();
+    const prompt = page.getByLabel("Memory question");
+    let state = startMemoryHand("high-card-memory", seed);
+    await expect(page.getByLabel("Whist hand decision")).toContainText(/Track (clubs|diamonds|hearts|spades)/i);
+    for (let trick = 1; trick <= 13; trick++) {
+      const id = state.fullHand.legalCardIds[0];
+      await page.getByLabel("Your Whist hand", { exact: true }).getByRole("button", { name: `${id.slice(0, -1)} ${id.at(-1)}`, exact: true }).click();
+      await page.getByRole("button", { name: "Play card", exact: true }).click();
+      state = transitionMemoryHand(state, { type: "play-card", cardId: id });
+      const question = memoryCheckpointQuestion(state);
+      if (question) {
+        await expect(page.getByLabel("Whist hand table").locator(".table-card")).toHaveCount(4);
+        await page.getByRole("button", { name: "Answer memory", exact: true }).click();
+        state = transitionMemoryHand(state, { type: "next" });
+        const track = question.kind === "winner_track";
+        await expect(prompt.getByRole("heading")).toHaveText(trick === 3 ? "Notice a high card"
+          : trick === 7 ? "Find the highest card left" : "Could a higher card beat yours?");
+        await expect(page.getByLabel("Whist hand table")).toHaveCount(0);
+        await expect(prompt.locator(".memory-review")).toHaveCount(0);
+        const answer = track ? question.options.find(option => option !== question.answer)! : question.answer;
+        await prompt.getByRole("button", { name: memoryAnswerLabel(answer, question), exact: true }).click();
+        await page.getByRole("button", { name: "Check memory", exact: true }).click();
+        await expect(prompt.getByRole("button", { name: memoryAnswerLabel(question.answer, question), exact: true })).toHaveClass(/correct/);
+        await expect(page.getByRole("button", { name: "Next trick", exact: true })).toBeInViewport();
+        if (track) await page.screenshot({ path: info.outputPath("whist-highest-card-left.png"), scale: "css" });
+        state = transitionMemoryHand(transitionMemoryHand(state, { type: "answer", answer }), { type: "check" });
+      }
+      if (trick < 13) await page.getByRole("button", { name: "Next trick", exact: true }).click();
+      state = transitionMemoryHand(state, { type: "next" });
+    }
+    await expect(page.getByLabel("Whist: Track a winner intermission")).toContainText("2 of 3");
+    await page.getByRole("button", { name: "Revisit Highest card left", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Highest card", exact: true })).toBeVisible();
+  });
+
   test(`Whist applies a void clue and offers the matching technique at ${viewport.width}px`, async ({ page }, info) => {
     const seed = voidCheckpointSeed(true);
     await page.setViewportSize(viewport);

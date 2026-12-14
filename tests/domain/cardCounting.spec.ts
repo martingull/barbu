@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { startMemoryHand, transitionMemoryHand, memoryHandQuestion, memoryCheckpointQuestion, memoryHandDefinitions } from "../../src/domain/cardCountingSession";
-import { buildTrumpMemoryQuestion, buildCourtMemoryQuestion, buildDangerMemoryQuestion,
+import { buildTrumpMemoryQuestion, buildWhistWinnerQuestion, buildDangerMemoryQuestion,
   buildWhistMemoryQuestion, buildWhistVoidApplication, memoryAnswerCorrect, type MemoryExercise } from "../../src/domain/cardCountingQuestions";
 import { typescriptHandEngine } from "../../src/domain/handEngine";
-import { memoryEvidence, memoryCheckReview } from "../../src/features/card-counting/countingPresentation";
+import { memoryEvidence, memoryCheckReview, memoryAnswerText, memoryApplicationResult } from "../../src/features/card-counting/countingPresentation";
 import type { TableCard } from "../../src/domain/types";
 import { standardDeck } from "../../src/domain/deck";
 
@@ -15,11 +15,10 @@ test("counting questions use only played cards and preserve their existing seed 
     { seat: "Left", card: { id: "QC", rank: "Q", suit: "C", label: "QC" } }
   ]];
   expect(buildTrumpMemoryQuestion(tricks, 2)).toMatchObject({ kind: "count", answer: 3 });
-  expect(buildCourtMemoryQuestion(tricks, 2)).toMatchObject({ kind: "count", answer: 3 });
   expect(buildDangerMemoryQuestion(tricks, 2)).toMatchObject({ kind: "count", answer: 2 });
   expect(buildWhistMemoryQuestion(tricks, "H", 2)).toMatchObject({ kind: "void_spotter", answer: "Left", targetSuit: "H" });
   for (let seed = 1; seed < 32; seed++) {
-    for (const question of [buildTrumpMemoryQuestion(tricks, seed), buildCourtMemoryQuestion(tricks, seed),
+    for (const question of [buildTrumpMemoryQuestion(tricks, seed),
       buildDangerMemoryQuestion(tricks, seed), buildWhistMemoryQuestion(tricks, "H", seed)]) {
       if ("options" in question) {
         expect(question.options).toHaveLength(4);
@@ -30,6 +29,33 @@ test("counting questions use only played cards and preserve their existing seed 
       }
     }
   }
+});
+
+test("Whist winner tracking includes aces, held cards and exhausted suits without guessing other hands", () => {
+  const deck = standardDeck();
+  const card = (id: string) => deck.find(candidate => candidate.id === id)!;
+  const history = (...ids: string[]): TableCard[][] => ids.map(id => [{ seat: "Tutor", card: card(id) }]);
+  expect(buildWhistWinnerQuestion("notice", [], [card("QC")], "C", "H", 1))
+    .toMatchObject({ targetCard: card("AC"), answer: false });
+  expect(buildWhistWinnerQuestion("notice", history("AC"), [card("QC")], "C", "H", 1))
+    .toMatchObject({ targetCard: card("AC"), answer: true });
+  const played = history("AC", "KC");
+  const track = buildWhistWinnerQuestion("track", played, [card("QC")], "C", "H", 1);
+  expect(track).toMatchObject({ kind: "winner_track", answer: 12, highestCard: card("QC"), held: true });
+  expect(memoryEvidence("high-card-memory", track, played).cards).toEqual([card("AC"), card("KC")]);
+  expect(buildWhistWinnerQuestion("track", history(...deck.filter(item => item.suit === "C").map(item => item.id)), [], "C", "H", 1))
+    .toMatchObject({ kind: "winner_track", answer: 0 });
+  expect(buildWhistWinnerQuestion("apply", history("AC"), [card("QC")], "C", "H", 1))
+    .toMatchObject({ kind: "winner_apply", answer: true, higherCard: card("KC") });
+  const application = buildWhistWinnerQuestion("apply", played, [card("QC")], "C", "H", 1);
+  expect(application).toMatchObject({ answer: false, trumpRisk: true });
+  expect(memoryAnswerText(application)).toContain("could still trump it");
+  const trumps = deck.filter(item => item.suit === "H");
+  expect(buildWhistWinnerQuestion("apply", history("AC", "KC", ...trumps.slice(1).map(item => item.id)), [card("QC"), trumps[0]], "C", "H", 1))
+    .toMatchObject({ answer: false, trumpRisk: false });
+  expect(buildWhistWinnerQuestion("apply", played, [card("AD"), card("AH")], "C", "H", 1))
+    .toMatchObject({ targetCard: card("AD"), answer: false, trumpRisk: true });
+  expect(memoryApplicationResult([{ question: application, answer: true, tricks: played }])?.revisit?.action).toBe("highest-remaining");
 });
 
 test("memory questions accept every demonstrated void and reject unsupported seats", () => {
@@ -162,6 +188,7 @@ for (const exercise of Object.keys(memoryHandDefinitions) as MemoryExercise[]) {
       expect(session.clean).toBe(3);
       const recall = session.reviews.filter(check => check.question.kind !== "void_application");
       expect(recall.map(check => check.tricks.length)).toEqual(memoryHandDefinitions[exercise].checkpoints);
+      if (exercise === "high-card-memory") expect(recall.map(check => check.question.kind)).toEqual(["winner_notice", "winner_track", "winner_apply"]);
       expect(session.reviews.length - recall.length).toBeLessThanOrEqual(exercise === "whist-memory" ? 1 : 0);
       for (const check of session.reviews) {
         expect(memoryCheckReview(exercise, check).result.clean).toBe(true);

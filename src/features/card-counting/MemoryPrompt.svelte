@@ -4,7 +4,7 @@
   import { scoreSeatLabel } from "../../presentation/scorePresentation";
   import type { Card, Seat } from "../../domain/types";
   import { memoryAnswerCorrect, type MemoryAnswer, type MemoryQuestion } from "../../domain/cardCountingQuestions";
-  import { voidApplicationPrompt } from "./countingPresentation";
+  import { memoryAnswerLabel, voidApplicationPrompt } from "./countingPresentation";
   let { question, answer, checked, heading, caption, feedback, labels, cards, captions, onAnswer }: {
     question: MemoryQuestion; answer: MemoryAnswer | null; checked: boolean; heading: string; caption: string;
     feedback: string; labels: { target: string; count: string; specific: string; seen: string };
@@ -12,7 +12,7 @@
   } = $props();
   let target = $derived("targetCard" in question ? question.targetCard : null);
   let options = $derived<Array<{ value: MemoryAnswer; label: string }>>("options" in question
-    ? question.options.map(value => ({ value, label: String(value) }))
+    ? question.options.map(value => ({ value, label: memoryAnswerLabel(value, question) }))
     : question.kind === "void_spotter"
       ? (["Left", "Right", "Tutor"] as Seat[]).map(value => ({ value, label: scoreSeatLabel(value) }))
       : [{ value: true, label: "Yes" }, { value: false, label: "No" }]);
@@ -40,7 +40,7 @@
   <p class="outcome" class:warning={checked && !memoryAnswerCorrect(question, answer)} aria-live="polite">
     {checked ? feedback : question.kind === "void_application" ? "Use what you know about the void and the trumps." : "Answer from memory. Earlier cards are hidden."}
   </p>
-  {#if checked}
+  {#if checked && (cards.length || (question.kind !== "winner_track" && question.kind !== "winner_apply"))}
     <div class="trump-review-cards memory-review" class:with-captions={Boolean(captions)} aria-label={labels.seen}>
       {#each cards as card}<figure><CardFace {card} />{#if captions?.[card.id]}<figcaption>{captions[card.id]}</figcaption>{/if}</figure>{/each}
       {#if !cards.length}<p>No matching cards were played.</p>{/if}

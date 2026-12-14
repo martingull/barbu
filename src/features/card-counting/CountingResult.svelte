@@ -3,10 +3,12 @@
   import DecisionReview from "../../components/DecisionReview.svelte";
   import type { DrillResult } from "../../lessons/drillDecision";
   import type { DecisionReview as Review } from "../../lessons/decisionReview";
-  let { label, title, summary, clean, attempts, scoreLabel, score, reviews = [], coaching, onSpotVoid }: {
+  import type { memoryApplicationResult } from "./countingPresentation";
+  import type { MemorySkillAction } from "../../lessons/card-counting/skills";
+  let { label, title, summary, clean, attempts, scoreLabel, score, reviews = [], coaching, onOpenTechnique }: {
     label: string; title: string; summary: string; clean: number; attempts: number; scoreLabel: string; score: string;
     reviews?: { result: DrillResult; review: Review }[];
-    coaching?: { message: string; revisit: boolean }; onSpotVoid?: () => void;
+    coaching?: ReturnType<typeof memoryApplicationResult>; onOpenTechnique?: (action: MemorySkillAction) => void;
   } = $props();
 </script>
 
@@ -17,9 +19,12 @@
     <div><dt>{scoreLabel}</dt><dd>{score}</dd></div>
   </dl>
   {#if coaching}
-    <div class="application-summary" aria-label="Using a void">
+    <div class="application-summary" aria-label={coaching.label}>
       <p>{coaching.message}</p>
-      {#if coaching.revisit && onSpotVoid}<button class="secondary-action" type="button" onclick={onSpotVoid}>Revisit Spot a void</button>{/if}
+      {#if coaching.revisit && onOpenTechnique}
+        {@const revisit = coaching.revisit}
+        <button class="secondary-action" type="button" onclick={() => onOpenTechnique(revisit.action)}>{revisit.label}</button>
+      {/if}
     </div>
   {/if}
   {#if reviews.length}
