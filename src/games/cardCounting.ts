@@ -53,7 +53,7 @@ export const memoryChallenges = {
   [memoryChallengeAction]: { title: "Read the Table", summary: "Find the lead that can't be beaten." },
   [voidChallengeAction]: { title: "Who's Out?", summary: "Spot who has run out of a suit." },
   [countChallengeAction]: { title: "Count trumps", summary: "Keep a running tally of one suit." },
-  [cashWinnerAction]: { title: "Cash your winner", summary: "Find the right order to win both tricks." }
+  [cashWinnerAction]: { title: "Cash your winner", summary: "Whist endings: track what can beat your cards." }
 };
 const memoryChallengeGroup = "memory-challenge";
 

@@ -17,7 +17,7 @@
   let { ...services }: FeatureServices = $props();
   let tab = $state<TableMode>("learn");
   const storage = () => typeof localStorage === "undefined" ? undefined : localStorage;
-  const cashWinnerStore = createSaveStore("barbu.cashWinnerBest.v1", value => {
+  const cashWinnerStore = createSaveStore("barbu.cashWinnerBest.v3", value => {
     const best = (value as { best?: unknown } | null)?.best;
     return typeof best === "number" && Number.isInteger(best) && best >= 0 && best <= cashWinnerLength ? { best } : null;
   }, storage);

@@ -3,20 +3,25 @@ import { startCashWinner } from "../../src/domain/cashWinner";
 import { formatCardLabel } from "../../src/presentation/cardDisplay";
 
 for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 }]) {
-  test(`Cash your winner plays three endings and saves the best at ${viewport.width}px`, async ({ page }, info) => {
+  test(`Cash your winner plays five endings and saves the best at ${viewport.width}px`, async ({ page }, info) => {
     const seed = viewport.width === 320 ? 37 : 38;
     await page.setViewportSize(viewport);
     await page.addInitScript(seed => {
       if (!localStorage.getItem("barbu.practiceSeed.v1")) localStorage.setItem("barbu.practiceSeed.v1", String(seed));
+      localStorage.setItem("barbu.cashWinnerBest.v2", JSON.stringify({ best: 4 }));
     }, seed);
     await page.goto("/");
     await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
     const tile = page.getByRole("button", { name: /^Cash your winner/ });
+    await expect(tile).toContainText("5 rounds");
+    await expect(tile).toContainText("Whist endings");
     await tile.click();
+    await expect(page.getByText(/^Whist · Trump:/)).toBeVisible();
     const board = page.getByRole("region", { name: "Cash your winner cards" });
     const hand = page.getByLabel("Your ending hand", { exact: true });
-    const [promote, ruff, sweep] = startCashWinner(seed).positions;
-    if (promote.kind !== "promote" || ruff.kind !== "ruff" || sweep.kind !== "sweep") throw Error("Unexpected ending order");
+    const [promote, ruff, sweep, recall, entry] = startCashWinner(seed).positions;
+    if (promote.kind !== "promote" || ruff.kind !== "ruff" || sweep.kind !== "sweep"
+      || recall.kind !== "recall" || entry.kind !== "entry") throw Error("Unexpected ending order");
     const select = async (card: { rank: string; suit: string }) => {
       const option = hand.getByRole("button", { name: `${card.rank} ${card.suit}`, exact: true });
       await option.click();
@@ -70,10 +75,44 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 
     await page.getByRole("button", { name: "Trump lead", exact: true }).click();
     await expect(board.getByRole("heading", { name: "Example: trick 1 of 2", exact: true })).toBeVisible();
     await page.screenshot({ path: info.outputPath("cash-winner-sweep.png"), scale: "css" });
-    expect(await page.evaluate(() => localStorage.getItem("barbu.cashWinnerBest.v1"))).toBeNull();
+    await nextRound.click();
+    await expect(board.getByRole("heading", { name: "Watch: trick 1 of 2", exact: true })).toBeVisible();
+    await expect(board.getByRole("img")).toHaveCount(4);
+    const higher = board.getByRole("img", { name: formatCardLabel(recall.higherSide), exact: true });
+    const trump = board.getByRole("img", { name: formatCardLabel(recall.outsideTrump), exact: true });
+    await expect(higher).toHaveCount(split ? 0 : 1);
+    await nextTrick.click();
+    await expect(board.getByRole("heading", { name: "Watch: trick 2 of 2", exact: true })).toBeVisible();
+    await expect(higher).toHaveCount(0);
+    await expect(trump).toHaveCount(split ? 1 : 0);
+    await page.getByRole("button", { name: "Answer from memory", exact: true }).click();
+    await expect(board.getByRole("img")).toHaveCount(0);
+    await expect(board.locator(".card-back")).toHaveCount(4);
+    await page.screenshot({ path: info.outputPath("cash-winner-recall.png"), scale: "css" });
+    await page.getByRole("group", { name: "Remaining threat" }).getByRole("button", { name: split ? "Higher card" : "Trump", exact: true }).click();
+    await expect(page.getByText(split ? "Correct: a higher card is still out" : "Correct: a trump is still out", { exact: true })).toBeVisible();
+    if (!split) await expect(board.locator(".clue-card").getByRole("img", { name: formatCardLabel(recall.higherSide), exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Second trick", exact: true }).click();
+    await expect(board.getByRole("heading", { name: "Review: trick 2 of 2", exact: true })).toBeVisible();
+    await expect(trump).toHaveCount(split ? 1 : 0);
+    await page.screenshot({ path: info.outputPath("cash-winner-recall-review.png"), scale: "css" });
+    await nextRound.click();
+    await expect(page.getByText("How can North get the lead?", { exact: true })).toBeVisible();
+    await expect(page.getByText(/^Whist · Trump:/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Play card", exact: true })).toBeInViewport();
+    await page.screenshot({ path: info.outputPath("cash-winner-entry.png"), scale: "css" });
+    await play(entry.lowTrump);
+    await expect(page.getByText(/drew both outside trumps/)).toBeVisible();
+    await nextTrick.click();
+    await play(entry.hands.You.find(card => card.suit !== entry.trump)!);
+    await expect(page.getByText(/Your ace is still available/)).toBeVisible();
+    await nextTrick.click();
+    await play(entry.topTrump);
+    await expect(page.getByText("Partnership sweep", { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("barbu.cashWinnerBest.v3"))).toBeNull();
     await page.getByRole("button", { name: "Results", exact: true }).click();
-    await expect(page.getByLabel("Cash your winner result", { exact: true })).toContainText("2 of 3 endings solved");
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.cashWinnerBest.v1")!))).toEqual({ best: 2 });
+    await expect(page.getByLabel("Cash your winner result", { exact: true })).toContainText("4 of 5 endings solved");
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("barbu.cashWinnerBest.v3")!))).toEqual({ best: 4 });
     await page.screenshot({ path: info.outputPath("cash-winner-result.png"), scale: "css" });
     const playAgain = page.getByRole("button", { name: "Play again", exact: true });
     const replayBounds = (await playAgain.boundingBox())!;
@@ -83,6 +122,6 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 
     await expect(hand.getByRole("button")).toHaveCount(2);
     await page.reload();
     await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
-    await expect(tile).toContainText("Best 2/3");
+    await expect(tile).toContainText("Best 4/5");
   });
 }

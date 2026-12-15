@@ -68,15 +68,21 @@ answer that matches an earlier subtotal is identified without guessing why
 the player missed it. The next round remains available throughout the replay.
 The groups are not legal tricks or a full deal. This replaces the old warm-up.
 
-Cash your winner presents three short Whist endings with visible facts. In the
+Cash your winner presents five short Whist endings. In the
 promotion round, lead the higher card to force out the blocker and establish the
 lower one. In the ruff round, win the led trick with a low trump, then use the
 ace to draw West's last outside trump before cashing the side winner. Both rounds
 play out with standard follow-suit and trump rules and award one point for taking
 every trick as South. The sweep judgment asks whether the known cards force the
 two outside trumps to be split; review shows a legal two-trick line or a
-counterexample. New runs vary suits, ranks and sweep clues. Only the local best
-is saved. No timer, difficulty levels or saved hands.
+counterexample. In the recall round, watch two legal tricks without a recap
+between them. The cards are hidden before the choice: is the lead safe, is a
+higher card still out, or can a trump still beat it? Review can replay both
+tricks and highlights the threats that fell. In the final round, lead a low trump
+to North so your partner can cash an established winner. Let that winner stand
+and save your ace for the last trick. Either partner can win each trick.
+New runs vary suits, ranks and clues. Only the local best is saved; the five-round
+format keeps its record separate from earlier scores. No timer, levels or saved hands.
 
 Play a full hand names each exercise by the game and what the player tracks.
 The two Whist exercises sit together: Track a winner follows one suit from

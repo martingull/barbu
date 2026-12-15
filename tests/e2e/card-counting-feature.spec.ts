@@ -24,7 +24,7 @@ test("Card Counting has one home tab with each activity once and no artificial l
   const activityRows = page.locator(".counting-menu-row");
   const challenges = page.getByRole("region", { name: "Memory challenges", exact: true });
   await expect(challenges.getByRole("button")).toHaveCount(4);
-  await expect(challenges.getByRole("button", { name: /^Cash your winner/ })).toContainText("3 rounds");
+  await expect(challenges.getByRole("button", { name: /^Cash your winner/ })).toContainText("5 rounds");
   await expect(activityRows).toHaveCount(14);
   await expect(challenges.getByRole("button", { name: /^Count trumps/ })).toContainText("5 rounds");
   const practiceHands = page.getByRole("region", { name: "Play a full hand", exact: true });
