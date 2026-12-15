@@ -83,14 +83,14 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 
 }
 
 for (const viewport of [{ width: 320, height: 568 }, { width: 393, height: 852 }, { width: 820, height: 1180 }]) {
-  test(`Read the Table hides cards, scores choices and retains records at ${viewport.width}px`, async ({ page }, info) => {
+  test(`Read the table hides cards, scores choices and retains records at ${viewport.width}px`, async ({ page }, info) => {
     await page.setViewportSize(viewport);
     await page.addInitScript(() => { if (!localStorage.getItem("barbu.practiceSeed.v1")) localStorage.setItem("barbu.practiceSeed.v1", "37"); });
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto("/");
     await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
-    await page.getByRole("button", { name: /^Read the Table/ }).click();
+    await page.getByRole("button", { name: /^Read the table/ }).click();
     await page.getByRole("radio", { name: /Barbu/ }).check();
     await page.screenshot({ path: info.outputPath("memory-challenge-setup.png"), scale: "css" });
     await page.getByRole("button", { name: "Start challenge" }).click();
@@ -131,9 +131,9 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 393, height: 852 }
     await page.getByRole("button", { name: "Play again" }).click();
     await expect(page.locator(".contract-status")).toContainText("0 / 5");
     await page.getByRole("button", { name: "Table", exact: true }).first().click();
-    const challengeTile = page.getByRole("button", { name: /^Read the Table/ });
+    const challengeTile = page.getByRole("button", { name: /^Read the table/ });
     await expect(challengeTile).toContainText(/Best 5\/5.*Hard/);
-    await expect(page.getByRole("button", { name: /^Who's Out\?/ })).toContainText("5 rounds");
+    await expect(page.getByRole("button", { name: /^Who's out\?/ })).toContainText("5 rounds");
     await page.screenshot({ path: info.outputPath("memory-challenge-home-record.png"), scale: "css" });
     await page.reload();
     await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
@@ -148,7 +148,7 @@ test("a missed lead explains the outstanding higher card and can be reviewed", a
   await page.addInitScript(() => localStorage.setItem("barbu.practiceSeed.v1", "37"));
   await page.goto("/");
   await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
-  await page.getByRole("button", { name: /^Read the Table/ }).click();
+  await page.getByRole("button", { name: /^Read the table/ }).click();
   await page.getByRole("button", { name: "Start challenge" }).click();
   await page.getByRole("button", { name: "Choose lead" }).click();
   const p = startMemoryChallenge(37, "jack").positions[0];
@@ -170,7 +170,7 @@ for (const goal of ["replay", "next level"] as const) {
     await page.addInitScript(() => localStorage.setItem("barbu.practiceSeed.v1", "37"));
     await page.goto("/");
     await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
-    await page.getByRole("button", { name: /^Read the Table/ }).click();
+    await page.getByRole("button", { name: /^Read the table/ }).click();
     await page.getByRole("button", { name: "Start challenge" }).click();
     for (const [i, position] of startMemoryChallenge(37, "jack").positions.entries()) {
       await page.getByRole("button", { name: "Choose lead" }).click();
@@ -193,7 +193,7 @@ for (const goal of ["replay", "next level"] as const) {
   });
 }
 
-test("Who's Out hides the table, reveals the discard, and keeps separate records", async ({ page }, info) => {
+test("Who's out? hides the table, reveals the discard, and keeps separate records", async ({ page }, info) => {
   await page.setViewportSize({ width: 320, height: 568 });
   const leadRecords = { barbu: { best: 5, rounds: 1, perfect: 1 } };
   await page.addInitScript(({ key, value }) => {
@@ -202,7 +202,7 @@ test("Who's Out hides the table, reveals the discard, and keeps separate records
   }, { key: cardMemoryChallengeKey, value: JSON.stringify(leadRecords) });
   await page.goto("/");
   await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
-  await page.getByRole("button", { name: /^Who's Out\?/ }).click();
+  await page.getByRole("button", { name: /^Who's out\?/ }).click();
   await page.getByRole("radio", { name: /Barbu/ }).check();
   await expect(page.getByText("Best 5/5", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Start challenge" }).click();
@@ -240,8 +240,8 @@ test("Who's Out hides the table, reveals the discard, and keeps separate records
   expect(records).toEqual([leadRecords, { barbu: { best: 4, rounds: 1, perfect: 0 } }]);
   await page.reload();
   await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
-  await expect(page.getByRole("button", { name: /^Read the Table/ })).toContainText(/Best 5\/5.*Hard/);
-  await expect(page.getByRole("button", { name: /^Who's Out\?/ })).toContainText(/Best 4\/5.*Hard/);
-  await page.getByRole("button", { name: /^Who's Out\?/ }).click();
+  await expect(page.getByRole("button", { name: /^Read the table/ })).toContainText(/Best 5\/5.*Hard/);
+  await expect(page.getByRole("button", { name: /^Who's out\?/ })).toContainText(/Best 4\/5.*Hard/);
+  await page.getByRole("button", { name: /^Who's out\?/ }).click();
   await expect(page.getByText("Best 4/5", { exact: true })).toBeVisible();
 });

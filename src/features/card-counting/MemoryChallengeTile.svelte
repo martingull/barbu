@@ -1,14 +1,16 @@
 <script lang="ts">
   import CardFace from "../../components/CardFace.svelte";
   import CountingMenuRow from "./CountingMenuRow.svelte";
-  import { countChallengeAction, memoryChallengeAction, memoryChallengeLength, voidChallengeAction, type MemoryChallengeAction, type MemoryChallengeRecords } from "../../domain/cardMemoryChallenge";
-  import { cashWinnerAction, cashWinnerLength } from "../../domain/cashWinner";
+  import { countChallengeAction, memoryChallengeAction, voidChallengeAction, type MemoryChallengeRecords } from "../../domain/cardMemoryChallenge";
+  import { cashWinnerAction } from "../../domain/cashWinner";
+  import { heartsMemoryAction } from "../../domain/heartsMemoryChallenge";
+  import { memoryChallenges, type CountingChallengeAction } from "../../games/cardCounting";
   import { opponentProfiles, type OpponentProfile } from "../../domain/opponentProfiles";
   import type { Card } from "../../domain/types";
   import { opponentProfilePresentation } from "../../presentation/opponentProfiles";
 
-  let { action, title, summary, records, best, onOpen }: {
-    action: MemoryChallengeAction | typeof cashWinnerAction; title: string; summary: string;
+  let { action, records, best, onOpen }: {
+    action: CountingChallengeAction;
     records?: MemoryChallengeRecords; best?: number; onOpen: () => void;
   } = $props();
 
@@ -16,9 +18,12 @@
     [memoryChallengeAction]: [{ id: "KS", rank: "K", suit: "S" }, { id: "AS", rank: "A", suit: "S" }],
     [voidChallengeAction]: [{ id: "7H", rank: "7", suit: "H" }, { id: "9C", rank: "9", suit: "C" }],
     [countChallengeAction]: [{ id: "9H", rank: "9", suit: "H" }, { id: "KH", rank: "K", suit: "H" }],
-    [cashWinnerAction]: [{ id: "AS", rank: "A", suit: "S" }, { id: "QH", rank: "Q", suit: "H" }]
+    [cashWinnerAction]: [{ id: "AS", rank: "A", suit: "S" }, { id: "QH", rank: "Q", suit: "H" }],
+    [heartsMemoryAction]: [{ id: "QH", rank: "Q", suit: "H" }, { id: "QS", rank: "Q", suit: "S" }]
   };
-  let length = $derived(action === cashWinnerAction ? cashWinnerLength : memoryChallengeLength);
+  let challenge = $derived(memoryChallenges[action]);
+  let length = $derived(challenge.rounds);
+  let summary = $derived("ruleset" in challenge ? `${challenge.ruleset} · ${challenge.summary}` : challenge.summary);
   let rounds = $derived(Array.from({ length }, (_, index) => index));
   let bestLevel = $derived(opponentProfiles.reduce<OpponentProfile | undefined>((best, level) => {
     const result = records?.[level];
@@ -29,7 +34,7 @@
     : `${length} rounds`);
 </script>
 
-<CountingMenuRow {title} {summary} {detail} {onOpen} featured>
+<CountingMenuRow title={challenge.title} {summary} {detail} {onOpen} featured>
   {#snippet art()}
     <span class="challenge-art">
       {#each coverCards[action] as card (card.id)}

@@ -23,9 +23,10 @@ test("Card Counting has one home tab with each activity once and no artificial l
   await expect(page.getByRole("progressbar")).toHaveCount(0);
   const activityRows = page.locator(".counting-menu-row");
   const challenges = page.getByRole("region", { name: "Memory challenges", exact: true });
-  await expect(challenges.getByRole("button")).toHaveCount(4);
+  await expect(challenges.getByRole("button")).toHaveCount(5);
+  await expect(challenges.getByRole("button", { name: /^Dodge the points/ })).toContainText("5 rounds");
   await expect(challenges.getByRole("button", { name: /^Cash your winner/ })).toContainText("5 rounds");
-  await expect(activityRows).toHaveCount(14);
+  await expect(activityRows).toHaveCount(15);
   await expect(challenges.getByRole("button", { name: /^Count trumps/ })).toContainText("5 rounds");
   const practiceHands = page.getByRole("region", { name: "Play a full hand", exact: true });
   await expect(practiceHands.getByText("13 tricks each", { exact: true })).toHaveCount(1);
@@ -34,7 +35,7 @@ test("Card Counting has one home tab with each activity once and no artificial l
   ]);
   await expect(practiceHands.getByRole("button").filter({ hasText: "13 tricks" })).toHaveCount(0);
   await expect.poll(() => activityRows.locator("img").evaluateAll(images =>
-    images.filter(image => image instanceof HTMLImageElement && image.naturalWidth > 0).length)).toBe(12);
+    images.filter(image => image instanceof HTMLImageElement && image.naturalWidth > 0).length)).toBe(14);
   const firstColumn = await activityRows.first().locator(".counting-menu-copy").boundingBox();
   for (const row of await activityRows.all()) {
     const layout = await row.evaluate(button => {
@@ -71,7 +72,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 
     await games.press("ArrowRight");
     await expect(counting).toBeFocused();
     await expect(counting).toHaveAttribute("aria-selected", "true");
-    for (const name of [/^Read the Table/, /^Who's Out\?/, /^Count trumps/]) {
+    for (const name of [/^Read the table/, /^Who's out\?/, /^Count trumps/]) {
       const tile = countingPanel.getByRole("button", { name });
       await expect(tile).toBeInViewport({ ratio: 1 });
       await expect(tile).toContainText("5 rounds");
@@ -79,8 +80,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 
         images.filter(image => image instanceof HTMLImageElement && image.naturalWidth > 0).length)).toBe(2);
       expect(await tile.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
     }
-    const first = (await countingPanel.getByRole("button", { name: /^Read the Table/ }).boundingBox())!;
-    const second = (await countingPanel.getByRole("button", { name: /^Who's Out\?/ }).boundingBox())!;
+    const first = (await countingPanel.getByRole("button", { name: /^Read the table/ }).boundingBox())!;
+    const second = (await countingPanel.getByRole("button", { name: /^Who's out\?/ }).boundingBox())!;
     expect(second.y - (first.y + first.height)).toBeGreaterThanOrEqual(6);
     await expect(page.getByRole("button", { name: "Open Hearts", exact: true })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -90,8 +91,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 
     await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await expect(counting).toHaveAttribute("aria-selected", "true");
-    await countingPanel.getByRole("button", { name: /^Read the Table/ }).click();
-    await expect(page.getByRole("heading", { name: "Read the Table", exact: true })).toBeVisible();
+    await countingPanel.getByRole("button", { name: /^Read the table/ }).click();
+    await expect(page.getByRole("heading", { name: "Read the table", exact: true })).toBeVisible();
     await expect(home).toHaveCount(0);
     await page.getByRole("button", { name: "Start challenge", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Trick 1 of 1" })).toBeVisible();

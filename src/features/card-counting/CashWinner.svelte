@@ -1,23 +1,19 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import CardChoiceHand from "../../components/CardChoiceHand.svelte";
-  import CardFace from "../../components/CardFace.svelte";
   import GameResult from "../../components/GameResult.svelte";
   import TablePlaySurface from "../../components/TablePlaySurface.svelte";
-  import CardBack from "../../components/CardBack.svelte";
   import { advanceCashWinner, answerCashRecall, cashWinnerAction, cashWinnerLegalCards, cashWinnerLength, judgeCashWinner, playCashWinner, startCashWinner, type CashRecallAnswer } from "../../domain/cashWinner";
-  import type { Seat } from "../../domain/types";
   import { memoryChallenges } from "../../games/cardCounting";
   import { formatCardLabel, formatCardList } from "../../presentation/cardDisplay";
-  import { scoreSeatLabel } from "../../presentation/scorePresentation";
+  import ChallengeTrick from "./ChallengeTrick.svelte";
   import { suitNames } from "./countingPresentation";
   import { cashWinnerFeedback } from "./cashWinnerPresentation";
 
   let { initialSeed, nextSeed, best, onBack, onComplete }: {
     initialSeed: number; nextSeed: () => number; best?: number; onBack: () => void; onComplete: (score: number) => void;
   } = $props();
-  const title = memoryChallenges[cashWinnerAction].title;
-  const seatOrder: Seat[] = ["You", "Left", "Tutor", "Right"];
+  const { title, ruleset } = memoryChallenges[cashWinnerAction];
   const recallChoices: { id: CashRecallAnswer; label: string }[] = [
     { id: "safe", label: "Nothing" }, { id: "higher", label: "Higher card" }, { id: "trump", label: "Trump" }
   ];
@@ -80,7 +76,7 @@
         <button class="primary-action" type="button" onclick={() => { run = startCashWinner(nextSeed()); selected = ""; }}>Play again</button></div>
     {:else}
       <div class="cash-context">
-        <strong>Whist · Trump: {suitNames[position.trump]}</strong>
+        <strong>{ruleset} · Trump: {suitNames[position.trump]}</strong>
         <span>{position.kind === "promote" ? "Win both tricks" : position.kind === "ruff" ? "Win all three tricks"
           : position.kind === "recall" ? "Remember the threats" : position.kind === "entry" ? "Partner's winner" : "Judge the sweep"}</span>
       </div>
@@ -106,23 +102,11 @@
         {/if}
       </div>
       {#if !judging}
-      <section class="cash-observation" aria-label="Cash your winner cards">
-        <h2>{position.kind === "recall" ? run.phase === "recall" ? "Tricks hidden"
+      <ChallengeTrick label="Cash your winner cards" heading={position.kind === "recall" ? run.phase === "recall" ? "Tricks hidden"
           : `${reviewing ? "Review" : "Watch"}: trick ${(reviewing ? proofTrick : run.observation) + 1} of 2`
-          : shownProof ? `Example: trick ${proofTrick + 1} of 2` : `Trick ${reviewing ? tricks : tricks + 1} of ${position.hands.You.length}`}</h2>
-        <div class="cash-slots">
-          {#each seatOrder as seat}
-            {@const card = targetCards.find(play => play.seat === seat)?.card}
-            <figure>
-              <div class:won={seat === winner && position.kind !== "recall"}
-                class:clue-card={position.kind === "recall" && reviewing && (card?.id === position.higherSide.id || card?.id === position.outsideTrump.id)}>
-                {#if card}<CardFace {card} />{:else if run.phase === "recall"}<CardBack decorative />{/if}
-              </div>
-              <figcaption>{scoreSeatLabel(seat)}{seat === targetCards[0]?.seat ? " · led" : ""}</figcaption>
-            </figure>
-          {/each}
-        </div>
-      </section>
+          : shownProof ? `Example: trick ${proofTrick + 1} of 2` : `Trick ${reviewing ? tricks : tricks + 1} of ${position.hands.You.length}`}
+        cards={targetCards} hidden={run.phase === "recall"} winner={position.kind === "recall" ? undefined : winner}
+        evidence={position.kind === "recall" && reviewing ? [position.higherSide.id, position.outsideTrump.id] : []} />
       {/if}
       {#if feedback}<div class="cash-feedback" aria-live="polite"><strong>{feedback.title}</strong><p>{feedback.detail}</p></div>{/if}
       {#if shownProof}
@@ -162,16 +146,7 @@
 <style>
   .cash-context { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: .8rem; }
   .cash-clues { display: grid; gap: 4px; font-size: .8rem; color: #ecf3e6; }
-  .cash-observation { display: grid; gap: 6px; padding: 8px; background: #386652; border: 1px solid #7f9c86; border-radius: 6px; }
-  h2, p { margin: 0; line-height: 1.25; }
-  h2 { font-size: .85rem; }
-  .cash-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; width: 100%; max-width: 400px; margin-inline: auto; }
-  figure { display: grid; gap: 4px; justify-items: center; margin: 0; min-width: 0; }
-  figure div { width: min(100%, 62px); aspect-ratio: 5/7; border-radius: 3px; }
-  figure div:empty { border: 1px dashed #c2d7c780; }
-  figure div:is(.won, .clue-card) { outline: 2px solid #e7c766; outline-offset: 1px; }
-  :global(.cash-slots .card-face) { width: 100%; height: auto; aspect-ratio: 5/7; }
-  figcaption { font-size: .72rem; }
+  p { margin: 0; line-height: 1.25; }
   .cash-feedback { display: grid; gap: 4px; min-height: 72px; align-content: start; }
   .cash-feedback strong { color: #f5f1cf; font-size: .94rem; }
   .cash-feedback p { font-size: .83rem; }
@@ -196,7 +171,6 @@
   .cash-recall-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .cash-recall-choices button { min-height: 44px; padding-inline: 4px; }
   @media (max-height: 640px) {
-    figure div { max-width: 48px; }
     .cash-feedback { min-height: 58px; }
     :global(.cash-hand) { min-height: 80px; }
     :global(.cash-hand-card) { width: 55px; height: 77px; }

@@ -14,8 +14,9 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 820, height: 1180 
     await page.getByRole("tab", { name: "Card Counting", exact: true }).click();
     const tile = page.getByRole("button", { name: /^Cash your winner/ });
     await expect(tile).toContainText("5 rounds");
-    await expect(tile).toContainText("Whist endings");
+    await expect(tile).toContainText("Whist ·");
     await tile.click();
+    await expect(page.getByRole("heading", { name: "Cash your winner", exact: true })).toBeVisible();
     await expect(page.getByText(/^Whist · Trump:/)).toBeVisible();
     const board = page.getByRole("region", { name: "Cash your winner cards" });
     const hand = page.getByLabel("Your ending hand", { exact: true });

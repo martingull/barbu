@@ -9,7 +9,7 @@ and the [shared architecture](game-architecture.md#shared-learning-formats).
 ## Learning Journey
 
 Open Card Counting from the home tabs. The shared activity menu leads with
-the Read the Table, Who's Out?, Count trumps and Cash your winner challenges.
+the Read the table, Who's out?, Count trumps, Cash your winner and Dodge the points challenges.
 Each shows its personal best (and the difficulty where applicable), or the
 number of rounds for a new player. Next are four
 13-trick practice hands, followed by six techniques at the bottom. The full hands use the deck art
@@ -35,7 +35,7 @@ be generalized to trump contracts, where a lower card of another suit can win.
 
 ## Applying the Skill
 
-Read the Table is a five-decision memory minigame. It shows one to three legal
+Read the table is a five-decision memory minigame. It shows one to three legal
 no-trump tricks from a generated position, one at a time, then hides them.
 Choose which of two possible South leads is guaranteed to win: all higher
 cards in its suit have been played. The other lead could lose to an unseen
@@ -48,7 +48,7 @@ Each fresh session has five seeded positions. Results offer another run to beat
 the player's best, or the next difficulty after a perfect score when one is
 available.
 
-Who's Out? uses the same five-round format for a different decision. After
+Who's out? uses the same five-round format for a different decision. After
 watching one to three legal tricks, identify the opponent whose off-suit
 discard showed they ran out of the named suit. Longer observations can show
 several different players unable to follow different suits. The question asks
@@ -83,6 +83,18 @@ to North so your partner can cash an established winner. Let that winner stand
 and save your ace for the last trick. Either partner can win each trick.
 New runs vary suits, ranks and clues. Only the local best is saved; the five-round
 format keeps its record separate from earlier scores. No timer, levels or saved hands.
+
+Dodge the points uses five late-hand positions under Black Lady rules,
+with no trumps. Watch two legal tricks, then pick a lead or identify who showed
+a void. Lead low if the queen can still cost you points, recognise that a player
+out of spades can discard a heart even after the queen has gone, and shed a high
+club once the last point card is gone. Next, compare two winning aces when one
+lead allows a discard. The final round asks whether taking the last heart
+stops East from shooting the moon, based on who took the previous point.
+Which penalties appear and which seat shows a void vary by run. Both tricks are
+available for replay after every answer, and the final round also replays your
+card choice. The five-round personal best is kept separately from the old
+three-round score; neither is a Hearts match save.
 
 Play a full hand names each exercise by the game and what the player tracks.
 The two Whist exercises sit together: Track a winner follows one suit from
@@ -121,23 +133,23 @@ recaps the application and links to Spot a void when the recall was missed.
 
 ## Implementation and Acceptance
 
-- `games/cardCounting.ts` registers fourteen unique activities in the shared
+- `games/cardCounting.ts` registers fifteen unique activities in the shared
   Learn-only menu. There is no synthetic Play tab or compulsory progress path.
 - `domain/cardCountingQuestions.ts` derives counts, highest ranks and void
   evidence from played cards and known own cards, never opponent hands.
 - `domain/cardCountingSession.ts` gates observation, answers and review and
   keeps temporary answer snapshots. It reuses the existing hand engine.
-- `domain/cardMemoryChallenge.ts` owns all three generated position types, shared
-  challenge flow and scoring. Who's Out? reuses the public void inference from
-  `cardCountingQuestions.ts`. The records adapter keeps the original Read the
-  Table and Who's Out? keys and gives Count trumps a separate key.
+- `domain/cardMemoryChallenge.ts` owns the three general memory challenges, shared
+  challenge flow and scoring. Who's out? reuses the public void inference from
+  `cardCountingQuestions.ts`. The records adapter keeps a separate key for
+  each challenge. The Whist and Hearts challenges also keep separate records.
 - `lessons/card-counting/skills.ts` provides the authored technique positions;
   `MemorySkill` reuses `learningSession`, `MemoryPrompt`, `TablePlaySurface`
   and the shared decision result/review components. Full memory hands reuse
   the normal card table and feedback regions. No gameplay logic goes in Svelte.
 - `tests/domain/cardCounting*.spec.ts` verifies grading, evidence, checkpoint
   gating, bounded reinforcement, replay and settlement. Browser tests check
-  the fourteen activities, narrow and wide layouts, hidden cards and recap.
+  all fifteen activities, narrow and wide layouts, hidden cards and recap.
 
 These checks establish functional quality, not long-term memory improvement.
 The short technique positions are authored; the full-hand and challenge exercises

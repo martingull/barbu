@@ -859,14 +859,17 @@ completion keys. Its metadata declares `availableTabs: ["learn"]`; games without
 that option retain Learn/Guided/Play. Card Counting embeds the shared Learn
 content in its home tab without a second header or tab rail. The home tabs hide
 during an activity and return at the activity menu. Learn renders grouped activities
-without inventing a lesson path or duplicating a Start lesson entry. Memory
-challenges offers Read the Table (established leads)
-and Who's Out? (demonstrated voids) use generated legal no-trump observations.
+without inventing a lesson path or duplicating a Start lesson entry.
+Read the table (established leads) and Who's out? (demonstrated voids) use
+generated legal no-trump observations.
 Count trumps uses card groups instead. All three share the same five-decision flow
 and per-level local records. Their rules
 live in `domain/cardMemoryChallenge`; they share a feature view and use
 separate keys in the shared save-store factory rather than course completion
 or match saves.
+Cash your winner (Whist) and Dodge the points (Hearts) share the trick replay
+view, with separate domain rules and best scores. Challenge titles and ruleset
+labels come from the same metadata in the menu and during play.
 Learn the techniques contains six short exercises; Play a full hand contains
 the four full-hand memory activities. Count trumps is a third five-round challenge
 that uses groups of four cards rather than legal tricks. It shares the challenge

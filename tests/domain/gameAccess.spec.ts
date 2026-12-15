@@ -13,9 +13,9 @@ test("table metadata gives skill activities one mode without changing game navig
   const { table, practiceGroups, learnSteps } = registry.get("card-counting")!;
   expect(table.defaultTab).toBe("learn");
   expect(learnSteps).toEqual([]);
-  expect(practiceGroups.map(group => [group.title, group.entries?.length])).toEqual([["Memory challenges", 4], ["Play a full hand", 4], ["Learn the techniques", 6]]);
+  expect(practiceGroups.map(group => [group.title, group.entries?.length])).toEqual([["Memory challenges", 5], ["Play a full hand", 4], ["Learn the techniques", 6]]);
   const actions = practiceGroups.flatMap(group => group.entries!.map(entry => entry.action));
-  expect(new Set(actions).size).toBe(14);
+  expect(new Set(actions).size).toBe(actions.length);
   const config = { ...table, availableTabs: ["learn"] as const, defaultTab: "play" as const,
     tabIntros: { learn: table.tabs.learn.intro, play: table.tabs.play.intro, perfect: table.tabs.perfect.intro }, actionsByTab: {} };
   expect(() => createGameTableDefinition(config)).toThrow("default table tab must be available");

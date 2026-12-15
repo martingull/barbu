@@ -2,8 +2,9 @@ import { createGameTableDefinition } from "./tableFactory";
 import type { GameDefinition } from "./gameRegistry";
 import type { MemoryExercise } from "../domain/cardCountingQuestions";
 import { memorySkills, type MemorySkillAction } from "../lessons/card-counting/skills";
-import { countChallengeAction, memoryChallengeAction, memoryChallengeActions, voidChallengeAction, type MemoryChallengeAction } from "../domain/cardMemoryChallenge";
-import { cashWinnerAction } from "../domain/cashWinner";
+import { countChallengeAction, memoryChallengeAction, memoryChallengeActions, memoryChallengeLength, voidChallengeAction } from "../domain/cardMemoryChallenge";
+import { cashWinnerAction, cashWinnerLength } from "../domain/cashWinner";
+import { heartsMemoryAction, heartsMemoryLength } from "../domain/heartsMemoryChallenge";
 
 export const cardCountingTable = createGameTableDefinition({
   id: "card-counting", title: "Card Counting I", family: "Card skills", referenceId: "",
@@ -50,21 +51,26 @@ export const cardCountingExercises: { eyebrow: string; title: string; summary: s
 ];
 
 export const memoryChallenges = {
-  [memoryChallengeAction]: { title: "Read the Table", summary: "Find the lead that can't be beaten." },
-  [voidChallengeAction]: { title: "Who's Out?", summary: "Spot who has run out of a suit." },
-  [countChallengeAction]: { title: "Count trumps", summary: "Keep a running tally of one suit." },
-  [cashWinnerAction]: { title: "Cash your winner", summary: "Whist endings: track what can beat your cards." }
+  [memoryChallengeAction]: { title: "Read the table", summary: "Find the lead that can't be beaten.", rounds: memoryChallengeLength },
+  [voidChallengeAction]: { title: "Who's out?", summary: "Spot who has run out of a suit.", rounds: memoryChallengeLength },
+  [countChallengeAction]: { title: "Count trumps", summary: "Keep a running tally of one suit.", rounds: memoryChallengeLength },
+  [cashWinnerAction]: { title: "Cash your winner", ruleset: "Whist", summary: "Track what can beat your cards.", rounds: cashWinnerLength },
+  [heartsMemoryAction]: { title: "Dodge the points", ruleset: "Hearts", summary: "Remember what fell before risking a high card.", rounds: heartsMemoryLength }
 };
+export type CountingChallengeAction = keyof typeof memoryChallenges;
+export function isCountingChallengeAction(action: string): action is CountingChallengeAction {
+  return Object.hasOwn(memoryChallenges, action);
+}
 const memoryChallengeGroup = "memory-challenge";
 
-export const cardCountingDef: GameDefinition<MemoryExercise | MemorySkillAction | MemoryChallengeAction | typeof cashWinnerAction> = {
+export const cardCountingDef: GameDefinition<MemoryExercise | MemorySkillAction | CountingChallengeAction> = {
   catalog: { homeTab: "Card Counting", title: "Card Counting I", card: { rank: "J", suit: "C" },
     summary: "Remember trumps, high cards and danger cards." },
   table: cardCountingTable,
   learnSteps: [],
   practiceGroups: [
     { id: memoryChallengeGroup, ariaLabel: "Memory challenges", eyebrow: "Challenge", title: "Memory challenges", layout: "action-list",
-      entries: ([...memoryChallengeActions, cashWinnerAction] as const).map(action => ({
+      entries: ([...memoryChallengeActions, cashWinnerAction, heartsMemoryAction] as const).map(action => ({
         id: action, label: "Challenge", ...memoryChallenges[action], action, group: memoryChallengeGroup })) },
     { id: "memory-hands", ariaLabel: "Play a full hand", eyebrow: "Memory", title: "Play a full hand", detail: "13 tricks each", layout: "action-list",
       entries: cardCountingExercises.map(exercise => ({
