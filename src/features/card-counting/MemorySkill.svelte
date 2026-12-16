@@ -10,8 +10,11 @@
   import type { CustomExerciseContext } from "../featureServices";
   import { teachingLabels } from "../../lessons/learningPresentation";
   import { scoreSeatLabel } from "../../presentation/scorePresentation";
+  import type { HapticFeedback } from "../hapticFeedback";
 
-  let { action, onBack, onComplete }: { action: MemorySkillAction; onBack: () => void; onComplete: CustomExerciseContext["onComplete"] } = $props();
+  let { action, onBack, onComplete, haptics }: {
+    action: MemorySkillAction; onBack: () => void; onComplete: CustomExerciseContext["onComplete"]; haptics: HapticFeedback;
+  } = $props();
   let session = $state(untrack(() => createLearningSession<ReturnType<typeof memorySkillSteps>[number], ReturnType<typeof evaluateMemorySkill>["result"], ReturnType<typeof evaluateMemorySkill>["review"]>(memorySkillSteps(action))));
   let observing = $state(true);
   let groupIndex = $state(0);
@@ -19,10 +22,18 @@
   let position = $derived(session.steps[session.index]);
   let skill = $derived(memorySkills.find(skill => skill.action === action)!);
   let checked = $derived(session.phase === "feedback");
+  function select(value: MemoryAnswer) {
+    if (observing || checked || value === answer) return;
+    answer = value;
+    haptics.emit("selection");
+  }
   function check() {
     if (answer === null || observing || checked) return;
     const { result, review } = evaluateMemorySkill(action, position, answer);
-    session = checkLearningAnswer(session, result, review);
+    const next = checkLearningAnswer(session, result, review);
+    if (next === session) return;
+    session = next;
+    haptics.emit(result.clean ? "success" : "play");
   }
   function next() {
     session = advanceLearningSession(session);
@@ -59,7 +70,7 @@
         labels={{ target: "Target card", count: "Memory count answers", specific: "Memory card answers", seen: "Observed cards" }}
         cards={position.tricks.flat().map(play => play.card)}
         captions={action === "find-voids" ? Object.fromEntries(position.tricks[0].map((play, i) => [play.card.id, `${scoreSeatLabel(play.seat)}${i === 0 ? " · led" : ""}`])) : undefined}
-        onAnswer={value => { if (!checked) answer = value; }} />
+        onAnswer={select} />
     {/if}
     <div class="action-row">
       <button class="secondary-action" type="button" onclick={onBack}>Table</button>

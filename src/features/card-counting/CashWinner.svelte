@@ -9,9 +9,11 @@
   import ChallengeTrick from "./ChallengeTrick.svelte";
   import { suitNames } from "./countingPresentation";
   import { cashWinnerFeedback } from "./cashWinnerPresentation";
+  import type { HapticFeedback } from "../hapticFeedback";
 
-  let { initialSeed, nextSeed, best, onBack, onComplete }: {
+  let { initialSeed, nextSeed, best, onBack, onComplete, haptics }: {
     initialSeed: number; nextSeed: () => number; best?: number; onBack: () => void; onComplete: (score: number) => void;
+    haptics: HapticFeedback;
   } = $props();
   const { title, ruleset } = memoryChallenges[cashWinnerAction];
   const recallChoices: { id: CashRecallAnswer; label: string }[] = [
@@ -41,19 +43,28 @@
     selected = "";
   }
 
-  function play() {
-    run = playCashWinner(run, selected);
+  function commit(next: typeof run) {
+    if (next === run) return;
+    const solved = next.results.length > run.results.length && next.results.at(-1);
+    run = next;
     selected = "";
+    haptics.emit(solved ? "success" : "play");
+  }
+
+  function select(id: string) {
+    if (id === selected || !legal.some(card => card.id === id)) return;
+    selected = id;
+    haptics.emit("selection");
   }
 
   function judge(guaranteed: boolean) {
     proofTrick = 1;
-    run = judgeCashWinner(run, guaranteed);
+    commit(judgeCashWinner(run, guaranteed));
   }
 
   function recall(choice: CashRecallAnswer) {
     proofTrick = 0;
-    run = answerCashRecall(run, choice);
+    commit(answerCashRecall(run, choice));
   }
 </script>
 
@@ -120,9 +131,7 @@
         </div>
       {:else}
         <CardChoiceHand cards={run.hands.You} ariaLabel="Your ending hand" className="cash-hand" cardClassName="cash-hand-card"
-          readonly={run.phase !== "play"} isPressed={card => selected === card.id} onSelect={card => {
-            if (legal.some(allowed => allowed.id === card.id)) selected = card.id;
-          }} />
+          readonly={run.phase !== "play"} isPressed={card => selected === card.id} onSelect={card => select(card.id)} />
       {/if}
       <div class="action-row">
         <button class="secondary-action" type="button" onclick={onBack}>Table</button>
@@ -130,7 +139,7 @@
           <button class="secondary-action" type="button" onclick={() => judge(false)}>Not guaranteed</button>
           <button class="primary-action" type="button" onclick={() => judge(true)}>Guaranteed</button>
         {:else if run.phase === "play"}
-          <button class="primary-action" type="button" disabled={!legal.some(card => card.id === selected)} onclick={play}>Play card</button>
+          <button class="primary-action" type="button" disabled={!legal.some(card => card.id === selected)} onclick={() => commit(playCashWinner(run, selected))}>Play card</button>
         {:else if run.phase === "observe"}
           <button class="primary-action" type="button" onclick={advance}>{run.observation === 0 ? "Next trick" : "Answer from memory"}</button>
         {:else if run.phase !== "recall"}

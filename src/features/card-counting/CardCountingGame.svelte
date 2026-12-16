@@ -2,6 +2,7 @@
   import GameLearning from "../GameLearning.svelte";
   import { cardCountingDef, cardCountingExercises, isCountingChallengeAction, memoryChallenges } from "../../games/cardCounting";
   import type { FeatureServices } from "../featureServices";
+  import type { HapticFeedback } from "../hapticFeedback";
   import type { PracticeEntry, TableMode } from "../../games/tableFactory";
   import MemoryHand from "./MemoryHand.svelte";
   import MemorySkill from "./MemorySkill.svelte";
@@ -16,7 +17,7 @@
   import { cashWinnerAction } from "../../domain/cashWinner";
   import { heartsMemoryAction } from "../../domain/heartsMemoryChallenge";
   import { memorySkills, type MemorySkillAction } from "../../lessons/card-counting/skills";
-  let { ...services }: FeatureServices = $props();
+  let { haptics, ...services }: FeatureServices & { haptics: HapticFeedback } = $props();
   let tab = $state<TableMode>("learn");
   const storage = () => typeof localStorage === "undefined" ? undefined : localStorage;
   function bestStore(action: typeof cashWinnerAction | typeof heartsMemoryAction, key: string) {
@@ -76,20 +77,20 @@
   {#snippet customExercise(context)}
     {#key context.action}
       {#if context.action === cashWinnerAction}
-        <CashWinner initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack}
+        <CashWinner initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack} {haptics}
           best={bests[cashWinnerAction]} onComplete={score => saveBest(cashWinnerAction, score)} />
       {:else if context.action === heartsMemoryAction}
-        <HeartsMemoryChallenge initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack}
+        <HeartsMemoryChallenge initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack} {haptics}
           best={bests[heartsMemoryAction]} onComplete={score => saveBest(heartsMemoryAction, score)} />
       {:else if isMemoryChallengeAction(context.action)}
         {@const action = context.action}
-        <MemoryChallenge {action} records={records[action]} onRecords={next => saveRecords(action, next)}
+        <MemoryChallenge {action} {haptics} records={records[action]} onRecords={next => saveRecords(action, next)}
           initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack} />
       {:else if memorySkills.some(skill => skill.action === context.action)}
-        <MemorySkill action={context.action as MemorySkillAction} onBack={context.onBack} onComplete={context.onComplete} />
+        <MemorySkill action={context.action as MemorySkillAction} {haptics} onBack={context.onBack} onComplete={context.onComplete} />
       {:else}
         {@const hand = cardCountingExercises.find(entry => entry.action === context.action)}
-        {#if hand}<MemoryHand exercise={hand.action} title={hand.title} initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack}
+        {#if hand}<MemoryHand exercise={hand.action} title={hand.title} initialSeed={context.seed} nextSeed={services.nextSeed} onBack={context.onBack} {haptics}
           onOpenTechnique={context.onOpenExercise} />{/if}
       {/if}
     {/key}

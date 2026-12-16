@@ -11,9 +11,11 @@
   import { scoreSeatLabel } from "../../presentation/scorePresentation";
   import ChallengeTrick from "./ChallengeTrick.svelte";
   import { heartsMemoryCopy } from "./heartsMemoryPresentation";
+  import type { HapticFeedback } from "../hapticFeedback";
 
-  let { initialSeed, nextSeed, best, onBack, onComplete }: {
+  let { initialSeed, nextSeed, best, onBack, onComplete, haptics }: {
     initialSeed: number; nextSeed: () => number; best?: number; onBack: () => void; onComplete: (score: number) => void;
+    haptics: HapticFeedback;
   } = $props();
   const { title, ruleset } = memoryChallenges[heartsMemoryAction];
   let run = $state.raw(untrack(() => startHeartsMemory(initialSeed)));
@@ -46,8 +48,11 @@
   }
 
   function choose(choice: string) {
+    const next = answerHeartsMemory(run, choice);
+    if (next === run) return;
     replay = position.kind === "safe-suit" ? heartsMemoryVoid(position)!.index : 0;
-    run = answerHeartsMemory(run, choice);
+    run = next;
+    haptics.emit(next.answers.at(-1)?.correct ? "success" : "play");
   }
 </script>
 

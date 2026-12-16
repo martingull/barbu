@@ -15,10 +15,11 @@
   import type { MemorySkillAction } from "../../lessons/card-counting/skills";
   import MemoryPrompt from "./MemoryPrompt.svelte";
   import CountingResult from "./CountingResult.svelte";
+  import type { HapticFeedback } from "../hapticFeedback";
 
-  let { exercise, title, initialSeed, nextSeed, onBack, onOpenTechnique }: {
+  let { exercise, title, initialSeed, nextSeed, onBack, onOpenTechnique, haptics }: {
     exercise: MemoryExercise; title: string; initialSeed: number; nextSeed: () => number; onBack: () => void;
-    onOpenTechnique?: (action: MemorySkillAction) => void;
+    onOpenTechnique?: (action: MemorySkillAction) => void; haptics: HapticFeedback;
   } = $props();
   let session = $state(untrack(() => startMemoryHand(exercise, initialSeed)));
   let selected = $state("");
@@ -49,15 +50,23 @@
   function change(event: MemoryHandEvent) {
     try {
       const next = transitionMemoryHand(session, event);
-      if (next !== session) { session = next; clear(); }
+      if (next === session) return;
+      const previousAnswer = session.answer;
+      session = next;
+      clear();
+      if (event.type === "play-card") haptics.emit("play");
+      else if (event.type === "answer" && next.answer !== previousAnswer) haptics.emit("selection");
+      else if (event.type === "check" && question) haptics.emit(memoryAnswerCorrect(question, next.answer) ? "success" : "play");
     } catch (cause) { error = cause instanceof Error ? cause.message : "That card could not be played."; }
   }
   function select(id: string) {
     if (complete || review || !hand.playerHand.some(card => card.id === id)) return;
     const at = Date.now();
     const doubleTap = id === lastTap.id && at - lastTap.at < 450;
+    const changed = id !== selected;
     selected = id; lastTap = { id, at };
     if (doubleTap) change({ type: "play-card", cardId: id });
+    else if (changed && hand.legalCardIds.includes(id)) haptics.emit("selection");
   }
 </script>
 

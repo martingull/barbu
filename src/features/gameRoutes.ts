@@ -78,7 +78,7 @@ export function createGameRoutes(options: FeatureOptions, settings = createAppSe
     match("belote", createBeloteFeature(options, settings.haptics, settings.pace.belote), () => import("./belote/BeloteGame.svelte"),
       s => `Deal ${s.handNumber}, Your side ${s.scores[0]} - Opponents ${s.scores[1]} · ${opponentProfilePresentation(s.opponentProfile).difficulty}`),
     { id: "card-counting", load: () => import("./card-counting/CardCountingGame.svelte"),
-      props: {}, saved: readable(null), open: () => {} }
+      props: { haptics: settings.haptics }, saved: readable(null), open: () => {} }
   ];
   if (import.meta.env?.DEV) routes.push(match("tarot", createTarotFeature(options), () => import("./tarot/TarotGame.svelte"),
     s => `Deal ${s.dealNumber}, you ${s.scores.You} points`));

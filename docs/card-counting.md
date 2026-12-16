@@ -19,6 +19,10 @@ independent observation/recall position; a missed independent decision offers
 one different reinforcement position. Earlier observed groups are hidden before
 the next group or question. Known cards in the player's hand remain visible.
 
+Card Counting uses the shared **Settings > Haptic feedback** switch. Supported
+devices give feedback for legal selections, played cards and checked answers.
+Watching, advancing and replaying the evidence do not trigger haptics.
+
 | Technique | Objective |
 | --- | --- |
 | Count one suit | Keep a running tally across groups, rather than remembering every card. |

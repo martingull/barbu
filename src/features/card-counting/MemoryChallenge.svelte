@@ -16,10 +16,11 @@
   import { memoryChallenges } from "../../games/cardCounting";
   import { suitNames } from "./countingPresentation";
   import { untrack } from "svelte";
+  import type { HapticFeedback } from "../hapticFeedback";
 
-  let { action, initialSeed, nextSeed, onBack, records, onRecords }: {
+  let { action, initialSeed, nextSeed, onBack, records, onRecords, haptics }: {
     action: MemoryChallengeAction; initialSeed: number; nextSeed: () => number; onBack: () => void;
-    records: MemoryChallengeRecords; onRecords: (records: MemoryChallengeRecords) => void;
+    records: MemoryChallengeRecords; onRecords: (records: MemoryChallengeRecords) => void; haptics: HapticFeedback;
   } = $props();
   let title = $derived(memoryChallenges[action].title);
   let voidChallenge = $derived(action === voidChallengeAction);
@@ -81,8 +82,11 @@
   }
   function choose(choice: string) {
     if (!session || session.phase !== "choose") return;
+    const next = chooseMemoryAnswer(session, choice);
+    if (next === session) return;
     reviewGroup = 0;
-    session = chooseMemoryAnswer(session, choice);
+    session = next;
+    haptics.emit(next.answers.at(-1)?.correct ? "success" : "play");
   }
 </script>
 
